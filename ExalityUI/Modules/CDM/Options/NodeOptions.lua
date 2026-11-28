@@ -581,16 +581,19 @@ local function iconAppearanceFields(id, node, inherits)
         }), 0, 10, 1),
         B:Color(id, spec('borderColor', 'Color', 25)),
     }))
-    append(fields, { subSection('Cooldown') })
+    local isAura = node.kind == 'item' and node.source.type == 'aura'
+    append(fields, { subSection(isAura and 'Duration Swipe' or 'Cooldown') })
     local swipe = { B:Toggle(id, spec('showSwipe', 'Swipe', 25, { refresh = true })) }
     if look.showSwipe then
         swipe[#swipe + 1] = B:Color(id, spec('swipeColor', 'Swipe Color', 25))
         swipe[#swipe + 1] = B:Toggle(id, spec('reverseSwipe', 'Reverse Swipe', 25))
     end
     append(fields, row(swipe))
-    append(fields, row({ B:Toggle(id, spec('showEdge', 'Edge', 25)) }))
-    append(fields, row({ B:Toggle(id, spec('showBling', 'Bling When Ready', 25)) }))
-    append(fields, row({ B:Toggle(id, spec('desaturateOnCooldown', 'Desaturate on Cooldown', 25)) }))
+    if not isAura then
+        append(fields, row({ B:Toggle(id, spec('showEdge', 'Edge', 25)) }))
+        append(fields, row({ B:Toggle(id, spec('showBling', 'Bling When Ready', 25)) }))
+        append(fields, row({ B:Toggle(id, spec('desaturateOnCooldown', 'Desaturate on Cooldown', 50)) }))
+    end
     if spellOrGroup(node) then
         append(fields, rangeProcFields(id, 'iconAppearance'))
     end
@@ -654,7 +657,9 @@ local function barAppearanceFields(id, node, inherits, expanded)
             swipe[#swipe + 1] = B:Color(id, spec('swipeColor', 'Swipe Color', 25))
         end
         append(fields, row(swipe))
-        append(fields, row({ B:Toggle(id, spec('desaturateOnCooldown', 'Desaturate on Cooldown', 25)) }))
+        if not (node.kind == 'item' and node.source.type == 'aura') then
+            append(fields, row({ B:Toggle(id, spec('desaturateOnCooldown', 'Desaturate on Cooldown', 50)) }))
+        end
     end
     if spellOrGroup(node) then
         append(fields, rangeProcFields(id, 'barAppearance'))
