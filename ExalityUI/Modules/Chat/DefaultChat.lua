@@ -529,8 +529,9 @@ function defaultChat:OnChatEvent(event, message, sender, _, channelString, playe
     history:PushLine(chatType, message, sender, channel, guid, lineID, nil, nil, nil, bnSenderID)
 end
 
+---Prints only dedupe against our own notices (time played, level up, MOTD), so repeated /dump output stays
 function defaultChat:AcceptDirectMessage(message, r, g, b, chatTypeID, quiet)
-    if not IsSecret(message) and history:HasMessage(message) then
+    if not IsSecret(message) and history:HasMessage(message, true) then
         return
     end
     local line
@@ -547,6 +548,7 @@ function defaultChat:AcceptDirectMessage(message, r, g, b, chatTypeID, quiet)
     end
     if line then
         line.notice = true
+        line.printed = true
     end
 end
 

@@ -102,7 +102,8 @@ equipmentPopout.SetLogic = function(self, f)
         local slot = self.Slot
         if (not slot) then return end
 
-        local items = GetInventoryItemsForSlot(slot:GetID(), {})
+        local items = {}
+        GetInventoryItemsForSlot(slot:GetID(), items)
         equipmentPopout.pool:ReleaseAll()
 
         local itemInfos = {}
@@ -166,6 +167,10 @@ equipmentPopout.SetLogic = function(self, f)
 end
 
 equipmentPopout.Show = function(self, parent)
+    if (parent:GetID() == INVSLOT_AMMO) then
+        self.frame:Hide()
+        return
+    end
     self.frame:SetParent(parent)
     self.frame:SetFrameLevel(parent:GetFrameLevel() + 100)
     self.frame.Slot = parent

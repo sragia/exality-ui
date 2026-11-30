@@ -365,7 +365,8 @@ function history:PushLine(chatType, message, sender, channel, guid, lineID, motd
     return line
 end
 
-function history:HasMessage(text)
+---@param noticesOnly boolean|nil only match addon-pushed notices (time played, level up, MOTD), since prints may legitimately repeat
+function history:HasMessage(text, noticesOnly)
     if IsSecret(text) or type(text) ~= 'string' then
         return false
     end
@@ -376,7 +377,8 @@ function history:HasMessage(text)
         stop = 1
     end
     while i >= stop do
-        local existing = lines[i] and lines[i].message
+        local line = lines[i]
+        local existing = line and (not noticesOnly or (not line.printed and (line.notice or line.motd))) and line.message
         if not IsSecret(existing) and existing == text then
             return true
         end

@@ -70,6 +70,7 @@ local function PlainText(text)
         return nil
     end
     text = text:gsub('|c%x%x%x%x%x%x%x%x', '')
+    text = text:gsub('|cn[%w_]+:', '')
     text = text:gsub('|r', '')
     text = text:gsub('|H.-|h(.-)|h', '%1')
     text = text:gsub('|T.-|t', '')
@@ -406,14 +407,33 @@ menu.Hide = function(self)
     end
 end
 
+local function IsHiddenValue(value)
+    return (issecretvalue and issecretvalue(value)) or (canaccessvalue and not canaccessvalue(value)) or false
+end
+
 local function CopyTextPresent(value)
-    if issecretvalue and issecretvalue(value) then
-        return true
-    end
-    if canaccessvalue and not canaccessvalue(value) then
+    if IsHiddenValue(value) then
         return true
     end
     return type(value) == 'string' and value ~= ''
+end
+
+---Plain text for the edit box. Secret lines can't be joined into one string, so those keep the message view
+local function PlainCopyText(body)
+    local lines = {}
+    for _, entry in ipairs(body) do
+        local text = entry and entry.text
+        if IsHiddenValue(text) then
+            return nil
+        end
+        if type(text) == 'string' and text ~= '' then
+            lines[#lines + 1] = PlainText(text)
+        end
+    end
+    if #lines == 0 then
+        return 'Nothing to copy.'
+    end
+    return table.concat(lines, '\n')
 end
 
 local function EnsureCopyMessages(frame)
@@ -454,6 +474,9 @@ end
 menu.ShowCopy = function(self, body)
     local frame = EnsureCopyFrame()
     frame:ShowWindow()
+    if type(body) == 'table' then
+        body = PlainCopyText(body) or body
+    end
     if type(body) == 'table' then
         if frame.scroll then
             frame.scroll:Hide()

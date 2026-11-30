@@ -36,6 +36,9 @@ local B = EXUI:GetModule('cdm-options-builder')
 ---@class EXUICDMNodeOptions
 local nodeOptions = EXUI:GetModule('cdm-node-options')
 
+---@class EXUICDMConditions
+local conditions = EXUI:GetModule('cdm-conditions')
+
 local append = EXUI.utils.append
 
 local JUSTIFY = {
@@ -60,8 +63,7 @@ local STATE = {
     cooldown = { label = 'On Cooldown', order = 2 },
     ready = { label = 'Ready', order = 3 },
     usable = { label = 'Usable', order = 4 },
-    threshold = { label = 'Last Seconds', order = 5 },
-    effect = { label = 'Effect Active', order = 6 },
+    effect = { label = 'Effect Active', order = 5 },
 }
 
 local ITEM_STATE = {}
@@ -83,17 +85,6 @@ local SOURCE_TYPES = {
     aura = { label = 'Buff / Debuff', order = 4 },
 }
 
-local PROC_GLOW_KINDS = {
-    style = { label = 'Style Glow', order = 1 },
-    edge = { label = 'Edge', order = 2 },
-}
-
-local GLOW_KINDS = {
-    style = { label = 'Style Glow', order = 1 },
-    edge = { label = 'Edge', order = 2 },
-    bottom = { label = 'Fill', order = 3 },
-}
-
 local ORIENTATIONS = {
     horizontal = { label = 'Horizontal', order = 1 },
     vertical = { label = 'Vertical', order = 2 },
@@ -109,12 +100,6 @@ local LINKED_ICON = {
     none = { label = 'Keep Icon', order = 1 },
     aura = { label = 'Aura Icon', order = 2 },
     spell = { label = 'Full Color Icon', order = 3 },
-}
-
-local MISSING_EFFECTS = {
-    none = { label = 'Nothing', order = 1 },
-    desaturate = { label = 'Desaturate', order = 2 },
-    hide = { label = 'Hide', order = 3 },
 }
 
 local function cdm()
@@ -297,6 +282,7 @@ local function sourceFields(id, node)
     local setSourceType = sourceType.onChange
     sourceType.onChange = function(value)
         setSourceType(value)
+        conditions:DropOrphans(data:GetNode(id))
         -- Buff / Debuff items have no Linked Auras tab.
         optionsFields:AddInnerTabs(cdm())
     end
@@ -513,36 +499,6 @@ local function overrideToggle(id, part, label, width, copy)
     }
 end
 
--- Range and procs only exist for spells; groups keep them so spell children can inherit.
-local function spellOrGroup(node)
-    return node.kind == 'group' or node.source.type == 'spell'
-end
-
-local function rangeProcFields(id, appearance)
-    local spec = specs(appearance, appearance)
-    local look = data:GetValue(id, appearance)
-    local fields = { subSection('Out of Range') }
-    local range = { B:Toggle(id, spec('rangeTint', 'Tint When Out of Range', 50, { refresh = true })) }
-    if look.rangeTint then
-        range[#range + 1] = B:Color(id, spec('rangeColor', 'Color', 25))
-    end
-    append(fields, row(range))
-
-    append(fields, { subSection('Proc Glow') })
-    local proc = {
-        B:Toggle(id, spec('procGlow', 'Glow on Proc', 50, {
-            refresh = true,
-            tooltip = { text = 'Glow while the game highlights the spell, like action bar procs.' },
-        })),
-    }
-    if look.procGlow then
-        proc[#proc + 1] = B:Dropdown(id, spec('procGlowKind', 'Type', 25), PROC_GLOW_KINDS)
-        proc[#proc + 1] = B:Color(id, spec('procGlowColor', 'Color', 25))
-    end
-    append(fields, row(proc))
-    return fields
-end
-
 local function iconAppearanceFields(id, node, inherits)
     local spec = specs('iconAppearance', 'icon')
     local look = node.iconAppearance
@@ -592,10 +548,6 @@ local function iconAppearanceFields(id, node, inherits)
     if not isAura then
         append(fields, row({ B:Toggle(id, spec('showEdge', 'Edge', 25)) }))
         append(fields, row({ B:Toggle(id, spec('showBling', 'Bling When Ready', 25)) }))
-        append(fields, row({ B:Toggle(id, spec('desaturateOnCooldown', 'Desaturate on Cooldown', 50)) }))
-    end
-    if spellOrGroup(node) then
-        append(fields, rangeProcFields(id, 'iconAppearance'))
     end
     return fields
 end
@@ -657,54 +609,7 @@ local function barAppearanceFields(id, node, inherits, expanded)
             swipe[#swipe + 1] = B:Color(id, spec('swipeColor', 'Swipe Color', 25))
         end
         append(fields, row(swipe))
-        if not (node.kind == 'item' and node.source.type == 'aura') then
-            append(fields, row({ B:Toggle(id, spec('desaturateOnCooldown', 'Desaturate on Cooldown', 50)) }))
-        end
     end
-    if spellOrGroup(node) then
-        append(fields, rangeProcFields(id, 'barAppearance'))
-    end
-    return fields
-end
-
--- Glow / border / pandemic shown while an aura is up; path is 'source' or 'linkedAuras.N'.
-local function effectFields(id, path, prefix)
-    local spec = specs(path, prefix)
-    local config = data:GetValue(id, path)
-    local fields = { subSection('Glow') }
-    local glow = { B:Toggle(id, spec('glow', 'Glow', 25, { refresh = true })) }
-    if config.glow then
-        glow[#glow + 1] = B:Dropdown(id, spec('glowKind', 'Type', 25, { refresh = true }), GLOW_KINDS)
-        glow[#glow + 1] = B:Color(id, spec('glowColor', 'Color', 25))
-        glow[#glow + 1] = B:Toggle(id, spec('glowPulse', 'Pulse', 25))
-    end
-    append(fields, row(glow))
-    if config.glow and config.glowKind == 'edge' then
-        append(fields, row({ B:Range(id, spec('glowSize', 'Size', 50), 4, 40, 1) }))
-    end
-
-    append(fields, { subSection('Border') })
-    local border = { B:Toggle(id, spec('border', 'Border', 25, { refresh = true })) }
-    if config.border then
-        border[#border + 1] = B:Color(id, spec('borderColor', 'Color', 25))
-        border[#border + 1] = B:Range(id, spec('borderSize', 'Size', 50, {
-            tooltip = { text = 'Used when the item has no Style. With a Style the border follows its shape.' },
-        }), 1, 10, 1)
-    end
-    append(fields, row(border))
-
-    append(fields, { subSection('Pandemic') })
-    local pandemic = {
-        B:Toggle(id, spec('pandemic', 'Pandemic Glow', 25, {
-            refresh = true,
-            tooltip = { text = 'Glow while the aura can be refreshed without losing duration. Only auras with a refresh window have one, mostly your own damage and healing over time.' },
-        })),
-    }
-    if config.pandemic then
-        pandemic[#pandemic + 1] = B:Color(id, spec('pandemicColor', 'Color', 25))
-        pandemic[#pandemic + 1] = B:Toggle(id, spec('pandemicPulse', 'Pulse', 25))
-    end
-    append(fields, row(pandemic))
     return fields
 end
 
@@ -727,14 +632,11 @@ function nodeOptions:GetAppearanceFields(id)
         append(fields, barAppearanceFields(id, node, false, usesBars(id)))
         return fields
     end
+    append(fields, { B:Disclaimer('conditionsHint', 'Glows, color changes and fading on cooldown, range, procs or auras are set under Conditions.') })
     if node.display == 'bar' then
         append(fields, barAppearanceFields(id, node, inherits))
     else
         append(fields, iconAppearanceFields(id, node, inherits))
-    end
-    if node.source.type == 'aura' then
-        append(fields, { section('While Active') })
-        append(fields, effectFields(id, 'source', 'source'))
     end
     return fields
 end
@@ -764,17 +666,7 @@ local function textFields(id, listPath, index, text, nested)
         B:Dropdown(id, spec('fontFlag', 'Outline', 25), EXUI.const.fontFlags),
         B:Dropdown(id, spec('justify', 'Justify', 25), JUSTIFY),
     }))
-    local colors = { B:Color(id, spec('color', 'Color', 25)) }
-    if text.kind == 'cooldown' then
-        colors[#colors + 1] = B:Range(id, spec('urgentSeconds', 'Urgent Below (sec)', 25, {
-            refresh = true,
-            tooltip = { text = 'Below this many seconds the text uses the urgent color. 0 turns it off. Give the normal color 0 alpha to only show the text in its last seconds.' },
-        }), 0, 30, 1)
-        if (text.urgentSeconds or 0) > 0 then
-            colors[#colors + 1] = B:Color(id, spec('urgentColor', 'Urgent Color', 25))
-        end
-    end
-    append(fields, row(colors))
+    append(fields, row({ B:Color(id, spec('color', 'Color', 25)) }))
     local shadow = EXUI.utils.fontShadowFields(text.id .. 'text', function(key)
         return data:GetValue(id, base .. '.' .. key:sub(#text.id + 1))
     end, function(key, value)
@@ -871,7 +763,9 @@ local function linkedAuraFields(id, index, linked)
             width = 25,
             color = EXUI.EXFrames.Theme.danger,
             onClick = function()
-                table.remove(data:GetNode(id).linkedAuras, index)
+                local node = data:GetNode(id)
+                conditions:DropAura(node, linked.id)
+                table.remove(node.linkedAuras, index)
                 refreshAll()
             end,
         },
@@ -885,26 +779,41 @@ local function linkedAuraFields(id, index, linked)
         swipe[#swipe + 1] = B:Color(id, spec('swipeColor', 'Swipe Color', 25))
         swipe[#swipe + 1] = B:Toggle(id, spec('reverseSwipe', 'Reverse Swipe', 25))
     end
-    append(fields, row({ B:Dropdown(id, spec('icon', 'Icon', 50), LINKED_ICON) }))
-    append(fields, row(swipe))
-    append(fields, effectFields(id, path, prefix))
-
-    append(fields, { subSection('While Missing') })
+    local iconOptions = LINKED_ICON
+    if linked.takeover then
+        iconOptions = { aura = LINKED_ICON.aura, spell = LINKED_ICON.spell }
+    end
     append(fields, row({
-        B:Dropdown(id, spec('missingEffect', 'Cooldown', 50, {
+        B:Toggle(id, spec('takeover', 'Take Over While Active', 50, {
             refresh = true,
-            tooltip = { text = 'Hide uses Alpha When Hidden from the Visibility tab and closes the gap in groups.' },
-        }), MISSING_EFFECTS),
+            tooltip = { text = "While the aura is up it replaces the cooldown: its icon in full color, its swipe and texts, and on bars its duration bar. When the aura ends the cooldown shows again." },
+        })),
+        {
+            type = 'dropdown',
+            name = prefix .. 'icon',
+            label = 'Icon',
+            width = 50,
+            getOptions = function() return iconOptions end,
+            currentValue = function()
+                local icon = data:GetValue(id, path .. '.icon')
+                return linked.takeover and icon == 'none' and 'aura' or icon
+            end,
+            onChange = function(value)
+                data:SetValue(id, path .. '.icon', value)
+                cdm():Refresh()
+            end,
+        },
     }))
-    if linked.missingEffect ~= 'none' then
+    append(fields, row(swipe))
+    if linked.takeover then
         append(fields, {
-            B:Disclaimer(prefix .. 'missingInfo',
-                "Needs this aura in Blizzard's Cooldown Manager under Tracked Buffs, with Tracked Buffs visibility set to Always in Edit Mode. It is turned on for you and kept hidden."),
-            B:Disclaimer(prefix .. 'untracked',
-                "This aura is not in Blizzard's Cooldown Manager right now, so this has no effect. Add it under Tracked Buffs.",
-                function() return bridgeTracks(data:GetValue(id, path .. '.spellIDs'), 'buff') == false end),
+            B:Disclaimer(prefix .. 'takeoverInfo',
+                "The aura is drawn over the cooldown. For auras on the player that are in Blizzard's Cooldown Manager under Tracked Buffs (visibility Always in Edit Mode) the cooldown's own texts and bar are also hidden while it is up; otherwise texts outside the icon and the bar can show past it."),
         })
     end
+    append(fields, {
+        B:Disclaimer(prefix .. 'conditionsHint', "Glow, border and what happens while it is missing are set under Conditions, in this aura's section."),
+    })
 
     for textIndex, text in ipairs(linked.texts) do
         append(fields, textFields(id, path .. '.texts', textIndex, text, true))
@@ -918,7 +827,7 @@ function nodeOptions:GetLinkedAuraFields(id)
         return { B:Disclaimer('linkedAuraSource', 'This item already tracks an aura. Linked auras are for cooldowns.') }
     end
     local fields = {
-        B:Disclaimer('linkedAuraInfo', 'Show a buff or debuff on this cooldown. Everything set for it, texts included, appears only while it is up; Remaining Time and Charges / Stacks texts read from the aura.'),
+        B:Disclaimer('linkedAuraInfo', 'Show a buff or debuff on this cooldown. Its icon, swipe and texts appear only while it is up; Remaining Time and Charges / Stacks texts read from the aura.'),
         B:Button('addLinkedAura', 'Add Linked Aura', function()
             local linked = {}
             defaults:MergeLinkedAura(linked)
@@ -955,22 +864,8 @@ local function cooldownVisibilityFields(id, node)
         B:Dropdown(id, { path = 'visibility.cooldownState', label = 'State', width = 50, refresh = true },
             isSpell and STATE or ITEM_STATE),
     })
-    local second = { hiddenAlphaField(id, 50) }
-    if state == 'threshold' then
-        second[#second + 1] = B:Range(id, {
-            path = 'visibility.threshold',
-            label = 'Seconds Left',
-            width = 50,
-            tooltip = { text = 'Shown during the last seconds of the cooldown and while ready. Before that it uses Alpha When Hidden.' },
-        }, 1, 30, 1)
-    end
-    append(fields, row(second))
-    if state == 'threshold' then
-        append(fields, {
-            B:Disclaimer('thresholdNotice',
-                'The remaining time is hidden from addons in combat, so a Last Seconds item keeps its spot in a group even while faded out.'),
-        })
-    elseif state == 'effect' then
+    append(fields, row({ hiddenAlphaField(id, 50) }))
+    if state == 'effect' then
         local spellID = tonumber(node.source.spellID)
         append(fields, {
             B:Disclaimer('effectNotice',
@@ -1014,6 +909,7 @@ end
 function nodeOptions:GetVisibilityFields(id)
     local node = data:GetNode(id)
     local fields = { section('Visibility') }
+    append(fields, { B:Disclaimer('visibilityInfo', 'Items hidden here give up their spot in groups with Close Gaps. Set Alpha rules under Conditions only fade them.') })
     if node.kind == 'group' then
         append(fields, row({
             B:Dropdown(id, { path = 'visibility.combat', label = 'Combat', width = 50 }, COMBAT),

@@ -34,6 +34,9 @@ local preview = EXUI:GetModule('cdm-preview')
 ---@class EXUICDMBridge
 local bridge = EXUI:GetModule('cdm-bridge')
 
+---@class EXUICDMConditions
+local conditions = EXUI:GetModule('cdm-conditions')
+
 ---@class EXUIAuraDisplaysLoadConditions
 local loadConditions = EXUI:GetModule('aura-displays-load-conditions')
 
@@ -129,7 +132,7 @@ end
 function cdm:OnModuleEvent(event, eventUnit)
     if event == 'PLAYER_REGEN_DISABLED' or event == 'PLAYER_REGEN_ENABLED' then
         self.inCombat = event == 'PLAYER_REGEN_DISABLED'
-        self:RefreshVisibility()
+        self:RefreshItems()
         return
     end
     if event == 'PLAYER_TARGET_CHANGED' then
@@ -456,7 +459,8 @@ function cdm:SetPreviewAll(enabled)
         return
     end
     self.previewAll = enabled
-    self:RefreshVisibility()
+    -- Rules skip fading and the bridge while previewing, so items re-resolve.
+    self:RefreshItems()
 end
 
 function cdm:ApplyGroup(frame, node)
@@ -492,15 +496,9 @@ function cdm:ApplyItem(frame, node)
     local texts = data:ResolveTexts(node)
     element:ApplyTexts(frame, texts, node.source.type == 'aura' and node.visibility.auraState or nil)
     element:SetSource(frame, node.source)
-    element:ApplyProcGlow(frame, look)
+    element:ApplyRules(frame, conditions:Compile(node), look)
     sources:WatchSpell(frame.state, node.source)
     element:ApplyAuras(frame, node, look, texts)
-    local visibility = node.visibility
-    if visibility.cooldownState == 'threshold' and node.source.type ~= 'aura' then
-        element:SetThreshold(frame, visibility.threshold, visibility.hiddenAlpha)
-    else
-        element:SetThreshold(frame, nil)
-    end
     element:SetPreview(frame, preview:IsPreviewed(frame.nodeID))
 
     frame:UnregisterAllEvents()
@@ -573,8 +571,11 @@ function cdm:NeedsBridge(wanted)
             if node.visibility.cooldownState == 'effect' and node.source.type == 'spell' then
                 return true
             end
+            if conditions:UsesBridge(node) then
+                return true
+            end
             for _, linked in ipairs(node.source.type ~= 'aura' and node.linkedAuras or {}) do
-                if linked.missingEffect ~= 'none' then
+                if linked.takeover and linked.unit == 'player' and #linked.spellIDs > 0 then
                     return true
                 end
             end
@@ -583,20 +584,12 @@ function cdm:NeedsBridge(wanted)
     return false
 end
 
--- Whether a linked aura with this missing effect is known to be down.
-function cdm:LinkedMissing(node, effect)
-    if node.source.type == 'aura' then
-        return false
-    end
-    for _, linked in ipairs(node.linkedAuras or {}) do
-        if linked.missingEffect == effect and bridge:IsActive(linked.spellIDs) == false then
-            return true
-        end
-    end
-    return false
+function cdm:OnBridgeChanged()
+    self:RefreshItems()
 end
 
-function cdm:OnBridgeChanged()
+-- Rules read combat and bridge state, so items re-resolve before visibility.
+function cdm:RefreshItems()
     for _, frame in pairs(self.frames) do
         if not frame.isGroup and frame.source then
             element:Refresh(frame)
@@ -622,9 +615,6 @@ function cdm:EvaluateVisibility(node, state)
     if node.kind == 'item' then
         if node.source.type == 'aura' and visibility.auraState == 'active'
             and bridge:IsActive(node.source.spellIDs) == false then
-            return false
-        end
-        if self:LinkedMissing(node, 'hide') then
             return false
         end
         if visibility.cooldownState == 'effect' and node.source.type == 'spell'
@@ -655,14 +645,13 @@ function cdm:UpdateFrameVisibility(frame, skipLayout)
     local visible = frame.previewing or self:EvaluateVisibility(node, not frame.isGroup and frame.state or nil)
     local hiddenAlpha = node.visibility.hiddenAlpha
     local present = visible or hiddenAlpha > 0
-    -- "Last Seconds" frames get their alpha from the threshold curve, but only while visibility rules pass
-    -- and nothing is being previewed.
-    local curveDriven = visible and frame.thresholdEnabled and not frame.previewing and not self.previewAll or false
+    -- Alpha rules on the time left drive the frame only while visibility passes and nothing is previewed.
+    local curveDriven = visible and frame.alphaCurve and not frame.previewing and not self.previewAll or false
     if not frame.isGroup then
-        element:SetThresholdActive(frame, curveDriven)
+        element:SetAlphaLive(frame, curveDriven)
     end
     if not curveDriven then
-        frame:SetAlpha(visible and 1 or hiddenAlpha)
+        frame:SetAlpha(visible and (frame.ruleAlpha or 1) or hiddenAlpha)
     end
     frame:SetShown(present)
     if frame.present ~= present then

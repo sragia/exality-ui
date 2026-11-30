@@ -206,6 +206,8 @@ end
 local function SetButtonToPosition(button, position)
     if (not button) then return end
     if (ldbi.SetButtonToPosition) then
+        -- LibDBIcon only sets CENTER; Blizzard buttons can keep their own XML anchors
+        button:ClearAllPoints()
         ldbi:SetButtonToPosition(button, position)
         NudgeOrbitButtonOutward(button)
         return
@@ -978,10 +980,13 @@ minimap.GetSplitViewItems = function(self)
         { ID = '__addonCompartment__', label = 'Addon Compartment' },
         { ID = '__blizzard__',         label = 'Blizzard Buttons' },
     }
+    -- Saved entries are kept for addons that aren't loaded, only list registered ones
     local ldbButtons = self.Data:GetValue('ldbButtons') or {}
     local names = {}
     for name in pairs(ldbButtons) do
-        table.insert(names, name)
+        if (ldbi:GetMinimapButton(name)) then
+            table.insert(names, name)
+        end
     end
     table.sort(names)
     for _, name in ipairs(names) do

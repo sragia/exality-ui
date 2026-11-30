@@ -4,7 +4,7 @@ local EXUI = select(2, ...)
 ---@class EXUICDMDefaults
 local defaults = EXUI:GetModule('cdm-defaults')
 
-defaults.SCHEMA_VERSION = 10
+defaults.SCHEMA_VERSION = 11
 
 defaults.QUESTION_MARK_ICON = 134400
 
@@ -28,12 +28,6 @@ defaults.ICON = {
     reverseSwipe = false,
     showEdge = false,
     showBling = false,
-    desaturateOnCooldown = false,
-    rangeTint = false,
-    rangeColor = { r = 1, g = 0.35, b = 0.35, a = 1 },
-    procGlow = false,
-    procGlowKind = 'style',
-    procGlowColor = { r = 1, g = 0.82, b = 0, a = 1 },
 }
 
 defaults.BAR = {
@@ -53,12 +47,6 @@ defaults.BAR = {
     borderColor = { r = 0, g = 0, b = 0, a = 1 },
     showSwipe = false,
     swipeColor = { r = 0, g = 0, b = 0, a = 0.7 },
-    desaturateOnCooldown = false,
-    rangeTint = false,
-    rangeColor = { r = 1, g = 0.35, b = 0.35, a = 1 },
-    procGlow = false,
-    procGlowKind = 'style',
-    procGlowColor = { r = 1, g = 0.82, b = 0, a = 1 },
 }
 
 defaults.TEXT = {
@@ -77,8 +65,6 @@ defaults.TEXT = {
     format = 'mmss',
     updateInterval = 0.1,
     textShadow = false,
-    urgentSeconds = 0,
-    urgentColor = { r = 1, g = 0.2, b = 0.2, a = 1 },
 }
 
 -- Remaining time and count read from the aura for aura sources and linked auras.
@@ -95,22 +81,11 @@ defaults.LINKED_AURA = {
     unit = 'player',
     filter = 'HELPFUL',
     onlyMine = true,
-    glow = true,
-    glowKind = 'style',
-    glowColor = { r = 1, g = 0.82, b = 0, a = 1 },
-    glowSize = 10,
-    glowPulse = false,
-    border = false,
-    borderColor = { r = 1, g = 0.82, b = 0, a = 1 },
-    borderSize = 2,
     icon = 'none',
+    takeover = false,
     swipe = false,
     swipeColor = { r = 1, g = 0.82, b = 0, a = 0.35 },
     reverseSwipe = true,
-    missingEffect = 'none',
-    pandemic = false,
-    pandemicColor = { r = 1, g = 0.3, b = 0.1, a = 1 },
-    pandemicPulse = true,
     texts = {
         { kind = 'cooldown', anchorPoint = 'TOP', relativePoint = 'TOP', YOff = -2, color = { r = 1, g = 0.82, b = 0, a = 1 } },
     },
@@ -120,7 +95,6 @@ defaults.VISIBILITY = {
     combat = 'any',
     cooldownState = 'any',
     auraState = 'always',
-    threshold = 3,
     hiddenAlpha = 0,
 }
 
@@ -183,17 +157,6 @@ defaults.ITEM = {
         filter = 'HELPFUL',
         onlyMine = true,
         missingAlpha = 0.4,
-        glow = false,
-        glowKind = 'style',
-        glowColor = { r = 1, g = 0.82, b = 0, a = 1 },
-        glowSize = 10,
-        glowPulse = false,
-        border = false,
-        borderColor = { r = 1, g = 0.82, b = 0, a = 1 },
-        borderSize = 2,
-        pandemic = false,
-        pandemicColor = { r = 1, g = 0.3, b = 0.1, a = 1 },
-        pandemicPulse = true,
     },
     position = defaults.POSITION,
     frameStrata = 'LOW',
@@ -211,8 +174,21 @@ defaults.ITEM = {
         { kind = 'charges', anchorPoint = 'BOTTOMRIGHT', relativePoint = 'BOTTOMRIGHT', XOff = -2, YOff = 2 },
     },
     linkedAuras = {},
+    conditions = {},
     visibility = defaults.VISIBILITY,
     load = defaults.LOAD,
+}
+
+-- Rule effects; every effect carries type plus the keys of its entry here.
+defaults.EFFECTS = {
+    glow = { kind = 'style', color = { r = 1, g = 0.82, b = 0, a = 1 }, size = 10, pulse = false },
+    border = { color = { r = 1, g = 0.82, b = 0, a = 1 }, size = 2 },
+    alpha = { value = 0.5 },
+    desaturate = {},
+    iconColor = { color = { r = 1, g = 0.35, b = 0.35, a = 1 } },
+    barColor = { color = { r = 1, g = 0.35, b = 0.35, a = 1 } },
+    textColor = { target = 'all', color = { r = 1, g = 0.2, b = 0.2, a = 1 } },
+    auraTextColor = { color = { r = 1, g = 0.2, b = 0.2, a = 1 } },
 }
 
 defaults.SCOPE_MODES = {
@@ -252,8 +228,36 @@ function defaults:MergeLinkedAura(aura)
     end
 end
 
+function defaults:MergeEffect(effect)
+    mergeMissing(effect, self.EFFECTS[effect.type] or {})
+end
+
+function defaults:MergeRule(rule)
+    rule.id = rule.id or EXUI.utils.generateRandomString(6)
+    if rule.enable == nil then
+        rule.enable = true
+    end
+    rule.checks = rule.checks or {}
+    rule.effects = rule.effects or {}
+    for _, check in ipairs(rule.checks) do
+        if check.key == 'cdRemaining' then
+            check.op = check.op or 'below'
+            check.value = check.value or 5
+        elseif check.key == 'aura' then
+            check.state = check.state or 'active'
+            check.value = check.value or 5
+        end
+    end
+    for _, effect in ipairs(rule.effects) do
+        self:MergeEffect(effect)
+    end
+end
+
 function defaults:MergeNode(node)
     mergeMissing(node, node.kind == 'group' and self.GROUP or self.ITEM)
+    for _, rule in ipairs(node.conditions or {}) do
+        self:MergeRule(rule)
+    end
     for _, text in ipairs(node.texts) do
         self:MergeText(text)
     end

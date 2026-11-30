@@ -1,0 +1,497 @@
+---@class ExalityUI
+local EXUI = select(2, ...)
+
+---@class EXUICDMData
+local data = EXUI:GetModule('cdm-data')
+
+---@class EXUICDMBridge
+local bridge = EXUI:GetModule('cdm-bridge')
+
+---@class EXUICDMConditions
+local conditions = EXUI:GetModule('cdm-conditions')
+
+-- Rule: { id, enable, checks = { check, ... }, effects = { effect, ... } }, checked top to bottom; when two
+-- rules change the same thing the higher one wins. Only checks[1] can be a live check (time left or an aura);
+-- later checks are plain and-checks on state addons may read.
+--
+-- Channels an effect runs through:
+--   plain  - Lua decides from non-secret state.
+--   curve  - the cooldown's (possibly secret) time left is evaluated by a curve; the result goes straight
+--            into setters that accept secrets.
+--   slot   - regions inside Blizzard's aura slot, shown by Blizzard while the aura is up (or in pandemic).
+--   bridge - Blizzard's Cooldown Manager tells whether the aura is up.
+
+local COOLDOWN_SOURCES = { spell = true, item = true, equipment = true }
+
+local function spellIDsOf(source)
+    local spellID = tonumber(source.spellID)
+    return spellID and { spellID, C_Spell.GetOverrideSpell(spellID) } or {}
+end
+
+-- Checks read through Blizzard's Cooldown Manager; unknown (not tracked, or previewing) counts as false.
+local function bridgeIs(ctx, spellIDs, wanted)
+    if ctx.previewing then
+        return false
+    end
+    local active = bridge:IsActive(spellIDs)
+    return active ~= nil and active == wanted
+end
+
+local function auraIs(ctx, _, check, node)
+    local watch = conditions:GetAuraWatch(node, check.aura)
+    return watch ~= nil and bridgeIs(ctx, watch.spellIDs, check.state == 'active')
+end
+local SPELL = { spell = true }
+local USABLE = { spell = true, item = true }
+
+conditions.CHECKS = {
+    ['combat:in'] = { label = 'In Combat', order = 1, test = function(ctx) return ctx.inCombat end },
+    ['combat:out'] = { label = 'Out of Combat', order = 2, test = function(ctx) return not ctx.inCombat end },
+    ['cooldown:on'] = {
+        label = 'On Cooldown', order = 3, sources = COOLDOWN_SOURCES,
+        test = function(_, state) return state.onCooldown end,
+    },
+    ['cooldown:ready'] = {
+        label = 'Ready', order = 4, sources = COOLDOWN_SOURCES,
+        test = function(_, state) return not state.onCooldown end,
+    },
+    ['charges:recharging'] = {
+        label = 'Recharging a Charge', order = 5, sources = SPELL,
+        test = function(_, state) return state.recharging end,
+    },
+    ['usable:yes'] = { label = 'Usable', order = 6, sources = USABLE, test = function(_, state) return state.usable end },
+    ['usable:no'] = {
+        label = 'Not Usable', order = 7, sources = USABLE,
+        test = function(_, state) return not state.usable end,
+    },
+    ['range:out'] = {
+        label = 'Out of Range', order = 8, sources = SPELL,
+        test = function(_, state) return state.inRange == false end,
+    },
+    ['range:in'] = {
+        label = 'In Range', order = 9, sources = SPELL,
+        test = function(_, state) return state.inRange ~= false end,
+    },
+    ['proc:active'] = {
+        label = 'Proc Active', order = 10, sources = SPELL,
+        test = function(_, state) return state.procActive end,
+    },
+    ['proc:none'] = {
+        label = 'No Proc', order = 11, sources = SPELL,
+        test = function(_, state) return not state.procActive end,
+    },
+    ['effect:active'] = {
+        label = 'Effect Active', order = 12, sources = SPELL, bridge = 'cooldown',
+        test = function(ctx, _, _, node) return bridgeIs(ctx, spellIDsOf(node.source), true) end,
+    },
+    ['effect:none'] = {
+        label = 'Effect Not Active', order = 13, sources = SPELL, bridge = 'cooldown',
+        test = function(ctx, _, _, node) return bridgeIs(ctx, spellIDsOf(node.source), false) end,
+    },
+    cdRemaining = { label = 'Cooldown Time Left', order = 14, sources = COOLDOWN_SOURCES, live = true },
+    aura = { live = true },
+    -- An aura (own or linked) as a plain check: { key = 'auraIs', aura, state = 'active' | 'missing' }.
+    auraIs = { bridge = 'buff', test = auraIs },
+}
+
+conditions.AURA_IS = {
+    active = { label = 'Is Active', order = 1 },
+    missing = { label = 'Is Missing', order = 2 },
+}
+
+conditions.AURA_STATES = {
+    active = { label = 'Is Active', order = 1 },
+    missing = { label = 'Is Missing', order = 2 },
+    pandemic = { label = 'Can Be Refreshed', order = 3 },
+    remaining = { label = 'Time Left Below', order = 4 },
+}
+
+conditions.OPS = {
+    below = { label = 'Below', order = 1 },
+    above = { label = 'Above', order = 2 },
+}
+
+conditions.EFFECTS = {
+    glow = { label = 'Glow', order = 1 },
+    border = { label = 'Border', order = 2 },
+    alpha = { label = 'Set Alpha', order = 3 },
+    desaturate = { label = 'Desaturate Icon', order = 4 },
+    iconColor = { label = 'Icon Color', order = 5 },
+    barColor = { label = 'Bar Color', order = 6 },
+    textColor = { label = 'Text Color', order = 7 },
+    auraTextColor = { label = 'Aura Time Text Color', order = 8 },
+}
+
+conditions.GLOW_KINDS = {
+    style = { label = 'Style Glow', order = 1 },
+    edge = { label = 'Edge', order = 2 },
+    bottom = { label = 'Fill', order = 3 },
+}
+
+local SLOT_EFFECTS = { glow = true, border = true }
+
+------------------------------------------------------------
+-- Rule shape
+
+function conditions:IsLive(check)
+    local entry = check and self.CHECKS[check.key]
+    return entry ~= nil and entry.live == true
+end
+
+function conditions:Live(rule)
+    local first = rule.checks[1]
+    return self:IsLive(first) and first or nil
+end
+
+-- 'source' for aura items, a linked aura id for cooldowns.
+function conditions:GetAuraWatch(node, key)
+    if node.source.type == 'aura' then
+        return key == 'source' and node.source or nil
+    end
+    for _, linked in ipairs(node.linkedAuras) do
+        if linked.id == key then
+            return linked
+        end
+    end
+    return nil
+end
+
+function conditions:CheckValid(node, check, isFirst)
+    local entry = check and self.CHECKS[check.key]
+    if not entry or (entry.live and not isFirst) then
+        return false
+    end
+    if entry.sources and not entry.sources[node.source.type] then
+        return false
+    end
+    if check.key == 'aura' then
+        return self:GetAuraWatch(node, check.aura) ~= nil and self.AURA_STATES[check.state] ~= nil
+    elseif check.key == 'auraIs' then
+        return self:GetAuraWatch(node, check.aura) ~= nil and self.AURA_IS[check.state] ~= nil
+    end
+    return true
+end
+
+-- 'buff' / 'cooldown' viewer kinds the rule's checks read through Blizzard's Cooldown Manager.
+function conditions:BridgeChecks(rule)
+    local kinds = {}
+    for _, check in ipairs(rule.checks) do
+        local entry = self.CHECKS[check.key]
+        if entry and entry.bridge then
+            kinds[entry.bridge] = kinds[entry.bridge] or {}
+            table.insert(kinds[entry.bridge], check)
+        end
+    end
+    return kinds
+end
+
+function conditions:RuleValid(node, rule)
+    if #rule.checks == 0 then
+        return false
+    end
+    for index, check in ipairs(rule.checks) do
+        if not self:CheckValid(node, check, index == 1) then
+            return false
+        end
+    end
+    return #rule.checks == 1 or self:AllowsAnds(rule)
+end
+
+-- Pandemic and aura time left only exist inside Blizzard's slot, which Lua cannot gate.
+function conditions:AllowsAnds(rule)
+    local live = self:Live(rule)
+    return not live or live.key ~= 'aura' or live.state == 'active' or live.state == 'missing'
+end
+
+-- The rule's section in options: 'own' or a linked aura id. Aura items keep rules on their own aura in 'own'.
+function conditions:SectionOf(rule)
+    local first = rule.checks[1]
+    return first and first.key == 'aura' and first.aura ~= 'source' and first.aura or 'own'
+end
+
+-- Rules about an aura the item no longer has (source type changed, linked aura gone).
+-- And checks on such an aura are removed from their rule.
+function conditions:DropOrphans(node)
+    for index = #node.conditions, 1, -1 do
+        local checks = node.conditions[index].checks
+        local first = checks[1]
+        if first and first.key == 'aura' and not self:GetAuraWatch(node, first.aura) then
+            table.remove(node.conditions, index)
+        else
+            for checkIndex = #checks, 2, -1 do
+                if checks[checkIndex].key == 'auraIs' and not self:GetAuraWatch(node, checks[checkIndex].aura) then
+                    table.remove(checks, checkIndex)
+                end
+            end
+        end
+    end
+end
+
+-- Texts Blizzard's slot draws for aura items (see element ApplyTexts); rules cannot recolor those.
+function conditions:TextInSlot(node, text)
+    if node.source.type ~= 'aura' then
+        return false
+    end
+    return node.visibility.auraState == 'active' or text.kind == 'cooldown' or text.kind == 'charges'
+end
+
+-- While an aura item's aura is up its slot covers the icon and bar, so these only show while it is missing.
+local BASE_LOOK = { iconColor = true, barColor = true, desaturate = true }
+
+-- How an effect runs for this rule, nil when it cannot.
+function conditions:Support(node, rule, effectType)
+    if not self.EFFECTS[effectType] then
+        return nil
+    end
+    if effectType == 'barColor' and node.display ~= 'bar' then
+        return nil
+    end
+    local live = self:Live(rule)
+    if BASE_LOOK[effectType] and node.source.type == 'aura'
+        and not (live and live.key == 'aura' and live.state == 'missing') then
+        return nil
+    end
+    if not live then
+        return effectType ~= 'auraTextColor' and 'plain' or nil
+    end
+    if live.key == 'cdRemaining' then
+        return effectType ~= 'auraTextColor' and 'curve' or nil
+    end
+    if live.state == 'pandemic' then
+        return SLOT_EFFECTS[effectType] and 'slot' or nil
+    end
+    if live.state == 'remaining' then
+        return effectType == 'auraTextColor' and 'slot' or nil
+    end
+    if effectType == 'auraTextColor' then
+        return nil
+    end
+    if live.state == 'active' and SLOT_EFFECTS[effectType] and #rule.checks == 1 then
+        return 'slot'
+    end
+    return 'bridge'
+end
+
+function conditions:UsesBridge(node)
+    if node.kind ~= 'item' then
+        return false
+    end
+    for _, rule in ipairs(node.conditions) do
+        if rule.enable and self:RuleValid(node, rule) then
+            if next(self:BridgeChecks(rule)) and #rule.effects > 0 then
+                return true
+            end
+            for _, effect in ipairs(rule.effects) do
+                if self:Support(node, rule, effect.type) == 'bridge' then
+                    return true
+                end
+            end
+        end
+    end
+    return false
+end
+
+-- Removing a linked aura drops the rules and And checks about it.
+function conditions:DropAura(node, key)
+    for index = #node.conditions, 1, -1 do
+        local rule = node.conditions[index]
+        if self:SectionOf(rule) == key then
+            table.remove(node.conditions, index)
+        else
+            for checkIndex = #rule.checks, 2, -1 do
+                if rule.checks[checkIndex].key == 'auraIs' and rule.checks[checkIndex].aura == key then
+                    table.remove(rule.checks, checkIndex)
+                end
+            end
+        end
+    end
+end
+
+------------------------------------------------------------
+-- Compile / resolve
+
+local function propsOf(effect, texts)
+    if effect.type == 'textColor' then
+        local props = {}
+        for _, text in ipairs(texts) do
+            if effect.target == 'all' or effect.target == text.id then
+                props[#props + 1] = 'text:' .. text.id
+            end
+        end
+        return props
+    end
+    return { effect.type }
+end
+
+-- plan.props[prop] = candidates in rule order; plan.overlays = glow / border candidates drawn by the element;
+-- plan.slots[auraKey] = { effects = { { effect, pandemic } }, timeLeft = { { op, value, color } } }
+function conditions:Compile(node)
+    local plan = { props = {}, overlays = {}, slots = {}, curve = false }
+    if node.kind ~= 'item' then
+        return plan
+    end
+    local texts = {}
+    for _, text in ipairs(data:ResolveTexts(node)) do
+        if not self:TextInSlot(node, text) then
+            texts[#texts + 1] = text
+        end
+    end
+    for index, rule in ipairs(node.conditions) do
+        if rule.enable and self:RuleValid(node, rule) then
+            local live = self:Live(rule)
+            local info = {
+                live = live,
+                gates = {},
+                watch = live and live.key == 'aura' and self:GetAuraWatch(node, live.aura) or nil,
+            }
+            for checkIndex = live and 2 or 1, #rule.checks do
+                local check = rule.checks[checkIndex]
+                info.gates[#info.gates + 1] = { entry = self.CHECKS[check.key], check = check, node = node }
+            end
+            for effectIndex, effect in ipairs(rule.effects) do
+                local channel = self:Support(node, rule, effect.type)
+                if channel == 'slot' then
+                    local slot = plan.slots[live.aura] or { effects = {}, timeLeft = {} }
+                    plan.slots[live.aura] = slot
+                    if effect.type == 'auraTextColor' then
+                        slot.timeLeft[#slot.timeLeft + 1] = { op = 'below', value = live.value, color = effect.color }
+                    else
+                        slot.effects[#slot.effects + 1] = { effect = effect, pandemic = live.state == 'pandemic' }
+                    end
+                elseif channel then
+                    plan.curve = plan.curve or channel == 'curve'
+                    local candidate = { key = index .. ':' .. effectIndex, rule = info, effect = effect, channel = channel }
+                    if SLOT_EFFECTS[effect.type] then
+                        plan.overlays[#plan.overlays + 1] = candidate
+                    end
+                    for _, prop in ipairs(propsOf(effect, texts)) do
+                        plan.props[prop] = plan.props[prop] or {}
+                        table.insert(plan.props[prop], candidate)
+                    end
+                end
+            end
+        end
+    end
+    return plan
+end
+
+local function gatesPass(info, ctx, state)
+    for _, gate in ipairs(info.gates) do
+        if not gate.entry.test(ctx, state, gate.check, gate.node) then
+            return false
+        end
+    end
+    return true
+end
+
+-- result[prop] = { winner = candidate or nil, segments = { curve candidates above the winner } }
+-- ctx: { inCombat, previewing }. Previews skip fading (the item would vanish while edited) and the bridge.
+function conditions:Resolve(plan, state, ctx)
+    local result = {}
+    for prop, candidates in pairs(plan.props) do
+        local entry = { segments = {} }
+        for _, candidate in ipairs(candidates) do
+            local skipped = ctx.previewing and (candidate.channel == 'bridge' or candidate.effect.type == 'alpha')
+            if not skipped and gatesPass(candidate.rule, ctx, state) then
+                if candidate.channel == 'curve' then
+                    -- Time left only counts while on cooldown; ready is not "below".
+                    if state.onCooldown then
+                        entry.segments[#entry.segments + 1] = candidate
+                    end
+                elseif candidate.channel == 'bridge' then
+                    local active = bridge:IsActive(candidate.rule.watch.spellIDs)
+                    if active ~= nil and active == (candidate.rule.live.state == 'active') then
+                        entry.winner = candidate
+                        break
+                    end
+                else
+                    entry.winner = candidate
+                    break
+                end
+            end
+        end
+        result[prop] = entry
+    end
+    return result
+end
+
+-- Step points over the time left for segments { op, value, result }: in each stretch the first segment that
+-- matches gives the value, otherwise fallback. Point x holds from x up to the next point.
+function conditions:Steps(segments, fallback)
+    local xs = { 0 }
+    for _, segment in ipairs(segments) do
+        xs[#xs + 1] = math.max(0, segment.value)
+    end
+    table.sort(xs)
+    local steps = {}
+    local last
+    for _, x in ipairs(xs) do
+        if x ~= last then
+            last = x
+            local value = fallback
+            for _, segment in ipairs(segments) do
+                local inside
+                if segment.op == 'above' then
+                    inside = x >= segment.value
+                else
+                    inside = x < segment.value
+                end
+                if inside then
+                    value = segment.result
+                    break
+                end
+            end
+            steps[#steps + 1] = { x = x, value = value }
+        end
+    end
+    return steps
+end
+
+function conditions:Signature(entry)
+    local parts = { entry.winner and entry.winner.key or '-' }
+    for _, candidate in ipairs(entry.segments) do
+        parts[#parts + 1] = candidate.key
+    end
+    return table.concat(parts, ',')
+end
+
+------------------------------------------------------------
+-- Text for options
+
+function conditions:AuraName(node, key)
+    if key == 'source' then
+        return 'Aura'
+    end
+    local watch = self:GetAuraWatch(node, key)
+    local spellID = watch and watch.spellIDs[1]
+    return spellID and C_Spell.GetSpellName(spellID) or 'Linked Aura'
+end
+
+-- Option titles: values are left out, so sliders never leave a stale title behind.
+function conditions:DescribeCheck(node, check)
+    if check.key == 'cdRemaining' then
+        return 'Cooldown Time Left ' .. (check.op == 'above' and 'Above' or 'Below')
+    elseif check.key == 'aura' or check.key == 'auraIs' then
+        local state = (check.key == 'aura' and self.AURA_STATES or self.AURA_IS)[check.state]
+        return self:AuraName(node, check.aura) .. ' ' .. (state and state.label or '?')
+    end
+    local entry = self.CHECKS[check.key]
+    return entry and entry.label or '?'
+end
+
+function conditions:DescribeRule(node, rule)
+    local parts = {}
+    for _, check in ipairs(rule.checks) do
+        parts[#parts + 1] = self:DescribeCheck(node, check)
+    end
+    local effects = {}
+    for _, effect in ipairs(rule.effects) do
+        local entry = self.EFFECTS[effect.type]
+        effects[#effects + 1] = entry and entry.label or '?'
+    end
+    local text = 'When ' .. (#parts > 0 and table.concat(parts, ' and ') or '...')
+    if #effects > 0 then
+        text = text .. ': ' .. table.concat(effects, ', ')
+    end
+    return text
+end

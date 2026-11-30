@@ -28,6 +28,7 @@ EXUI.InitModules = function(self)
             module:Init()
         end
     end
+    self:GetModule('data'):StampVersion()
 end
 
 EXUI.handler = CreateFrame('Frame')

@@ -18,6 +18,9 @@ local styles = EXUI:GetModule('styles')
 ---@class EXUICDMAuras
 local auras = EXUI:GetModule('cdm-auras')
 
+---@class EXUICDMConditions
+local conditions = EXUI:GetModule('cdm-conditions')
+
 ---@class EXUICDMElement
 local element = EXUI:GetModule('cdm-element')
 
@@ -82,9 +85,7 @@ function element:Create(parent)
     frame.BorderFrame:SetAllPoints()
     frame.PPBorder = EXUI:AddPixelPerfectBorder(frame.BorderFrame, 1, { register = false, layer = 'OVERLAY' })
 
-    frame.ProcGlow = CreateFrame('Frame', nil, frame)
-    frame.ProcGlow:SetAllPoints()
-    frame.ProcGlow:Hide()
+    frame.RuleOverlays = {}
 
     frame.Overlay = CreateFrame('Frame', nil, frame)
     frame.Overlay:SetAllPoints()
@@ -109,12 +110,12 @@ end
 local function applyFrame(frame, look)
     EXUI:SetSize(frame, look.width, look.height)
     frame.look = look
-    -- Border +2, proc glow +3, aura slots +4 and up, texts +20 (see auras:Sync).
+    -- Border +2, rule glows / borders +3 to +11 with children, aura slots +12 and up, texts +30 (+11 under a
+    -- taking-over aura, see ApplyAuras).
     frame.Bar:SetFrameLevel(frame:GetFrameLevel() + 1)
     frame.Cooldown:SetFrameLevel(frame:GetFrameLevel() + 1)
     frame.BorderFrame:SetFrameLevel(frame:GetFrameLevel() + 2)
-    frame.ProcGlow:SetFrameLevel(frame:GetFrameLevel() + 3)
-    frame.Overlay:SetFrameLevel(frame:GetFrameLevel() + 20)
+    frame.Overlay:SetFrameLevel(frame:GetFrameLevel() + 30)
 
     local isIcon = not frame.isBar
     if frame.Shape.isIcon ~= isIcon then
@@ -222,7 +223,7 @@ element.BarRects = barRects
 function element:BuildFlowContent(node, region)
     local isBar = node.display == 'bar'
     local look = isBar and data():ResolveBar(node) or data():ResolveIcon(node)
-    local source = node.source
+    local slot = conditions:Compile(node).slots.source
     local styled = styles:IsStyle(look.style)
     local inset = styled and 0 or EXUI:GetBorderInset(region, look.borderSize)
     local iconRect, barRect
@@ -255,17 +256,8 @@ function element:BuildFlowContent(node, region)
         swipe = look.showSwipe,
         swipeColor = look.swipeColor,
         reverseSwipe = look.reverseSwipe,
-        glow = source.glow,
-        glowKind = source.glowKind,
-        glowColor = source.glowColor,
-        glowSize = source.glowSize,
-        glowPulse = source.glowPulse,
-        border = source.border,
-        borderColor = source.borderColor,
-        borderSize = source.borderSize,
-        pandemic = source.pandemic,
-        pandemicColor = source.pandemicColor,
-        pandemicPulse = source.pandemicPulse,
+        effects = slot and slot.effects or {},
+        timeLeft = slot and slot.timeLeft or {},
         texts = data():ResolveTexts(node),
     }
 end
@@ -336,11 +328,11 @@ function element:ApplyTexts(frame, texts, auraMode)
                 config.textShadowColor)
             fontString:Show()
 
+            entry.colorSig = nil
             if config.kind == 'cooldown' then
                 local binding = ensureBinding(entry)
                 binding:SetFormatter(durationFormat:GetFormatter(config.format))
                 binding:SetUpdateInterval(config.updateInterval)
-                binding:SetTextColorCurve(auras:TextColorCurve(config), Enum.DurationTextBindingProperty.RemainingDuration)
                 binding:SetEnabled(true)
             elseif entry.Binding then
                 entry.Binding:SetEnabled(false)
@@ -371,14 +363,33 @@ local function slotContent(frame, look, overrides)
     return content
 end
 
+local function slotRules(frame, key)
+    local slot = frame.plan.slots[key]
+    return slot and slot.effects or {}, slot and slot.timeLeft or {}
+end
+
+local function durationBar(frame, look)
+    return frame.isBar and {
+        rect = frame.barRect,
+        texture = LSM:Fetch('statusbar', look.texture),
+        color = look.color,
+        orientation = look.orientation,
+        reverseFill = look.reverseFill,
+        backgroundColor = look.backgroundColor,
+    } or nil
+end
+
 function element:ApplyAuras(frame, node, look, texts)
     local watches = {}
+    local takeover = false
+    frame.takeovers = {}
     local source = node.source
     local spellTexture = sources:GetTexture(source)
     -- Aura items draw everything inside the slot, so "Only When Active" hides them completely.
     if source.type == 'aura' then
         local auraMode = node.visibility.auraState == 'active' and 'active' or 'always'
         local slotTexts = {}
+        local effects, timeLeft = slotRules(frame, 'source')
         for _, config in ipairs(texts) do
             if inSlot(config, auraMode) then
                 slotTexts[#slotTexts + 1] = config
@@ -393,33 +404,26 @@ function element:ApplyAuras(frame, node, look, texts)
             content = slotContent(frame, look, {
                 icon = 'aura',
                 ownBorder = auraMode == 'active',
-                durationBar = frame.isBar and {
-                    rect = frame.barRect,
-                    texture = LSM:Fetch('statusbar', look.texture),
-                    color = look.color,
-                    orientation = look.orientation,
-                    reverseFill = look.reverseFill,
-                    backgroundColor = look.backgroundColor,
-                } or nil,
+                durationBar = durationBar(frame, look),
                 swipe = look.showSwipe,
                 swipeColor = look.swipeColor,
                 reverseSwipe = look.reverseSwipe,
-                glow = source.glow,
-                glowKind = source.glowKind,
-                glowColor = source.glowColor,
-                glowSize = source.glowSize,
-                glowPulse = source.glowPulse,
-                border = source.border,
-                borderColor = source.borderColor,
-                borderSize = source.borderSize,
-                pandemic = source.pandemic,
-                pandemicColor = source.pandemicColor,
-                pandemicPulse = source.pandemicPulse,
+                effects = effects,
+                timeLeft = timeLeft,
                 texts = slotTexts,
             }),
         }
     end
     for _, linked in ipairs(node.source.type ~= 'aura' and node.linkedAuras or {}) do
+        local effects, timeLeft = slotRules(frame, linked.id)
+        -- Take Over: the slot covers the cooldown with the aura's icon (and bar) while the aura is up.
+        if linked.takeover and #linked.spellIDs > 0 then
+            takeover = true
+            -- Blizzard's Cooldown Manager tracks the player's auras, so only those can hide the item's own parts.
+            if linked.unit == 'player' then
+                frame.takeovers[#frame.takeovers + 1] = linked.spellIDs
+            end
+        end
         watches[#watches + 1] = {
             key = linked.id,
             unit = linked.unit,
@@ -427,28 +431,22 @@ function element:ApplyAuras(frame, node, look, texts)
             onlyMine = linked.onlyMine,
             spellIDs = linked.spellIDs,
             content = slotContent(frame, look, {
-                icon = linked.icon,
+                icon = linked.takeover and linked.icon == 'none' and 'aura' or linked.icon,
+                durationBar = linked.takeover and durationBar(frame, look) or nil,
                 spellTexture = spellTexture,
                 swipe = linked.swipe,
                 swipeColor = linked.swipeColor,
                 reverseSwipe = linked.reverseSwipe,
-                glow = linked.glow,
-                glowKind = linked.glowKind,
-                glowColor = linked.glowColor,
-                glowSize = linked.glowSize,
-                glowPulse = linked.glowPulse,
-                border = linked.border,
-                borderColor = linked.borderColor,
-                borderSize = linked.borderSize,
-                pandemic = linked.pandemic,
-                pandemicColor = linked.pandemicColor,
-                pandemicPulse = linked.pandemicPulse,
+                effects = effects,
+                timeLeft = timeLeft,
                 texts = linked.texts,
             }),
         }
     end
     frame.auraArgs = { node = node, look = look, texts = texts, spellTexture = spellTexture }
     auras:Sync(frame, frame.slotAnchor, watches)
+    -- The item's own texts go under the aura slots (+12) so a taking-over aura hides them.
+    frame.Overlay:SetFrameLevel(frame:GetFrameLevel() + (takeover and 11 or 30))
     local placeholderAlpha = 1
     if source.type == 'aura' then
         placeholderAlpha = node.visibility.auraState == 'active' and 0 or source.missingAlpha
@@ -466,67 +464,326 @@ function element:ApplyAuras(frame, node, look, texts)
     frame.BorderFrame:SetAlpha(source.type == 'aura' and node.visibility.auraState == 'active' and 0 or 1)
 end
 
--- Proc glow around the whole element; shown from Refresh while the spell is highlighted.
-function element:ApplyProcGlow(frame, look)
-    local holder = frame.ProcGlow
-    if holder.TextureGlow then
-        textureGlow:Hide(holder.TextureGlow)
+------------------------------------------------------------
+-- Conditions: glows and borders from rules the element runs itself, and every resolved value.
+
+local TICK = 0.05
+local NO_RULES = {}
+
+local function createOverlay(frame)
+    local holder = CreateFrame('Frame', nil, frame)
+    holder:SetAllPoints()
+    holder.Content = CreateFrame('Frame', nil, holder)
+    holder.Content:SetAllPoints()
+    holder.Pulse = holder.Content:CreateAnimationGroup()
+    holder.Pulse:SetLooping('BOUNCE')
+    local fade = holder.Pulse:CreateAnimation('Alpha')
+    fade:SetFromAlpha(1)
+    fade:SetToAlpha(0.3)
+    fade:SetDuration(0.6)
+    return holder
+end
+
+local function clearOverlay(holder)
+    local content = holder.Content
+    holder.Pulse:Stop()
+    if content.TextureGlow then
+        textureGlow:Hide(content.TextureGlow)
     end
-    for _, texture in pairs(holder.TargetGlow or {}) do
+    for _, texture in pairs(content.TargetGlow or {}) do
         texture:Hide()
     end
-    if not look.procGlow then
+    if content.BorderArt then
+        content.BorderArt:Hide()
+    end
+    if content.PPBorder then
+        content.PPBorder:Hide()
+    end
+end
+
+local function configureGlow(holder, frame, look, effect)
+    local color = effect.color
+    if effect.kind == 'style' then
+        EXUI:GetModule('np-element-target-highlight'):ApplyGlow(holder.Content, frame, look.style, color)
+    else
+        local glow = textureGlow:Ensure(holder.Content)
+        textureGlow:Apply(glow, frame, {
+            kind = effect.kind,
+            color = { r = color.r, g = color.g, b = color.b, a = color.a },
+            size = effect.size,
+        })
+        glow:Show()
+    end
+end
+
+local function configureBorder(holder, look, effect)
+    local content = holder.Content
+    local color = effect.color
+    if styles:IsStyle(look.style) then
+        local _, borderArt, margins = styles:GetArt(look.style)
+        content.BorderArt = content.BorderArt or content:CreateTexture(nil, 'OVERLAY')
+        content.BorderArt:SetAllPoints()
+        content.BorderArt:SetTexture(borderArt)
+        styles:ApplySlices(content.BorderArt, margins)
+        content.BorderArt:SetVertexColor(color.r, color.g, color.b, color.a)
+        content.BorderArt:Show()
         return
     end
-    local color = look.procGlowColor
-    if look.procGlowKind == 'style' then
-        EXUI:GetModule('np-element-target-highlight'):ApplyGlow(holder, frame, look.style, color)
-        return
-    end
-    local glow = textureGlow:Ensure(holder)
-    textureGlow:Apply(glow, frame, {
-        kind = look.procGlowKind,
-        color = { r = color.r, g = color.g, b = color.b, a = color.a },
-        size = 10,
+    content.PPBorder = content.PPBorder or EXUI:AddPixelPerfectBorder(content, effect.size, {
+        register = false,
+        layer = 'OVERLAY',
+        outwardSides = true,
+        outwardBottom = true,
     })
-    glow:Show()
+    content.PPBorder:SetBorderThickness(effect.size)
+    content.PPBorder:SetBorderColor(color.r, color.g, color.b, color.a)
+    content.PPBorder:Show()
 end
 
-local THRESHOLD_INTERVAL = 0.05
-
--- "Last Seconds": a step curve over the remaining cooldown drives the frame alpha (1 inside the window and
--- when ready, hiddenAlpha before it). The remaining time may be secret, so only the curve result is used,
--- and only by SetAlpha.
-local function onThresholdUpdate(frame, elapsed)
-    frame.thresholdElapsed = frame.thresholdElapsed + elapsed
-    if frame.thresholdElapsed < THRESHOLD_INTERVAL then
-        return
+-- Higher rules sit on top; every overlay starts hidden (alpha 0) until Refresh resolves it.
+function element:ApplyRules(frame, plan, look)
+    frame.plan = plan
+    frame.curveCache = {}
+    frame.liveCurves = {}
+    frame.alphaCurve = false
+    frame.ruleAlpha = nil
+    local count = #plan.overlays
+    for index, candidate in ipairs(plan.overlays) do
+        local holder = frame.RuleOverlays[index] or createOverlay(frame)
+        frame.RuleOverlays[index] = holder
+        clearOverlay(holder)
+        -- Children sit up to 3 levels higher, so the top one stays below the aura slots (+12).
+        holder:SetFrameLevel(frame:GetFrameLevel() + 3 + math.min(5, count - index))
+        holder:SetAlpha(0)
+        holder:Show()
+        holder.candidate = candidate
+        if candidate.effect.type == 'glow' then
+            configureGlow(holder, frame, look, candidate.effect)
+        else
+            configureBorder(holder, look, candidate.effect)
+        end
     end
-    frame.thresholdElapsed = 0
+    for index = count + 1, #frame.RuleOverlays do
+        local holder = frame.RuleOverlays[index]
+        clearOverlay(holder)
+        holder.candidate = nil
+        holder:Hide()
+    end
+end
+
+local function numberCurve(steps)
+    local curve = C_CurveUtil.CreateCurve()
+    curve:SetType(Enum.LuaCurveType.Step)
+    for _, step in ipairs(steps) do
+        curve:AddPoint(step.x, step.value)
+    end
+    return curve
+end
+
+local function colorCurve(steps)
+    local curve = C_CurveUtil.CreateColorCurve()
+    curve:SetType(Enum.LuaCurveType.Step)
+    for _, step in ipairs(steps) do
+        local color = step.value
+        curve:AddPoint(step.x, CreateColor(color.r, color.g, color.b, color.a))
+    end
+    return curve
+end
+
+-- Static value of a property, or its curve over the cooldown's time left (cached while the winners stay).
+local function resolve(frame, cacheKey, entry, valueOf, fallback, isColor, alwaysCurve)
+    local winnerValue = entry and entry.winner and valueOf(entry.winner) or fallback
+    if not alwaysCurve and (not entry or #entry.segments == 0) then
+        frame.curveCache[cacheKey] = nil
+        return winnerValue, nil
+    end
+    local signature = entry and conditions:Signature(entry) or '-'
+    local cached = frame.curveCache[cacheKey]
+    if cached and cached.signature == signature then
+        return nil, cached.curve
+    end
+    local segments = {}
+    for _, candidate in ipairs(entry and entry.segments or {}) do
+        segments[#segments + 1] = {
+            op = candidate.rule.live.op,
+            value = candidate.rule.live.value,
+            result = valueOf(candidate),
+        }
+    end
+    local steps = conditions:Steps(segments, winnerValue)
+    local curve = isColor and colorCurve(steps) or numberCurve(steps)
+    frame.curveCache[cacheKey] = { signature = signature, curve = curve }
+    return nil, curve
+end
+
+local function effectColor(alpha)
+    return function(candidate)
+        local color = candidate.effect.color
+        return { r = color.r, g = color.g, b = color.b, a = color.a * alpha }
+    end
+end
+
+local APPLY = {
+    desaturate = function(frame, value) frame.Texture:SetDesaturation(value) end,
+    iconColor = function(frame, r, g, b, a) frame.Texture:SetVertexColor(r, g, b, a) end,
+    barColor = function(frame, r, g, b, a)
+        frame.Bar:SetStatusBarColor(r, g, b, a)
+        frame.BarReady:SetVertexColor(r, g, b, a)
+    end,
+    text = function(_, r, g, b, a, entry) entry.FontString:SetTextColor(r, g, b, a) end,
+    overlay = function(_, value, holder) holder:SetAlpha(value) end,
+}
+
+local function addLive(frame, kind, curve, target, isColor)
+    frame.liveCurves[#frame.liveCurves + 1] = { kind = kind, curve = curve, target = target, isColor = isColor }
+end
+
+local function tickDuration(frame)
     local state = frame.state
-    frame:SetAlpha((state.cooldownDuration or state.duration):EvaluateRemainingDuration(frame.thresholdCurve))
+    return frame.previewing and state.duration or (state.cooldownDuration or state.duration)
 end
 
-function element:SetThreshold(frame, seconds, hiddenAlpha)
-    frame.thresholdEnabled = seconds ~= nil
-    if not seconds then
-        return
+-- Values from the time left may be secret, so they only go straight into setters and are never read back.
+local function applyLive(frame)
+    local duration = tickDuration(frame)
+    for _, live in ipairs(frame.liveCurves) do
+        if live.kind ~= 'alpha' or frame.alphaLive then
+            local result = duration:EvaluateRemainingDuration(live.curve)
+            if live.kind == 'alpha' then
+                frame:SetAlpha(result)
+            elseif live.isColor then
+                local r, g, b, a = result:GetRGBA()
+                APPLY[live.kind](frame, r, g, b, a, live.target)
+            else
+                APPLY[live.kind](frame, result, live.target)
+            end
+        end
     end
-    frame.thresholdCurve = frame.thresholdCurve or C_CurveUtil.CreateCurve()
-    frame.thresholdCurve:SetType(Enum.LuaCurveType.Step)
-    frame.thresholdCurve:ClearPoints()
-    frame.thresholdCurve:AddPoint(0, 1)
-    frame.thresholdCurve:AddPoint(seconds, hiddenAlpha)
 end
 
--- Visibility decides whether the curve drives the alpha; hidden and preview states keep their own alpha.
-function element:SetThresholdActive(frame, active)
-    if active == (frame.thresholdActive or false) then
+local function onRulesUpdate(frame, elapsed)
+    frame.rulesElapsed = frame.rulesElapsed + elapsed
+    if frame.rulesElapsed < TICK then
         return
     end
-    frame.thresholdActive = active
-    frame.thresholdElapsed = THRESHOLD_INTERVAL
-    frame:SetScript('OnUpdate', active and onThresholdUpdate or nil)
+    frame.rulesElapsed = 0
+    applyLive(frame)
+end
+
+local function updateTicker(frame)
+    local needed = false
+    for _, live in ipairs(frame.liveCurves or {}) do
+        if live.kind ~= 'alpha' or frame.alphaLive then
+            needed = true
+            break
+        end
+    end
+    if needed == (frame.ticking or false) then
+        return
+    end
+    frame.ticking = needed
+    frame.rulesElapsed = TICK
+    frame:SetScript('OnUpdate', needed and onRulesUpdate or nil)
+end
+
+-- Visibility decides whether an alpha curve drives the frame; hidden and preview states keep their own alpha.
+function element:SetAlphaLive(frame, live)
+    if (frame.alphaLive or false) == live then
+        return
+    end
+    frame.alphaLive = live
+    updateTicker(frame)
+    if live then
+        applyLive(frame)
+    end
+end
+
+function element:ApplyResolved(frame, state)
+    local cdm = EXUI:GetModule('cdm')
+    local result = next(frame.plan.props) and conditions:Resolve(frame.plan, state, {
+        inCombat = cdm.inCombat,
+        previewing = frame.previewing or cdm.previewAll,
+    }) or NO_RULES
+    wipe(frame.liveCurves)
+    local look = frame.look
+    local placeholder = frame.placeholderAlpha or 1
+
+    local alpha, alphaCurve = resolve(frame, 'alpha', result.alpha, function(c) return c.effect.value end, 1)
+    frame.ruleAlpha = alpha
+    frame.alphaCurve = alphaCurve ~= nil
+    if alphaCurve then
+        addLive(frame, 'alpha', alphaCurve)
+    end
+
+    local base = frame.source.type == 'aura' and 1 or 0
+    local desaturate, desaturateCurve = resolve(frame, 'desaturate', result.desaturate, function() return 1 end, base)
+    if desaturateCurve then
+        addLive(frame, 'desaturate', desaturateCurve)
+    else
+        APPLY.desaturate(frame, desaturate)
+    end
+
+    local white = { r = 1, g = 1, b = 1, a = placeholder }
+    local iconColor, iconCurve = resolve(frame, 'iconColor', result.iconColor, effectColor(placeholder), white, true)
+    if iconCurve then
+        addLive(frame, 'iconColor', iconCurve, nil, true)
+    else
+        APPLY.iconColor(frame, iconColor.r, iconColor.g, iconColor.b, iconColor.a)
+    end
+
+    if frame.isBar then
+        local barColor, barCurve = resolve(frame, 'barColor', result.barColor, effectColor(1), look.color, true)
+        if barCurve then
+            addLive(frame, 'barColor', barCurve, nil, true)
+        else
+            APPLY.barColor(frame, barColor.r, barColor.g, barColor.b, barColor.a)
+        end
+    end
+
+    for _, entry in ipairs(frame.Texts) do
+        local config = entry.config
+        if config then
+            local prop = 'text:' .. config.id
+            local isCooldown = config.kind == 'cooldown' and entry.Binding ~= nil
+            local color, curve = resolve(frame, prop, result[prop], effectColor(1), config.color, true, isCooldown)
+            if isCooldown then
+                -- The binding colours its own text, so it gets the curve and evaluates it itself.
+                if entry.colorSig ~= curve then
+                    entry.colorSig = curve
+                    entry.Binding:SetTextColorCurve(curve, Enum.DurationTextBindingProperty.RemainingDuration)
+                end
+            elseif curve then
+                addLive(frame, 'text', curve, entry, true)
+            else
+                APPLY.text(frame, color.r, color.g, color.b, color.a, entry)
+            end
+        end
+    end
+
+    -- Glows share one property and borders another; only the winning rule's overlay shows.
+    for index, holder in ipairs(frame.RuleOverlays) do
+        local candidate = holder.candidate
+        if candidate then
+            local value, curve = resolve(frame, 'overlay' .. index, result[candidate.effect.type], function(c)
+                return c == candidate and 1 or 0
+            end, 0)
+            if curve then
+                addLive(frame, 'overlay', curve, holder)
+            else
+                holder:SetAlpha(value)
+            end
+            local pulse = candidate.effect.type == 'glow' and candidate.effect.pulse and (curve ~= nil or value == 1)
+            if pulse and not holder.Pulse:IsPlaying() then
+                holder.Pulse:Play()
+            elseif not pulse then
+                holder.Pulse:Stop()
+            end
+        end
+    end
+    updateTicker(frame)
+    if #frame.liveCurves > 0 then
+        applyLive(frame)
+    end
 end
 
 function element:SetSource(frame, source)
@@ -590,35 +847,33 @@ function element:SetPreview(frame, enabled)
     self:Refresh(frame)
 end
 
+-- Previews always show their aura slots, so they count as taken over.
+local function takenOver(frame)
+    for _, spellIDs in ipairs(frame.takeovers or {}) do
+        if frame.previewing or EXUI:GetModule('cdm-bridge'):IsActive(spellIDs) == true then
+            return true
+        end
+    end
+    return false
+end
+
 function element:Refresh(frame)
     local state = frame.previewing and readPreview(frame) or sources:Read(frame.state, frame.source)
     self:RefreshTexture(frame)
     frame.Cooldown:SetCooldownFromDurationObject(state.duration, true)
-    local look = frame.look
-    local outOfRange = look.rangeTint and state.inRange == false
-    local tint = outOfRange and look.rangeColor or nil
-    -- Vertex alpha replaces SetAlpha on textures, so the aura placeholder alpha has to ride along.
-    local alpha = frame.placeholderAlpha or 1
-    if tint then
-        frame.Texture:SetVertexColor(tint.r, tint.g, tint.b, tint.a * alpha)
-    else
-        frame.Texture:SetVertexColor(1, 1, 1, alpha)
-    end
-    local procPreview = frame.previewing and frame.source.type == 'spell'
-    frame.ProcGlow:SetShown(look.procGlow and (procPreview or state.procActive) or false)
+    -- A taking-over aura covers the item by layering; when Blizzard's Cooldown Manager says it is up, the item's
+    -- own texts and bar are hidden too, so nothing shows past or through the aura.
+    local covered = takenOver(frame)
+    frame.Overlay:SetAlpha(covered and 0 or 1)
     if frame.isBar then
-        local barColor = tint or look.color
-        frame.Bar:SetStatusBarColor(barColor.r, barColor.g, barColor.b, barColor.a)
-        frame.BarReady:SetVertexColor(barColor.r, barColor.g, barColor.b, barColor.a)
         frame.Bar:SetTimerDuration(state.duration, Enum.StatusBarInterpolation.Immediate,
             Enum.StatusBarTimerDirection.RemainingTime)
-        frame.BarReady:SetShown(frame.look.fillWhenReady and not state.onCooldown and not state.recharging
-            and frame.source.type ~= 'aura')
+        frame.Bar:SetAlpha(covered and 0 or 1)
+        frame.BarBackground:SetShown(not covered)
+        frame.BarReady:SetShown(not covered and frame.look.fillWhenReady and not state.onCooldown
+            and not state.recharging and frame.source.type ~= 'aura')
     end
-    local isAura = frame.source.type == 'aura'
-    local node = frame.auraArgs and frame.auraArgs.node
-    local missing = node ~= nil and not frame.previewing and EXUI:GetModule('cdm'):LinkedMissing(node, 'desaturate')
-    frame.Texture:SetDesaturated(isAura or missing or (frame.look.desaturateOnCooldown and state.onCooldown))
+    self:ApplyResolved(frame, state)
 
     for _, entry in ipairs(frame.Texts) do
         local config = entry.config
@@ -636,8 +891,18 @@ function element:Refresh(frame)
 end
 
 function element:Reset(frame)
-    self:SetThreshold(frame, nil)
-    self:SetThresholdActive(frame, false)
+    frame.liveCurves = {}
+    frame.alphaLive = false
+    updateTicker(frame)
+    for _, holder in ipairs(frame.RuleOverlays) do
+        clearOverlay(holder)
+        holder.candidate = nil
+        holder:Hide()
+    end
+    frame.plan = nil
+    frame.takeovers = nil
+    frame.Overlay:SetAlpha(1)
+    frame.Bar:SetAlpha(1)
     frame.previewing = false
     frame.placeholderAlpha = nil
     auras:ClearPreview(frame)

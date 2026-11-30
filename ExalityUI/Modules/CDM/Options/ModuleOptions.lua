@@ -188,7 +188,6 @@ function cdm:GetSectionTabs(id)
             { ID = 'layout', label = 'Layout' },
             { ID = 'appearance', label = 'Appearance' },
             { ID = 'texts', label = 'Texts' },
-            { ID = 'visibility', label = 'Visibility' },
             { ID = 'load', label = 'Load' },
         }
     end
@@ -200,7 +199,7 @@ function cdm:GetSectionTabs(id)
     if node.source.type ~= 'aura' then
         tabs[#tabs + 1] = { ID = 'linked', label = 'Linked Auras' }
     end
-    tabs[#tabs + 1] = { ID = 'visibility', label = 'Visibility' }
+    tabs[#tabs + 1] = { ID = 'conditions', label = 'Conditions' }
     tabs[#tabs + 1] = { ID = 'load', label = 'Load' }
     return tabs
 end
@@ -217,11 +216,11 @@ function cdm:GetOptions(tabID, id)
     end
     local tab = tabID or 'general'
     if tab == 'general' then
-        if node.kind == 'group' then
-            return nodeOptions:GetGroupGeneral(id)
+        local fields = node.kind == 'group' and nodeOptions:GetGroupGeneral(id) or nodeOptions:GetItemGeneral(id)
+        EXUI.utils.append(fields, nodeOptions:GetVisibilityFields(id))
+        if node.kind == 'item' then
+            EXUI.utils.append(fields, nodeOptions:GetPositionFields(id))
         end
-        local fields = nodeOptions:GetItemGeneral(id)
-        EXUI.utils.append(fields, nodeOptions:GetPositionFields(id))
         return fields
     elseif tab == 'layout' then
         return nodeOptions:GetLayoutFields(id)
@@ -231,8 +230,8 @@ function cdm:GetOptions(tabID, id)
         return nodeOptions:GetTextFields(id)
     elseif tab == 'linked' then
         return nodeOptions:GetLinkedAuraFields(id)
-    elseif tab == 'visibility' then
-        return nodeOptions:GetVisibilityFields(id)
+    elseif tab == 'conditions' then
+        return EXUI:GetModule('cdm-condition-options'):GetFields(id)
     elseif tab == 'load' then
         return nodeOptions:GetLoadFields(id)
     end

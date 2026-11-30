@@ -15,6 +15,9 @@ local styles = EXUI:GetModule('styles')
 ---@class EXUICDMAuras
 local auras = EXUI:GetModule('cdm-auras')
 
+---@class EXUICDMConditions
+local conditions = EXUI:GetModule('cdm-conditions')
+
 -- Blizzard's aura container matches auras (secret ones too) and shows each slot only while its aura is up.
 -- Everything we parent into a slot therefore appears only while that aura is active.
 -- Slots are locked after setup, so any config change builds new containers.
@@ -78,23 +81,23 @@ end
 ------------------------------------------------------------
 -- Slot content (runs inside initializeFrame, before Blizzard locks the slot)
 
--- Remaining-time text colour: the urgent colour below urgentSeconds, the text colour above it.
+-- Remaining-time text colour from "Time Left Below" rules ({ op, value, color }), the text colour otherwise.
 -- Blizzard evaluates it against the (possibly secret) remaining time.
-function auras:TextColorCurve(config)
+function auras:TextColorCurve(config, timeLeft)
+    local segments = {}
+    for _, entry in ipairs(timeLeft or {}) do
+        segments[#segments + 1] = { op = entry.op, value = entry.value, result = entry.color }
+    end
     local curve = C_CurveUtil.CreateColorCurve()
     curve:SetType(Enum.LuaCurveType.Step)
-    local color = config.color
-    if config.urgentSeconds > 0 then
-        local urgent = config.urgentColor
-        curve:AddPoint(0, CreateColor(urgent.r, urgent.g, urgent.b, urgent.a))
-        curve:AddPoint(config.urgentSeconds, CreateColor(color.r, color.g, color.b, color.a))
-    else
-        curve:AddPoint(0, CreateColor(color.r, color.g, color.b, color.a))
+    for _, step in ipairs(conditions:Steps(segments, config.color)) do
+        local color = step.value
+        curve:AddPoint(step.x, CreateColor(color.r, color.g, color.b, color.a))
     end
     return curve
 end
 
-local function createText(button, parent, config, kind)
+local function createText(button, parent, config, kind, timeLeft)
     local fontString = parent:CreateFontString(nil, 'OVERLAY')
     fontString:SetFont(LSM:Fetch('font', config.font), config.fontSize, config.fontFlag)
     fontString:SetTextColor(config.color.r, config.color.g, config.color.b, config.color.a)
@@ -109,7 +112,7 @@ local function createText(button, parent, config, kind)
         -- Blizzard copies the binding and then applies textColor, so the curve goes in both (the preview uses
         -- the binding directly).
         local textColor = {
-            curve = auras:TextColorCurve(config),
+            curve = auras:TextColorCurve(config, timeLeft),
             property = Enum.DurationTextBindingProperty.RemainingDuration,
         }
         binding:SetTextColorCurve(textColor.curve, textColor.property)
@@ -126,7 +129,7 @@ end
 -- Blizzard drives one duration, count and name text per slot, so extra ones of those kinds are skipped.
 local SINGLE_KINDS = { cooldown = true, charges = true, name = true }
 
-local function applyTexts(button, texts)
+local function applyTexts(button, texts, timeLeft)
     local overlay = CreateFrame('Frame', nil, button)
     overlay:SetAllPoints()
     overlay:SetFrameLevel(button:GetFrameLevel() + 8)
@@ -135,7 +138,7 @@ local function applyTexts(button, texts)
         local kind = config.kind
         if config.enable and not (used[kind] and SINGLE_KINDS[kind]) then
             used[kind] = true
-            createText(button, overlay, config, kind)
+            createText(button, overlay, config, kind, timeLeft)
         end
     end
 end
@@ -214,15 +217,75 @@ local function applySwipe(button, content)
     button:SetDurationCooldown(cooldown)
 end
 
--- Drawn over the item's own border: the Style border art, or a pixel border grown outward.
-local function applyBorder(button, content)
-    if not content.border then
-        return
+local function addPulse(button, holder, target, duration, pandemic)
+    local pulse = holder:CreateAnimationGroup()
+    pulse:SetLooping('BOUNCE')
+    local fade = pulse:CreateAnimation('Alpha')
+    fade:SetTarget(target)
+    fade:SetFromAlpha(1)
+    fade:SetToAlpha(0.3)
+    fade:SetDuration(duration)
+    if pandemic then
+        button:AddPandemicActiveAnimation(pulse)
+    else
+        button:AddAuraShownAnimation(pulse)
     end
+end
+
+-- Pandemic regions are shown by Blizzard only inside the refresh window.
+local function addPandemicRegions(button, regions)
+    for _, region in ipairs(regions) do
+        button:AddPandemicRegion(region)
+    end
+end
+
+local function addGlow(button, content, effect, pandemic)
     local holder = CreateFrame('Frame', nil, button)
     holder:SetAllPoints()
-    holder:SetFrameLevel(button:GetFrameLevel() + 6)
-    local color = content.borderColor
+    holder:SetFrameLevel(button:GetFrameLevel() + 2)
+    local color = effect.color
+    local regions, pulseTarget = {}, holder
+    if effect.kind == 'style' then
+        EXUI:GetModule('np-element-target-highlight'):ApplyGlow(holder, button, content.style, color)
+        for _, texture in pairs(holder.TargetGlow) do
+            regions[#regions + 1] = texture
+        end
+    else
+        local textureGlow = EXUI:GetModule('texture-glow')
+        local glow = textureGlow:Ensure(holder)
+        textureGlow:Apply(glow, button, {
+            kind = effect.kind,
+            color = { r = color.r, g = color.g, b = color.b, a = color.a },
+            size = effect.size,
+        })
+        glow:Show()
+        pulseTarget = glow
+        for _, texture in ipairs({ glow.Bottom, unpack(glow.Edges) }) do
+            if texture:IsShown() then
+                regions[#regions + 1] = texture
+            end
+        end
+        for _, texture in ipairs(glow.Corners) do
+            if texture:IsShown() then
+                regions[#regions + 1] = texture
+            end
+        end
+    end
+    if pandemic then
+        addPandemicRegions(button, regions)
+    end
+    if effect.pulse then
+        addPulse(button, holder, pulseTarget, 0.6, pandemic)
+    end
+end
+
+-- Drawn over the item's own border: the Style border art, or a pixel border grown outward.
+local function addBorder(button, content, effect, pandemic, level)
+    local holder = CreateFrame('Frame', nil, button)
+    holder:SetAllPoints()
+    holder:SetFrameLevel(button:GetFrameLevel() + level)
+    local color = effect.color
+    local regions
     if styles:IsStyle(content.style) then
         local _, borderArt, margins = styles:GetArt(content.style)
         local texture = holder:CreateTexture(nil, 'OVERLAY')
@@ -230,73 +293,32 @@ local function applyBorder(button, content)
         texture:SetTexture(borderArt)
         styles:ApplySlices(texture, margins)
         texture:SetVertexColor(color.r, color.g, color.b, color.a)
-        return
-    end
-    local border = EXUI:AddPixelPerfectBorder(holder, content.borderSize, {
-        register = false,
-        layer = 'OVERLAY',
-        outwardSides = true,
-        outwardBottom = true,
-    })
-    border:SetBorderColor(color.r, color.g, color.b, color.a)
-end
-
-local function applyGlow(button, content)
-    if not content.glow then
-        return
-    end
-    local holder = CreateFrame('Frame', nil, button)
-    holder:SetAllPoints()
-    holder:SetFrameLevel(button:GetFrameLevel() + 2)
-    local color = content.glowColor
-    local pulseTarget
-    if content.glowKind == 'style' then
-        EXUI:GetModule('np-element-target-highlight'):ApplyGlow(holder, button, content.style, color)
-        pulseTarget = holder
+        regions = { texture }
     else
-        local textureGlow = EXUI:GetModule('texture-glow')
-        local glow = textureGlow:Ensure(holder)
-        textureGlow:Apply(glow, button, {
-            kind = content.glowKind,
-            color = { r = color.r, g = color.g, b = color.b, a = color.a },
-            size = content.glowSize,
+        local border = EXUI:AddPixelPerfectBorder(holder, effect.size, {
+            register = false,
+            layer = 'OVERLAY',
+            outwardSides = true,
+            outwardBottom = true,
         })
-        glow:Show()
-        pulseTarget = glow
+        border:SetBorderColor(color.r, color.g, color.b, color.a)
+        regions = { border.Top, border.Bottom, border.Left, border.Right }
     end
-    if content.glowPulse then
-        local pulse = holder:CreateAnimationGroup()
-        pulse:SetLooping('BOUNCE')
-        local fade = pulse:CreateAnimation('Alpha')
-        fade:SetTarget(pulseTarget)
-        fade:SetFromAlpha(1)
-        fade:SetToAlpha(0.3)
-        fade:SetDuration(0.6)
-        button:AddAuraShownAnimation(pulse)
+    if pandemic then
+        addPandemicRegions(button, regions)
     end
 end
 
--- Glow that Blizzard shows only inside the aura's pandemic (refresh) window.
-local function applyPandemic(button, content)
-    if not content.pandemic then
-        return
-    end
-    local holder = CreateFrame('Frame', nil, button)
-    holder:SetAllPoints()
-    holder:SetFrameLevel(button:GetFrameLevel() + 2)
-    EXUI:GetModule('np-element-target-highlight'):ApplyGlow(holder, button, content.style, content.pandemicColor)
-    for _, texture in pairs(holder.TargetGlow) do
-        button:AddPandemicRegion(texture)
-    end
-    if content.pandemicPulse then
-        local pulse = holder:CreateAnimationGroup()
-        pulse:SetLooping('BOUNCE')
-        local fade = pulse:CreateAnimation('Alpha')
-        fade:SetTarget(holder)
-        fade:SetFromAlpha(1)
-        fade:SetToAlpha(0.3)
-        fade:SetDuration(0.5)
-        button:AddPandemicActiveAnimation(pulse)
+-- Rule effects in rule order; the higher rule's border is drawn on top.
+local function applyEffects(button, content)
+    local borders = 0
+    for _, entry in ipairs(content.effects or {}) do
+        if entry.effect.type == 'glow' then
+            addGlow(button, content, entry.effect, entry.pandemic)
+        elseif entry.effect.type == 'border' then
+            borders = borders + 1
+            addBorder(button, content, entry.effect, entry.pandemic, math.max(4, 8 - borders))
+        end
     end
 end
 
@@ -355,11 +377,9 @@ local function initializeSlot(button, content, anchor)
     applyDurationBar(button, content)
     applyIcon(button, content)
     applySwipe(button, content)
-    applyGlow(button, content)
-    applyPandemic(button, content)
     applyItemBorder(button, content)
-    applyBorder(button, content)
-    applyTexts(button, content.texts)
+    applyEffects(button, content)
+    applyTexts(button, content.texts, content.timeLeft)
 end
 
 ------------------------------------------------------------
@@ -404,7 +424,7 @@ function auras:Sync(frame, anchor, watches)
     for unit, unitWatches in pairs(byUnit) do
         local container = CreateFrame('AuraContainer', nil, frame, 'CustomAuraContainerTemplate')
         container:SetAllPoints(anchor)
-        container:SetFrameLevel(frame:GetFrameLevel() + 4)
+        container:SetFrameLevel(frame:GetFrameLevel() + 12)
         container:SetUnit(unit)
         frame.AuraUnits[container] = unit
         for _, watch in ipairs(unitWatches) do
@@ -520,7 +540,7 @@ function auras:SyncPreview(frame)
             local spellID = watch.spellIDs[1]
             if spellID then
                 local button = createPreviewButton(frame, frame.previewAuraDuration, spellID)
-                button:SetFrameLevel(frame:GetFrameLevel() + 4)
+                button:SetFrameLevel(frame:GetFrameLevel() + 12)
                 initializeSlot(button, watch.content, frame.auraAnchor)
                 table.insert(frame.PreviewSlots, button)
             end

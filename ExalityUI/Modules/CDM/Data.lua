@@ -19,15 +19,11 @@ function data:GetDB()
         profileData:SetDataByKey(DB_KEY, db)
     end
     if db.__version ~= defaults.SCHEMA_VERSION then
-        local oldVersion = db.__version or 0
         for _, node in pairs(db.nodes) do
             defaults:MergeNode(node)
-            -- Range tint and proc glow were briefly merged in switched on; they are opt-in.
-            if oldVersion < 9 then
-                for _, look in ipairs({ node.iconAppearance, node.barAppearance }) do
-                    look.rangeTint = false
-                    look.procGlow = false
-                end
+            -- "Last Seconds" moved to Conditions rules.
+            if node.visibility.cooldownState == 'threshold' then
+                node.visibility.cooldownState = 'any'
             end
         end
         db.__version = defaults.SCHEMA_VERSION

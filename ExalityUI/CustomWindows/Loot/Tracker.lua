@@ -10,7 +10,7 @@ tracker.users = {}
 tracker.listeners = {}
 tracker.ticker = nil
 
-local EVENT_ID = 'loot-tracker'
+local EVENT_ID = 'loot-roll-tracker'
 local EVENTS = {
     'START_LOOT_ROLL',
     'CANCEL_LOOT_ROLL',

@@ -1817,6 +1817,21 @@ questLog.BindQuest = function(self, row, info, superID)
         end
     end
 
+    local requiredMoney = C_QuestLog.GetRequiredMoney(questID)
+    if (requiredMoney > 0) then
+        count = count + 1
+        local playerMoney = math.min(GetMoney(), requiredMoney)
+        local line = AcquireObjectiveLine(row, count, cursor)
+        SetLineText(line, GetMoneyString(playerMoney) .. ' / ' .. GetMoneyString(requiredMoney))
+        if (playerMoney >= requiredMoney) then
+            line:SetTextColor(theme.textMuted[1], theme.textMuted[2], theme.textMuted[3], 1)
+        else
+            line:SetTextColor(0.8, 0.8, 0.8, 1)
+        end
+        line:Show()
+        cursor = cursor + StringHeight(line, LINE_SIZE) + 2
+    end
+
     local failedOk, failed = pcall(C_QuestLog.IsFailed, questID)
     if (failedOk and IsReadable(failed) and failed) then
         count = count + 1
@@ -2196,6 +2211,13 @@ questLog.CreateDetailPanel = function(self, window)
     rewardsLabel:Hide()
     self.rewardsLabel = rewardsLabel
 
+    local objectivesLabel = detailScroll.child:CreateFontString(nil, 'OVERLAY')
+    objectivesLabel:SetFont(FontPath(), LINE_SIZE, 'OUTLINE')
+    objectivesLabel:SetText('Objectives')
+    objectivesLabel:SetTextColor(theme.textMuted[1], theme.textMuted[2], theme.textMuted[3], 1)
+    objectivesLabel:Hide()
+    self.objectivesLabel = objectivesLabel
+
     local function SubLabel(text)
         local label = detailScroll.child:CreateFontString(nil, 'OVERLAY')
         label:SetFont(FontPath(), LINE_SIZE - 2, 'OUTLINE')
@@ -2234,6 +2256,106 @@ questLog.AddRewardIcon = function(self, name, texture, count, kind, id)
         row.name:SetPoint('RIGHT', -8, 0)
     end
     return row
+end
+
+local OBJECTIVE_DONE_COLOR = GREEN_FONT_COLOR
+
+-- Progress moves to the right column, so drop it from the text ("3/8 Boars" or "Boars: 3/8")
+local function ObjectiveName(text)
+    if (not IsReadable(text) or type(text) ~= 'string') then
+        return text
+    end
+    local name = text:gsub('^[%d,%.]+/[%d,%.]+%s+', ''):gsub(':?%s*[%d,%.]+/[%d,%.]+$', '')
+    return name ~= '' and name or text
+end
+
+questLog.AddObjectiveRow = function(self, name, progress, finished)
+    self.objectiveCount = self.objectiveCount + 1
+    local row = AcquireReward(self.objectiveButtons, self.detailScroll.child, self.objectiveCount)
+    local theme = Theme()
+    row.icon:Hide()
+    SetLineText(row.name, name)
+    row.name:ClearAllPoints()
+    row.name:SetPoint('LEFT', 8, 0)
+    if (progress) then
+        SetLineText(row.count, progress)
+        row.count:Show()
+        row.name:SetPoint('RIGHT', row.count, 'LEFT', -6, 0)
+    else
+        row.count:Hide()
+        row.name:SetPoint('RIGHT', -8, 0)
+    end
+    local r, g, b = theme.text[1], theme.text[2], theme.text[3]
+    if (finished) then
+        r, g, b = OBJECTIVE_DONE_COLOR:GetRGB()
+    end
+    row.name:SetTextColor(r, g, b, 1)
+    row.count:SetTextColor(r, g, b, 1)
+    if (finished) then
+        row.glow:SetVertexColor(0.3, 0.9, 0.3)
+        row.glowAlpha = 0.85
+        row.glowHoverAlpha = 1
+        row.glow:SetAlpha(row.glowAlpha)
+    end
+end
+
+questLog.LayoutDetailObjectives = function(self, questID, y)
+    self.objectiveButtons = self.objectiveButtons or {}
+    self.objectiveCount = 0
+
+    local ok, objectives = pcall(C_QuestLog.GetQuestObjectives, questID)
+    if (ok and objectives and IsReadable(objectives)) then
+        for _, objective in ipairs(objectives) do
+            -- Same filtering as Blizzard's QuestInfo objectives
+            local objectiveType = objective.type
+            if (objectiveType ~= 'log' and objectiveType ~= 'spell') then
+                local finished = IsReadable(objective.finished) and objective.finished or false
+                local text = objective.text
+                if (IsReadable(text) and text == '') then
+                    text = objectiveType
+                end
+                local progress = nil
+                if (objectiveType == 'progressbar') then
+                    local percent = finished and 100 or GetQuestProgressBarPercent(questID)
+                    progress = percent and (math.floor(percent) .. '%') or nil
+                elseif (IsReadable(objective.numRequired) and IsReadable(objective.numFulfilled) and objective.numRequired > 1) then
+                    progress = objective.numFulfilled .. '/' .. objective.numRequired
+                    text = ObjectiveName(text)
+                end
+                self:AddObjectiveRow(text, progress, finished)
+            end
+        end
+    end
+
+    local requiredMoney = C_QuestLog.GetRequiredMoney(questID)
+    if (requiredMoney > 0) then
+        local playerMoney = math.min(GetMoney(), requiredMoney)
+        self:AddObjectiveRow('Gold', GetMoneyString(playerMoney) .. ' / ' .. GetMoneyString(requiredMoney),
+            playerMoney >= requiredMoney)
+    end
+
+    for index = self.objectiveCount + 1, #self.objectiveButtons do
+        self.objectiveButtons[index]:Hide()
+    end
+
+    if (self.objectiveCount == 0) then
+        self.objectivesLabel:Hide()
+        return y
+    end
+
+    local child = self.detailScroll.child
+    self.objectivesLabel:Show()
+    self.objectivesLabel:ClearAllPoints()
+    self.objectivesLabel:SetPoint('TOPLEFT', child, 'TOPLEFT', 0, -y)
+    y = y + 16
+    for index = 1, self.objectiveCount do
+        local row = self.objectiveButtons[index]
+        row:ClearAllPoints()
+        row:SetPoint('TOPLEFT', child, 'TOPLEFT', 0, -y)
+        row:SetPoint('TOPRIGHT', child, 'TOPRIGHT', 0, -y)
+        y = y + REWARD_ROW_HEIGHT + REWARD_ROW_GAP
+    end
+    return y + 6
 end
 
 questLog.ShareSelected = function(self)
@@ -2336,6 +2458,8 @@ questLog.RefreshDetails = function(self)
         self.detailDescription:SetPoint('TOPLEFT', child, 'TOPLEFT', 0, 0)
         y = descHeight + 10
     end
+
+    y = self:LayoutDetailObjectives(questID, y)
 
     self.rewardButtons = self.rewardButtons or {}
     self.rewardCount = 0
@@ -3009,6 +3133,7 @@ questLog.Init = function(self)
         'QUEST_LOG_UPDATE',
         'QUEST_WATCH_LIST_CHANGED',
         'SUPER_TRACKING_CHANGED',
+        'PLAYER_MONEY',
     }, 'quest-log-window-refresh', function()
         if (questLog.enabled and questLog.window and questLog.window:IsShown()) then
             questLog:Refresh()

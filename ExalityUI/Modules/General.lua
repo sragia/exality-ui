@@ -340,10 +340,6 @@ end
 
 -- Only called on load
 generalModule.SetupUIScale = function(self)
-    if type(data:GetData().uiScale) ~= 'number' then
-        data:SetDataByKey('uiScale', UIParent:GetScale())
-    end
-
     -- Protected changes are still allowed while loading after an in-combat /reload,
     -- so apply the scale synchronously before lockdown starts.
     self:ApplyStoredUIScale()

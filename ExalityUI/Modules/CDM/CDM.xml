@@ -5,6 +5,7 @@
 	<Script file="Sources.lua"/>
 	<Script file="Auras.lua"/>
 	<Script file="Bridge.lua"/>
+	<Script file="Conditions.lua"/>
 	<Script file="Element.lua"/>
 	<Script file="Layout.lua"/>
 	<Script file="Catalog.lua"/>
@@ -14,6 +15,7 @@
 	<Script file="Options/LoadOptions.lua"/>
 	<Script file="Options/Designer.lua"/>
 	<Script file="Options/NodeOptions.lua"/>
+	<Script file="Options/ConditionOptions.lua"/>
 	<Script file="Options/ModuleOptions.lua"/>
 	<Script file="Preview.lua"/>
 	<Script file="CDM.lua"/>

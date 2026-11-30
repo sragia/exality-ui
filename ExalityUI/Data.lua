@@ -8,6 +8,8 @@ local EXFrames = EXUI.EXFrames
 local data = EXUI:GetModule('data')
 
 data.currentProfile = 'Base'
+---@type string?
+data.savedVersion = nil
 
 data.data = {
     profiles = {
@@ -21,6 +23,11 @@ data.data = {
 data.Init = function(self)
     if (ExalityUIData) then
         self.data = ExalityUIData
+        -- nil when saved before versioning was added
+        self.savedVersion = self.data.version
+    else
+        self.savedVersion = EXUI.GetChangelog()[1].version
+        self.data.version = self.savedVersion
     end
     if (ExalityUICharData) then
         self.currentProfile = ExalityUICharData.currentProfile
@@ -40,6 +47,29 @@ data.Init = function(self)
     EXFrames:SetPersistentStore(self.data)
     if self.data.mythicPlusHistory == nil then
         self.data.mythicPlusHistory = {}
+    end
+end
+
+local function ParseVersion(version)
+    local major, minor, patch = string.match(version or '', '^(%d+)%.(%d+)%.?(%d*)')
+    return tonumber(major) or 0, tonumber(minor) or 0, tonumber(patch) or 0
+end
+
+--- True if saved variables were last written by a version older than `version` (or before versioning existed)
+data.IsSavedVersionOlderThan = function(self, version)
+    if (not self.savedVersion) then return true end
+    local aMajor, aMinor, aPatch = ParseVersion(self.savedVersion)
+    local bMajor, bMinor, bPatch = ParseVersion(version)
+    if (aMajor ~= bMajor) then return aMajor < bMajor end
+    if (aMinor ~= bMinor) then return aMinor < bMinor end
+    return aPatch < bPatch
+end
+
+-- Called after all modules init, so migrations that error are retried next load
+data.StampVersion = function(self)
+    local currentVersion = EXUI.GetChangelog()[1].version
+    if (self:IsSavedVersionOlderThan(currentVersion)) then
+        self.data.version = currentVersion
     end
 end
 

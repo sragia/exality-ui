@@ -88,7 +88,6 @@ local function convertItem(entry, parentID)
             zoom = entry.zoom or 0,
             borderColor = color(entry.borderColor),
             backgroundColor = { r = 0, g = 0, b = 0, a = 0 },
-            desaturateOnCooldown = entry.desaturateOnCooldown and true or false,
         },
         texts = convertTexts(entry),
         load = {

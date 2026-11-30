@@ -265,16 +265,51 @@ tweaksAndBugfixes:RegisterTweak('loot-tracker', {
             return link
         end
 
-        local function ShowLootNotification(id, message, icon)
+        local QUEST_COLOR = { r = 1, g = 0.82, b = 0 }
+        local QUEST_COLOR_CODE = '|c' .. CreateColor(QUEST_COLOR.r, QUEST_COLOR.g, QUEST_COLOR.b):GenerateHexColor()
+        local QUEST_MARKUP = ' ' .. CreateAtlasMarkup('QuestNormal', 0, 0)
+
+        local function IsQuestItem(itemId)
+            local classID = select(6, C_Item.GetItemInfoInstant(itemId))
+            return classID == Enum.ItemClass.Questitem
+        end
+
+        local MONEY_ICON = 'Interface\\Icons\\INV_Misc_Coin_01'
+
+        local function ToAmountPattern(format)
+            return (format:gsub('([%(%)%.%+%-%*%?%[%]%^%$])', '%%%1'):gsub('%%d', '(%%d+)'))
+        end
+        local MONEY_PATTERNS = {
+            { pattern = ToAmountPattern(GOLD_AMOUNT), copper = COPPER_PER_GOLD },
+            { pattern = ToAmountPattern(SILVER_AMOUNT), copper = COPPER_PER_SILVER },
+            { pattern = ToAmountPattern(COPPER_AMOUNT), copper = 1 },
+        }
+
+        local function ParseMoney(text)
+            local total = 0
+            for _, entry in ipairs(MONEY_PATTERNS) do
+                local amount = tonumber(text:match(entry.pattern))
+                if amount then
+                    total = total + amount * entry.copper
+                end
+            end
+            return total
+        end
+
+        local function ShowLootNotification(id, message, icon, color, link)
             Notifications:Add({
                 id = 'loot-tracker-' .. tostring(id),
                 duration = 4,
                 message = message,
                 icon = icon,
+                color = color,
+                tooltip = link and function(tooltip)
+                    tooltip:SetHyperlink(link)
+                end,
             })
         end
 
-        EXUI:RegisterEventHandler({ 'CHAT_MSG_LOOT', 'CHAT_MSG_CURRENCY' }, 'loot-tracker',
+        EXUI:RegisterEventHandler({ 'CHAT_MSG_LOOT', 'CHAT_MSG_CURRENCY', 'CHAT_MSG_MONEY' }, 'loot-tracker',
             function(event, text, _, _, _, _, _, _, _, _, _, lineID, guid)
                 if not text then return end
 
@@ -290,7 +325,7 @@ tweaksAndBugfixes:RegisterTweak('loot-tracker', {
                     local itemId = text:match('item:(%d+)')
                     if not itemId then return end
 
-                    local link = text:match('|c%x+|Hitem:.-|h.-|h|r')
+                    local link = text:match('|c[^|]*|Hitem:.-|h.-|h|r')
                     if not link then
                         link = select(2, C_Item.GetItemInfo(itemId))
                     end
@@ -298,12 +333,19 @@ tweaksAndBugfixes:RegisterTweak('loot-tracker', {
 
                     local qty = text:match('x(%d+)')
                     local icon = C_Item.GetItemIconByID(itemId)
-                    ShowLootNotification(notificationId, BuildMessage(link, qty), icon)
+                    if IsQuestItem(itemId) then
+                        local questLink = link:gsub('^|c[^|]+', QUEST_COLOR_CODE)
+                        ShowLootNotification(notificationId, BuildMessage(questLink .. QUEST_MARKUP, qty), icon,
+                            QUEST_COLOR, link)
+                    else
+                        ShowLootNotification(notificationId, BuildMessage(link, qty), icon,
+                            Notifications:GetQualityColor(C_Item.GetItemQualityByID(link)), link)
+                    end
                 elseif event == 'CHAT_MSG_CURRENCY' then
                     local currencyId = text:match('currency:(%d+)')
                     if not currencyId then return end
 
-                    local link = text:match('|c%x+|Hcurrency:.-|h.-|h|r')
+                    local link = text:match('|c[^|]*|Hcurrency:.-|h.-|h|r')
                     if not link then
                         link = C_CurrencyInfo.GetCurrencyLink(tonumber(currencyId))
                     end
@@ -312,12 +354,17 @@ tweaksAndBugfixes:RegisterTweak('loot-tracker', {
                     local qty = text:match('x(%d+)')
                     local info = C_CurrencyInfo.GetCurrencyInfo(tonumber(currencyId))
                     local icon = info and info.iconFileID
-                    ShowLootNotification(notificationId, BuildMessage(link, qty), icon)
+                    ShowLootNotification(notificationId, BuildMessage(link, qty), icon,
+                        Notifications:GetQualityColor(info and info.quality), link)
+                elseif event == 'CHAT_MSG_MONEY' then
+                    local copper = ParseMoney(text)
+                    if copper <= 0 then return end
+                    ShowLootNotification(notificationId, GetMoneyString(copper, true), MONEY_ICON)
                 end
             end
         )
     end,
     disable = function()
-        EXUI:UnregisterEventHandler({ 'CHAT_MSG_LOOT', 'CHAT_MSG_CURRENCY' }, 'loot-tracker')
+        EXUI:UnregisterEventHandler({ 'CHAT_MSG_LOOT', 'CHAT_MSG_CURRENCY', 'CHAT_MSG_MONEY' }, 'loot-tracker')
     end,
 })

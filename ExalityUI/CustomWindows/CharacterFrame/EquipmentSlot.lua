@@ -292,6 +292,10 @@ equipmentSlot.BuildVisuals = function(self, slot, slotId, side, index)
         if (index == 1) then
             enchantText:SetPoint('BOTTOMRIGHT', overlayFrame, 'BOTTOMLEFT', -5, 3)
             enchantText:SetJustifyH('RIGHT')
+        elseif (EXUI.IsForever() and slotId == INVSLOT_OFFHAND) then
+            -- Ranged/ammo slots sit to the right on Forever
+            enchantText:SetPoint('TOPLEFT', overlayFrame, 'BOTTOMLEFT', 0, -5)
+            enchantText:SetJustifyH('LEFT')
         else
             enchantText:SetPoint('BOTTOMLEFT', overlayFrame, 'BOTTOMRIGHT', 5, 3)
             enchantText:SetJustifyH('LEFT')
