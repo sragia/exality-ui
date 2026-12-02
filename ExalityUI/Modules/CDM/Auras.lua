@@ -18,6 +18,9 @@ local auras = EXUI:GetModule('cdm-auras')
 ---@class EXUICDMConditions
 local conditions = EXUI:GetModule('cdm-conditions')
 
+---@class EXUICDMBridge
+local bridge = EXUI:GetModule('cdm-bridge')
+
 -- Blizzard's aura container matches auras (secret ones too) and shows each slot only while its aura is up.
 -- Everything we parent into a slot therefore appears only while that aura is active.
 -- Slots are locked after setup, so any config change builds new containers.
@@ -68,6 +71,21 @@ end
 
 function auras:BuildFilter(watch)
     return watch.filter .. (watch.onlyMine and '|PLAYER' or '')
+end
+
+-- Blizzard's container only matches debuffs on the player by spell ID for never-secret spells. Such watches
+-- take any debuff the player cast on themself and show it only while Blizzard's Cooldown Manager has the spell
+-- active (gated).
+function auras:IsGated(watch)
+    if watch.unit ~= 'player' or watch.filter ~= 'HARMFUL' then
+        return false
+    end
+    for _, spellID in ipairs(watch.spellIDs or {}) do
+        if C_Secrets.GetSpellAuraSecrecy(spellID) ~= Enum.SecrecyLevel.NeverSecret then
+            return true
+        end
+    end
+    return false
 end
 
 local function spellMap(spellIDs)
@@ -411,34 +429,109 @@ function auras:Sync(frame, anchor, watches)
     end
     frame.auraSignature = sig
 
-    local byUnit = {}
+    local byUnit, gated = {}, {}
     for _, watch in ipairs(watches) do
         if #watch.spellIDs > 0 then
-            byUnit[watch.unit] = byUnit[watch.unit] or {}
-            table.insert(byUnit[watch.unit], watch)
+            if self:IsGated(watch) then
+                gated[#gated + 1] = watch
+            else
+                byUnit[watch.unit] = byUnit[watch.unit] or {}
+                table.insert(byUnit[watch.unit], watch)
+            end
         end
     end
 
     frame.AuraContainers = {}
     frame.AuraUnits = {}
-    for unit, unitWatches in pairs(byUnit) do
+    local function newContainer(unit)
         local container = CreateFrame('AuraContainer', nil, frame, 'CustomAuraContainerTemplate')
         container:SetAllPoints(anchor)
         container:SetFrameLevel(frame:GetFrameLevel() + 12)
         container:SetUnit(unit)
         frame.AuraUnits[container] = unit
+        table.insert(frame.AuraContainers, container)
+        return container
+    end
+    local function addSlot(container, watch, filter, candidateFilters)
+        local content = watch.content
+        container:AddAuraSlot(watch.key, filter, {
+            candidateFilters = candidateFilters,
+            initializeFrame = function(button)
+                initializeSlot(button, content, anchor)
+            end,
+        })
+    end
+
+    for unit, unitWatches in pairs(byUnit) do
+        local container = newContainer(unit)
         for _, watch in ipairs(unitWatches) do
-            local content = watch.content
-            container:AddAuraSlot(watch.key, self:BuildFilter(watch), {
-                candidateFilters = { includeSpellIDs = spellMap(watch.spellIDs) },
-                initializeFrame = function(button)
-                    initializeSlot(button, content, anchor)
-                end,
-            })
+            addSlot(container, watch, self:BuildFilter(watch), { includeSpellIDs = spellMap(watch.spellIDs) })
         end
         container:SetEnabled(true)
         container:Show()
-        table.insert(frame.AuraContainers, container)
+    end
+    -- One container per gated watch, so each is shown on its own.
+    for _, watch in ipairs(gated) do
+        local container = newContainer('player')
+        addSlot(container, watch, 'HARMFUL|PLAYER')
+        container.gateSpellIDs = watch.spellIDs
+        container:Hide()
+        container:SetEnabled(true)
+    end
+    self:UpdateGates(frame)
+end
+
+-- Blizzard's Cooldown Manager briefly reports tracked auras inactive while it refreshes (combat changes, new
+-- targets), so a gate only closes once the spell has stayed inactive for a moment.
+local GATE_CLOSE_DELAY = 1
+
+-- Returns whether the gate should be open. pending[key] is the close in progress: a token while waiting,
+-- true once the delay has passed.
+local function gateOpen(frame, pending, key, spellIDs, isOpen)
+    if bridge:IsActive(spellIDs) == true then
+        pending[key] = nil
+        return true
+    end
+    if not isOpen then
+        pending[key] = nil
+        return false
+    end
+    if pending[key] == true then
+        pending[key] = nil
+        return false
+    end
+    if not pending[key] then
+        local token = {}
+        pending[key] = token
+        C_Timer.After(GATE_CLOSE_DELAY, function()
+            if pending[key] == token then
+                pending[key] = true
+                auras:UpdateGates(frame)
+            end
+        end)
+    end
+    return true
+end
+
+function auras:UpdateGates(frame)
+    for _, container in ipairs(frame.AuraContainers or {}) do
+        container.gateClosing = container.gateClosing or {}
+        local spellIDs = container.gateSpellIDs
+        if spellIDs then
+            local open = gateOpen(frame, container.gateClosing, 'slot', spellIDs, container:IsShown())
+            if open ~= container:IsShown() then
+                container:SetShown(open)
+            end
+        end
+        -- Aura Row groups share one container. Toggling a group rebuilds all of it (restarting every slot's animations), so
+        -- a gated group is switched by its frame count, which only reassigns that group.
+        for key, groupSpellIDs in pairs(container.gatedGroups or {}) do
+            local open = gateOpen(frame, container.gateClosing, key, groupSpellIDs, container.gateEnabled[key])
+            if container.gateEnabled[key] ~= open then
+                container.gateEnabled[key] = open
+                container:SetAuraGroupMaxFrameCount(key, open and 1 or 0)
+            end
+        end
     end
 end
 
@@ -598,6 +691,7 @@ function auras:SyncFlow(frame, flow)
             container:SetEnabled(true)
             container:Show()
         end
+        self:UpdateGates(frame)
         return
     end
     self:Clear(frame)
@@ -619,11 +713,14 @@ function auras:SyncFlow(frame, flow)
     container:SetFlowLayoutGrowthDirection(FLOW_GROW_X[settings.growX], FLOW_GROW_Y[settings.growY])
     container:SetFlowLayoutMaximumLineSize(flow.lineSize)
 
+    container.gatedGroups = {}
+    container.gateEnabled = {}
     for index, entry in ipairs(entries) do
         local content = entry.content
-        container:AddAuraGroup(entry.key, self:BuildFilter(entry), {
-            maxFrameCount = 1,
-            candidateFilters = { includeSpellIDs = spellMap(entry.spellIDs) },
+        local gated = self:IsGated({ unit = unit, filter = entry.filter, spellIDs = entry.spellIDs })
+        container:AddAuraGroup(entry.key, gated and 'HARMFUL|PLAYER' or self:BuildFilter(entry), {
+            maxFrameCount = gated and 0 or 1,
+            candidateFilters = not gated and { includeSpellIDs = spellMap(entry.spellIDs) } or nil,
             layout = {
                 layoutIndex = index,
                 groupSpacing = flow.gapMain,
@@ -636,11 +733,16 @@ function auras:SyncFlow(frame, flow)
                 initializeSlot(button, content)
             end,
         })
+        if gated then
+            container.gatedGroups[entry.key] = entry.spellIDs
+            container.gateEnabled[entry.key] = false
+        end
     end
     container:SetEnabled(true)
     container:Show()
     frame.AuraContainers = { container }
     frame.AuraUnits = { [container] = unit }
+    self:UpdateGates(frame)
 end
 
 function auras:OnUnitChanged(frames, unit)

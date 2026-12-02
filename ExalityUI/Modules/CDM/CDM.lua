@@ -197,8 +197,11 @@ function cdm:ReleaseFrame(id)
     if editor:IsFrameRegistered(frame) then
         editor:UnregisterFrameForEditor(frame)
     end
+    self:StopFade(frame)
     frame.nodeID = nil
     frame.present = nil
+    frame.lastVisible = nil
+    frame.fadeAlpha = nil
     if frame.isGroup then
         auras:Clear(frame)
         frame:Hide()
@@ -241,6 +244,10 @@ end
 -- Everything inside an Aura Row lives in its Blizzard container; frames exist only while the row is previewed.
 function cdm:IsFlowChild(id)
     return inAuraRow(id, true)
+end
+
+function cdm:IsInAuraRow(id)
+    return inAuraRow(id, false)
 end
 
 function cdm:IsFlowEligible(node, row)
@@ -563,9 +570,18 @@ end
 function cdm:NeedsBridge(wanted)
     for id in pairs(wanted) do
         local node = data:GetNode(id)
+        if node.kind == 'group' and node.layout.mode == 'auraRow' then
+            for _, child in ipairs(data:GetChildren(id)) do
+                local childNode = child.node
+                if self:IsFlowEligible(childNode, node) and data:IsEnabled(child.id) and self:PassesLoad(childNode)
+                    and auras:IsGated(childNode.source) then
+                    return true
+                end
+            end
+        end
         -- Aura Row children are only loaded while previewed and never use it.
         if node.kind == 'item' and not inAuraRow(id, false) then
-            if node.source.type == 'aura' and node.visibility.auraState == 'active' then
+            if node.source.type == 'aura' and (node.visibility.auraState == 'active' or auras:IsGated(node.source)) then
                 return true
             end
             if node.visibility.cooldownState == 'effect' and node.source.type == 'spell' then
@@ -578,6 +594,9 @@ function cdm:NeedsBridge(wanted)
                 if linked.takeover and linked.unit == 'player' and #linked.spellIDs > 0 then
                     return true
                 end
+                if auras:IsGated(linked) then
+                    return true
+                end
             end
         end
     end
@@ -585,6 +604,9 @@ function cdm:NeedsBridge(wanted)
 end
 
 function cdm:OnBridgeChanged()
+    for _, frame in pairs(self.frames) do
+        auras:UpdateGates(frame)
+    end
     self:RefreshItems()
 end
 
@@ -636,6 +658,52 @@ function cdm:EvaluateVisibility(node, state)
     return true
 end
 
+------------------------------------------------------------
+-- Fading between visibility states. One driver runs only while a fade is in progress.
+
+local fading = {}
+local fader = CreateFrame('Frame')
+fader:Hide()
+
+local function setFrameAlpha(frame, alpha)
+    frame.fadeAlpha = alpha
+    frame:SetAlpha(alpha)
+end
+
+fader:SetScript('OnUpdate', function(self, elapsed)
+    for frame, fade in pairs(fading) do
+        fade.progress = math.min(fade.progress + elapsed / fade.duration, 1)
+        setFrameAlpha(frame, fade.from + (fade.to - fade.from) * fade.progress)
+        if fade.progress >= 1 then
+            fading[frame] = nil
+            if fade.hide then
+                frame:Hide()
+                cdm:SetPresent(frame, false)
+            end
+        end
+    end
+    if not next(fading) then
+        self:Hide()
+    end
+end)
+
+function cdm:StopFade(frame)
+    fading[frame] = nil
+end
+
+function cdm:SetPresent(frame, present, skipLayout)
+    if frame.present == present then
+        return
+    end
+    frame.present = present
+    local node = data:GetNode(frame.nodeID)
+    local parentID = node and data:GetParentID(node)
+    local parent = parentID and data:GetNode(parentID)
+    if not skipLayout and parent and parent.layout.collapse then
+        self:LayoutGroup(parentID)
+    end
+end
+
 function cdm:UpdateFrameVisibility(frame, skipLayout)
     local id = frame.nodeID
     local node = data:GetNode(id)
@@ -650,17 +718,43 @@ function cdm:UpdateFrameVisibility(frame, skipLayout)
     if not frame.isGroup then
         element:SetAlphaLive(frame, curveDriven)
     end
-    if not curveDriven then
-        frame:SetAlpha(visible and (frame.ruleAlpha or 1) or hiddenAlpha)
-    end
-    frame:SetShown(present)
-    if frame.present ~= present then
-        frame.present = present
-        local parentID = data:GetParentID(node)
-        local parent = data:GetNode(parentID)
-        if not skipLayout and parent and parent.layout.collapse then
-            self:LayoutGroup(parentID)
+    local changed = frame.lastVisible ~= nil and frame.lastVisible ~= visible
+    frame.lastVisible = visible
+    if curveDriven then
+        self:StopFade(frame)
+        frame.fadeAlpha = nil
+    else
+        local target = visible and (frame.ruleAlpha or 1) or hiddenAlpha
+        local fade = data:ResolveFade(node)
+        local duration = visible and fade.fadeIn or fade.fadeOut
+        local shown = frame:IsShown()
+        -- After a time-left alpha curve the current alpha is unknown (secret), so there is nothing to fade from.
+        local known = not shown or frame.fadeAlpha ~= nil
+        if changed and known and fade.enable and duration > 0 and not frame.previewing
+            and not self.previewAll then
+            local from = shown and frame.fadeAlpha or 0
+            -- A full change takes the set time; a fade reversed partway takes its share of it.
+            local full = math.abs((frame.ruleAlpha or 1) - hiddenAlpha)
+            local scaled = full > 0 and duration * math.abs(target - from) / full or 0
+            fading[frame] = { from = from, to = target, duration = math.max(math.min(scaled, duration), 0.01), progress = 0 }
+            setFrameAlpha(frame, from)
+            fader:Show()
+        elseif fading[frame] then
+            fading[frame].to = target
+        else
+            setFrameAlpha(frame, target)
         end
+    end
+    -- A fading-out frame stays shown and laid out until the fade ends.
+    local fade = fading[frame]
+    if present or not fade then
+        if fade then
+            fade.hide = false
+        end
+        frame:SetShown(present)
+        self:SetPresent(frame, present, skipLayout)
+    else
+        fade.hide = true
     end
 end
 

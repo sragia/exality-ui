@@ -43,6 +43,33 @@ local AURA_CATEGORIES = {
     { category = Enum.CooldownViewerCategory.Utility, label = 'Utility', auraOnly = true },
 }
 
+local function harmfulOnPlayer(spellIDs)
+    local wanted = {}
+    for _, spellID in ipairs(spellIDs) do
+        wanted[spellID] = true
+    end
+    for _, auraInstanceID in ipairs(C_UnitAuras.GetUnitAuraInstanceIDs('player', 'HARMFUL|PLAYER')) do
+        local aura = C_UnitAuras.GetAuraDataByAuraInstanceID('player', auraInstanceID)
+        if aura and not issecretvalue(aura.spellId) and wanted[aura.spellId] then
+            return true
+        end
+    end
+    return false
+end
+
+-- selfAura entries put their aura on the caster; the rest on the spell's target (debuffs unless the spell is
+-- helpful). Debuffs on the caster (e.g. Arcane Blast) look the same as buffs there, so they are only recognised
+-- while one is up and readable.
+local function auraTarget(info, spellIDs)
+    if info.selfAura then
+        return 'player', harmfulOnPlayer(spellIDs) and 'HARMFUL' or 'HELPFUL'
+    end
+    if C_Spell.IsSpellHelpful(info.overrideSpellID or info.spellID) then
+        return 'player', 'HELPFUL'
+    end
+    return 'target', 'HARMFUL'
+end
+
 -- Same IDs Blizzard matches an aura against: linked spells, override and base spell.
 local function buildAuraEntry(info)
     if not info.spellID then
@@ -61,8 +88,11 @@ local function buildAuraEntry(info)
     add(info.overrideSpellID)
     add(info.spellID)
     local displayID = info.overrideSpellID or info.spellID
+    local unit, filter = auraTarget(info, spellIDs)
     return {
         spellIDs = spellIDs,
+        unit = unit,
+        filter = filter,
         name = C_Spell.GetSpellName(displayID) or tostring(info.spellID),
         icon = C_Spell.GetSpellTexture(displayID),
     }
@@ -103,7 +133,29 @@ local function listMenu()
     return EXUI.EXFrames:GetFrame('list-menu-frame')
 end
 
--- Categories first, then that category's entries, so a long spec list stays on screen.
+local function entryKey(entry)
+    if entry.source then
+        return entry.source.type .. ':' .. tostring(entry.source.spellID or entry.source.slot)
+    end
+    return table.concat(entry.spellIDs, ',')
+end
+
+-- One list across all categories, sorted by name.
+local function flatten(sections)
+    local entries, seen = {}, {}
+    for _, section in ipairs(sections) do
+        for _, entry in ipairs(section.entries) do
+            local key = entryKey(entry)
+            if not seen[key] then
+                seen[key] = true
+                entries[#entries + 1] = entry
+            end
+        end
+    end
+    table.sort(entries, function(a, b) return a.name < b.name end)
+    return entries
+end
+
 -- onSelect receives the chosen entry (name, icon and source or spellIDs).
 -- replace shows the picker in place of a list already open on the same anchor.
 function catalog:ShowPicker(anchor, onSelect, auraPicker, replace)
@@ -124,37 +176,20 @@ function catalog:ShowPicker(anchor, onSelect, auraPicker, replace)
         end
         return
     end
-    local categories = {}
-    local function showCategories()
-        listMenu():ShowAt(anchor, categories, 'drawer')
-        return false
-    end
-    for _, section in ipairs(sections) do
-        categories[#categories + 1] = {
-            text = string.format('%s (%d)', section.label, #section.entries),
+    local items = {}
+    for _, entry in ipairs(flatten(sections)) do
+        items[#items + 1] = {
+            text = entry.name,
+            icon = entry.icon,
             onClick = function()
-                local entries = {
-                    { text = '< Back', color = EXUI.EXFrames.Theme.textMuted, onClick = showCategories },
-                    { isDivider = true },
-                }
-                for _, entry in ipairs(section.entries) do
-                    entries[#entries + 1] = {
-                        text = entry.name,
-                        icon = entry.icon,
-                        onClick = function()
-                            onSelect(entry)
-                        end,
-                    }
-                end
-                listMenu():ShowAt(anchor, entries, 'drawer')
-                return false
+                onSelect(entry)
             end,
         }
     end
     if replace then
-        listMenu():ShowAt(anchor, categories, 'drawer')
+        listMenu():ShowSearchAt(anchor, items)
     else
-        listMenu():ToggleAt(anchor, categories, 'drawer')
+        listMenu():ToggleSearchAt(anchor, items)
     end
 end
 

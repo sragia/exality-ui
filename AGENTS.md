@@ -9,6 +9,18 @@
 - Don't go out of scope and change unrelated piece of functionality, if it's required, ask.
 - Don't assume things if can't find answer, ask or provide easy way to check in game way to validate functionality.
 
+# In-game debugging (EXUITester)
+
+`F:\Dev\WoW\EXUITester\EXUITester` is a scratch addon for in-game checks, junctioned into both `_retail_` and `_forever_` `Interface\AddOns`. Use it instead of long `/run` lines (chat caps them at 255 characters).
+
+- One test per file in `Tests\<Category>\`, listed in `EXUITester.toc`. Register with `EXUITester:Register({ id, category, name, description, run = function(T) end })`; the list groups tests by `category`.
+- Helpers on `T`: `T:Log(...)` (secret safe, shows `<secret>`), `T:Safe(fn, ...)` (logs errors), `T:NowAndAfterCombat(key, fn)` (runs now unless in combat, and 0.5s after the next combat ends), `T:On(event, key, fn)` / `T:Off(event, key)` / `T:Once(event, fn)`.
+- ExalityUI internals are not exposed globally; find its frames with `EnumerateFrames()` and `rawget(frame, 'field')`.
+- Remove tests once they have no further use.
+- In game: `/ext` (or the addon compartment) opens the list; clicking a test runs it and shows the log, which can be selected and copied.
+- The log is saved in `EXUITesterDB.lines`, readable after `/reload` or logout from `WTF\Account\<account>\SavedVariables\EXUITester.lua` in the client's folder.
+- No code quality rules apply there; leftover tests are fine. Never make ExalityUI depend on it.
+
 # WoW UI reference (WoWUI)
 
 This workspace includes **WoWUI** — a local mirror of Blizzard’s WoW interface source. Treat it as the **first and preferred reference** for frames, mixins, widgets, and API behavior.

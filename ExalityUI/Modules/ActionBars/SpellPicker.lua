@@ -459,11 +459,21 @@ spellPicker.RefreshList = function(self, filterText)
 
     filterText = string.lower(trim(filterText or ''))
     local filtered = {}
+    local missing = {}
     if self.showSpells then
+        local onBars = {}
         for _, entry in ipairs(self.spells) do
             if filterText == '' or entry.nameLower:find(filterText, 1, true) then
-                filtered[#filtered + 1] = entry
+                if isMissingFromBars(entry.spellID) then
+                    missing[entry] = true
+                    filtered[#filtered + 1] = entry
+                else
+                    onBars[#onBars + 1] = entry
+                end
             end
+        end
+        for _, entry in ipairs(onBars) do
+            filtered[#filtered + 1] = entry
         end
     end
     if self.showConsumables then
@@ -508,11 +518,10 @@ spellPicker.RefreshList = function(self, filterText)
         end
 
         -- Slice margins clamp to the row size, so apply once the row is anchored
-        local missing = row.entryType == 'spell' and isMissingFromBars(entry.spellID)
         applyAtlas(row.bg, 'simpleBg')
         applyAtlas(row.border, 'simpleBorderOff')
         applyAtlas(row.glow, 'simpleGlowOff')
-        if missing then
+        if missing[entry] then
             row.glow:SetVertexColor(unpack(MISSING_COLOR))
             row.glow:SetBlendMode('ADD')
             row.border:SetVertexColor(unpack(MISSING_COLOR))

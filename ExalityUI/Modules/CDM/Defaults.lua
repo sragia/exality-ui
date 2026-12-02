@@ -4,7 +4,7 @@ local EXUI = select(2, ...)
 ---@class EXUICDMDefaults
 local defaults = EXUI:GetModule('cdm-defaults')
 
-defaults.SCHEMA_VERSION = 11
+defaults.SCHEMA_VERSION = 12
 
 defaults.QUESTION_MARK_ICON = 134400
 
@@ -91,6 +91,13 @@ defaults.LINKED_AURA = {
     },
 }
 
+-- Seconds; 0 shows or hides at once.
+defaults.FADE = {
+    enable = false,
+    fadeIn = 0.2,
+    fadeOut = 0.2,
+}
+
 defaults.VISIBILITY = {
     combat = 'any',
     cooldownState = 'any',
@@ -132,6 +139,7 @@ defaults.GROUP = {
     frameLevel = 10,
     iconAppearance = defaults.ICON,
     barAppearance = defaults.BAR,
+    fade = defaults.FADE,
     texts = {
         { kind = 'cooldown' },
         { kind = 'charges', anchorPoint = 'BOTTOMRIGHT', relativePoint = 'BOTTOMRIGHT', XOff = -2, YOff = 2 },
@@ -166,9 +174,11 @@ defaults.ITEM = {
         icon = false,
         bar = false,
         texts = false,
+        fade = false,
     },
     iconAppearance = defaults.ICON,
     barAppearance = defaults.BAR,
+    fade = defaults.FADE,
     texts = {
         { kind = 'cooldown' },
         { kind = 'charges', anchorPoint = 'BOTTOMRIGHT', relativePoint = 'BOTTOMRIGHT', XOff = -2, YOff = 2 },

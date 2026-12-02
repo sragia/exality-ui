@@ -133,6 +133,8 @@ local function showAddMenu(anchor, groupID)
                             ids[#ids + 1] = tostring(spellID)
                         end
                         node.source.type = 'aura'
+                        node.source.unit = entry.unit
+                        node.source.filter = entry.filter
                         node.source.spellIDs = CopyTable(entry.spellIDs)
                         node.source.input = table.concat(ids, ', ')
                         node.name = entry.name

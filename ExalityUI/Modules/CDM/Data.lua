@@ -214,6 +214,11 @@ function data:ResolveBar(node)
     return parent and parent.barAppearance or node.barAppearance
 end
 
+function data:ResolveFade(node)
+    local parent = self:InheritsFrom(node, 'fade')
+    return parent and parent.fade or node.fade
+end
+
 function data:ResolveTexts(node)
     local parent = self:InheritsFrom(node, 'texts')
     return parent and parent.texts or node.texts

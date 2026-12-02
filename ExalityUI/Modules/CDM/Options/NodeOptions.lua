@@ -233,7 +233,7 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
             type = 'edit-box',
             label = 'Spell IDs or Names (comma separated)',
             name = keyPrefix .. 'input',
-            width = 50,
+            width = 40,
             currentValue = function() return data:GetValue(id, path .. '.input') end,
             onChange = function(value)
                 setAuraList(id, path, catalog:ResolveSpellList(value), value)
@@ -245,7 +245,7 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
             type = 'button',
             label = 'Pick from Cooldown Manager',
             name = keyPrefix .. 'pick',
-            width = 25,
+            width = 35,
             onClick = function(button)
                 catalog:ShowPicker(button, function(entry)
                     local ids = {}
@@ -253,6 +253,8 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
                         ids[#ids + 1] = tostring(spellID)
                     end
                     setAuraList(id, path, CopyTable(entry.spellIDs), table.concat(ids, ', '))
+                    data:SetValue(id, path .. '.unit', entry.unit)
+                    data:SetValue(id, path .. '.filter', entry.filter)
                     local node = data:GetNode(id)
                     if path == 'source' and node.name == defaults.ITEM.name then
                         node.name = entry.name
@@ -267,9 +269,25 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
         B:Dropdown(id, spec('unit', 'Unit', 50, { refresh = true }), auras.UNITS),
         B:Dropdown(id, spec('filter', 'Type', 50, { refresh = true, list = true }), auras.FILTERS),
     }))
+    local function gated()
+        return auras:IsGated({
+            unit = data:GetValue(id, path .. '.unit'),
+            filter = data:GetValue(id, path .. '.filter'),
+            spellIDs = data:GetValue(id, path .. '.spellIDs'),
+        })
+    end
     append(fields, {
         B:Disclaimer(keyPrefix .. 'restricted',
             'In restricted content spell IDs only match buffs on friendly units and debuffs on enemy units, unless the spell is never secret.'),
+        B:Disclaimer(keyPrefix .. 'selfDebuff',
+            "Debuffs on yourself can't be matched by spell ID. This shows the debuff you cast on yourself while Blizzard's Cooldown Manager has the spell active, so it needs to be in its Tracked Buffs or Tracked Bars, with that bar's visibility set to Always in Edit Mode. If you have several self-cast debuffs up, another one can show.",
+            gated),
+        B:Disclaimer(keyPrefix .. 'selfDebuffUntracked',
+            "This spell is not in Blizzard's Cooldown Manager Tracked Buffs or Tracked Bars right now, so it won't show.",
+            function()
+                return gated()
+                    and EXUI:GetModule('cdm-bridge'):IsTracked(data:GetValue(id, path .. '.spellIDs'), 'buff') == false
+            end),
     })
     return fields
 end
@@ -316,7 +334,7 @@ local function sourceFields(id, node)
                 type = 'button',
                 label = 'Pick from Cooldown Manager',
                 name = 'pickSpell',
-                width = 25,
+                width = 35,
                 onClick = function(button)
                     catalog:ShowPicker(button, function(entry)
                         local current = data:GetNode(id)
@@ -613,6 +631,30 @@ local function barAppearanceFields(id, node, inherits, expanded)
     return fields
 end
 
+local FADE_KEYS = { 'enable', 'fadeIn', 'fadeOut' }
+
+local function fadeFields(id, node, inherits)
+    local spec = specs('fade', 'fade')
+    local fields = { section('Fade') }
+    if inherits then
+        append(fields, row({
+            overrideToggle(id, 'fade', 'Own Fade', 25, function() copyParentKeys(id, 'fade', FADE_KEYS) end),
+        }))
+        if not node.override.fade then
+            append(fields, { B:Disclaimer('fadeInherited', 'Fade comes from the group. Turn on Own Fade to set it here.') })
+            return fields
+        end
+    end
+    append(fields, row({ B:Toggle(id, spec('enable', 'Fade In / Out', 25, { refresh = true })) }))
+    if node.fade.enable then
+        append(fields, row({
+            B:Range(id, spec('fadeIn', 'Fade In (sec)', 50), 0, 2, 0.05),
+            B:Range(id, spec('fadeOut', 'Fade Out (sec)', 50), 0, 2, 0.05),
+        }))
+    end
+    return fields
+end
+
 local function usesBars(id)
     for _, child in ipairs(data:GetChildren(id)) do
         if (child.kind == 'item' and child.display == 'bar') or (child.kind == 'group' and usesBars(child.id)) then
@@ -630,6 +672,7 @@ function nodeOptions:GetAppearanceFields(id)
         append(fields, { B:Disclaimer('groupDefaults', 'Items inside use these settings unless they set their own.') })
         append(fields, iconAppearanceFields(id, node, false))
         append(fields, barAppearanceFields(id, node, false, usesBars(id)))
+        append(fields, fadeFields(id, node, false))
         return fields
     end
     append(fields, { B:Disclaimer('conditionsHint', 'Glows, color changes and fading on cooldown, range, procs or auras are set under Conditions.') })
@@ -637,6 +680,9 @@ function nodeOptions:GetAppearanceFields(id)
         append(fields, barAppearanceFields(id, node, inherits))
     else
         append(fields, iconAppearanceFields(id, node, inherits))
+    end
+    if not cdm():IsInAuraRow(id) then
+        append(fields, fadeFields(id, node, inherits))
     end
     return fields
 end
