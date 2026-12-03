@@ -120,12 +120,30 @@ conditions.EFFECTS = {
     barColor = { label = 'Bar Color', order = 6 },
     textColor = { label = 'Text Color', order = 7 },
     auraTextColor = { label = 'Aura Time Text Color', order = 8 },
+    textSize = { label = 'Text Size', order = 9 },
+    textPosition = { label = 'Text Position', order = 10 },
+    textVisibility = { label = 'Show / Hide Text', order = 11 },
 }
+
+-- Per-text effects and the property each resolves into, 'text:' (color) followed by the text id.
+conditions.TEXT_EFFECTS = {
+    textColor = 'text:',
+    textSize = 'textSize:',
+    textPosition = 'textPosition:',
+    textVisibility = 'textShown:',
+}
+
+-- Font size and anchors cannot take a value from a curve, so these skip time-left checks.
+local NO_CURVE = { auraTextColor = true, textSize = true, textPosition = true }
 
 conditions.GLOW_KINDS = {
     style = { label = 'Style Glow', order = 1 },
     edge = { label = 'Edge', order = 2 },
     bottom = { label = 'Fill', order = 3 },
+    proc = { label = 'Proc', order = 4 },
+    ants = { label = 'Marching Ants', order = 5 },
+    flash = { label = 'Flash', order = 6 },
+    pandemic = { label = 'Pandemic', order = 7 },
 }
 
 local SLOT_EFFECTS = { glow = true, border = true }
@@ -227,7 +245,7 @@ function conditions:DropOrphans(node)
     end
 end
 
--- Texts Blizzard's slot draws for aura items (see element ApplyTexts); rules cannot recolor those.
+-- Texts Blizzard's slot draws for aura items (see element ApplyTexts); rules cannot change those.
 function conditions:TextInSlot(node, text)
     if node.source.type ~= 'aura' then
         return false
@@ -255,7 +273,7 @@ function conditions:Support(node, rule, effectType)
         return effectType ~= 'auraTextColor' and 'plain' or nil
     end
     if live.key == 'cdRemaining' then
-        return effectType ~= 'auraTextColor' and 'curve' or nil
+        return not NO_CURVE[effectType] and 'curve' or nil
     end
     if live.state == 'pandemic' then
         return SLOT_EFFECTS[effectType] and 'slot' or nil
@@ -311,11 +329,12 @@ end
 -- Compile / resolve
 
 local function propsOf(effect, texts)
-    if effect.type == 'textColor' then
+    local prefix = conditions.TEXT_EFFECTS[effect.type]
+    if prefix then
         local props = {}
         for _, text in ipairs(texts) do
             if effect.target == 'all' or effect.target == text.id then
-                props[#props + 1] = 'text:' .. text.id
+                props[#props + 1] = prefix .. text.id
             end
         end
         return props

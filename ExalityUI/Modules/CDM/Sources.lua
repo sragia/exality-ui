@@ -133,22 +133,33 @@ local function setStartDuration(state, start, duration)
     state.ownDuration = state.ownDuration or C_DurationUtil.CreateDuration()
     state.ownDuration:SetTimeFromStart(start or 0, duration or 0, 1)
     state.duration = state.ownDuration
-    state.onCooldown = (start or 0) > 0 and (duration or 0) > GCD_THRESHOLD
+    state.onCooldown = (start or 0) > 0 and (duration or 0) > GCD_THRESHOLD and start + duration > GetTime()
 end
 
 -- isActive / isOnGCD / maxCharges are NeverSecret; counts and timings only go to widgets.
-local function readSpell(state, spellID, source)
+local function readSpell(state, spellID, source, trustGCD)
     local cooldown = C_Spell.GetSpellCooldown(spellID)
-    state.onCooldown = cooldown ~= nil and cooldown.isActive and not cooldown.isOnGCD
+    -- isOnGCD is only reliable while handling SPELL_UPDATE_COOLDOWN; other reads keep the last one.
+    if trustGCD or state.isOnGCD == nil then
+        state.isOnGCD = cooldown ~= nil and cooldown.isOnGCD or false
+    end
+    state.onCooldown = cooldown ~= nil and cooldown.isActive and not state.isOnGCD
+    -- GetSpellCooldownDuration's ignoreGCD still returns the GCD on some clients, so a GCD-only cooldown is
+    -- dropped here.
+    local ignoreGCD = source.ignoreGCD ~= false
+    local spellDuration = ZERO_DURATION
+    if not (ignoreGCD and cooldown ~= nil and cooldown.isActive and state.isOnGCD) then
+        spellDuration = C_Spell.GetSpellCooldownDuration(spellID, ignoreGCD) or ZERO_DURATION
+    end
     local charges = C_Spell.GetSpellCharges(spellID)
     state.recharging = charges ~= nil and charges.maxCharges > 1 and charges.isActive
     if charges and charges.maxCharges > 1 and not state.onCooldown then
         state.duration = C_Spell.GetSpellChargeDuration(spellID) or ZERO_DURATION
     else
-        state.duration = C_Spell.GetSpellCooldownDuration(spellID, source.ignoreGCD ~= false) or ZERO_DURATION
+        state.duration = spellDuration
     end
     -- Spell cooldown even for charge spells: inactive (remaining 0) while any charge can be cast.
-    state.cooldownDuration = C_Spell.GetSpellCooldownDuration(spellID, source.ignoreGCD ~= false) or ZERO_DURATION
+    state.cooldownDuration = spellDuration
     state.count = C_Spell.GetSpellDisplayCount(spellID)
     state.usable = C_Spell.IsSpellUsable(spellID)
 end
@@ -192,7 +203,26 @@ function sources:MatchesSpell(source, spellID)
     return own and (spellID == own or spellID == C_Spell.GetOverrideSpell(own)) or false
 end
 
-function sources:Read(state, source)
+-- No event is sent when a cooldown ends, so running rule tickers poll this. Spells count the GCD here.
+function sources:CooldownRunning(source)
+    local id = self:GetSourceID(source)
+    if not id or source.type == 'aura' then
+        return false
+    end
+    local start, duration
+    if source.type == 'spell' then
+        local cooldown = C_Spell.GetSpellCooldown(id)
+        return cooldown ~= nil and cooldown.isActive
+    elseif source.type == 'item' then
+        start, duration = C_Item.GetItemCooldown(id)
+    else
+        start, duration = GetInventoryItemCooldown('player', id)
+    end
+    return (start or 0) > 0 and start + (duration or 0) > GetTime()
+end
+
+-- trustGCD: the read is handling SPELL_UPDATE_COOLDOWN.
+function sources:Read(state, source, trustGCD)
     local id = self:GetSourceID(source)
     state.count = nil
     if not id or source.type == 'aura' then
@@ -203,7 +233,7 @@ function sources:Read(state, source)
         return state
     end
     if source.type == 'spell' then
-        readSpell(state, id, source)
+        readSpell(state, id, source, trustGCD)
     elseif source.type == 'item' then
         readItem(state, id)
     else

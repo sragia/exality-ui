@@ -18,6 +18,9 @@ local auras = EXUI:GetModule('cdm-auras')
 ---@class EXUICDMConditions
 local conditions = EXUI:GetModule('cdm-conditions')
 
+---@class EXUICDMGlows
+local glows = EXUI:GetModule('cdm-glows')
+
 ---@class EXUICDMBridge
 local bridge = EXUI:GetModule('cdm-bridge')
 
@@ -263,7 +266,19 @@ local function addGlow(button, content, effect, pandemic)
     holder:SetFrameLevel(button:GetFrameLevel() + 2)
     local color = effect.color
     local regions, pulseTarget = {}, holder
-    if effect.kind == 'style' then
+    if glows.KINDS[effect.kind] then
+        -- Built in full before Blizzard adopts the animation; it cannot change afterwards.
+        local glow = glows:Create(holder, effect.kind, content.isBar)
+        local rect = content.isBar and (glows:UsesBarArt(effect.kind) and content.barRect or content.iconRect)
+        glows:Layout(glow, button, rect or { x = 0, y = 0, w = content.width, h = content.height }, color)
+        if pandemic then
+            button:AddPandemicActiveAnimation(glow.anim)
+        else
+            button:AddAuraShownAnimation(glow.anim)
+        end
+        regions = glow.tinted
+        pulseTarget = glow.frame
+    elseif effect.kind == 'style' then
         EXUI:GetModule('np-element-target-highlight'):ApplyGlow(holder, button, content.style, color)
         for _, texture in pairs(holder.TargetGlow) do
             regions[#regions + 1] = texture
@@ -292,7 +307,7 @@ local function addGlow(button, content, effect, pandemic)
     if pandemic then
         addPandemicRegions(button, regions)
     end
-    if effect.pulse then
+    if effect.pulse and effect.kind ~= 'flash' then
         addPulse(button, holder, pulseTarget, 0.6, pandemic)
     end
 end
@@ -387,6 +402,8 @@ end
 -- The slot is locked right after this runs, so anchoring happens here too. Aura Row slots have no anchor;
 -- Blizzard's flow layout places them.
 local function initializeSlot(button, content, anchor)
+    -- Blizzard's aura buttons show a tooltip on hover; ours pass the mouse through.
+    button:EnableMouse(false)
     button:SetSize(content.width, content.height)
     if anchor then
         button:SetPoint('CENTER', anchor, 'CENTER')

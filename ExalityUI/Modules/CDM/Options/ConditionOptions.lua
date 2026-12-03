@@ -319,6 +319,11 @@ local function effectOptions(node, rule, current)
     return options
 end
 
+local TEXT_VISIBILITY = {
+    hide = { label = 'Hidden', order = 1 },
+    show = { label = 'Shown', order = 2 },
+}
+
 local function textOptions(node)
     local options = { all = { label = 'All Texts', order = 0 } }
     for index, text in ipairs(data:ResolveTexts(node)) do
@@ -361,7 +366,8 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
     elseif kind == 'glow' then
         first[2] = B:Dropdown(id, spec('kind', 'Type', 25, { refresh = true }), conditions.GLOW_KINDS)
         first[3] = B:Color(id, spec('color', 'Color', 25))
-        second = { B:Spacer(34), B:Toggle(id, spec('pulse', 'Pulse', 25)) }
+        -- Flash already fades in and out.
+        second = effect.kind ~= 'flash' and { B:Spacer(34), B:Toggle(id, spec('pulse', 'Pulse', 25)) } or nil
         if effect.kind == 'edge' then
             second[3] = B:Range(id, spec('size', 'Size', 25), 4, 40, 1)
         end
@@ -370,9 +376,23 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
         first[3] = B:Range(id, spec('size', 'Size', 25, {
             tooltip = { text = 'Used when the item has no Style. With a Style the border follows its shape.' },
         }), 1, 10, 1)
-    elseif kind == 'textColor' then
+    elseif conditions.TEXT_EFFECTS[kind] then
         first[2] = B:Dropdown(id, spec('target', 'Text', 25), function() return textOptions(node) end)
-        first[3] = B:Color(id, spec('color', 'Color', 25))
+        if kind == 'textColor' then
+            first[3] = B:Color(id, spec('color', 'Color', 25))
+        elseif kind == 'textSize' then
+            first[3] = B:Range(id, spec('size', 'Size', 25), 6, 64, 1)
+        elseif kind == 'textVisibility' then
+            first[3] = B:Dropdown(id, spec('visibility', 'Text Is', 25), TEXT_VISIBILITY)
+        else
+            first[3] = B:Anchor(id, spec('anchorPoint', 'Anchor Point', 25))
+            second = {
+                B:Spacer(34),
+                B:Anchor(id, spec('relativePoint', 'Relative Point', 22)),
+                B:Range(id, spec('XOff', 'X Offset', 22), -200, 200, 1),
+                B:Range(id, spec('YOff', 'Y Offset', 22), -200, 200, 1),
+            }
+        end
     elseif kind == 'iconColor' or kind == 'barColor' or kind == 'auraTextColor' then
         first[2] = B:Color(id, spec('color', 'Color', 25))
         first[3] = B:Spacer(25)
@@ -417,7 +437,7 @@ local function ruleNotices(node, rule)
         watches[#watches + 1] = conditions:GetAuraWatch(node, check.aura)
     end
     if #watches > 0 then
-        fields[#fields + 1] = B:Disclaimer(rule.id .. 'bridge',
+        fields[#fields + 1] = B:Info(rule.id .. 'bridge',
             "Is Missing, Is Active And checks and effects other than Glow and Border know whether the aura is up from Blizzard's Cooldown Manager. The aura has to be under Tracked Buffs there, with Tracked Buffs visibility set to Always in Edit Mode. It is turned on for you and kept hidden.")
         fields[#fields + 1] = B:Disclaimer(rule.id .. 'untracked',
             "An aura used here is not in Blizzard's Cooldown Manager right now, so this rule does nothing. Add it under Tracked Buffs.",
@@ -432,7 +452,7 @@ local function ruleNotices(node, rule)
     end
     if bridgeChecks.cooldown then
         local spellID = tonumber(node.source.spellID)
-        fields[#fields + 1] = B:Disclaimer(rule.id .. 'effect',
+        fields[#fields + 1] = B:Info(rule.id .. 'effect',
             "Effect Active is true while the spell's buff or totem is up. It needs the spell in Blizzard's Cooldown Manager under Essential or Utility, with that bar's visibility set to Always in Edit Mode. It is turned on for you and kept hidden.")
         fields[#fields + 1] = B:Disclaimer(rule.id .. 'effectUntracked',
             "This spell is not in Blizzard's Cooldown Manager right now, so Effect Active is never true.",
@@ -441,11 +461,11 @@ local function ruleNotices(node, rule)
             end)
     end
     if live and live.key == 'aura' and live.state == 'pandemic' then
-        fields[#fields + 1] = B:Disclaimer(rule.id .. 'pandemic',
+        fields[#fields + 1] = B:Info(rule.id .. 'pandemic',
             'Only auras with a refresh window have one, mostly your own damage and healing over time.')
     end
     if usesAlpha then
-        fields[#fields + 1] = B:Disclaimer(rule.id .. 'alpha',
+        fields[#fields + 1] = B:Info(rule.id .. 'alpha',
             'Set Alpha only fades the item; it keeps its spot in groups. It is not applied while the item is previewed.')
     end
     return fields
@@ -492,18 +512,18 @@ function conditionOptions:GetFields(id)
     local node = data:GetNode(id)
     normalize(node)
     local fields = {
-        B:Disclaimer('conditionsInfo',
+        B:Info('conditionsInfo',
             'Rules are checked top to bottom. When two rules change the same thing, the higher one wins. Showing and hiding the item is under General.'),
     }
     if node.source.type == 'aura' or #node.linkedAuras > 0 then
         append(fields, {
-            B:Disclaimer('slotOrder',
+            B:Info('slotOrder',
                 'Glows and borders of an aura rule (Is Active or Can Be Refreshed, without And checks) are drawn by the aura itself, on top of the other rules while it is up.'),
         })
     end
     if cdm():IsFlowChild(id) then
         append(fields, {
-            B:Disclaimer('auraRowRules',
+            B:Info('auraRowRules',
                 'In an Aura Row only Aura rules with Glow, Border or Aura Time Text Color apply.'),
         })
     end

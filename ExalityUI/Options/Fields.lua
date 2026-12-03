@@ -770,6 +770,7 @@ local function titleFieldToOptionGroup(field)
     if field.size then
         group.titleSize = field.size
     end
+    group.info = {}
     if field.flex then
         group.flex = field.flex
     elseif field.width == 100 then
@@ -783,6 +784,8 @@ end
 optionsFields.ConvertTitleFieldsToGroups = function(self, fields)
     local out = {}
     local stack = {}
+    -- Info fields become the hover text of the group they sit in; ones before any group go to the next one.
+    local pendingInfo = {}
 
     local function currentList()
         if #stack == 0 then
@@ -813,6 +816,17 @@ optionsFields.ConvertTitleFieldsToGroups = function(self, fields)
             end
             group.isSubTitle = subTitle or nil
             table.insert(stack, group)
+            for _, info in ipairs(pendingInfo) do
+                table.insert(group.info, info)
+            end
+            wipe(pendingInfo)
+        elseif type(field) == 'table' and field.type == 'info' then
+            local entry = { label = field.label, depends = field.depends }
+            if #stack > 0 then
+                table.insert(stack[#stack].info, entry)
+            else
+                table.insert(pendingInfo, field)
+            end
         elseif type(field) == 'table' and self:IsLayoutNode(field) then
             if field.children then
                 field.children = self:ConvertTitleFieldsToGroups(field.children)
@@ -821,6 +835,10 @@ optionsFields.ConvertTitleFieldsToGroups = function(self, fields)
         elseif type(field) == 'table' then
             table.insert(currentList(), field)
         end
+    end
+    -- With no group to hold them, they show as disclaimers.
+    for _, info in ipairs(pendingInfo) do
+        table.insert(out, { type = 'disclaimer', name = info.name, label = info.label, width = 100, depends = info.depends })
     end
 
     return out

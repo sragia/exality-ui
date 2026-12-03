@@ -501,9 +501,10 @@ function cdm:ApplyItem(frame, node)
         element:ApplyIcon(frame, look)
     end
     local texts = data:ResolveTexts(node)
-    element:ApplyTexts(frame, texts, node.source.type == 'aura' and node.visibility.auraState or nil)
+    local plan = conditions:Compile(node)
+    element:ApplyTexts(frame, texts, node.source.type == 'aura' and node.visibility.auraState or nil, plan)
     element:SetSource(frame, node.source)
-    element:ApplyRules(frame, conditions:Compile(node), look)
+    element:ApplyRules(frame, plan, look)
     sources:WatchSpell(frame.state, node.source)
     element:ApplyAuras(frame, node, look, texts)
     element:SetPreview(frame, preview:IsPreviewed(frame.nodeID))
@@ -540,7 +541,7 @@ function cdm:OnItemEvent(frame, event, ...)
         end
         element:InvalidateTexture(frame)
     end
-    self:RefreshItem(frame)
+    self:RefreshItem(frame, nil, event == 'SPELL_UPDATE_COOLDOWN')
 end
 
 function cdm:RefreshRanges()
@@ -553,8 +554,8 @@ function cdm:RefreshRanges()
     self:LayoutAll()
 end
 
-function cdm:RefreshItem(frame, skipLayout)
-    element:Refresh(frame)
+function cdm:RefreshItem(frame, skipLayout, trustGCD)
+    element:Refresh(frame, trustGCD)
     self:UpdateFrameVisibility(frame, skipLayout)
 end
 

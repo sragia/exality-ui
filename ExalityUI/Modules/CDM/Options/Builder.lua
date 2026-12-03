@@ -88,6 +88,11 @@ function builder:Disclaimer(name, label, depends)
     return { type = 'disclaimer', name = name, label = label, width = 100, depends = depends }
 end
 
+-- Shown as hover text on the section's info icon instead of in the body.
+function builder:Info(name, label, depends)
+    return { type = 'info', name = name, label = label, depends = depends }
+end
+
 function builder:Button(name, label, onClick, width)
     return { type = 'button', name = name, label = label, onClick = onClick, width = width or 25 }
 end

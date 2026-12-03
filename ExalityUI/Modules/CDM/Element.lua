@@ -6,6 +6,9 @@ local LSM = LibStub:GetLibrary('LibSharedMedia-3.0', true)
 ---@class EXUICDMSources
 local sources = EXUI:GetModule('cdm-sources')
 
+---@class EXUICDMGlows
+local glows = EXUI:GetModule('cdm-glows')
+
 ---@class EXUIAuraDisplaysDurationFormat
 local durationFormat = EXUI:GetModule('aura-displays-duration-format')
 
@@ -32,10 +35,13 @@ end
 local textureGlow = EXUI:GetModule('texture-glow')
 
 
+-- Show / hide rules fade the holder: the duration binding rewrites the text's own colour alpha on every update.
 local function createText(frame)
-    local text = frame.Overlay:CreateFontString(nil, 'OVERLAY')
+    local holder = CreateFrame('Frame', nil, frame.Overlay)
+    holder:SetAllPoints()
+    local text = holder:CreateFontString(nil, 'OVERLAY')
     text:SetFont(EXUI.const.fonts.DEFAULT, 12, 'OUTLINE')
-    return { FontString = text }
+    return { Holder = holder, FontString = text }
 end
 
 local function releaseTexts(frame, fromIndex)
@@ -237,6 +243,7 @@ function element:BuildFlowContent(node, region)
         height = look.height,
         inset = 0,
         iconRect = iconRect,
+        barRect = barRect,
         isBar = isBar,
         zoom = look.zoom,
         style = look.style,
@@ -309,10 +316,20 @@ local function inSlot(config, auraMode)
     return auraMode == 'active' or (auraMode == 'always' and AURA_TEXT_KINDS[config.kind])
 end
 
-function element:ApplyTexts(frame, texts, auraMode)
+-- A disabled text is still built, hidden, when a rule names it to be shown.
+local function shownByRule(plan, config)
+    for _, candidate in ipairs(plan.props['textShown:' .. config.id] or {}) do
+        if candidate.effect.visibility == 'show' and candidate.effect.target == config.id then
+            return true
+        end
+    end
+    return false
+end
+
+function element:ApplyTexts(frame, texts, auraMode, plan)
     local used = 0
     for _, config in ipairs(texts) do
-        if config.enable and not inSlot(config, auraMode) then
+        if (config.enable or shownByRule(plan, config)) and not inSlot(config, auraMode) then
             used = used + 1
             local entry = frame.Texts[used] or createText(frame)
             frame.Texts[used] = entry
@@ -329,6 +346,8 @@ function element:ApplyTexts(frame, texts, auraMode)
             fontString:Show()
 
             entry.colorSig = nil
+            entry.fontSize = config.fontSize
+            entry.pointSig = nil
             if config.kind == 'cooldown' then
                 local binding = ensureBinding(entry)
                 binding:SetFormatter(durationFormat:GetFormatter(config.format))
@@ -351,6 +370,7 @@ local function slotContent(frame, look, overrides)
         height = frame.contentHeight,
         inset = (look.width - frame.contentWidth) / 2,
         iconRect = frame.iconRect,
+        barRect = frame.barRect,
         isBar = frame.isBar,
         zoom = look.zoom,
         style = look.style,
@@ -445,8 +465,8 @@ function element:ApplyAuras(frame, node, look, texts)
     end
     frame.auraArgs = { node = node, look = look, texts = texts, spellTexture = spellTexture }
     auras:Sync(frame, frame.slotAnchor, watches)
-    -- The item's own texts go under the aura slots (+12) so a taking-over aura hides them.
-    frame.Overlay:SetFrameLevel(frame:GetFrameLevel() + (takeover and 11 or 30))
+    -- The item's own texts (in holders one level up) go under the aura slots (+12) so a taking-over aura hides them.
+    frame.Overlay:SetFrameLevel(frame:GetFrameLevel() + (takeover and 10 or 30))
     local placeholderAlpha = 1
     if source.type == 'aura' then
         placeholderAlpha = node.visibility.auraState == 'active' and 0 or source.missingAlpha
@@ -487,6 +507,8 @@ end
 local function clearOverlay(holder)
     local content = holder.Content
     holder.Pulse:Stop()
+    holder.Anim = nil
+    glows:HideAll(content)
     if content.TextureGlow then
         textureGlow:Hide(content.TextureGlow)
     end
@@ -503,7 +525,13 @@ end
 
 local function configureGlow(holder, frame, look, effect)
     local color = effect.color
-    if effect.kind == 'style' then
+    if glows.KINDS[effect.kind] then
+        local glow = glows:Get(holder.Content, effect.kind, frame.isBar)
+        local rect = frame.isBar and (glows:UsesBarArt(effect.kind) and frame.barRect or frame.iconRect) or nil
+        glows:Layout(glow, frame, rect, color)
+        glow.frame:Show()
+        holder.Anim = glow.anim
+    elseif effect.kind == 'style' then
         EXUI:GetModule('np-element-target-highlight'):ApplyGlow(holder.Content, frame, look.style, color)
     else
         local glow = textureGlow:Ensure(holder.Content)
@@ -631,6 +659,7 @@ local APPLY = {
         frame.BarReady:SetVertexColor(r, g, b, a)
     end,
     text = function(_, r, g, b, a, entry) entry.FontString:SetTextColor(r, g, b, a) end,
+    textShown = function(_, value, entry) entry.Holder:SetAlpha(value) end,
     overlay = function(_, value, holder) holder:SetAlpha(value) end,
 }
 
@@ -661,21 +690,34 @@ local function applyLive(frame)
     end
 end
 
+local RUNNING_CHECK = 0.5
+
 local function onRulesUpdate(frame, elapsed)
     frame.rulesElapsed = frame.rulesElapsed + elapsed
     if frame.rulesElapsed < TICK then
         return
     end
+    frame.runningElapsed = frame.runningElapsed + frame.rulesElapsed
     frame.rulesElapsed = 0
     applyLive(frame)
+    -- Backup for a missed OnCooldownDone: the refresh reads the ended cooldown and stops the ticker.
+    if frame.runningElapsed >= RUNNING_CHECK then
+        frame.runningElapsed = 0
+        if not frame.previewing and not sources:CooldownRunning(frame.source) then
+            EXUI:GetModule('cdm'):RefreshItem(frame)
+        end
+    end
 end
 
+-- Curves only change while the cooldown runs; once it ends the last applyLive left them at their ready value.
 local function updateTicker(frame)
     local needed = false
-    for _, live in ipairs(frame.liveCurves or {}) do
-        if live.kind ~= 'alpha' or frame.alphaLive then
-            needed = true
-            break
+    if frame.previewing or (frame.state and frame.state.onCooldown) then
+        for _, live in ipairs(frame.liveCurves or {}) do
+            if live.kind ~= 'alpha' or frame.alphaLive then
+                needed = true
+                break
+            end
         end
     end
     if needed == (frame.ticking or false) then
@@ -683,6 +725,7 @@ local function updateTicker(frame)
     end
     frame.ticking = needed
     frame.rulesElapsed = TICK
+    frame.runningElapsed = 0
     frame:SetScript('OnUpdate', needed and onRulesUpdate or nil)
 end
 
@@ -695,6 +738,26 @@ function element:SetAlphaLive(frame, live)
     updateTicker(frame)
     if live then
         applyLive(frame)
+    end
+end
+
+-- Size and position rules never run on a curve, so they always resolve to a plain winner.
+local function applyTextLayout(frame, entry, result)
+    local config = entry.config
+    local fontString = entry.FontString
+    local sizeKey = 'textSize:' .. config.id
+    local size = resolve(frame, sizeKey, result[sizeKey], function(c) return c.effect.size end, config.fontSize)
+    if entry.fontSize ~= size then
+        entry.fontSize = size
+        fontString:SetFont(LSM:Fetch('font', config.font), size, config.fontFlag)
+    end
+    local pointKey = 'textPosition:' .. config.id
+    local point = resolve(frame, pointKey, result[pointKey], function(c) return c.effect end, config)
+    local signature = string.format('%s:%s:%s:%s', point.anchorPoint, point.relativePoint, point.XOff, point.YOff)
+    if entry.pointSig ~= signature then
+        entry.pointSig = signature
+        fontString:ClearAllPoints()
+        fontString:SetPoint(point.anchorPoint, frame.Overlay, point.relativePoint, point.XOff, point.YOff)
     end
 end
 
@@ -757,6 +820,17 @@ function element:ApplyResolved(frame, state)
             else
                 APPLY.text(frame, color.r, color.g, color.b, color.a, entry)
             end
+            applyTextLayout(frame, entry, result)
+
+            local shownKey = 'textShown:' .. config.id
+            local shown, shownCurve = resolve(frame, shownKey, result[shownKey], function(c)
+                return c.effect.visibility == 'show' and 1 or 0
+            end, config.enable and 1 or 0)
+            if shownCurve then
+                addLive(frame, 'textShown', shownCurve, entry)
+            else
+                APPLY.textShown(frame, shown, entry)
+            end
         end
     end
 
@@ -772,11 +846,18 @@ function element:ApplyResolved(frame, state)
             else
                 holder:SetAlpha(value)
             end
-            local pulse = candidate.effect.type == 'glow' and candidate.effect.pulse and (curve ~= nil or value == 1)
+            local visible = curve ~= nil or value == 1
+            local pulse = candidate.effect.type == 'glow' and candidate.effect.pulse
+                and candidate.effect.kind ~= 'flash' and visible
             if pulse and not holder.Pulse:IsPlaying() then
                 holder.Pulse:Play()
             elseif not pulse then
                 holder.Pulse:Stop()
+            end
+            if holder.Anim and visible and not holder.Anim:IsPlaying() then
+                holder.Anim:Play()
+            elseif holder.Anim and not visible then
+                holder.Anim:Stop()
             end
         end
     end
@@ -789,6 +870,7 @@ end
 function element:SetSource(frame, source)
     frame.source = source
     frame.state.textureFinal = false
+    frame.state.isOnGCD = nil
     self:RefreshTexture(frame)
 end
 
@@ -857,8 +939,8 @@ local function takenOver(frame)
     return false
 end
 
-function element:Refresh(frame)
-    local state = frame.previewing and readPreview(frame) or sources:Read(frame.state, frame.source)
+function element:Refresh(frame, trustGCD)
+    local state = frame.previewing and readPreview(frame) or sources:Read(frame.state, frame.source, trustGCD)
     self:RefreshTexture(frame)
     frame.Cooldown:SetCooldownFromDurationObject(state.duration, true)
     -- A taking-over aura covers the item by layering; when Blizzard's Cooldown Manager says it is up, the item's

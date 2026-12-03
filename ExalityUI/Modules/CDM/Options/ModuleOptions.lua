@@ -22,6 +22,9 @@ local cdm = EXUI:GetModule('cdm')
 ---@class EXUIShare
 local share = EXUI:GetModule('share')
 
+---@class EXUICDMPrefill
+local prefill = EXUI:GetModule('cdm-prefill')
+
 cdm.useTabs = false
 cdm.useSplitView = true
 cdm.useInnerTabs = true
@@ -49,10 +52,16 @@ end
 
 function cdm:CreateNode(kind, parentID)
     local id = data:Create(kind, parentID)
+    self:SelectCreated(id)
+    return id
+end
+
+function cdm:SelectCreated(id)
     self:Refresh()
     optionsFields:Refresh()
-    optionsFields:SetItemID(id)
-    return id
+    if id then
+        optionsFields:SetItemID(id)
+    end
 end
 
 cdm.splitViewExtraButton = {
@@ -69,8 +78,29 @@ cdm.splitViewExtraButton = {
             icon = 'folderPlus',
             align = 'right',
             tooltip = 'Create Group',
-            onClick = function()
-                cdm:CreateNode('group', selectedParentID())
+            onClick = function(button)
+                EXUI.EXFrames:GetFrame('list-menu-frame'):ToggleAt(button, {
+                    {
+                        text = 'Empty Group',
+                        onClick = function()
+                            cdm:CreateNode('group', selectedParentID())
+                        end,
+                    },
+                    { isDivider = true },
+                    { text = 'From Cooldown Manager', isHeader = true },
+                    {
+                        text = 'Current Setup',
+                        onClick = function()
+                            cdm:SelectCreated(prefill:CreateGroups(true))
+                        end,
+                    },
+                    {
+                        text = 'Blizzard Default',
+                        onClick = function()
+                            cdm:SelectCreated(prefill:CreateGroups(false))
+                        end,
+                    },
+                }, 'drawer')
             end,
         },
         {

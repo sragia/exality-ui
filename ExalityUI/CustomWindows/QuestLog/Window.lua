@@ -516,6 +516,18 @@ local function InstallWidgetTooltip()
     end
 end
 
+-- Masked tiles sample past their edge and show seams, so inset them by half a texel.
+local TILE_INSET_MIN = 0.5 / 256
+local TILE_INSET_MAX = 255.5 / 256
+
+local function InsetDetailTiles(canvas)
+    for layer in canvas.detailLayerPool:EnumerateActive() do
+        for tile in layer.detailTilePool:EnumerateActive() do
+            tile:SetTexCoord(TILE_INSET_MIN, TILE_INSET_MAX, TILE_INSET_MIN, TILE_INSET_MAX)
+        end
+    end
+end
+
 questLog.CreateMap = function(self, host)
     local canvas = CreateFrame('Frame', nil, host)
     canvas:SetAllPoints()
@@ -626,6 +638,21 @@ questLog.CreateMap = function(self, host)
             end)
         end
         return pin
+    end
+
+    canvas.RefreshDetailLayers = function(self)
+        local dirty = self.areDetailLayersDirty
+        MapCanvasMixin.RefreshDetailLayers(self)
+        if (dirty) then
+            InsetDetailTiles(self)
+        end
+    end
+
+    -- Mask slices scale with the zoomed textures, so counter the zoom to keep the corner size fixed.
+    canvas.OnCanvasScaleChanged = function(self)
+        MapCanvasMixin.OnCanvasScaleChanged(self)
+        local corner = CANVAS_CORNER / self.ScrollContainer:GetCanvasScale()
+        self:GetMaskTexture():SetTextureSliceMargins(corner, corner, corner, corner)
     end
 
     canvas:SetShouldZoomInOnClick(false)

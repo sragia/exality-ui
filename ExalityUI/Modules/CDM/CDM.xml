@@ -3,6 +3,7 @@
 	<Script file="Data.lua"/>
 	<Script file="Migration.lua"/>
 	<Script file="Sources.lua"/>
+	<Script file="Glows.lua"/>
 	<Script file="Auras.lua"/>
 	<Script file="Bridge.lua"/>
 	<Script file="Conditions.lua"/>
@@ -16,6 +17,7 @@
 	<Script file="Options/Designer.lua"/>
 	<Script file="Options/NodeOptions.lua"/>
 	<Script file="Options/ConditionOptions.lua"/>
+	<Script file="Options/Prefill.lua"/>
 	<Script file="Options/ModuleOptions.lua"/>
 	<Script file="Preview.lua"/>
 	<Script file="CDM.lua"/>

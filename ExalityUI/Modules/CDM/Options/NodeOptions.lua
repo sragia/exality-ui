@@ -277,9 +277,9 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
         })
     end
     append(fields, {
-        B:Disclaimer(keyPrefix .. 'restricted',
+        B:Info(keyPrefix .. 'restricted',
             'In restricted content spell IDs only match buffs on friendly units and debuffs on enemy units, unless the spell is never secret.'),
-        B:Disclaimer(keyPrefix .. 'selfDebuff',
+        B:Info(keyPrefix .. 'selfDebuff',
             "Debuffs on yourself can't be matched by spell ID. This shows the debuff you cast on yourself while Blizzard's Cooldown Manager has the spell active, so it needs to be in its Tracked Buffs or Tracked Bars, with that bar's visibility set to Always in Edit Mode. If you have several self-cast debuffs up, another one can show.",
             gated),
         B:Disclaimer(keyPrefix .. 'selfDebuffUntracked',
@@ -448,7 +448,7 @@ function nodeOptions:GetLayoutFields(id)
         })
     end
     append(fields, row(first))
-    append(fields, { B:Disclaimer('modeInfo', MODE_INFO[mode] or '') })
+    append(fields, { B:Info('modeInfo', MODE_INFO[mode] or '') })
 
     if mode ~= 'free' then
         append(fields, { subSection('Direction') })
@@ -529,7 +529,7 @@ local function iconAppearanceFields(id, node, inherits)
             overrideToggle(id, 'icon', 'Own Look', 25, function() copyParentKeys(id, 'iconAppearance', LOOK_KEYS) end),
         }))
         if not ownSize and not ownLook then
-            append(fields, { B:Disclaimer('iconInherited', 'Size and look come from the group. Turn on what this item should set itself.') })
+            append(fields, { B:Info('iconInherited', 'Size and look come from the group. Turn on what this item should set itself.') })
         end
     end
     if ownSize then
@@ -579,7 +579,7 @@ local function barAppearanceFields(id, node, inherits, expanded)
             overrideToggle(id, 'bar', 'Own Look', 25, function() copyParentKeys(id, 'barAppearance', BAR_KEYS) end),
         }))
         if not node.override.bar then
-            append(fields, { B:Disclaimer('barInherited', 'Size and look come from the group. Turn on Own Look to set them here.') })
+            append(fields, { B:Info('barInherited', 'Size and look come from the group. Turn on Own Look to set them here.') })
             return fields
         end
     end
@@ -641,7 +641,7 @@ local function fadeFields(id, node, inherits)
             overrideToggle(id, 'fade', 'Own Fade', 25, function() copyParentKeys(id, 'fade', FADE_KEYS) end),
         }))
         if not node.override.fade then
-            append(fields, { B:Disclaimer('fadeInherited', 'Fade comes from the group. Turn on Own Fade to set it here.') })
+            append(fields, { B:Info('fadeInherited', 'Fade comes from the group. Turn on Own Fade to set it here.') })
             return fields
         end
     end
@@ -669,13 +669,13 @@ function nodeOptions:GetAppearanceFields(id)
     local inherits = node.kind == 'item' and not isRoot(id)
     local fields = {}
     if node.kind == 'group' then
-        append(fields, { B:Disclaimer('groupDefaults', 'Items inside use these settings unless they set their own.') })
+        append(fields, { B:Info('groupDefaults', 'Items inside use these settings unless they set their own.') })
         append(fields, iconAppearanceFields(id, node, false))
         append(fields, barAppearanceFields(id, node, false, usesBars(id)))
         append(fields, fadeFields(id, node, false))
         return fields
     end
-    append(fields, { B:Disclaimer('conditionsHint', 'Glows, color changes and fading on cooldown, range, procs or auras are set under Conditions.') })
+    append(fields, { B:Info('conditionsHint', 'Glows, color changes and fading on cooldown, range, procs or auras are set under Conditions.') })
     if node.display == 'bar' then
         append(fields, barAppearanceFields(id, node, inherits))
     else
@@ -699,7 +699,7 @@ local function textFields(id, listPath, index, text, nested)
     local fields = { nested and subSection(title, { expanded = false }) or section(title, { expanded = false }) }
 
     local first = {
-        B:Toggle(id, spec('enable', 'Enable', 25)),
+        B:Toggle(id, spec('enable', 'Show', 25)),
         B:Dropdown(id, spec('kind', 'Shows', 25, { refresh = true }), defaults.TEXT_KINDS),
     }
     if text.kind == 'custom' then
@@ -770,7 +770,7 @@ function nodeOptions:GetTextFields(id)
             end),
         }))
         if not node.override.texts then
-            append(fields, { B:Disclaimer('inheritTexts', 'Texts come from the group. Turn on Own Texts to set them here.') })
+            append(fields, { B:Info('inheritTexts', 'Texts come from the group. Turn on Own Texts to set them here.') })
             return fields
         end
     end
@@ -853,12 +853,12 @@ local function linkedAuraFields(id, index, linked)
     append(fields, row(swipe))
     if linked.takeover then
         append(fields, {
-            B:Disclaimer(prefix .. 'takeoverInfo',
+            B:Info(prefix .. 'takeoverInfo',
                 "The aura is drawn over the cooldown. For auras on the player that are in Blizzard's Cooldown Manager under Tracked Buffs (visibility Always in Edit Mode) the cooldown's own texts and bar are also hidden while it is up; otherwise texts outside the icon and the bar can show past it."),
         })
     end
     append(fields, {
-        B:Disclaimer(prefix .. 'conditionsHint', "Glow, border and what happens while it is missing are set under Conditions, in this aura's section."),
+        B:Info(prefix .. 'conditionsHint', "Glow, border and what happens while it is missing are set under Conditions, in this aura's section."),
     })
 
     for textIndex, text in ipairs(linked.texts) do
@@ -914,7 +914,7 @@ local function cooldownVisibilityFields(id, node)
     if state == 'effect' then
         local spellID = tonumber(node.source.spellID)
         append(fields, {
-            B:Disclaimer('effectNotice',
+            B:Info('effectNotice',
                 "Shows only while the spell's buff or totem is up. Needs the spell in Blizzard's Cooldown Manager under Essential or Utility, with that bar's visibility set to Always in Edit Mode. It is turned on for you and kept hidden."),
             B:Disclaimer('effectUntracked',
                 "This spell is not in Blizzard's Cooldown Manager right now, so Effect Active has no effect.",
@@ -945,7 +945,7 @@ local function auraVisibilityFields(id, node)
     append(fields, row(second))
     if active then
         append(fields, {
-            B:Disclaimer('auraStateNotice',
+            B:Info('auraStateNotice',
                 "Whether an aura is up is hidden from addons in combat. With the buff in Blizzard's Cooldown Manager under Tracked Buffs the item also gives up its spot in groups; otherwise it keeps it."),
         })
     end
@@ -955,7 +955,7 @@ end
 function nodeOptions:GetVisibilityFields(id)
     local node = data:GetNode(id)
     local fields = { section('Visibility') }
-    append(fields, { B:Disclaimer('visibilityInfo', 'Items hidden here give up their spot in groups with Close Gaps. Set Alpha rules under Conditions only fade them.') })
+    append(fields, { B:Info('visibilityInfo', 'Items hidden here give up their spot in groups with Close Gaps. Set Alpha rules under Conditions only fade them.') })
     if node.kind == 'group' then
         append(fields, row({
             B:Dropdown(id, { path = 'visibility.combat', label = 'Combat', width = 50 }, COMBAT),

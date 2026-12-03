@@ -121,6 +121,103 @@ local function collect(categories, build)
     return sections
 end
 
+------------------------------------------------------------
+-- Viewer lists for groups pre-filled from the Cooldown Manager
+
+local CATEGORY = Enum.CooldownViewerCategory
+local ALL_CATEGORIES = {
+    CATEGORY.Essential, CATEGORY.Utility, CATEGORY.TrackedBuff, CATEGORY.TrackedBar,
+    CATEGORY.EquipSlotEssential, CATEGORY.EquipSlotTracked, CATEGORY.SpecAgnosticEssential, CATEGORY.SpecAgnosticTracked,
+}
+
+catalog.VIEWERS = {
+    { key = 'essential', category = CATEGORY.Essential, frame = 'EssentialCooldownViewer', label = 'Essential', size = 50 },
+    { key = 'utility', category = CATEGORY.Utility, frame = 'UtilityCooldownViewer', label = 'Utility', size = 30 },
+    { key = 'buffs', category = CATEGORY.TrackedBuff, frame = 'BuffIconCooldownViewer', label = 'Tracked Buffs', size = 40, aura = true },
+    { key = 'bars', category = CATEGORY.TrackedBar, frame = 'BuffBarCooldownViewer', label = 'Tracked Bars', size = 30, aura = true, bar = true },
+}
+
+-- The active Cooldown Manager layout when it belongs to this spec (nil on the default layout), false while it
+-- is still loading. Only read: writing to its tables would taint Blizzard's viewers.
+local function activeLayout()
+    local settings = CooldownViewerSettings
+    local manager = settings and settings:GetLayoutManager()
+    if not manager or not manager:IsLoaded() then
+        return false
+    end
+    local layout = manager:GetActiveLayout(Enum.CDMLayoutMode.AccessOnly)
+    if layout and CooldownManagerLayout_GetClassAndSpecTag(layout) == CooldownViewerUtil.GetCurrentClassAndSpecTag() then
+        return layout
+    end
+    return nil
+end
+
+-- Blizzard's own rebuild of what each viewer shows: defaults by category (minus hidden by default), then with
+-- current the layout's moves and order on top. Returns lists[viewer.key] = { info, ... } in display order.
+function catalog:GetViewerLists(current)
+    local available, reason = C_CooldownViewer.IsCooldownViewerAvailable()
+    if not available then
+        return nil, reason
+    end
+    local infos, order = {}, {}
+    for _, category in ipairs(ALL_CATEGORIES) do
+        for _, cooldownID in ipairs(C_CooldownViewer.GetCooldownViewerCategorySet(category, true)) do
+            local info = not infos[cooldownID] and C_CooldownViewer.GetCooldownViewerCooldownInfo(cooldownID)
+            if info then
+                local hidden = bit.band(info.flags, Enum.CooldownSetSpellFlags.HideByDefault) ~= 0
+                info.category = not hidden and info.category or nil
+                infos[cooldownID] = info
+                order[#order + 1] = cooldownID
+            end
+        end
+    end
+    local layout
+    if current then
+        layout = activeLayout()
+        if layout == false then
+            return nil, 'Cooldown Manager is still loading, try again in a moment.'
+        end
+    end
+    if layout then
+        for cooldownID, block in pairs(CooldownManagerLayout_GetCooldownInfo(layout) or {}) do
+            if infos[cooldownID] and block.category then
+                infos[cooldownID].category = tonumber(block.category)
+            end
+        end
+        local saved = CooldownManagerLayout_GetOrderedCooldownIDs(layout)
+        if saved then
+            local merged, seen = {}, {}
+            for _, cooldownID in ipairs(saved) do
+                if infos[cooldownID] and not seen[cooldownID] then
+                    seen[cooldownID] = true
+                    merged[#merged + 1] = cooldownID
+                end
+            end
+            for _, cooldownID in ipairs(order) do
+                if not seen[cooldownID] then
+                    merged[#merged + 1] = cooldownID
+                end
+            end
+            order = merged
+        end
+    end
+    local lists = {}
+    for _, viewer in ipairs(self.VIEWERS) do
+        local list = {}
+        for _, cooldownID in ipairs(order) do
+            local info = infos[cooldownID]
+            if info.category == viewer.category and info.isKnown then
+                list[#list + 1] = info
+            end
+        end
+        lists[viewer.key] = list
+    end
+    return lists
+end
+
+catalog.BuildCooldownEntry = buildEntry
+catalog.BuildAuraEntry = buildAuraEntry
+
 function catalog:GetCooldownSections()
     return collect(COOLDOWN_CATEGORIES, buildEntry)
 end
