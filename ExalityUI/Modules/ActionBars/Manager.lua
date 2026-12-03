@@ -123,7 +123,7 @@ manager.Enable = function(self)
     keybind:Init()
     extraAbilities:Init()
     leaveVehicle:Init()
-    microMenu:Init()
+    microMenu:Setup()
     self:CreateBars()
 end
 

@@ -11,6 +11,7 @@ local microMenu = EXUI:GetModule('action-bars-micro-menu')
 local manager = EXUI:GetModule('action-bars-manager')
 
 microMenu.initialized = false
+microMenu.eyeAlphaSet = false
 
 local function applyFramePosition(frame, config, defaults)
     if not frame then
@@ -108,6 +109,45 @@ microMenu.ApplyLayout = function(self)
     MicroMenu.alwaysUpdateLayout = nil
 end
 
+local function eyeFollowsMenu()
+    if not EXUI.IsRetail() or not manager.enabled or not QueueStatusButton or not MicroMenu then
+        return false
+    end
+    local config = manager:GetDB().microMenu
+    return (not config or config.enable ~= false) and QueueStatusButton:IsInDefaultPosition()
+end
+
+-- Same placement Blizzard uses when MicroMenu sits in its own container.
+local function getEyeAnchor(quadrant, isHorizontal)
+    local Q = FrameUtilQuadrantEnum
+    if isHorizontal then
+        if quadrant == Q.BottomLeft then return 'BOTTOMLEFT', 'BOTTOMRIGHT', 15, 12 end
+        if quadrant == Q.BottomRight then return 'BOTTOMRIGHT', 'BOTTOMLEFT', -15, 12 end
+        if quadrant == Q.TopLeft then return 'TOPLEFT', 'TOPRIGHT', 15, -12 end
+        return 'TOPRIGHT', 'TOPLEFT', -15, -12
+    end
+    if quadrant == Q.BottomLeft then return 'BOTTOMLEFT', 'TOPLEFT', 0, 18 end
+    if quadrant == Q.BottomRight then return 'BOTTOMRIGHT', 'TOPRIGHT', 0, 18 end
+    if quadrant == Q.TopLeft then return 'TOPLEFT', 'BOTTOMLEFT', 0, -18 end
+    return 'TOPRIGHT', 'BOTTOMRIGHT', 0, -18
+end
+
+microMenu.AnchorQueueEye = function(self)
+    if not eyeFollowsMenu() then
+        if self.eyeAlphaSet then
+            self.eyeAlphaSet = false
+            QueueStatusButton:SetAlpha(1)
+        end
+        return
+    end
+
+    local point, relativePoint, x, y = getEyeAnchor(FrameUtil.GetScreenQuadrant(MicroMenuContainer),
+        MicroMenu.isHorizontal)
+    local scale = QueueStatusButton:GetScale()
+    QueueStatusButton:ClearAllPoints()
+    QueueStatusButton:SetPoint(point, MicroMenu, relativePoint, x / scale, y / scale)
+end
+
 microMenu.UpdateMicroVisibilityAlpha = function(self, config, isHovering)
     if not MicroMenuContainer then
         return
@@ -117,16 +157,20 @@ microMenu.UpdateMicroVisibilityAlpha = function(self, config, isHovering)
     if MicroMenuContainer:IsShown() ~= shouldShow and not InCombatLockdown() then
         MicroMenuContainer:SetShown(shouldShow)
     end
+
+    local alpha = 1
     if not shouldShow then
-        return
+        alpha = 0
+    elseif not isEditorActive(MicroMenuContainer) and config.visibility == 'hover' then
+        alpha = isHovering and 1 or 0
     end
 
-    if isEditorActive(MicroMenuContainer) then
-        MicroMenuContainer:SetAlpha(1)
-    elseif config.visibility == 'hover' then
-        MicroMenuContainer:SetAlpha(isHovering and 1 or 0)
-    else
-        MicroMenuContainer:SetAlpha(1)
+    if shouldShow then
+        MicroMenuContainer:SetAlpha(alpha)
+    end
+    if eyeFollowsMenu() then
+        self.eyeAlphaSet = true
+        QueueStatusButton:SetAlpha(EditModeManagerFrame:IsEditModeActive() and 1 or alpha)
     end
 end
 
@@ -272,6 +316,8 @@ microMenu.Apply = function(self, db)
         MicroMenuContainer.exuiMicroConfig = config
         self:UpdateMicroVisibilityAlpha(config, MicroMenuContainer.isHovering)
     end
+
+    self:AnchorQueueEye()
 
     self:ApplyBags(db)
 
@@ -437,7 +483,8 @@ microMenu.InitHousingHook = function(self)
     end)
 end
 
-microMenu.Init = function(self)
+-- Not named Init so EXUI:InitModules leaves it alone; only an enabled manager sets it up.
+microMenu.Setup = function(self)
     self:InitHousingHook()
 
     if self.deferredApplyRegistered then
@@ -468,6 +515,24 @@ microMenu.Init = function(self)
                 C_Timer.After(0, reapply)
             end
         end)
+    end
+
+    -- The eye is its own Edit Mode system on UIParent; Blizzard only places it beside MicroMenu inside its container.
+    if EXUI.IsRetail() and QueueStatusButton then
+        local function anchorEye()
+            self:AnchorQueueEye()
+        end
+        hooksecurefunc(QueueStatusButton, 'UpdateDefaultAnchor', anchorEye)
+        -- Minimap scale changes call the original UpdateDefaultAnchor through an EventRegistry callback.
+        hooksecurefunc(MinimapCluster, 'SetEditModeScale', anchorEye)
+
+        local function refreshEyeAlpha()
+            if manager.enabled and MicroMenuContainer.exuiMicroConfig then
+                self:UpdateMicroVisibilityAlpha(MicroMenuContainer.exuiMicroConfig, MicroMenuContainer.isHovering)
+            end
+        end
+        EventRegistry:RegisterCallback('EditMode.Enter', refreshEyeAlpha, self)
+        EventRegistry:RegisterCallback('EditMode.Exit', refreshEyeAlpha, self)
     end
 
     if EditModeManagerFrame then
