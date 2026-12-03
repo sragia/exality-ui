@@ -345,19 +345,23 @@ style.ApplyCooldownText = function(self, cooldown, button, barConfig, force)
     cooldown.exuiTextSig = textSig
 end
 
+-- Cooldown frames' shown state can be secret; the action's isActive flags are never secret and decide it anyway.
+local function chargeOverlapsCooldown(button)
+    -- Only LibActionButton buttons drive the charge cooldown; stance and pet buttons have no charge data.
+    if not button.GetChargeInfo then
+        return false
+    end
+    local charge = button:GetChargeInfo()
+    local cooldown = button:GetCooldownInfo()
+    return charge and charge.isActive and cooldown and cooldown.isActive or false
+end
+
 style.ShouldHideRegularCooldownText = function(self, button, barConfig, show)
     if not show then
         return true
     end
     -- While charge cooldown is active, hide the regular countdown so both don't stack.
-    if not barConfig.hideCooldownCharge
-        and button.chargeCooldown
-        and button.chargeCooldown:IsShown()
-        and button.cooldown
-        and button.cooldown:IsShown() then
-        return true
-    end
-    return false
+    return not barConfig.hideCooldownCharge and chargeOverlapsCooldown(button)
 end
 
 style.ApplyCooldownSettings = function(self, button, barConfig, force)
@@ -417,7 +421,7 @@ style.ApplyCooldownSettings = function(self, button, barConfig, force)
 
     -- Prefer an immediate check; only defer once if charge cooldown may appear shortly after.
     if not barConfig.hideCooldownCharge and button.cooldown and button.chargeCooldown then
-        if button.cooldown:IsShown() and button.chargeCooldown:IsShown() then
+        if chargeOverlapsCooldown(button) then
             button.cooldown:SetHideCountdownNumbers(true)
         elseif not button.exuiChargeCdTimerPending then
             button.exuiChargeCdTimerPending = true

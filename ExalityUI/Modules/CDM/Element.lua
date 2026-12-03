@@ -83,6 +83,10 @@ function element:Create(parent)
     frame.BarReady:SetAllPoints()
 
     frame.Texture = frame:CreateTexture(nil, 'ARTWORK')
+    -- Desaturated copy faded in over the icon, see applyIconLook.
+    frame.TextureDesat = frame:CreateTexture(nil, 'ARTWORK', nil, 1)
+    frame.TextureDesat:SetDesaturated(true)
+    frame.TextureDesat:SetAllPoints(frame.Texture)
 
     frame.Cooldown = CreateFrame('Cooldown', nil, frame, 'CooldownFrameTemplate')
     frame.Cooldown:SetHideCountdownNumbers(true)
@@ -168,17 +172,32 @@ local function placeRect(region, frame, rect)
     region:SetSize(rect.w, rect.h)
 end
 
+local function maskIcon(frame, shape, enabled)
+    ufShape:SetMasked(shape, frame.Texture, enabled)
+    ufShape:SetMasked(shape, frame.TextureDesat, enabled)
+end
+
+local function setIconTexCoord(frame, ...)
+    frame.Texture:SetTexCoord(...)
+    frame.TextureDesat:SetTexCoord(...)
+end
+
+local function setIconShown(frame, shown)
+    frame.Texture:SetShown(shown)
+    frame.TextureDesat:SetShown(shown)
+end
+
 function element:ApplyIcon(frame, look)
     frame.isBar = false
     local inset = applyFrame(frame, look)
-    ufShape:SetMasked(frame.IconShape, frame.Texture, false)
-    ufShape:SetMasked(frame.Shape, frame.Texture, styles:IsStyle(look.style))
+    maskIcon(frame, frame.IconShape, false)
+    maskIcon(frame, frame.Shape, styles:IsStyle(look.style))
     frame.contentWidth = math.max(1, look.width - inset * 2)
     frame.contentHeight = math.max(1, look.height - inset * 2)
     frame.slotAnchor = frame.Texture
     frame.iconRect = nil
     frame.barRect = nil
-    frame.Texture:Show()
+    setIconShown(frame, true)
     frame.Texture:ClearAllPoints()
     frame.Texture:SetPoint('TOPLEFT', inset, -inset)
     frame.Texture:SetPoint('BOTTOMRIGHT', -inset, inset)
@@ -189,7 +208,7 @@ function element:ApplyIcon(frame, look)
 
     local bg = look.backgroundColor
     frame.Background:SetVertexColor(bg.r, bg.g, bg.b, bg.a)
-    frame.Texture:SetTexCoord(EXUI.utils.getTexCoords(look.width, look.height, look.zoom))
+    setIconTexCoord(frame, EXUI.utils.getTexCoords(look.width, look.height, look.zoom))
 end
 
 -- Icon and bar rects inside the border, relative to the frame's top left corner.
@@ -279,17 +298,17 @@ function element:ApplyBar(frame, look)
     frame.iconRect = iconRect
     frame.barRect = barRect
 
-    ufShape:SetMasked(frame.Shape, frame.Texture, false)
+    maskIcon(frame, frame.Shape, false)
     if iconRect then
         placeRect(frame.Texture, frame, iconRect)
         frame.IconShape.Mask:SetAllPoints(frame.Texture)
-        ufShape:SetMasked(frame.IconShape, frame.Texture, ufShape:SelectStyle(frame.IconShape, look.style))
-        frame.Texture:SetTexCoord(EXUI.utils.getTexCoords(iconRect.w, iconRect.h, look.zoom))
-        frame.Texture:Show()
+        maskIcon(frame, frame.IconShape, ufShape:SelectStyle(frame.IconShape, look.style))
+        setIconTexCoord(frame, EXUI.utils.getTexCoords(iconRect.w, iconRect.h, look.zoom))
+        setIconShown(frame, true)
         frame.Cooldown:ClearAllPoints()
         frame.Cooldown:SetAllPoints(frame.Texture)
     else
-        frame.Texture:Hide()
+        setIconShown(frame, false)
         frame.Cooldown:SetDrawSwipe(false)
     end
 
@@ -618,6 +637,29 @@ local function colorCurve(steps)
     return curve
 end
 
+local function buildSteps(entry, valueOf, winnerValue)
+    local segments = {}
+    for _, candidate in ipairs(entry and entry.segments or {}) do
+        segments[#segments + 1] = {
+            op = candidate.rule.live.op,
+            value = candidate.rule.live.value,
+            result = valueOf(candidate),
+        }
+    end
+    return conditions:Steps(segments, winnerValue)
+end
+
+local function stepAt(steps, x)
+    local value = steps[1].value
+    for _, step in ipairs(steps) do
+        if step.x > x then
+            break
+        end
+        value = step.value
+    end
+    return value
+end
+
 -- Static value of a property, or its curve over the cooldown's time left (cached while the winners stay).
 local function resolve(frame, cacheKey, entry, valueOf, fallback, isColor, alwaysCurve)
     local winnerValue = entry and entry.winner and valueOf(entry.winner) or fallback
@@ -630,15 +672,7 @@ local function resolve(frame, cacheKey, entry, valueOf, fallback, isColor, alway
     if cached and cached.signature == signature then
         return nil, cached.curve
     end
-    local segments = {}
-    for _, candidate in ipairs(entry and entry.segments or {}) do
-        segments[#segments + 1] = {
-            op = candidate.rule.live.op,
-            value = candidate.rule.live.value,
-            result = valueOf(candidate),
-        }
-    end
-    local steps = conditions:Steps(segments, winnerValue)
+    local steps = buildSteps(entry, valueOf, winnerValue)
     local curve = isColor and colorCurve(steps) or numberCurve(steps)
     frame.curveCache[cacheKey] = { signature = signature, curve = curve }
     return nil, curve
@@ -652,8 +686,7 @@ local function effectColor(alpha)
 end
 
 local APPLY = {
-    desaturate = function(frame, value) frame.Texture:SetDesaturation(value) end,
-    iconColor = function(frame, r, g, b, a) frame.Texture:SetVertexColor(r, g, b, a) end,
+    iconColor = function(_, r, g, b, a, texture) texture:SetVertexColor(r, g, b, a) end,
     barColor = function(frame, r, g, b, a)
         frame.Bar:SetStatusBarColor(r, g, b, a)
         frame.BarReady:SetVertexColor(r, g, b, a)
@@ -761,6 +794,61 @@ local function applyTextLayout(frame, entry, result)
     end
 end
 
+-- Desaturation is a crossfade to a desaturated copy (SetDesaturation refuses secret curve results). Colour and
+-- crossfade share the vertex alpha, so both are merged into one colour per texture.
+local function splitIconColor(color, desaturated)
+    return { r = color.r, g = color.g, b = color.b, a = color.a * (1 - desaturated) },
+        { r = color.r, g = color.g, b = color.b, a = color.a * desaturated }
+end
+
+local function applyIconLook(frame, result, placeholder)
+    local white = { r = 1, g = 1, b = 1, a = placeholder }
+    local base = frame.source.type == 'aura' and 1 or 0
+    local colorEntry, desatEntry = result.iconColor, result.desaturate
+    local colorValue = effectColor(placeholder)
+    local desatValue = function() return 1 end
+    local colorWinner = colorEntry and colorEntry.winner and colorValue(colorEntry.winner) or white
+    local desatWinner = desatEntry and desatEntry.winner and 1 or base
+
+    local colorLive = colorEntry and #colorEntry.segments > 0
+    local desatLive = desatEntry and #desatEntry.segments > 0
+    if not colorLive and not desatLive then
+        frame.curveCache.icon = nil
+        local color, desatColor = splitIconColor(colorWinner, desatWinner)
+        APPLY.iconColor(frame, color.r, color.g, color.b, color.a, frame.Texture)
+        APPLY.iconColor(frame, desatColor.r, desatColor.g, desatColor.b, desatColor.a, frame.TextureDesat)
+        return
+    end
+
+    local signature = string.format('%s|%s|%s|%s', colorEntry and conditions:Signature(colorEntry) or '-',
+        desatEntry and conditions:Signature(desatEntry) or '-', placeholder, base)
+    local cached = frame.curveCache.icon
+    if not cached or cached.signature ~= signature then
+        local colorSteps = colorLive and buildSteps(colorEntry, colorValue, colorWinner) or { { x = 0, value = colorWinner } }
+        local desatSteps = desatLive and buildSteps(desatEntry, desatValue, desatWinner) or { { x = 0, value = desatWinner } }
+        local xs, seen = {}, {}
+        for _, steps in ipairs({ colorSteps, desatSteps }) do
+            for _, step in ipairs(steps) do
+                if not seen[step.x] then
+                    seen[step.x] = true
+                    xs[#xs + 1] = step.x
+                end
+            end
+        end
+        table.sort(xs)
+        local normal, desaturated = {}, {}
+        for _, x in ipairs(xs) do
+            local color, desatColor = splitIconColor(stepAt(colorSteps, x), stepAt(desatSteps, x))
+            normal[#normal + 1] = { x = x, value = color }
+            desaturated[#desaturated + 1] = { x = x, value = desatColor }
+        end
+        cached = { signature = signature, normal = colorCurve(normal), desaturated = colorCurve(desaturated) }
+        frame.curveCache.icon = cached
+    end
+    addLive(frame, 'iconColor', cached.normal, frame.Texture, true)
+    addLive(frame, 'iconColor', cached.desaturated, frame.TextureDesat, true)
+end
+
 function element:ApplyResolved(frame, state)
     local cdm = EXUI:GetModule('cdm')
     local result = next(frame.plan.props) and conditions:Resolve(frame.plan, state, {
@@ -778,21 +866,7 @@ function element:ApplyResolved(frame, state)
         addLive(frame, 'alpha', alphaCurve)
     end
 
-    local base = frame.source.type == 'aura' and 1 or 0
-    local desaturate, desaturateCurve = resolve(frame, 'desaturate', result.desaturate, function() return 1 end, base)
-    if desaturateCurve then
-        addLive(frame, 'desaturate', desaturateCurve)
-    else
-        APPLY.desaturate(frame, desaturate)
-    end
-
-    local white = { r = 1, g = 1, b = 1, a = placeholder }
-    local iconColor, iconCurve = resolve(frame, 'iconColor', result.iconColor, effectColor(placeholder), white, true)
-    if iconCurve then
-        addLive(frame, 'iconColor', iconCurve, nil, true)
-    else
-        APPLY.iconColor(frame, iconColor.r, iconColor.g, iconColor.b, iconColor.a)
-    end
+    applyIconLook(frame, result, placeholder)
 
     if frame.isBar then
         local barColor, barCurve = resolve(frame, 'barColor', result.barColor, effectColor(1), look.color, true)
@@ -880,6 +954,7 @@ function element:RefreshTexture(frame)
     end
     local texture, final = sources:GetTexture(frame.source)
     frame.Texture:SetTexture(texture)
+    frame.TextureDesat:SetTexture(texture)
     frame.state.textureFinal = final
 end
 

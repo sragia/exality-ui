@@ -462,6 +462,17 @@ function bars:UpdateValues(row, source, db, meterType)
     end
 end
 
+-- Retail status bars refuse untagged secrets such as damage meter amounts, so the bar stays empty until readable.
+local function setBarValue(bar, max, value)
+    if EXUI.IsRetail() and (issecretvalue(max) or issecretvalue(value)) then
+        bar:SetMinMaxValues(0, 1)
+        bar:SetValue(0)
+        return
+    end
+    bar:SetMinMaxValues(0, max)
+    bar:SetValue(value)
+end
+
 function bars:UpdateRow(row, source, db, meterType, index, styleKey)
     styleKey = styleKey or self:BuildStyleKey(db)
     if row._styleKey ~= styleKey then
@@ -482,16 +493,12 @@ function bars:UpdateRow(row, source, db, meterType, index, styleKey)
     local r, g, b, a = self:GetBarColor(source, db)
     row.bar:GetStatusBarTexture():SetVertexColor(r, g, b, a)
 
-    local isDeath = views:IsDeaths(meterType)
     if source.barMax ~= nil then
-        row.bar:SetMinMaxValues(0, source.barMax)
-        row.bar:SetValue(source.barValue or 0)
-    elseif isDeath then
-        row.bar:SetMinMaxValues(0, 1)
-        row.bar:SetValue(1)
+        setBarValue(row.bar, source.barMax, source.barValue or 0)
+    elseif views:IsDeaths(meterType) then
+        setBarValue(row.bar, 1, 1)
     else
-        row.bar:SetMinMaxValues(0, source.maxAmount or 0)
-        row.bar:SetValue(source.totalAmount or 0)
+        setBarValue(row.bar, source.maxAmount or 0, source.totalAmount or 0)
     end
 
     self:UpdateIcon(row, source, db, meterType)

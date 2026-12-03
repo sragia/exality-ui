@@ -33,6 +33,8 @@ EXUI.GetChangelog = function()
                 { 'Styles',          'Fix icon masks squeezing icons into a corner on 12.2' },
                 { 'Objective Tracker', 'Fix Lua error when a quest popup (Quest Discovered!) is shown' },
                 { 'Skins',           'Fix Lua error and missing skin in the Professions Book on 12.2' },
+                { 'Action Bars',     'Fix Lua errors on buttons with charges during combat on 12.2' },
+                { 'Damage Meters',   'Fix Lua error in combat on 12.2. On Retail bars stay empty during combat and fill again once it ends, values keep updating' },
             },
             sections = {
                 {
