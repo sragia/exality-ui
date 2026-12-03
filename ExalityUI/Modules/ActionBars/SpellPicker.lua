@@ -45,7 +45,7 @@ end
 
 -- Spellbook rule: highlight spells that aren't in any action slot; stances live on their own bar.
 local function isMissingFromBars(spellID)
-    local slots = C_ActionBar.FindSpellActionButtons(spellID)
+    local slots = C_ActionBar.FindSpellActionButtons(spellID, Enum.ActionBarSet.Mkb)
     if slots and #slots > 0 then
         return false
     end
