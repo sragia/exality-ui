@@ -73,7 +73,7 @@ local function specFields(id)
     local selected = data:GetValue(id, 'load.loadSpecs') or {}
     local fields = { B:Title('Spec', { expanded = #selected > 0, depends = enabled }) }
     local sex = UnitSex('player')
-    for classIndex = 1, GetNumClasses() do
+    for _, classIndex in ipairs(C_SpecializationInfo.GetAllClassIDs()) do
         local className, classFile, classID = GetClassInfo(classIndex)
         if className and classID then
             local specs = {}

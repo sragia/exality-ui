@@ -60,7 +60,7 @@ end
 function loadOptions:GetSpecFields(displayID)
     local fields = { { type = 'title', label = 'Spec', width = 100 } }
     local sex = UnitSex('player')
-    for classIndex = 1, GetNumClasses() do
+    for _, classIndex in ipairs(C_SpecializationInfo.GetAllClassIDs()) do
         local className, _, classID = GetClassInfo(classIndex)
         if className and classID then
             table.insert(fields, {

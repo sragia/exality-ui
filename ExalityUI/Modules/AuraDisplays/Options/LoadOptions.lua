@@ -155,7 +155,7 @@ function loadOptions:GetSpecFields(displayID, groupID)
         expanded = self:HasAnyListValue(displayID, groupID, 'loadSpecs'),
     } }
     local sex = UnitSex('player')
-    for classIndex = 1, GetNumClasses() do
+    for _, classIndex in ipairs(C_SpecializationInfo.GetAllClassIDs()) do
         local className, classFile, classID = GetClassInfo(classIndex)
         if className and classID then
             local classExpanded = false

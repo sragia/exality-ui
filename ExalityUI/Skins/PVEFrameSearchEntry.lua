@@ -161,7 +161,7 @@ local specIcons
 local function GetSpecIcon(classFilename, specName)
     if (not specIcons) then
         specIcons = {}
-        for classID = 1, GetNumClasses() do
+        for _, classID in ipairs(C_SpecializationInfo.GetAllClassIDs()) do
             local _, classFile = GetClassInfo(classID)
             if (classFile) then
                 local icons = {}

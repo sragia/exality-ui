@@ -71,6 +71,7 @@ local INSTANCE_DIFFICULTY_EVENTS = {
     'GROUP_ROSTER_UPDATE',
 }
 local MISSIONS_CORNER_OFFSET = 12
+local EVENT_BUTTON_ANGLE = 150
 local ORBIT_BUTTON_FRAME_LEVEL = 10
 local MINIMAP_BORDER_FRAME_LEVEL = 0
 local MINIMAP_OVERLAY_FRAME_STRATA = 'MEDIUM'
@@ -2189,7 +2190,22 @@ minimap.RepositionMissionsButton = function(self)
     self.repositioningMissions = false
 end
 
+-- Blizzard event link button lives in MinimapBackdrop, which is hidden; Blizzard owns its visibility.
+minimap.PlaceEventButton = function(self)
+    local btn = MinimapBackdrop and MinimapBackdrop.ExternalEventURLButton
+    if (not btn or not self.enabled) then return end
+    PrepareBlizzOrbitButton(btn)
+    SetButtonToPosition(btn, EVENT_BUTTON_ANGLE)
+end
+
 minimap.SetupBlizzButtonFixes = function(self)
+    if (not self.eventButtonHooked and MinimapCluster and MinimapCluster.ApplyExternalEventURLButtonAnchor) then
+        self.eventButtonHooked = true
+        hooksecurefunc(MinimapCluster, 'ApplyExternalEventURLButtonAnchor', function()
+            minimap:PlaceEventButton()
+        end)
+    end
+
     local missionsBtn = GetBlizzButton('missions')
     if (missionsBtn and not self.missionsHooksSetup) then
         self.missionsHooksSetup = true
@@ -3923,6 +3939,7 @@ minimap.ConfigureMinimap = function(self)
     self:SetupBlizzButtonFixes()
     self:ConfigureClickHijack()
     self:RepositionMissionsButton()
+    self:PlaceEventButton()
 end
 
 minimap.RegisterEditorFrames = function(self)

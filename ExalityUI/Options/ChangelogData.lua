@@ -36,6 +36,7 @@ EXUI.GetChangelog = function()
                 { 'Action Bars',     'Fix Lua errors on buttons with charges during combat on 12.2' },
                 { 'Damage Meters',   'Fix Lua error in combat on 12.2. On Retail bars stay empty during combat and fill again once it ends, values keep updating' },
                 { 'Action Bars',     'Fix queue status eye overlapping the micro menu on 12.2. It sits next to the menu again and hides or fades with it, unless moved in Edit Mode' },
+                { 'Minimap',         "Blizzard's event button now shows around the minimap instead of being hidden" },
             },
             sections = {
                 {
