@@ -32,6 +32,7 @@ EXUI.GetChangelog = function()
                 { 'Minimap',         'Fix mail button showing at the top left of the minimap until hovered',                                                                         forever = true },
                 { 'Styles',          'Fix icon masks squeezing icons into a corner on 12.2' },
                 { 'Objective Tracker', 'Fix Lua error when a quest popup (Quest Discovered!) is shown' },
+                { 'Skins',           'Fix Lua error and missing skin in the Professions Book on 12.2' },
             },
             sections = {
                 {
