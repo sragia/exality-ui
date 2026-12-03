@@ -383,6 +383,7 @@ function display:GetSettingsSignature(db)
     signatureParts[#signatureParts + 1] = db.hideCollapseButtons
     signatureParts[#signatureParts + 1] = db.hideModuleMinimizeButtons
     signatureParts[#signatureParts + 1] = db.showCategoryChips
+    signatureParts[#signatureParts + 1] = db.showQuestLevel
     signatureParts[#signatureParts + 1] = db.hideQuestPOI
     signatureParts[#signatureParts + 1] = db.showCategoryHeaderLine
     signatureParts[#signatureParts + 1] = db.categoryHeaderLineThickness
@@ -853,6 +854,18 @@ function display:GetQuestDifficultyColors(block, db)
         return nil
     end
     return GetDifficultyColor(C_PlayerInfo.GetContentDifficultyQuestForPlayer(block.untrackId))
+end
+
+function display:GetBlockTitle(block, db)
+    local title = block.title or ''
+    if not db.showQuestLevel or block.untrackType ~= 'quest' or block.isWorldQuest or block.isAutoQuestPopUp then
+        return title
+    end
+    local level = C_QuestLog.GetQuestDifficultyLevel(block.untrackId)
+    if level <= 0 then
+        return title
+    end
+    return '[' .. level .. '] ' .. title
 end
 
 function display:GetBlockTitleColor(block, db)
@@ -2924,7 +2937,7 @@ function display:CreateBlockFrame(parent, block, db, blockWidth)
 
     local fontPath, fontSize, fontFlag = self:GetFont(db.blockHeaderFont, db.blockHeaderFontSize, db.blockHeaderFontFlag)
     frame.title:SetFont(fontPath, fontSize, fontFlag)
-    frame.title:SetText(block.title)
+    frame.title:SetText(self:GetBlockTitle(block, db))
     self:SetBlockTitleColor(frame, block, db)
 
     if frame.poiButton then
@@ -3131,7 +3144,7 @@ function display:PatchBlockFrame(frame, block, db, blockWidth)
 
     if frame.title then
         frame.title:SetFont(fontPath, fontSize, fontFlag)
-        frame.title:SetText(block.title or '')
+        frame.title:SetText(self:GetBlockTitle(block, db))
         self:SetBlockTitleColor(frame, block, db)
     end
 
@@ -3557,6 +3570,10 @@ function display:ShouldHideInMythicPlus(db)
     return db.hideInMythicPlus and trackerData:IsInMythicPlus() and not objectiveTracker.editorShowing
 end
 
+function display:ShouldHideInTrainingRoom()
+    return EXUI.IsRetail() and C_TrainingRoom.IsInTrainingRoom() and not objectiveTracker.editorShowing
+end
+
 function display:ShouldHideOnEncounter(db)
     local hideOnEncounter = db.hideOnEncounter
     if hideOnEncounter == nil then
@@ -3607,7 +3624,7 @@ function display:ApplyTrackerVisibility(db, categories)
         return
     end
 
-    if self:ShouldHideInMythicPlus(db) then
+    if self:ShouldHideInMythicPlus(db) or self:ShouldHideInTrainingRoom() then
         self.frame:Hide()
         return
     end
@@ -3658,7 +3675,7 @@ function display:Update()
         return
     end
 
-    if self:ShouldHideInMythicPlus(db) then
+    if self:ShouldHideInMythicPlus(db) or self:ShouldHideInTrainingRoom() then
         self.frame:Hide()
         self:StopChallengeModeTimerWatch()
         self:StopQuestTimerWatch()
@@ -3797,6 +3814,10 @@ function display:RegisterEvents()
     self.eventFrame = CreateFrame('Frame')
     for _, event in ipairs(self.EVENTS) do
         self.eventFrame:RegisterEvent(event)
+    end
+    if EXUI.IsRetail() then
+        self.eventFrame:RegisterEvent('ENTERED_TRAINING_ROOM')
+        self.eventFrame:RegisterEvent('EXITED_TRAINING_ROOM')
     end
     self.eventFrame:SetScript('OnEvent', function(_, event, ...)
         if not objectiveTracker.enabled then

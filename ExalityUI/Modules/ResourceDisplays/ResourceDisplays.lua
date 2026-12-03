@@ -607,6 +607,7 @@ core.ApplyShape = function(self, frame, styleID, bgColor, borderColor)
     local enabled = ufShape:SelectStyle(state, styleID)
     state.enabled = enabled
     ufShape:SetBarMasked(state, frame.StatusBar, enabled)
+    ufShape:SetBarMasked(state, frame.CostBar, enabled)
     ufShape:SetMasked(state, frame.ReadyGlow, enabled)
     for _, line in ipairs(frame.TickLines or {}) do
         ufShape:SetMasked(state, line, enabled)

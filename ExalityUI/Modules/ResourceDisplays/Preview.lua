@@ -254,6 +254,9 @@ function preview:ApplyBarPreview(frame, resourceType)
         frame.StatusBar:SetMinMaxValues(0, max)
         frame.StatusBar:SetValue(current)
     end
+    if frame.CostClip then
+        frame.CostClip:Hide()
+    end
     if frame.Text and frame.db and frame.db.showText then
         local helpers = EXUI:GetModule('resource-displays-helpers')
         frame.Text:SetText(helpers:FormatPowerText(frame.db.textFormat, current, max))

@@ -37,6 +37,9 @@ EXUI.GetChangelog = function()
                 { 'Damage Meters',   'Fix Lua error in combat on 12.2. On Retail bars stay empty during combat and fill again once it ends, values keep updating' },
                 { 'Action Bars',     'Fix queue status eye overlapping the micro menu on 12.2. It sits next to the menu again and hides or fades with it, unless moved in Edit Mode' },
                 { 'Minimap',         "Blizzard's event button now shows around the minimap instead of being hidden" },
+                { 'Objective Tracker', 'Added Show Quest Level option to show the level before quest titles' },
+                { 'Objective Tracker', 'Tracker now hides in the Training Room, same as the default one' },
+                { 'Resource Displays', 'Added Cost Prediction to power bars. While casting, the part of the bar the spell will spend shows in its own texture and color' },
             },
             sections = {
                 {
@@ -54,6 +57,7 @@ EXUI.GetChangelog = function()
                         'Conditions tab with "When ... then ..." rules for glow (including Blizzard-style Proc, Marching Ants, Flash and Pandemic), border, alpha, desaturate, colors and text size, position or visibility (can be limited, as much as blizz allows)',
                         'Grid, Custom Lines and Aura Row layouts, with a live preview to drag, reorder and add items',
                         'Export and import single cooldowns or whole groups. Old Cooldowns strings can be imported too',
+                        "Dispel Type Color border option colors aura borders by the aura's dispel type (Magic, Curse, Disease, Poison, Bleed)",
                     },
                 },
             }

@@ -34,6 +34,22 @@ statusBar.Create = function(self, frame)
     bar:SetValue(0)
     self:ApplyInsets(bar, frame)
     frame.TickLines = frame.TickLines or {}
+
+    -- Ends at the fill edge and extends back by the spell cost; clipped so it never leaves the bar.
+    local costClip = CreateFrame('Frame', nil, frame)
+    costClip:SetClipsChildren(true)
+    costClip:SetFrameLevel(bar:GetFrameLevel() + 1)
+    costClip:SetAllPoints(bar)
+    costClip:Hide()
+    local costBar = CreateFrame('StatusBar', nil, costClip)
+    costBar:SetStatusBarTexture(EXUI.const.textures.frame.statusBar)
+    costBar:SetMinMaxValues(0, 100)
+    costBar:SetValue(0)
+    bar:HookScript('OnSizeChanged', function(_, width)
+        costBar:SetWidth(width)
+    end)
+    frame.CostClip = costClip
+    frame.CostBar = costBar
     return bar
 end
 
@@ -112,11 +128,46 @@ statusBar.Update = function(self, frame)
 
     helpers:ApplyReverseFill(bar, db.reverseFill)
 
+    local costBar = frame.CostBar
+    if costBar then
+        local fill = bar:GetStatusBarTexture()
+        local edge = db.reverseFill and 'LEFT' or 'RIGHT'
+        costBar:ClearAllPoints()
+        costBar:SetPoint('TOP' .. edge, fill, 'TOP' .. edge)
+        costBar:SetPoint('BOTTOM' .. edge, fill, 'BOTTOM' .. edge)
+        costBar:SetWidth(bar:GetWidth())
+        local costTexture = db.costPredictionTexture or db.barTexture
+        if costTexture then
+            costBar:SetStatusBarTexture(LSM:Fetch('statusbar', costTexture))
+        end
+        helpers:ApplyReverseFill(costBar, not db.reverseFill)
+    end
+
     helpers:ClearResourceBarColorCurve(bar)
 
     self:ApplyBaseColor(frame)
 
     self:UpdateTickMarks(frame)
+end
+
+local DEFAULT_COST_COLOR = { r = 1, g = 1, b = 1, a = 0.5 }
+
+local function applyCostPrediction(frame, db, max)
+    local costClip = frame.CostClip
+    if not costClip then
+        return
+    end
+    local cost = frame.castCost
+    if not cost then
+        costClip:Hide()
+        return
+    end
+    local costBar = frame.CostBar
+    local color = db.costPredictionColor or DEFAULT_COST_COLOR
+    costBar:SetStatusBarColor(color.r, color.g, color.b, color.a)
+    costBar:SetMinMaxValues(0, max)
+    costBar:SetValue(cost)
+    costClip:Show()
 end
 
 statusBar.ApplyPowerValue = function(self, frame, current, max)
@@ -128,8 +179,10 @@ statusBar.ApplyPowerValue = function(self, frame, current, max)
 
     max = max or 0
     current = current or 0
+    local interpolation = helpers:GetInterpolation(db.smoothFill)
     bar:SetMinMaxValues(0, max)
-    bar:SetValue(current, helpers:GetInterpolation(db.smoothFill))
+    bar:SetValue(current, interpolation)
+    applyCostPrediction(frame, db, max)
 
     if not self.NOCOLOR then
         if not helpers:ApplyBarThresholdColor(bar, db, current, max, frame.powerType) then

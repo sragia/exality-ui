@@ -517,6 +517,16 @@ local function overrideToggle(id, part, label, width, copy)
     }
 end
 
+-- Retail only: aura items (or groups holding them) can color the border by the aura's dispel type.
+local function dispelBorderField(id, node, spec)
+    if not EXUI.IsRetail() or (node.kind == 'item' and node.source.type ~= 'aura') then
+        return nil
+    end
+    return B:Toggle(id, spec('dispelBorder', 'Dispel Type Color', 25, {
+        tooltip = { text = "Color the border by the aura's dispel type (Magic, Curse, Disease, Poison, Bleed). Only affects auras." },
+    }))
+end
+
 local function iconAppearanceFields(id, node, inherits)
     local spec = specs('iconAppearance', 'icon')
     local look = node.iconAppearance
@@ -554,6 +564,7 @@ local function iconAppearanceFields(id, node, inherits)
             tooltip = { text = 'With a Style the border follows its shape.' },
         }), 0, 10, 1),
         B:Color(id, spec('borderColor', 'Color', 25)),
+        dispelBorderField(id, node, spec),
     }))
     local isAura = node.kind == 'item' and node.source.type == 'aura'
     append(fields, { subSection(isAura and 'Duration Swipe' or 'Cooldown') })
@@ -614,6 +625,7 @@ local function barAppearanceFields(id, node, inherits, expanded)
             tooltip = { text = 'With a Style the border follows its shape.' },
         }), 0, 10, 1),
         B:Color(id, spec('borderColor', 'Color', 25)),
+        dispelBorderField(id, node, spec),
     }))
     append(fields, { subSection('Bar Icon') })
     append(fields, row({ B:Dropdown(id, spec('iconPosition', 'Position', 50, { refresh = true }), ICON_POSITIONS) }))

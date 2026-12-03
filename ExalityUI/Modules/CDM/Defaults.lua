@@ -22,6 +22,7 @@ defaults.ICON = {
     style = 'default',
     borderSize = 1,
     borderColor = { r = 0, g = 0, b = 0, a = 1 },
+    dispelBorder = false,
     backgroundColor = { r = 0, g = 0, b = 0, a = 0.4 },
     showSwipe = true,
     swipeColor = { r = 0, g = 0, b = 0, a = 0.7 },
@@ -45,6 +46,7 @@ defaults.BAR = {
     style = 'default',
     borderSize = 1,
     borderColor = { r = 0, g = 0, b = 0, a = 1 },
+    dispelBorder = false,
     showSwipe = false,
     swipeColor = { r = 0, g = 0, b = 0, a = 0.7 },
 }

@@ -2196,6 +2196,9 @@ minimap.PlaceEventButton = function(self)
     if (not btn or not self.enabled) then return end
     PrepareBlizzOrbitButton(btn)
     SetButtonToPosition(btn, EVENT_BUTTON_ANGLE)
+    -- Our SetButtonToPosition hook drops the level back to 1, same as the mail button
+    PrepareBlizzOrbitButton(btn)
+    btn:RegisterForClicks('LeftButtonUp')
 end
 
 minimap.SetupBlizzButtonFixes = function(self)

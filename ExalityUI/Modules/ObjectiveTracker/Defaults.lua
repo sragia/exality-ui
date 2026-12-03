@@ -113,6 +113,7 @@ function defaults:GetDefaults()
         collapsedModules = {},
         superTrackColor = { r = 1, g = 0.82, b = 0, a = 1 },
         questDifficultyColor = true,
+        showQuestLevel = false,
         containerTitle = '',
         categoryTitles = categoryTitles,
         chipEnabled = chipEnabled,

@@ -307,6 +307,23 @@ function styleOptions:GetOptions()
     })
 
     table.insert(options, {
+        type = 'toggle',
+        label = 'Show Quest Level',
+        name = 'showQuestLevel',
+        depends = function()
+            return objectiveTracker.Data:GetValue('enable')
+        end,
+        currentValue = function()
+            return objectiveTracker.Data:GetValue('showQuestLevel')
+        end,
+        onChange = function(value)
+            objectiveTracker.Data:SetValue('showQuestLevel', value)
+            objectiveTracker:Configure()
+        end,
+        width = 50,
+    })
+
+    table.insert(options, {
         type = 'title',
         label = 'Header Styling',
         width = 100,

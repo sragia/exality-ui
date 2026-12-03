@@ -247,7 +247,7 @@ element.BarRects = barRects
 -- its own background and border and needs no item frame.
 function element:BuildFlowContent(node, region)
     local isBar = node.display == 'bar'
-    local look = isBar and data():ResolveBar(node) or data():ResolveIcon(node)
+    local look = isBar and data():ResolveBar(node, true) or data():ResolveIcon(node, true)
     local slot = conditions:Compile(node).slots.source
     local styled = styles:IsStyle(look.style)
     local inset = styled and 0 or EXUI:GetBorderInset(region, look.borderSize)
