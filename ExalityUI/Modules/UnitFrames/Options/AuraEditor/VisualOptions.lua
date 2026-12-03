@@ -651,6 +651,10 @@ function visualOptions:GetOptions(displayID, groupID)
                 glowProc = auraDisplays:GetGroupVisual(displayID, groupID, 'glowProc'),
             })
         end
+        local function usesBlizzardArt()
+            local kind = currentKind()
+            return kind == 'ants' or kind == 'pandemic'
+        end
 
         append(fields, {
             { type = 'title', label = 'Glow', width = 100 },
@@ -659,6 +663,9 @@ function visualOptions:GetOptions(displayID, groupID)
                 label = 'When',
                 name = 'glowTrigger',
                 width = 50,
+                depends = function()
+                    return not usesBlizzardArt()
+                end,
                 getOptions = function()
                     return {
                         shown = { label = 'While Shown', order = 1 },
@@ -683,6 +690,8 @@ function visualOptions:GetOptions(displayID, groupID)
                         edge = { label = 'Border Glow', order = 2 },
                         bottom = { label = 'Bottom Glow', order = 3 },
                         proc = { label = 'Proc', order = 4 },
+                        ants = { label = 'Marching Ants', order = 5 },
+                        pandemic = { label = 'Pandemic', order = 6 },
                     }
                 end,
                 currentValue = function()
@@ -744,7 +753,7 @@ function visualOptions:GetOptions(displayID, groupID)
                     text = 'How long the glow stays up after an aura is assigned, in seconds.',
                 },
                 depends = function()
-                    return currentTrigger() == 'assign'
+                    return currentTrigger() == 'assign' and not usesBlizzardArt()
                 end,
                 currentValue = function()
                     return auraDisplays:GetGroupVisual(displayID, groupID, 'glowAssignDuration') or 1
@@ -843,7 +852,7 @@ function visualOptions:GetOptions(displayID, groupID)
                     text = 'Border, Border Glow, and Bottom Glow: seconds to fade from Max Alpha to Min Alpha. Proc: length of one flipbook cycle.',
                 },
                 depends = function()
-                    return currentTrigger() == 'shown'
+                    return currentTrigger() == 'shown' and not usesBlizzardArt()
                 end,
                 currentValue = function()
                     return auraDisplays:GetGroupVisual(displayID, groupID, 'glowPulseInterval') or 0.5
@@ -975,7 +984,28 @@ function visualOptions:GetOptions(displayID, groupID)
     })
 
     if auraDisplays:GetGroupVisual(displayID, groupID, 'showPandemicGlow') then
+        local function usesBorder()
+            local style = auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowStyle')
+            return style ~= 'ants' and style ~= 'pandemic'
+        end
         append(fields, {
+            {
+                type = 'dropdown',
+                label = 'Style',
+                name = 'pandemicGlowStyle',
+                width = 33,
+                getOptions = function()
+                    return {
+                        border = { label = 'Border', order = 1 },
+                        pandemic = { label = 'Pandemic', order = 2 },
+                        ants = { label = 'Marching Ants', order = 3 },
+                    }
+                end,
+                currentValue = function()
+                    return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowStyle') or 'border'
+                end,
+                onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowStyle', v, true) end,
+            },
             {
                 type = 'color-picker',
                 label = 'Color',
@@ -992,6 +1022,7 @@ function visualOptions:GetOptions(displayID, groupID)
                 max = 6,
                 step = 1,
                 width = 33,
+                depends = usesBorder,
                 currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowThickness') end,
                 onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowThickness', v) end,
             },
@@ -1000,6 +1031,7 @@ function visualOptions:GetOptions(displayID, groupID)
                 label = 'Pulse',
                 name = 'pandemicGlowPulse',
                 width = 33,
+                depends = usesBorder,
                 currentValue = function()
                     return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowPulse') ~= false
                 end,

@@ -18,8 +18,8 @@ local auras = EXUI:GetModule('cdm-auras')
 ---@class EXUICDMConditions
 local conditions = EXUI:GetModule('cdm-conditions')
 
----@class EXUICDMGlows
-local glows = EXUI:GetModule('cdm-glows')
+---@class EXUIBlizzardGlows
+local glows = EXUI:GetModule('blizzard-glows')
 
 ---@class EXUICDMBridge
 local bridge = EXUI:GetModule('cdm-bridge')

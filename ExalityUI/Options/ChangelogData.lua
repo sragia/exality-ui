@@ -40,6 +40,9 @@ EXUI.GetChangelog = function()
                 { 'Objective Tracker', 'Added Show Quest Level option to show the level before quest titles' },
                 { 'Objective Tracker', 'Tracker now hides in the Training Room, same as the default one' },
                 { 'Resource Displays', 'Added Cost Prediction to power bars. While casting, the part of the bar the spell will spend shows in its own texture and color' },
+                { 'Action Bars',     'Added Marching Ants and Pandemic glow types, same as the ones Blizzard uses' },
+                { 'Unit Frames',     'Aura glows can now use Marching Ants and Pandemic glow types' },
+                { { 'Unit Frames', 'Aura Displays' }, 'Pandemic Glow has a Style option: Border, Pandemic or Marching Ants' },
             },
             sections = {
                 {

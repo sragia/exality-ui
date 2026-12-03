@@ -14,6 +14,11 @@ local barDefaults = EXUI:GetModule('action-bars-defaults')
 ---@field originalHideOverlayGlow function|nil
 local glow = EXUI:GetModule('action-bars-glow')
 
+---@class EXUIBlizzardGlows
+local blizzardGlows = EXUI:GetModule('blizzard-glows')
+
+local BLIZZARD_KINDS = { ants = true, pandemic = true }
+
 glow.initialized = false
 glow.patched = false
 glow.customGlowKey = 'ExalityUIActionBarGlow'
@@ -89,7 +94,11 @@ glow.IsManagedButton = function(self, button)
 end
 
 glow.StopCustomGlow = function(self, button)
-    if not self.LCG or not button then
+    if not button then
+        return
+    end
+    blizzardGlows:HideAll(button)
+    if not self.LCG then
         return
     end
 
@@ -108,12 +117,25 @@ glow.StopCustomGlow = function(self, button)
 end
 
 glow.StartCustomGlow = function(self, button, glowType)
-    if not self.LCG or not button then
+    if not button then
         return
     end
 
     local cfg = self:GetGlowConfig()
     local color = cfg.color
+
+    if BLIZZARD_KINDS[glowType] then
+        local blizzardGlow = blizzardGlows:Get(button, glowType, false)
+        blizzardGlows:Layout(blizzardGlow, button, nil, { r = color[1], g = color[2], b = color[3], a = color[4] })
+        blizzardGlow.frame:SetFrameLevel(button:GetFrameLevel() + cfg.frameLevel)
+        blizzardGlow.frame:Show()
+        blizzardGlow.anim:Play()
+        return
+    end
+
+    if not self.LCG then
+        return
+    end
 
     if glowType == 'pixel' and self.LCG.PixelGlow_Start then
         self.LCG.PixelGlow_Start(
@@ -171,7 +193,7 @@ glow.ShowOverlayGlow = function(self, button)
     end
 
     local glowType = self:GetGlowType()
-    local useCustomGlow = self.LCG and glowType ~= 'libbuttonglow'
+    local useCustomGlow = glowType ~= 'libbuttonglow' and (self.LCG or BLIZZARD_KINDS[glowType])
 
     if not useCustomGlow then
         self:StopCustomGlow(button)

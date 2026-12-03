@@ -8,6 +8,13 @@ local buttonStyle = EXUI:GetModule('aura-displays-button-style')
 ---@class EXUITextureGlow
 local textureGlow = EXUI:GetModule('texture-glow')
 
+---@class EXUIBlizzardGlows
+local blizzardGlows = EXUI:GetModule('blizzard-glows')
+
+-- Blizzard glow art; it only animates while an aura is shown, so these ignore On Assign.
+local BLIZZARD_GLOW_KINDS = { ants = true, pandemic = true }
+local DEFAULT_GLOW_COLOR = { r = 1, g = 0.82, b = 0, a = 1 }
+
 ---@class EXUIAuraDisplaysDurationFormat
 local durationFormat = EXUI:GetModule('aura-displays-duration-format')
 
@@ -266,6 +273,9 @@ function buttonStyle:ApplyLayering(button)
         if button.PandemicGlow then
             button.PandemicGlow:SetFrameLevel(base + 4)
         end
+        if button.PandemicArt then
+            button.PandemicArt:SetFrameLevel(base + 3)
+        end
         if button.TextOverlay then
             button.TextOverlay:SetFrameLevel(base + 5)
         end
@@ -295,6 +305,9 @@ function buttonStyle:ApplyLayering(button)
     end
     if button.PandemicGlow then
         button.PandemicGlow:SetFrameLevel(base + 4)
+    end
+    if button.PandemicArt then
+        button.PandemicArt:SetFrameLevel(base + 3)
     end
     if button.TextOverlay then
         button.TextOverlay:SetFrameLevel(base + 5)
@@ -352,10 +365,51 @@ function buttonStyle:EnsurePandemicGlow(button, visual)
     return glow
 end
 
+-- Blizzard art glows are kept per style on one holder, so the plain border glow stays separate.
+function buttonStyle:GetPandemicArt(button, style, isBar)
+    local holder = button.PandemicArt
+    if not holder then
+        holder = CreateFrame('Frame', nil, button)
+        holder:EnableMouse(false)
+        button.PandemicArt = holder
+        self:ApplyLayering(button)
+    end
+    return blizzardGlows:Get(holder, style, isBar)
+end
+
+function buttonStyle:ReleasePandemicArt(button)
+    local holder = button.PandemicArt
+    if holder then
+        holder.activeArt = nil
+    end
+    for _, art in pairs(holder and holder.BlizzardGlows or {}) do
+        if button.RemovePandemicRegion then
+            for _, region in ipairs(art.tinted) do
+                button:RemovePandemicRegion(region)
+            end
+            button:RemovePandemicActiveAnimation(art.anim)
+        end
+        art.anim:Stop()
+        art.frame:Hide()
+    end
+end
+
 function buttonStyle:ApplyPandemicGlow(button, visual)
     local isPreview = self:UsesSafeBarChrome(button)
     if not isPreview and not button.AddPandemicRegion then
         return
+    end
+    if isPreview then
+        local holder = button.PandemicArt
+        for _, art in pairs(holder and holder.BlizzardGlows or {}) do
+            art.anim:Stop()
+            art.frame:Hide()
+        end
+        if holder then
+            holder.activeArt = nil
+        end
+    else
+        self:ReleasePandemicArt(button)
     end
 
     local glow = button.PandemicGlow
@@ -369,6 +423,28 @@ function buttonStyle:ApplyPandemicGlow(button, visual)
     end
 
     if not visual.showPandemicGlow then
+        return
+    end
+
+    local style = visual.pandemicGlowStyle
+    if BLIZZARD_GLOW_KINDS[style] then
+        -- On bars, pandemic gets Blizzard's bar art and ants sit on the icon, as Blizzard's Cooldown Manager does.
+        local isBar = visual.displayStyle == 'bar'
+        local art = self:GetPandemicArt(button, style, isBar)
+        local anchor = self:GetAuraButtonFrame(button)
+        if isBar and not blizzardGlows:UsesBarArt(style) and visual.showBarIcon ~= false and button.Icon then
+            anchor = button.Icon
+        end
+        blizzardGlows:Layout(art, anchor, nil, visual.pandemicGlowColor or DEFAULT_GLOW_COLOR)
+        button.PandemicArt.activeArt = art
+        art.frame:Show()
+        if isPreview then
+            return
+        end
+        for _, region in ipairs(art.tinted) do
+            button:AddPandemicRegion(region)
+        end
+        button:AddPandemicActiveAnimation(art.anim)
         return
     end
 
@@ -413,6 +489,7 @@ function buttonStyle:HideNamedRegion(button, key)
 end
 
 function buttonStyle:ClearPandemicGlow(button)
+    self:ReleasePandemicArt(button)
     local glow = button.PandemicGlow
     if not glow then
         return
@@ -440,7 +517,8 @@ function buttonStyle:GetGlowTrigger(visual)
 end
 
 function buttonStyle:GetGlowKind(visual)
-    if visual and (visual.glowKind == 'proc' or visual.glowKind == 'border' or visual.glowKind == 'bottom' or visual.glowKind == 'edge') then
+    if visual and (visual.glowKind == 'proc' or visual.glowKind == 'border' or visual.glowKind == 'bottom' or visual.glowKind == 'edge'
+            or BLIZZARD_GLOW_KINDS[visual.glowKind]) then
         return visual.glowKind
     end
     if visual and visual.glowKind == 'lines' then
@@ -483,8 +561,23 @@ function buttonStyle:RegisterGlowGroup(button, group, trigger)
     end
 end
 
+-- Unit frames are wide, so pandemic uses Blizzard's bar art around them.
+function buttonStyle:GetBlizzardFrameGlow(button, kind)
+    return blizzardGlows:Get(button, kind, true)
+end
+
+function buttonStyle:ReleaseBlizzardFrameGlows(button, keep)
+    for _, glow in pairs(button.BlizzardGlows or {}) do
+        if glow ~= keep then
+            self:UnregisterGlowGroup(button, glow.anim)
+            glow.frame:Hide()
+        end
+    end
+end
+
 function buttonStyle:ClearFrameGlow(button)
     button._ProcGlowExalityUFGlow = nil
+    self:ReleaseBlizzardFrameGlows(button)
     local glow = button.FrameGlow
     if glow then
         self:UnregisterGlowGroup(button, glow.ShownPulse)
@@ -743,6 +836,9 @@ end
 
 function buttonStyle:ActiveGlowGroup(button, visual)
     local kind = self:GetGlowKind(visual)
+    if BLIZZARD_GLOW_KINDS[kind] then
+        return self:GetBlizzardFrameGlow(button, kind).anim, 'shown'
+    end
     local trigger = self:GetGlowTrigger(visual)
     if kind == 'proc' then
         local proc = button.ProcFrameGlow
@@ -776,6 +872,7 @@ end
 
 function buttonStyle:ReleaseInactiveGlowGroups(button, visual)
     local kind = self:GetGlowKind(visual)
+    self:ReleaseBlizzardFrameGlows(button, BLIZZARD_GLOW_KINDS[kind] and self:GetBlizzardFrameGlow(button, kind) or nil)
     local glow = button.FrameGlow
     local proc = button.ProcFrameGlow
     local textured = button.TextureGlow
@@ -810,6 +907,20 @@ function buttonStyle:PresentGlow(button, visual, unitFrame)
     end
     if button.TextureGlow and kind ~= 'bottom' and kind ~= 'edge' then
         textureGlow:Hide(button.TextureGlow)
+    end
+    local blizzardGlow = BLIZZARD_GLOW_KINDS[kind] and self:GetBlizzardFrameGlow(button, kind) or nil
+    for _, glow in pairs(button.BlizzardGlows or {}) do
+        if glow ~= blizzardGlow then
+            glow.anim:Stop()
+            glow.frame:Hide()
+        end
+    end
+
+    if blizzardGlow then
+        blizzardGlows:Layout(blizzardGlow, unitFrame, nil, visual.glowColor or DEFAULT_GLOW_COLOR)
+        blizzardGlow.frame:SetFrameLevel(button:GetFrameLevel() + 2)
+        blizzardGlow.frame:Show()
+        return
     end
 
     if kind == 'proc' then
@@ -871,6 +982,9 @@ function buttonStyle:PlayGlowPreview(button, visual)
     local kind = self:GetGlowKind(visual)
     local trigger = self:GetGlowTrigger(visual)
     local group = self:ActiveGlowGroup(button, visual)
+    for _, glow in pairs(button.BlizzardGlows or {}) do
+        glow.anim:Stop()
+    end
     if kind == 'border' and button.FrameGlow then
         button.FrameGlow.ShownPulse:Stop()
         button.FrameGlow.AssignedFlash:Stop()
@@ -951,6 +1065,9 @@ function buttonStyle:ApplyGlowStyle(button, visual)
     if textured then
         self:UnregisterGlowGroup(button, textured.ShownPulse)
         self:UnregisterGlowGroup(button, textured.AssignedFlash)
+    end
+    for _, blizzardGlow in pairs(button.BlizzardGlows or {}) do
+        self:UnregisterGlowGroup(button, blizzardGlow.anim)
     end
     local group, trigger = self:ActiveGlowGroup(button, visual)
     self:RegisterGlowGroup(button, group, trigger)

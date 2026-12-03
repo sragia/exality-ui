@@ -224,6 +224,7 @@ defaults.GROUP_VISUAL = {
     casterNameYOff = -2,
     showPandemicGlow = false,
     pandemicGlowPulse = true,
+    pandemicGlowStyle = 'border',
     pandemicGlowColor = { r = 1, g = 0.82, b = 0, a = 1 },
     pandemicGlowThickness = 2,
     glowColor = { r = 1, g = 0.82, b = 0, a = 1 },

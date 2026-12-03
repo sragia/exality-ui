@@ -788,13 +788,25 @@ function preview:ApplyCasterName(btn, visual)
 end
 
 function preview:ApplyPandemicGlow(btn, scenario, visual)
+    local inPandemic = scenario.total > 0 and scenario.remaining > 0 and scenario.remaining <= scenario.total * 0.3
+    local holder = btn.PandemicArt
+    for _, art in pairs(holder and holder.BlizzardGlows or {}) do
+        local artShown = visual.showPandemicGlow and inPandemic and art == holder.activeArt
+        art.frame:SetShown(artShown)
+        if artShown then
+            art.anim:Play()
+        else
+            art.anim:Stop()
+        end
+    end
+
     local glow = btn.PandemicGlow
     if not glow then
         return
     end
 
-    local inPandemic = scenario.total > 0 and scenario.remaining > 0 and scenario.remaining <= scenario.total * 0.3
-    local shown = visual.showPandemicGlow and inPandemic
+    local style = visual.pandemicGlowStyle
+    local shown = visual.showPandemicGlow and inPandemic and style ~= 'ants' and style ~= 'pandemic'
     glow:SetShown(shown)
     if shown and glow.usePulse then
         glow.Pulse:Play()

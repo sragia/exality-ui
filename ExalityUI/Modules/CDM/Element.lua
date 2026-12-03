@@ -6,8 +6,8 @@ local LSM = LibStub:GetLibrary('LibSharedMedia-3.0', true)
 ---@class EXUICDMSources
 local sources = EXUI:GetModule('cdm-sources')
 
----@class EXUICDMGlows
-local glows = EXUI:GetModule('cdm-glows')
+---@class EXUIBlizzardGlows
+local glows = EXUI:GetModule('blizzard-glows')
 
 ---@class EXUIAuraDisplaysDurationFormat
 local durationFormat = EXUI:GetModule('aura-displays-duration-format')

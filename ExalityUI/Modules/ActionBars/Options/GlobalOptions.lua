@@ -28,6 +28,8 @@ local GLOW_TYPES = {
     pixel = 'LibCustomGlow: Pixel Glow',
     autocast = 'LibCustomGlow: Autocast Shine',
     proc = 'LibCustomGlow: Proc Glow',
+    ants = 'Marching Ants',
+    pandemic = 'Pandemic',
 }
 
 local appendFields = EXUI.utils.append
@@ -496,7 +498,10 @@ globalOptions.GetOptions = function(self, mod, section)
                 min = 0.05,
                 max = 3,
                 step = 0.01,
-                depends = function() return (db.global.glowType or 'libbuttonglow') ~= 'proc' end,
+                depends = function()
+                    local glowType = db.global.glowType or 'libbuttonglow'
+                    return glowType ~= 'proc' and glowType ~= 'ants' and glowType ~= 'pandemic'
+                end,
                 currentValue = function() return db.global.glowFrequency or 0.25 end,
                 onChange = function(v)
                     db.global.glowFrequency = v

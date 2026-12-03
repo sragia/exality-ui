@@ -790,7 +790,28 @@ function visualOptions:GetOptions(displayID, groupID)
     })
 
     if auraDisplays:GetGroupVisual(displayID, groupID, 'showPandemicGlow') then
+        local function usesBorder()
+            local style = auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowStyle')
+            return style ~= 'ants' and style ~= 'pandemic'
+        end
         append(fields, {
+            {
+                type = 'dropdown',
+                label = 'Style',
+                name = 'pandemicGlowStyle',
+                width = 33,
+                getOptions = function()
+                    return {
+                        border = { label = 'Border', order = 1 },
+                        pandemic = { label = 'Pandemic', order = 2 },
+                        ants = { label = 'Marching Ants', order = 3 },
+                    }
+                end,
+                currentValue = function()
+                    return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowStyle') or 'border'
+                end,
+                onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowStyle', v, true) end,
+            },
             {
                 type = 'color-picker',
                 label = 'Color',
@@ -807,6 +828,7 @@ function visualOptions:GetOptions(displayID, groupID)
                 max = 6,
                 step = 1,
                 width = 33,
+                depends = usesBorder,
                 currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowThickness') end,
                 onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowThickness', v) end,
             },
@@ -815,6 +837,7 @@ function visualOptions:GetOptions(displayID, groupID)
                 label = 'Pulse',
                 name = 'pandemicGlowPulse',
                 width = 33,
+                depends = usesBorder,
                 currentValue = function()
                     return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowPulse') ~= false
                 end,

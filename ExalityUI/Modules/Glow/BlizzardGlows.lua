@@ -1,8 +1,8 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
----@class EXUICDMGlows
-local glows = EXUI:GetModule('cdm-glows')
+---@class EXUIBlizzardGlows
+local glows = EXUI:GetModule('blizzard-glows')
 
 -- Copies of the glows Blizzard's Cooldown Manager and action bars draw. Their templates carry alert-manager
 -- scripts and a fixed strata, so the textures and animations are rebuilt here.
@@ -13,10 +13,11 @@ function glows:UsesBarArt(kind)
     return kind == 'pandemic'
 end
 
-local function newGroup(frame, looping)
+-- Flipbooks skip final alpha, so a stopped one drops back to its hidden start instead of showing the sheet.
+local function newGroup(frame, looping, isFlipbook)
     local group = frame:CreateAnimationGroup()
     group:SetLooping(looping)
-    group:SetToFinalAlpha(true)
+    group:SetToFinalAlpha(not isFlipbook)
     return group
 end
 
@@ -75,13 +76,13 @@ local BUILD = {
         local loop = texture(frame, 'UI-HUD-ActionBar-Proc-Loop-Flipbook')
         glow.tinted = { loop }
         glow.desaturate = true
-        glow.anim = newGroup(frame, 'REPEAT')
+        glow.anim = newGroup(frame, 'REPEAT', true)
         flipbook(glow.anim, loop)
     end,
     ants = function(frame, glow)
         local ants = texture(frame, 'VisualAlert_Ants_Flipbook')
         glow.tinted = { ants }
-        glow.anim = newGroup(frame, 'REPEAT')
+        glow.anim = newGroup(frame, 'REPEAT', true)
         flipbook(glow.anim, ants)
     end,
     flash = function(frame, glow)
@@ -161,7 +162,11 @@ function glows:Layout(glow, anchor, rect, color)
     end
     frame:ClearAllPoints()
     frame:SetPoint('TOPLEFT', anchor, 'TOPLEFT', x - left, -y + top)
-    frame:SetPoint('BOTTOMRIGHT', anchor, 'TOPLEFT', x + w + right, -y - h - bottom)
+    if rect then
+        frame:SetPoint('BOTTOMRIGHT', anchor, 'TOPLEFT', x + w + right, -y - h - bottom)
+    else
+        frame:SetPoint('BOTTOMRIGHT', anchor, 'BOTTOMRIGHT', right, -bottom)
+    end
     for _, tex in ipairs(glow.tinted) do
         tex:SetDesaturated(glow.desaturate or false)
         tex:SetVertexColor(color.r, color.g, color.b, color.a)
