@@ -31,6 +31,7 @@ EXUI.GetChangelog = function()
                 { 'Action Bars',     'Spell picker (Ctrl + Right Click) now lists spells that are not on any bar at the top' },
                 { 'Minimap',         'Fix mail button showing at the top left of the minimap until hovered',                                                                         forever = true },
                 { 'Styles',          'Fix icon masks squeezing icons into a corner on 12.2' },
+                { 'Objective Tracker', 'Fix Lua error when a quest popup (Quest Discovered!) is shown' },
             },
             sections = {
                 {

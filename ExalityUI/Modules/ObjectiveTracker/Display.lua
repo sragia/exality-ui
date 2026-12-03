@@ -848,10 +848,11 @@ end
 
 -- Same as Blizzard's tracker: quest titles take the quest's difficulty color.
 function display:GetQuestDifficultyColors(block, db)
-    if not db.questDifficultyColor or not block or block.untrackType ~= 'quest' or block.isWorldQuest then
+    if not db.questDifficultyColor or not block or block.untrackType ~= 'quest' or block.isWorldQuest
+        or block.isAutoQuestPopUp then
         return nil
     end
-    return GetDifficultyColor(C_PlayerInfo.GetContentDifficultyQuestForPlayer(block.id))
+    return GetDifficultyColor(C_PlayerInfo.GetContentDifficultyQuestForPlayer(block.untrackId))
 end
 
 function display:GetBlockTitleColor(block, db)
