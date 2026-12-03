@@ -250,9 +250,29 @@ function cdm:IsInAuraRow(id)
     return inAuraRow(id, false)
 end
 
-function cdm:IsFlowEligible(node, row)
-    return node.kind == 'item' and node.source.type == 'aura' and node.source.unit == row.layout.flowUnit
-        and #node.source.spellIDs > 0
+-- Aura Row items always watch the row's Aura Unit; their own unit is kept for when they move out.
+function cdm:IsFlowEligible(node)
+    return node.kind == 'item' and node.source.type == 'aura' and #node.source.spellIDs > 0
+end
+
+-- Returns the Aura Row an item sits in directly, and why the item does not fit it: 'source' (won't show)
+-- or 'unit' (set up for another unit than the row watches).
+function cdm:GetAuraRowIssue(id)
+    local node = data:GetNode(id)
+    if not node or node.kind ~= 'item' then
+        return
+    end
+    local row = data:GetNode(data:GetParentID(node))
+    if not layout:IsAuraRow(row) then
+        return
+    end
+    if node.source.type ~= 'aura' then
+        return row, 'source'
+    end
+    if node.source.unit ~= row.layout.flowUnit then
+        return row, 'unit'
+    end
+    return row
 end
 
 function cdm:ShouldLoad(id)
@@ -574,8 +594,10 @@ function cdm:NeedsBridge(wanted)
         if node.kind == 'group' and node.layout.mode == 'auraRow' then
             for _, child in ipairs(data:GetChildren(id)) do
                 local childNode = child.node
-                if self:IsFlowEligible(childNode, node) and data:IsEnabled(child.id) and self:PassesLoad(childNode)
-                    and auras:IsGated(childNode.source) then
+                local source = childNode.source
+                local watch = { unit = node.layout.flowUnit, filter = source.filter, spellIDs = source.spellIDs }
+                if self:IsFlowEligible(childNode) and data:IsEnabled(child.id) and self:PassesLoad(childNode)
+                    and auras:IsGated(watch) then
                     return true
                 end
             end
@@ -801,7 +823,7 @@ function cdm:BuildAuraRow(frame, node)
     local maxMain = 1
     for _, child in ipairs(data:GetChildren(frame.nodeID)) do
         local childNode = child.node
-        if self:IsFlowEligible(childNode, node) and data:IsEnabled(child.id) and self:PassesLoad(childNode) then
+        if self:IsFlowEligible(childNode) and data:IsEnabled(child.id) and self:PassesLoad(childNode) then
             local content = element:BuildFlowContent(childNode, frame)
             maxMain = math.max(maxMain, horizontal and content.width or content.height)
             entries[#entries + 1] = {

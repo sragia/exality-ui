@@ -211,7 +211,6 @@ local function acceptsDrop(groupID, dragged)
     end
     local node = data:GetNode(dragged)
     return node.kind == 'item' and node.source.type == 'aura'
-        and node.source.unit == data:GetNode(groupID).layout.flowUnit
 end
 
 local DROP_HOLD_MARGIN = 10

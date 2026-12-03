@@ -265,13 +265,33 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
         },
         B:Toggle(id, spec('onlyMine', 'Only Mine', 25)),
     })
+    local unitField = B:Dropdown(id, spec('unit', 'Unit', 50, { refresh = true, list = true }), auras.UNITS)
+    local auraRow, issue
+    if path == 'source' then
+        auraRow, issue = cdm():GetAuraRowIssue(id)
+    end
+    if auraRow then
+        unitField.disabled = true
+        unitField.currentValue = function()
+            return auraRow.layout.flowUnit
+        end
+    end
     append(fields, row({
-        B:Dropdown(id, spec('unit', 'Unit', 50, { refresh = true }), auras.UNITS),
+        unitField,
         B:Dropdown(id, spec('filter', 'Type', 50, { refresh = true, list = true }), auras.FILTERS),
     }))
+    if auraRow then
+        local text = string.format('In an Aura Row, Source and Unit come from the row. This item looks for the aura on %s, set by %s.',
+            auras.UNITS[auraRow.layout.flowUnit].label, auraRow.name)
+        if issue == 'unit' then
+            text = text .. string.format(' It was set up for %s and goes back to that if moved out of the row.',
+                auras.UNITS[data:GetValue(id, 'source.unit')].label)
+        end
+        append(fields, { B:Disclaimer('sourceAuraRow', text) })
+    end
     local function gated()
         return auras:IsGated({
-            unit = data:GetValue(id, path .. '.unit'),
+            unit = auraRow and auraRow.layout.flowUnit or data:GetValue(id, path .. '.unit'),
             filter = data:GetValue(id, path .. '.filter'),
             spellIDs = data:GetValue(id, path .. '.spellIDs'),
         })
@@ -304,11 +324,14 @@ local function sourceFields(id, node)
         -- Buff / Debuff items have no Linked Auras tab.
         optionsFields:AddInnerTabs(cdm())
     end
+    local auraRow, issue = cdm():GetAuraRowIssue(id)
+    sourceType.disabled = auraRow ~= nil and issue ~= 'source'
     local first = { sourceType }
     if kind == 'spell' then
         first[#first + 1] = B:Toggle(id, { path = 'source.ignoreGCD', label = 'Ignore Global Cooldown', width = 50 })
     end
     append(fields, row(first))
+    local afterSource = #fields + 1
 
     if kind == 'spell' then
         append(fields, row({
@@ -370,6 +393,11 @@ local function sourceFields(id, node)
         }))
     elseif kind == 'aura' then
         append(fields, nodeOptions:GetAuraWatchFields(id, 'source', 'source'))
+    end
+    if issue == 'source' then
+        table.insert(fields, afterSource, B:Disclaimer('sourceAuraRow', string.format(
+            "%s is an Aura Row, which only shows Buff / Debuff items, so this item won't show. Change Source to Buff / Debuff or move it out of the row.",
+            auraRow.name)))
     end
     return fields
 end
@@ -438,7 +466,7 @@ function nodeOptions:GetLayoutFields(id)
     append(fields, { section('Layout') })
     local first = { B:Dropdown(id, { path = 'layout.mode', label = 'Mode', width = 50, refresh = true }, layout.MODES) }
     if mode == 'auraRow' then
-        first[#first + 1] = B:Dropdown(id, { path = 'layout.flowUnit', label = 'Aura Unit', width = 50 }, auras.UNITS)
+        first[#first + 1] = B:Dropdown(id, { path = 'layout.flowUnit', label = 'Aura Unit', width = 50, list = true }, auras.UNITS)
     elseif mode ~= 'free' then
         first[#first + 1] = B:Toggle(id, {
             path = 'layout.collapse',

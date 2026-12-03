@@ -58,6 +58,7 @@ EXUI.GetChangelog = function()
                         'Grid, Custom Lines and Aura Row layouts, with a live preview to drag, reorder and add items',
                         'Export and import single cooldowns or whole groups. Old Cooldowns strings can be imported too',
                         "Dispel Type Color border option colors aura borders by the aura's dispel type (Magic, Curse, Disease, Poison, Bleed)",
+                        "Items in an Aura Row always use the row's Aura Unit. Items that don't fit the row get a warning icon in the list, with an explanation in their options",
                     },
                 },
             }

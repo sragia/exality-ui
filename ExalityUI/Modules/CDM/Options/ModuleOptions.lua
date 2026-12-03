@@ -194,6 +194,8 @@ function cdm:GetSplitViewItems()
                 end
                 if not data:IsEnabled(id) or not data:IsOwnedHere(id) then
                     row.statusIcon = 'inactive'
+                elseif select(2, self:GetAuraRowIssue(id)) then
+                    row.statusIcon = 'warning'
                 end
                 items[#items + 1] = row
                 if node.kind == 'group' then

@@ -153,7 +153,7 @@ local SINGLE_KINDS = { cooldown = true, charges = true, name = true }
 local function applyTexts(button, texts, timeLeft)
     local overlay = CreateFrame('Frame', nil, button)
     overlay:SetAllPoints()
-    overlay:SetFrameLevel(button:GetFrameLevel() + 8)
+    overlay:SetFrameLevel(button:GetFrameLevel() + 10)
     local used = {}
     for _, config in ipairs(texts) do
         local kind = config.kind
@@ -263,7 +263,7 @@ end
 local function addGlow(button, content, effect, pandemic)
     local holder = CreateFrame('Frame', nil, button)
     holder:SetAllPoints()
-    holder:SetFrameLevel(button:GetFrameLevel() + 2)
+    holder:SetFrameLevel(button:GetFrameLevel() + 7)
     local color = effect.color
     local regions, pulseTarget = {}, holder
     if glows.KINDS[effect.kind] then
@@ -350,7 +350,7 @@ local function applyEffects(button, content)
             addGlow(button, content, entry.effect, entry.pandemic)
         elseif entry.effect.type == 'border' then
             borders = borders + 1
-            addBorder(button, content, entry.effect, entry.pandemic, math.max(4, 8 - borders))
+            addBorder(button, content, entry.effect, entry.pandemic, math.max(3, 7 - borders))
         end
     end
 end
@@ -369,7 +369,7 @@ local function applyItemBorder(button, content)
     local holder = CreateFrame('Frame', nil, button)
     holder:SetPoint('TOPLEFT', -content.inset, content.inset)
     holder:SetPoint('BOTTOMRIGHT', content.inset, -content.inset)
-    holder:SetFrameLevel(button:GetFrameLevel() + 3)
+    holder:SetFrameLevel(button:GetFrameLevel() + 2)
     local color = content.baseBorderColor
     if not styled then
         local border = EXUI:AddPixelPerfectBorder(holder, content.baseBorderSize, { register = false, layer = 'OVERLAY' })
