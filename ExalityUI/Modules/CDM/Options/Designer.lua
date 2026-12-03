@@ -60,12 +60,12 @@ local function sliced(texture, file, margin)
     texture:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
 end
 
--- isIcon follows the shared Shape code: Forever squeezes icons under a sliced mask, so icon masks
--- stretch whole there. Other masks (bar fills) stay sliced.
+-- isIcon follows the shared Shape code: sliced masks squeeze icons, so icon masks stretch whole.
+-- Other masks (bar fills) stay sliced.
 local function roundedMask(parent, anchor, isIcon)
     local mask = parent:CreateMaskTexture()
     mask:SetTexture(TEX.iconMask, 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
-    if isIcon and EXUI.IsForever() then
+    if isIcon then
         mask:ClearTextureSlice()
     else
         mask:SetTextureSliceMargins(CORNER, CORNER, CORNER, CORNER)

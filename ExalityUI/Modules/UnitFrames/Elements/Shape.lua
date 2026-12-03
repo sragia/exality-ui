@@ -29,8 +29,8 @@ end
 local function ApplyTextures(state, style)
     local mask = state.Mask
     mask:SetTexture(style.mask, 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
-    -- Forever squeezes some masked icons into the mask's corner slice, so icon masks stretch whole there.
-    if state.isIcon and EXUI.IsForever() then
+    -- Sliced masks squeeze icons into the corner slice, so icon masks stretch whole.
+    if state.isIcon then
         mask:ClearTextureSlice()
     else
         styles:ApplySlices(mask, style.margins)
@@ -155,12 +155,13 @@ shape.CreateCastbar = function(self, bar, container)
     border:SetAllPoints(container)
     border:Hide()
 
-    local state = { Mask = mask, Border = border, masked = {} }
-    -- Forever squeezes the icon into the bar mask's slices, so the icon gets its own mask there.
-    if EXUI.IsForever() then
-        state.Icon = { Mask = bar:CreateMaskTexture(), masked = {}, isIcon = true }
-    end
-    return state
+    -- The bar mask's slices squeeze the icon, so the icon gets its own mask.
+    return {
+        Mask = mask,
+        Border = border,
+        masked = {},
+        Icon = { Mask = bar:CreateMaskTexture(), masked = {}, isIcon = true },
+    }
 end
 
 shape.MaskPip = function(self, bar, pip)
@@ -173,11 +174,9 @@ shape.ApplyCastbarShape = function(self, bar, styleKey, color, showBorder)
     local enabled = SelectStyle(state, styleKey)
 
     SetBarMasked(state, bar, enabled)
-    if state.Icon and bar.Icon then
+    if bar.Icon then
         state.Icon.Mask:SetAllPoints(bar.Icon)
         SetMasked(state.Icon, bar.Icon, SelectStyle(state.Icon, styleKey))
-    else
-        SetMasked(state, bar.Icon, enabled)
     end
     SetMasked(state, bar.Spark, enabled)
     SetMasked(state, bar.Uninterruptible, enabled)

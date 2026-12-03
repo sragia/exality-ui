@@ -103,7 +103,7 @@ function element:Create(parent)
         isIcon = true,
     }
     frame.Shape.Border:SetAllPoints()
-    -- A bar's icon gets its own icon mask; Forever needs icon masks unsliced.
+    -- A bar's icon gets its own icon mask; icon masks stay unsliced.
     frame.IconShape = { Mask = frame:CreateMaskTexture(), masked = {}, isIcon = true }
 
     frame.Texts = {}

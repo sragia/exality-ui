@@ -30,6 +30,7 @@ EXUI.GetChangelog = function()
                 { 'Minimap',         'Minimap button options now only list buttons from addons that are loaded. Settings for the others are kept' },
                 { 'Action Bars',     'Spell picker (Ctrl + Right Click) now lists spells that are not on any bar at the top' },
                 { 'Minimap',         'Fix mail button showing at the top left of the minimap until hovered',                                                                         forever = true },
+                { 'Styles',          'Fix icon masks squeezing icons into a corner on 12.2' },
             },
             sections = {
                 {

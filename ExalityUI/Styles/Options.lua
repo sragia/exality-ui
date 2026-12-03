@@ -120,12 +120,8 @@ local function iconDecorator(styleID)
         holder.exuiStyleMask = mask
         mask:SetAllPoints(icon)
         mask:SetTexture(maskPath, 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
-        -- Same as Shape.lua: Forever squeezes sliced icon masks into a corner
-        if EXUI.IsForever() then
-            mask:ClearTextureSlice()
-        else
-            styles:ApplySlices(mask, margins)
-        end
+        -- Same as Shape.lua: sliced icon masks squeeze the icon into a corner
+        mask:ClearTextureSlice()
         icon:AddMaskTexture(mask)
 
         local border = holder.exuiStyleBorder or holder:CreateTexture(nil, 'OVERLAY')
