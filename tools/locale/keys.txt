@@ -255,6 +255,8 @@ Cost Color
 Cost Prediction
 Cost Texture
 Create
+Create Cooldown
+Create Group
 Create New Profile
 Current
 Current / Max
@@ -423,6 +425,8 @@ Frame Style
 Free (own positions)
 Friendly
 From
+From Blizzard Default
+From Cooldown Manager
 Full Color Icon
 Full When Ready
 Fury
@@ -455,6 +459,7 @@ Group Layout
 Group Quests By Quest Log Category
 Group Starts on New Row
 Groups
+Groups listed under another character or class are not loaded here. Set Visible To to All Characters to use one as is, or right-click it and choose Copy to This Character.
 Grow Direction
 Grow Horizontal
 Grow Horizontally
@@ -657,6 +662,7 @@ Next
 Next Overlapping Frame
 No Icon
 No Proc
+No cooldowns are set up for this character yet.
 No custom texts added yet.
 No other profiles yet.
 No settings found.
@@ -705,7 +711,6 @@ Outside
 Overlay
 Override Bar
 Overrides
-Overview
 Overwrite
 Own Fade
 Own Look
@@ -1075,6 +1080,7 @@ Top Right
 Totem
 Totem Slot
 Track Color
+Track spell, item and equipment cooldowns, buffs and debuffs as icons or bars. Groups arrange the cooldowns inside them and share their look and load conditions.
 Tracked Bars
 Tracked Buffs
 Tracking

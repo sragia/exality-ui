@@ -25,14 +25,15 @@ local share = EXUI:GetModule('share')
 ---@class EXUICDMPrefill
 local prefill = EXUI:GetModule('cdm-prefill')
 
+---@class EXUICDMOptionsBuilder
+local B = EXUI:GetModule('cdm-options-builder')
+
 cdm.useTabs = false
 cdm.useSplitView = true
 cdm.useInnerTabs = true
 cdm.splitViewItemStyle = 'advanced'
 
 local SOURCE_LABELS = { spell = 'Spell', item = 'Item' }
-local OVERVIEW_ID = '__overview'
-local OVERVIEW_ICON = 'Interface\\Icons\\INV_Misc_PocketWatch_01'
 
 local function sourceLabel(source)
     if source.type == 'equipment' then
@@ -259,9 +260,7 @@ local function listIcon(node)
 end
 
 function cdm:GetSplitViewItems()
-    local items = {
-        { ID = OVERVIEW_ID, label = 'Overview', icon = OVERVIEW_ICON, sublabel = 'Create and import' },
-    }
+    local items = {}
     local seen = {}
 
     local emit
@@ -318,18 +317,18 @@ function cdm:GetSplitViewItems()
     return items
 end
 
--- Opens on the first node loaded here, never on another character's.
+-- Opens on the first node loaded here, never on another character's; without one the empty state shows.
 function cdm:GetDefaultItemID(items)
     local fallbackID
     for _, item in ipairs(items) do
-        if item.ID ~= OVERVIEW_ID and item.type ~= 'category' and data:IsOwnedHere(item.ID) then
+        if item.type ~= 'category' and data:IsOwnedHere(item.ID) then
             if item.type ~= 'group' then
                 return item.ID
             end
             fallbackID = fallbackID or item.ID
         end
     end
-    return fallbackID or OVERVIEW_ID
+    return fallbackID
 end
 
 function cdm:GetSectionTabs(id)
@@ -359,47 +358,31 @@ function cdm:GetSectionTabs(id)
     return tabs
 end
 
-local function overviewButton(name, label, onClick)
-    return { type = 'button', name = name, label = label, width = 25, onClick = onClick }
-end
-
-local function overviewFields()
+local function emptyFields()
     local fields = {
-        { type = 'title', label = 'Cooldown Manager', width = 100 },
-        {
-            type = 'description',
-            label = 'Track spell, item and equipment cooldowns, buffs and debuffs as icons or bars. '
-                .. 'Groups arrange the cooldowns inside them and share their look and load conditions.',
-            width = 100,
-        },
-        overviewButton('overviewCreate', 'Create Cooldown', function() cdm:CreateNode('item') end),
-        overviewButton('overviewGroup', 'Create Group', function() cdm:CreateNode('group') end),
-        overviewButton('overviewCurrent', 'From Cooldown Manager', function()
+        B:Title('Cooldown Manager'),
+        B:Description('No cooldowns are set up for this character yet.'),
+        B:Description('Track spell, item and equipment cooldowns, buffs and debuffs as icons or bars. Groups arrange the cooldowns inside them and share their look and load conditions.'),
+        B:Button('emptyCreate', 'Create Cooldown', function() cdm:CreateNode('item') end),
+        B:Button('emptyGroup', 'Create Group', function() cdm:CreateNode('group') end),
+        B:Button('emptyCurrent', 'From Cooldown Manager', function()
             cdm:SelectCreated(prefill:CreateGroups(true))
         end),
-        overviewButton('overviewDefault', 'From Blizzard Default', function()
+        B:Button('emptyDefault', 'From Blizzard Default', function()
             cdm:SelectCreated(prefill:CreateGroups(false))
         end),
     }
     local _, others = rootSections()
     if #others > 0 then
-        fields[#fields + 1] = {
-            type = 'description',
-            label = 'Groups listed under another character or class are not loaded here. Set Visible To to All Characters '
-                .. 'to use one as is, or right-click it and choose Copy to This Character.',
-            width = 100,
-        }
+        fields[#fields + 1] = B:Description('Groups listed under another character or class are not loaded here. Set Visible To to All Characters to use one as is, or right-click it and choose Copy to This Character.')
     end
     return fields
 end
 
 function cdm:GetOptions(tabID, id)
-    if not id or id == OVERVIEW_ID then
-        return overviewFields()
-    end
     local node = data:GetNode(id)
     if not node then
-        return {}
+        return emptyFields()
     end
     local tab = tabID or 'general'
     if tab == 'general' then

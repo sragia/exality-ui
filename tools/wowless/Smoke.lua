@@ -235,6 +235,35 @@ local function walkStylesMedia()
     reloadDialog.ShowDialog = showDialog
 end
 
+-- CDM list: empty state, then a group with an item, which should open on the item.
+-- Items are not drawn: wowless rejects the duration formatter their cooldown text binds.
+local function walkCDM()
+    local controller = EXUI:GetModule('options-controller')
+    local fields = EXUI:GetModule('options-fields')
+    local cdm = EXUI:GetModule('cdm')
+    local data = EXUI:GetModule('cdm-data')
+    local name = cdm:GetName()
+    local applyItem = cdm.ApplyItem
+    cdm.ApplyItem = function() end
+    controller:SetSelectedModule(name)
+    fields:Refresh()
+    fields:_RefreshFields()
+    local emptyID = fields.currItemID
+    local groupID = cdm:CreateNode('group')
+    local itemID = cdm:CreateNode('item', groupID)
+    fields.currItemID = nil
+    fields:Refresh()
+    fields:_RefreshFields()
+    log('cdm empty', tostring(emptyID), 'default is item', fields.currItemID == itemID)
+    walkModule(name .. ' (with items)', controller:GetAllModules()[name])
+    data:Delete(groupID)
+    cdm:Refresh()
+    fields.currItemID = nil
+    fields:Refresh()
+    fields:_RefreshFields()
+    cdm.ApplyItem = applyItem
+end
+
 local function run()
     log('start', GetLocale(), EXUI.IsRetail() and 'retail' or 'forever')
     step('options show', function() EXUI:GetModule('options-main'):Show() end)
@@ -285,6 +314,7 @@ local function run()
             step('extra ' .. label, fn)
         end
     end
+    step('cdm', walkCDM)
     step('onboarding', walkOnboarding)
     step('styles media', walkStylesMedia)
     log('done')
