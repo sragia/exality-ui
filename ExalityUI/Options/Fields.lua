@@ -854,6 +854,17 @@ local function titleFieldToOptionGroup(field)
     return group
 end
 
+-- Group hover text has no `advanced` check of its own, so fold the flag into `depends`.
+local function infoEntry(self, field)
+    local depends = field.depends
+    if field.advanced then
+        depends = function()
+            return self:IsAdvancedMode() and (not field.depends or field.depends())
+        end
+    end
+    return { label = field.label, depends = depends }
+end
+
 optionsFields.ConvertTitleFieldsToGroups = function(self, fields)
     local out = {}
     local stack = {}
@@ -894,7 +905,7 @@ optionsFields.ConvertTitleFieldsToGroups = function(self, fields)
             end
             wipe(pendingInfo)
         elseif type(field) == 'table' and field.type == 'info' then
-            local entry = { label = field.label, depends = field.depends }
+            local entry = infoEntry(self, field)
             if #stack > 0 then
                 table.insert(stack[#stack].info, entry)
             else
@@ -911,7 +922,14 @@ optionsFields.ConvertTitleFieldsToGroups = function(self, fields)
     end
     -- With no group to hold them, they show as disclaimers.
     for _, info in ipairs(pendingInfo) do
-        table.insert(out, { type = 'disclaimer', name = info.name, label = info.label, width = 100, depends = info.depends })
+        table.insert(out, {
+            type = 'disclaimer',
+            name = info.name,
+            label = info.label,
+            width = 100,
+            depends = info.depends,
+            advanced = info.advanced,
+        })
     end
 
     return out
@@ -1025,7 +1043,7 @@ optionsFields.AcquireField = function(self, node, cachedFields, parentLayout, mo
     return self:GetField(node)
 end
 
--- Fine tuning fields, hidden in Simple mode unless the field sets `advanced = false`.
+-- Fine tuning fields, hidden in Simple mode unless the field sets `advanced = false`. See docs/SIMPLE-ADVANCED.md.
 local ADVANCED_NAME_PATTERNS = {
     '[xy]off$', '[xy]offset$', 'offset[xy]?$', 'off[xy]$',
     'strata', 'framelevel', 'padding', 'spacing[xy]$', 'gap[xy]?$', 'margin', 'inset',
@@ -1062,6 +1080,21 @@ optionsFields.IsAdvancedField = function(self, node)
         return node.advanced
     end
     return node.type ~= 'title' and isAdvancedName(node.name)
+end
+
+--- Copies of `fields` (functions expanded) that only show while isOn() returns true. Their own depends still apply.
+optionsFields.DependOn = function(self, fields, isOn)
+    local out = {}
+    for i, field in ipairs(self:ExpandOptions(fields)) do
+        local copy = {}
+        for key, value in pairs(field) do
+            copy[key] = value
+        end
+        local own = field.depends
+        copy.depends = own and function() return isOn() and own() end or isOn
+        out[i] = copy
+    end
+    return out
 end
 
 optionsFields.ShouldMountOptionNode = function(self, node)
