@@ -771,7 +771,7 @@ function auraDisplays:GetOptions(currTabID, currItemID)
         return {
             {
                 type = 'description',
-                label = 'No aura displays yet. Aura displays show the buffs and debuffs you choose as icons or bars anywhere on screen.',
+                label = 'No aura displays yet.',
                 width = 100,
             },
             {

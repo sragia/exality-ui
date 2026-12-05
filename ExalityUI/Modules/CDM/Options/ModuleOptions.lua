@@ -372,8 +372,7 @@ end
 local function emptyFields()
     local fields = {
         B:Title('Cooldown Manager'),
-        B:Description('No cooldowns are set up for this character yet.'),
-        B:Description('Track spell, item and equipment cooldowns, buffs and debuffs as icons or bars. Groups arrange the cooldowns inside them and share their look and load conditions.'),
+        B:Description('Nothing is set up for this character yet.'),
         B:Button('emptyCreate', 'Create Cooldown', function() cdm:CreateNode('item') end),
         B:Button('emptyGroup', 'Create Group', function() cdm:CreateNode('group') end),
         B:Button('emptyCurrent', 'From Cooldown Manager', function()
@@ -385,7 +384,7 @@ local function emptyFields()
     }
     local _, others = rootSections()
     if #others > 0 then
-        fields[#fields + 1] = B:Description('Groups listed under another character or class are not loaded here. Set Visible To to All Characters to use one as is, or right-click it and choose Copy to This Character.')
+        fields[#fields + 1] = B:Description('Groups under another character or class do not load here. Right-click one and choose Copy to This Character.')
     end
     return fields
 end

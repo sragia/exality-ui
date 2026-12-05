@@ -527,7 +527,7 @@ function core:GetOptions(currTabID, currItemID)
         return {
             {
                 type = 'description',
-                label = 'No resource displays yet. A resource display shows your power, combo points, runes or another class resource as a bar or segments anywhere on screen. A new one starts with your current resource, which you can change under Resource Type.',
+                label = 'No resource displays yet.',
                 width = 100,
             },
             {

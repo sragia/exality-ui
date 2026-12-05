@@ -480,7 +480,7 @@ Group Layout
 Group Quests By Quest Log Category
 Group Starts on New Row
 Groups
-Groups listed under another character or class are not loaded here. Set Visible To to All Characters to use one as is, or right-click it and choose Copy to This Character.
+Groups under another character or class do not load here. Right-click one and choose Copy to This Character.
 Grow Direction
 Grow Horizontal
 Grow Horizontally
@@ -690,14 +690,13 @@ Next Overlapping Frame
 No Cooldown Manager groups on this character
 No Icon
 No Proc
-No aura displays yet. Aura displays show the buffs and debuffs you choose as icons or bars anywhere on screen.
-No cooldowns are set up for this character yet.
+No aura displays yet.
 No custom texts added yet.
 No data
-No data brokers yet. A data broker shows information from LibDataBroker sources, such as gold, friends, the clock or other addons, as text anywhere on screen.
+No data brokers yet.
 No deaths
 No other profiles yet.
-No resource displays yet. A resource display shows your power, combo points, runes or another class resource as a bar or segments anywhere on screen. A new one starts with your current resource, which you can change under Resource Type.
+No resource displays yet.
 No settings found.
 None
 None (keep current)
@@ -705,6 +704,7 @@ Normal
 Normal Text
 Not Usable
 Not now
+Nothing is set up for this character yet.
 Nothing to change, your current settings stay as they are.
 Nothing to change.
 Nothing to export.
@@ -1138,7 +1138,6 @@ Top Right
 Totem
 Totem Slot
 Track Color
-Track spell, item and equipment cooldowns, buffs and debuffs as icons or bars. Groups arrange the cooldowns inside them and share their look and load conditions.
 Tracked Bars
 Tracked Buffs
 Tracking

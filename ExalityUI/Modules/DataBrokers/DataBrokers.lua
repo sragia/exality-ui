@@ -83,7 +83,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
         return {
             {
                 type = 'description',
-                label = 'No data brokers yet. A data broker shows information from LibDataBroker sources, such as gold, friends, the clock or other addons, as text anywhere on screen.',
+                label = 'No data brokers yet.',
                 width = 100,
             },
             {
