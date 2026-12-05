@@ -865,9 +865,10 @@ end
 
 core.ApplyFrameAlpha = function(self, frame, displayDB)
 
-    if displayDB.fadeOnHide then
+    local from = frame:GetAlpha()
+    if displayDB.fadeOnHide and not issecretvalue(from) then
 
-        UIFrameFadeIn(frame, 0.15, frame:GetAlpha(), 1)
+        UIFrameFadeIn(frame, 0.15, from, 1)
 
     else
 
