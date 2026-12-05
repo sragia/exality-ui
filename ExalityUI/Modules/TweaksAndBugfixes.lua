@@ -79,6 +79,14 @@ tweaksAndBugfixes.GetOptions = function(self)
                     width = 100
                 });
             end
+            if (tweak.getOptions) then
+                for _, field in ipairs(tweak.getOptions()) do
+                    field.depends = field.depends or function()
+                        return self.Data:GetValue(key)
+                    end
+                    table.insert(tweakOptions, field)
+                end
+            end
         elseif (tweak.type == 'bug') then
             table.insert(bugOptions, {
                 type = 'toggle',
@@ -133,7 +141,7 @@ tweaksAndBugfixes.RefreshTweak = function(self, key)
     end
 end
 
----@param tweak { name: string, type: 'bug' | 'tweak', enable: function, disable: function, description?: string }
+---@param tweak { name: string, type: 'bug' | 'tweak', enable: function, disable: function, description?: string, getOptions?: function }
 tweaksAndBugfixes.RegisterTweak = function(self, key, tweak)
     self.tweaks[key] = tweak
 end

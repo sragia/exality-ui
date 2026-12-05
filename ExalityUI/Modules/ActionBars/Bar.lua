@@ -216,6 +216,7 @@ barMod.Configure = function(self, frame, db)
     end
 
     EXUI:SetPoint(frame, config.anchorPoint, UIParent, config.relativeAnchor, config.xOffset or 0, config.yOffset or 0)
+    EXUI.utils.applyFrameStrata(frame, config.frameStrata, config.frameLevel)
 
     if barId == 'stance' then
         frame.exuiLastConfig = config

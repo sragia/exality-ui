@@ -48,6 +48,7 @@ EXUI.GetChangelog = function()
                 { 'Cooldown Manager', 'List now shows this character\'s groups first and other characters\' groups in their own sections. It no longer opens on another character\'s group' },
                 { 'Cooldown Manager', 'Create and Create Group no longer add to another character\'s group. Added Overview page and Copy to This Character / Make Visible to All for other characters\' groups' },
                 { 'Options',         'Added Advanced Options toggle at the bottom of the options window. When off, fine tuning settings like offsets, spacing, padding and strata are hidden. New installs start with it off' },
+                { 'General',         'Added Frame Strata and Frame Level options to unit frames, action bars, XP bar, notifications, data brokers, objective tracker, damage meters, raid tools, flight timer, bags and aura displays. Default keeps the current layering' },
             },
             sections = {
                 {

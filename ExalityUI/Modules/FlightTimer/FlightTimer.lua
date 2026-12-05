@@ -297,4 +297,17 @@ tweaksAndBugfixes:RegisterTweak('flight-timer', {
     disable = function()
         flightTimer:Disable()
     end,
+    getOptions = function()
+        local fields = EXUI.utils.frameStrataFields(function(key)
+            return tweaksAndBugfixes.Data:GetValue(key)
+        end, function(key, value)
+            tweaksAndBugfixes.Data:SetValue(key, value)
+            flightTimer.display:ApplyFrameStrata()
+        end, {
+            strataKey = 'flightTimerFrameStrata',
+            levelKey = 'flightTimerFrameLevel',
+        })
+        table.insert(fields, { type = 'spacer', width = 54 })
+        return fields
+    end,
 })

@@ -18,6 +18,17 @@ local trackerData = EXUI:GetModule('objective-tracker-data')
 
 function generalOptions:GetOptions()
     local selfModule = objectiveTracker
+    local strataFields = EXUI.utils.frameStrataFields(function(key)
+        return selfModule.Data:GetValue(key)
+    end, function(key, value)
+        selfModule.Data:SetValue(key, value)
+        selfModule:Configure()
+    end, {
+        width = 50,
+        depends = function()
+            return selfModule.Data:GetValue('enable')
+        end,
+    })
     return {
         {
             type = 'toggle',
@@ -186,6 +197,8 @@ function generalOptions:GetOptions()
             end,
             width = 50,
         },
+        strataFields[1],
+        strataFields[2],
         {
             type = 'title',
             label = 'Visibility & Behavior',

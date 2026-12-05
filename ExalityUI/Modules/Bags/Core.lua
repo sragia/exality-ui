@@ -157,6 +157,24 @@ bags.GetOptions = function(self)
     local enabled = function()
         return self.Data:GetValue('enable')
     end
+    local getValue = function(key)
+        return self.Data:GetValue(key)
+    end
+    local setValue = function(key, value)
+        self.Data:SetValue(key, value)
+        self:ApplyFrameStrata()
+    end
+    local bagStrata = EXUI.utils.frameStrataFields(getValue, setValue, {
+        width = 33,
+        noLevel = true,
+        depends = enabled,
+    })
+    local bankStrata = EXUI.utils.frameStrataFields(getValue, setValue, {
+        strataKey = 'bankFrameStrata',
+        width = 33,
+        noLevel = true,
+        depends = enabled,
+    })
     return {
         {
             type = 'title',
@@ -232,6 +250,7 @@ bags.GetOptions = function(self)
                 self:Refresh()
             end,
         },
+        bagStrata[1],
         {
             type = 'toggle',
             label = 'Show Item Counts In Tooltip',
@@ -302,6 +321,7 @@ bags.GetOptions = function(self)
                 self:RefreshBank()
             end,
         },
+        bankStrata[1],
     }
 end
 
@@ -312,6 +332,15 @@ bags.EnsureCreated = function(self)
     window:Create()
     bankWindow:Create()
     self.created = true
+    self:ApplyFrameStrata()
+end
+
+bags.ApplyFrameStrata = function(self)
+    if not self.created then
+        return
+    end
+    EXUI.utils.applyFrameStrata(window.frame, self.Data:GetValue('frameStrata'))
+    EXUI.utils.applyFrameStrata(bankWindow.frame, self.Data:GetValue('bankFrameStrata'))
 end
 
 bags.SuppressBlizzardFrames = function(self, enabled)

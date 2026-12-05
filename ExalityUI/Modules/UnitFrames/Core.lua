@@ -293,6 +293,10 @@ core.ApplyUnitFrameLayout = function(self, frame, db)
     self:SnapUnitFrame(frame)
 end
 
+core.ApplyFrameStrata = function(self, frame, db, skipLevel)
+    EXUI.utils.applyFrameStrata(frame, db.frameStrata, not skipLevel and db.frameLevel or nil)
+end
+
 core.ApplyContainerLayout = function(self, container, db, width, height)
     local editorModule = EXUI:GetModule('editor')
     if editorModule and editorModule.enabled and container.editor then
@@ -594,6 +598,9 @@ core.UpdateHeader = function(self, unit)
 
     if (header.groupHeaders) then
         -- Raid
+        for _, groupHeader in ipairs(header.groupHeaders) do
+            self:ApplyFrameStrata(groupHeader, db)
+        end
         self:UpdateRaidLayout(header)
         local editorModule = EXUI:GetModule('editor')
         if not (editorModule and editorModule.enabled) then
@@ -610,6 +617,7 @@ core.UpdateHeader = function(self, unit)
                 partyHeader:SetVisibility(partyHeader.originalVisibility)
             end
         end
+        self:ApplyFrameStrata(partyHeader, db)
         self:UpdatePartyLayout(header)
         local editorModule = EXUI:GetModule('editor')
         if not (editorModule and editorModule.enabled) then

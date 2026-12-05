@@ -75,6 +75,12 @@ display.UpdatePosition = function(self)
     )
 end
 
+display.ApplyFrameStrata = function(self)
+    if (not self.frame) then return end
+    EXUI.utils.applyFrameStrata(self.frame, tweaksAndBugfixes.Data:GetValue('flightTimerFrameStrata'),
+        tweaksAndBugfixes.Data:GetValue('flightTimerFrameLevel'))
+end
+
 display.Create = function(self)
     if (self.frame) then return end
 
@@ -124,6 +130,7 @@ display.Create = function(self)
     end)
 
     self:UpdatePosition()
+    self:ApplyFrameStrata()
 end
 
 display.GetStop = function(self, index)

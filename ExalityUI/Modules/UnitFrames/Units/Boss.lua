@@ -197,6 +197,7 @@ boss.Update = function(self, frame)
     frame.db = db
     frame.generalDB = generalDB
     EXUI:SetSize(frame, db.sizeWidth, db.sizeHeight)
+    core:ApplyFrameStrata(self.container, db)
     frame:SetFrameLevel(self.container:GetFrameLevel() + 1)
 
     if (frame.index == 1) then
@@ -207,6 +208,7 @@ boss.Update = function(self, frame)
         EXUI:SetPoint(frame, 'TOPLEFT', self.frames[frame.index - 1], 'BOTTOMLEFT', 0, -spacing)
     end
     core:SnapUnitFrame(frame)
+    core:ApplyFrameStrata(frame, db, true)
 
     core:UpdateFrame(frame)
     EXUI:GetModule('uf-element-range'):UpdateBoss(self)

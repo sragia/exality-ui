@@ -19,7 +19,7 @@ local function isSingleWidgetBar(barId)
     return barId == 'extra' or barId == 'vehicleLeave'
 end
 
-barOptions.GetPositionFields = function(self, mod, db, scope, onRefresh)
+barOptions.GetPositionFields = function(self, mod, db, scope, onRefresh, withStrata)
     local function save(refresh)
         mod.Data:SetDB(db)
         if refresh and onRefresh then
@@ -27,7 +27,7 @@ barOptions.GetPositionFields = function(self, mod, db, scope, onRefresh)
         end
     end
 
-    return {
+    local fields = {
         {
             type = 'optionGroup',
             collapsible = true,
@@ -97,6 +97,18 @@ barOptions.GetPositionFields = function(self, mod, db, scope, onRefresh)
             },
         },
     }
+    if withStrata then
+        table.insert(fields[1].children, {
+            type = 'row',
+            children = EXUI.utils.frameStrataFields(function(key)
+                return scope[key]
+            end, function(key, value)
+                scope[key] = value
+                save(true)
+            end, { flex = 1 }),
+        })
+    end
+    return fields
 end
 
 barOptions.GetPageOptions = function()
@@ -232,7 +244,7 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
         end
         appendFields(fields, self:GetPositionFields(mod, db, bar, function()
             mod:RefreshBar(barId)
-        end))
+        end, not isSingleWidgetBar(barId)))
         if barId == 'extra' then
             appendFields(fields, {
                 {

@@ -3510,6 +3510,7 @@ function display:ApplyFrameSettings(db)
         frameHeight = self:GetCollapsedFrameHeight(db)
     end
     self:ApplyFramePositionAndSize(db, frameHeight)
+    EXUI.utils.applyFrameStrata(frame, db.frameStrata, db.frameLevel)
 
     self:ApplyPanelBackground(frame, db)
 

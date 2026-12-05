@@ -210,6 +210,7 @@ player.Update = function(self, frame)
     frame.db = db
     frame.generalDB = generalDB
     core:ApplyUnitFrameLayout(frame, db)
+    core:ApplyFrameStrata(frame, db)
 
     core:UpdateFrame(frame)
 end

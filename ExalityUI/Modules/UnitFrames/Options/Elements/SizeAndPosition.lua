@@ -8,6 +8,12 @@ local core = EXUI:GetModule('uf-core')
 local sizeAndPosition = EXUI:GetModule('uf-options-size-and-position')
 
 sizeAndPosition.GetOptions = function(self, unit)
+    local strataFields = EXUI.utils.frameStrataFields(function(key)
+        return core:GetValueForUnit(unit, key)
+    end, function(key, value)
+        core:UpdateValueForUnit(unit, key, value)
+        core:UpdateFrameForUnit(unit)
+    end)
     local options = {
         {
             type = 'title',
@@ -115,6 +121,12 @@ sizeAndPosition.GetOptions = function(self, unit)
             end,
             width = 23
         },
+        {
+            type = 'spacer',
+            width = 54
+        },
+        strataFields[1],
+        strataFields[2],
         {
             type = 'title',
             width = 100,

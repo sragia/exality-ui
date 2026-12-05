@@ -86,6 +86,13 @@ dataBrokers.GetOptions = function(self, _, currItemId)
         return {}
     end
 
+    local strataFields = EXUI.utils.frameStrataFields(function(key)
+        return dataBrokers.Data:GetValueForBroker(currItemId, key)
+    end, function(key, value)
+        dataBrokers.Data:UpdateValueForBroker(currItemId, key, value)
+        dataBrokers.Displays:UpdateById(currItemId)
+    end)
+
     return {
         {
             type = 'toggle',
@@ -224,6 +231,12 @@ dataBrokers.GetOptions = function(self, _, currItemId)
             end,
             width = 23
         },
+        {
+            type = 'spacer',
+            width = 54
+        },
+        strataFields[1],
+        strataFields[2],
         {
             type = 'spacer',
             width = 50
@@ -455,6 +468,7 @@ dataBrokers.Displays = {
 
         frame:ClearAllPoints()
         EXUI:SetPoint(frame, db.anchor, UIParent, db.relativeAnchor, db.XOff, db.YOff)
+        EXUI.utils.applyFrameStrata(frame, db.frameStrata, db.frameLevel)
 
         local text = frame.Text
         text:SetFont(LSM:Fetch('font', db.font), db.fontSize, db.fontFlag)

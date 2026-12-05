@@ -147,6 +147,7 @@ pet.Update = function(self, frame)
     frame.generalDB = generalDB
 
     core:ApplyUnitFrameLayout(frame, db)
+    core:ApplyFrameStrata(frame, db)
 
     core:UpdateFrame(frame)
 end

@@ -56,6 +56,30 @@ raidToolsModule.showStatus = false
 raidToolsModule.useTabs = true
 raidToolsModule.useSplitView = false
 
+local STRATA_PREFIXES = { 'brezz', 'readyCheck', 'pullTimer', 'encounterTimer' }
+
+local function GetStoredValue(key)
+    local value = data:GetDataByKey(key)
+    if type(value) == 'table' then
+        return nil
+    end
+    return value
+end
+
+local function ApplyToolStrata(frame, prefix)
+    EXUI.utils.applyFrameStrata(frame, GetStoredValue(prefix .. 'FrameStrata'), GetStoredValue(prefix .. 'FrameLevel'))
+end
+
+local function GetStrataFields(prefix, refresh)
+    return EXUI.utils.frameStrataFields(GetStoredValue, function(key, value)
+        data:SetDataByKey(key, value)
+        refresh()
+    end, {
+        strataKey = prefix .. 'FrameStrata',
+        levelKey = prefix .. 'FrameLevel',
+    })
+end
+
 local EncounterTimerType = {
     ENCOUNTER = 'encounter',
     COMBAT = 'combat',
@@ -91,6 +115,10 @@ raidToolsModule.GetProfileExportSpec = function(self)
     local keys = {}
     for k in pairs(self:GetDefaults()) do
         keys[#keys + 1] = k
+    end
+    for _, prefix in ipairs(STRATA_PREFIXES) do
+        keys[#keys + 1] = prefix .. 'FrameStrata'
+        keys[#keys + 1] = prefix .. 'FrameLevel'
     end
     return { id = 'raid-tools', keys = keys }
 end
@@ -167,6 +195,9 @@ end
 
 raidToolsModule.GetOptions = function(self, currTabID)
     if (currTabID == 'brezz') then
+        local strataFields = GetStrataFields('brezz', function()
+            self:CreateOrRefreshBrezz()
+        end)
         return {
             {
                 type = 'toggle',
@@ -277,6 +308,12 @@ raidToolsModule.GetOptions = function(self, currTabID)
                 type = 'spacer',
                 width = 68
             },
+            strataFields[1],
+            strataFields[2],
+            {
+                type = 'spacer',
+                width = 54
+            },
             {
                 type = 'dropdown',
                 name = 'brezzFont',
@@ -322,6 +359,9 @@ raidToolsModule.GetOptions = function(self, currTabID)
         }
     end
     if (currTabID == 'readyCheck') then
+        local strataFields = GetStrataFields('readyCheck', function()
+            self:CreateOrRefreshReadyCheck()
+        end)
         return {
             {
                 type = 'toggle',
@@ -459,9 +499,18 @@ raidToolsModule.GetOptions = function(self, currTabID)
                     self:CreateOrRefreshReadyCheck()
                 end
             },
+            {
+                type = 'spacer',
+                width = 68
+            },
+            strataFields[1],
+            strataFields[2],
         }
     end
     if (currTabID == 'pullTimer') then
+        local strataFields = GetStrataFields('pullTimer', function()
+            self:CreateOrRefreshPullTimer()
+        end)
         return {
             {
                 type = 'toggle',
@@ -614,10 +663,19 @@ raidToolsModule.GetOptions = function(self, currTabID)
                     self:CreateOrRefreshPullTimer()
                 end
             },
+            {
+                type = 'spacer',
+                width = 68
+            },
+            strataFields[1],
+            strataFields[2],
         }
     end
 
     if (currTabID == 'encounterTimer') then
+        local strataFields = GetStrataFields('encounterTimer', function()
+            self:CreateOrRefreshEncounterTimer()
+        end)
         return {
             {
                 type = 'toggle',
@@ -832,6 +890,12 @@ raidToolsModule.GetOptions = function(self, currTabID)
                     self:CreateOrRefreshEncounterTimer()
                 end
             },
+            {
+                type = 'spacer',
+                width = 54
+            },
+            strataFields[1],
+            strataFields[2],
         }
     end
 
@@ -1079,6 +1143,7 @@ raidToolsModule.CreateOrRefreshBrezz = function(self)
     EXUI:SetPoint(self.brezzFrame, data:GetDataByKey('brezzAnchor'), UIParent,
         data:GetDataByKey('brezzRelativePoint'), data:GetDataByKey('brezzXOff'),
         data:GetDataByKey('brezzYOff'))
+    ApplyToolStrata(self.brezzFrame, 'brezz')
 
     self:ApplyBrezzLayout()
     self.brezzEncounterActive = IsEncounterInProgress()
@@ -1164,6 +1229,7 @@ raidToolsModule.CreateOrRefreshReadyCheck = function(self)
         data:GetDataByKey('readyCheckYOff')
     )
     EXUI:SetSize(self.readyCheckFrame, data:GetDataByKey('readyCheckWidth'), data:GetDataByKey('readyCheckHeight'))
+    ApplyToolStrata(self.readyCheckFrame, 'readyCheck')
     local readyBg = data:GetDataByKey('readyCheckBackgroundColor')
     if (type(readyBg) == 'table') then
         self.readyCheckFrame:SetBackdropColor(readyBg.r or 0, readyBg.g or 0, readyBg.b or 0, readyBg.a or 1)
@@ -1266,6 +1332,7 @@ raidToolsModule.CreateOrRefreshPullTimer = function(self)
         data:GetDataByKey('pullTimerYOff')
     )
     EXUI:SetSize(self.pullTimerFrame, data:GetDataByKey('pullTimerWidth'), data:GetDataByKey('pullTimerHeight'))
+    ApplyToolStrata(self.pullTimerFrame, 'pullTimer')
     local pullBg = data:GetDataByKey('pullTimerBackgroundColor')
     if (type(pullBg) == 'table') then
         self.pullTimerFrame:SetBackdropColor(pullBg.r or 0, pullBg.g or 0, pullBg.b or 0, pullBg.a or 1)
@@ -1393,6 +1460,7 @@ raidToolsModule.CreateOrRefreshEncounterTimer = function(self)
     EXUI:SetPoint(self.encounterTimerFrame, data:GetDataByKey('encounterTimerAnchor'), UIParent,
         data:GetDataByKey('encounterTimerRelativePoint'), data:GetDataByKey('encounterTimerXOff'),
         data:GetDataByKey('encounterTimerYOff'))
+    ApplyToolStrata(self.encounterTimerFrame, 'encounterTimer')
     self.encounterTimerFrame.Text:SetText('00:00.00')
     local width = self.encounterTimerFrame.Text:GetStringWidth()
     local height = self.encounterTimerFrame.Text:GetStringHeight()

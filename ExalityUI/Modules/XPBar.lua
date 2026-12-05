@@ -173,6 +173,16 @@ xpBar.GetProfileExportSpec = function(self)
 end
 
 xpBar.GetOptions = function(self)
+    local strataFields = EXUI.utils.frameStrataFields(function(key)
+        return self.Data:GetValue(key)
+    end, function(key, value)
+        self.Data:SetValue(key, value)
+        self:Configure()
+    end, {
+        depends = function()
+            return self.Data:GetValue('enable')
+        end,
+    })
     return {
         {
             type = 'toggle',
@@ -345,6 +355,12 @@ xpBar.GetOptions = function(self)
             end,
             width = 23
         },
+        {
+            type = 'spacer',
+            width = 54
+        },
+        strataFields[1],
+        strataFields[2],
         {
             type = 'spacer',
             width = 10,
@@ -707,6 +723,7 @@ xpBar.Configure = function(self)
     local db = self.Data:GetDB()
     EXUI:SetSize(self.frame, db.width, db.height)
     EXUI:SetPoint(self.frame, db.anchorPoint, UIParent, db.relativeAnchor, db.xOffset, db.yOffset)
+    EXUI.utils.applyFrameStrata(self.frame, db.frameStrata, db.frameLevel)
     self:ApplyContentInsets()
     self.frame.RestedBar:SetWidth(db.width)
     self.frame.CompletedQuestBar:SetWidth(db.width)

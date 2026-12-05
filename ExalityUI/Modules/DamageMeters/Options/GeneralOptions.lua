@@ -311,6 +311,15 @@ function generalOptions:GetOptions(windowID)
                         },
                     },
                 },
+                {
+                    type = 'row',
+                    children = EXUI.utils.frameStrataFields(function(key)
+                        return meters:GetValue(windowID, key)
+                    end, function(key, value)
+                        meters:UpdateValue(windowID, key, value)
+                        meters:UpdateById(windowID)
+                    end, { flex = 1 }),
+                },
             },
         },
     }

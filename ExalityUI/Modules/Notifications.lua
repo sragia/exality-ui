@@ -150,6 +150,16 @@ notifications.GetOptions = function(self)
         }
     end
 
+    local strataFields = EXUI.utils.frameStrataFields(function(key)
+        return self.Data:GetValue(key)
+    end, function(key, value)
+        self.Data:SetValue(key, value)
+        self:ApplyFrameStrata()
+    end, {
+        depends = function()
+            return self.Data:GetValue('enable')
+        end,
+    })
     return {
         {
             type = 'toggle',
@@ -300,6 +310,8 @@ notifications.GetOptions = function(self)
             end,
             width = 23,
         },
+        strataFields[1],
+        strataFields[2],
         {
             type = 'title',
             label = 'Style',
@@ -886,6 +898,11 @@ notifications.UpdatePosition = function(self)
     )
 end
 
+notifications.ApplyFrameStrata = function(self)
+    if not self.anchor then return end
+    EXUI.utils.applyFrameStrata(self.anchor, self.Data:GetValue('frameStrata'), self.Data:GetValue('frameLevel'))
+end
+
 notifications.Enable = function(self)
     if (self.anchor) then
         self.anchor:Show()
@@ -895,6 +912,7 @@ notifications.Enable = function(self)
     end
 
     self:UpdatePosition()
+    self:ApplyFrameStrata()
 
     if (not editor:IsFrameRegistered(self.anchor)) then
         editor:RegisterFrameForEditor(self.anchor, 'Notifications', function(f)

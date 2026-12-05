@@ -241,6 +241,128 @@ local function requestGemData(itemLink)
     end
 end
 
+local FRAME_STRATA_DEFAULT = 'DEFAULT'
+local MAX_FRAME_LEVEL = 10000
+local strataOriginals = setmetatable({}, { __mode = 'k' })
+local strataPending = {}
+local strataEventFrame
+local strataOptions
+
+local function getFrameStrataOptions()
+    if not strataOptions then
+        strataOptions = { [FRAME_STRATA_DEFAULT] = { label = 'Default', order = 0 } }
+        for key, entry in pairs(EXUI.const.frameStrata) do
+            strataOptions[key] = entry
+        end
+    end
+    return strataOptions
+end
+
+local function collectDescendants(frame, out)
+    for _, child in ipairs({ frame:GetChildren() }) do
+        out[#out + 1] = {
+            frame = child,
+            level = child:GetFrameLevel(),
+            strata = child:GetFrameStrata(),
+            fixedLevel = child.HasFixedFrameLevel and child:HasFixedFrameLevel(),
+            fixedStrata = child.HasFixedFrameStrata and child:HasFixedFrameStrata(),
+        }
+        collectDescendants(child, out)
+    end
+    return out
+end
+
+local function hasProtected(frame, descendants)
+    if frame:IsProtected() then
+        return true
+    end
+    for _, entry in ipairs(descendants) do
+        if entry.frame:IsProtected() then
+            return true
+        end
+    end
+    return false
+end
+
+local applyFrameStrata
+
+local function flushPendingStrata()
+    strataEventFrame:UnregisterEvent('PLAYER_REGEN_ENABLED')
+    local pending = strataPending
+    strataPending = {}
+    for frame, values in pairs(pending) do
+        applyFrameStrata(frame, values.strata, values.level)
+    end
+end
+
+local function deferFrameStrata(frame, strata, level)
+    if not strataEventFrame then
+        strataEventFrame = CreateFrame('Frame')
+        strataEventFrame:SetScript('OnEvent', flushPendingStrata)
+    end
+    strataPending[frame] = { strata = strata, level = level }
+    strataEventFrame:RegisterEvent('PLAYER_REGEN_ENABLED')
+end
+
+applyFrameStrata = function(frame, strata, level)
+    if not frame then
+        return
+    end
+    local original = strataOriginals[frame]
+    if not strata and not level and not original then
+        strataPending[frame] = nil
+        return
+    end
+    local currentStrata = frame:GetFrameStrata()
+    local currentLevel = frame:GetFrameLevel()
+    -- Only restore what an earlier call overrode, the owner may manage the other value itself.
+    local targetStrata = strata or (original and original.strataSet and original.strata) or currentStrata
+    local targetLevel = level or (original and original.levelSet and original.level) or currentLevel
+    if targetStrata == currentStrata and targetLevel == currentLevel then
+        strataPending[frame] = nil
+        if not strata and not level then
+            strataOriginals[frame] = nil
+        elseif original then
+            original.strataSet = original.strataSet or strata ~= nil
+            original.levelSet = original.levelSet or level ~= nil
+        end
+        return
+    end
+
+    local descendants = collectDescendants(frame, {})
+    if InCombatLockdown() and hasProtected(frame, descendants) then
+        deferFrameStrata(frame, strata, level)
+        return
+    end
+    strataPending[frame] = nil
+
+    if not strata and not level then
+        strataOriginals[frame] = nil
+    else
+        original = original or { strata = currentStrata, level = currentLevel }
+        original.strataSet = original.strataSet or strata ~= nil
+        original.levelSet = original.levelSet or level ~= nil
+        strataOriginals[frame] = original
+    end
+
+    local levelDelta = targetLevel - currentLevel
+    if targetStrata ~= currentStrata then
+        frame:SetFrameStrata(targetStrata)
+    end
+    frame:SetFrameLevel(targetLevel)
+    for _, entry in ipairs(descendants) do
+        local child = entry.frame
+        if not entry.fixedStrata and entry.strata ~= currentStrata and child:GetFrameStrata() ~= entry.strata then
+            child:SetFrameStrata(entry.strata)
+        end
+        local childLevel = entry.fixedLevel and entry.level or (entry.level + levelDelta)
+        childLevel = math.max(0, math.min(MAX_FRAME_LEVEL, childLevel))
+        if child:GetFrameLevel() ~= childLevel then
+            child:SetFrameLevel(childLevel)
+        end
+    end
+end
+
 EXUI.utils = {
     applyFontShadow = function(fontString, enabled, x, y, color)
         if not fontString then
@@ -329,6 +451,54 @@ EXUI.utils = {
                 end,
             },
         }
+    end,
+    frameStrataFields = function(getValue, setValue, opts)
+        opts = opts or {}
+        local strataKey = opts.strataKey or 'frameStrata'
+        local levelKey = opts.levelKey or 'frameLevel'
+        local width = not opts.flex and (opts.width or 23) or nil
+        local fields = {
+            {
+                type = 'dropdown',
+                label = 'Frame Strata',
+                name = strataKey,
+                width = width,
+                flex = opts.flex,
+                depends = opts.depends,
+                getOptions = getFrameStrataOptions,
+                currentValue = function()
+                    return getValue(strataKey) or FRAME_STRATA_DEFAULT
+                end,
+                onChange = function(value)
+                    setValue(strataKey, value ~= FRAME_STRATA_DEFAULT and value or nil)
+                end,
+            },
+            {
+                type = 'range',
+                label = 'Frame Level',
+                name = levelKey,
+                min = 0,
+                max = 100,
+                step = 1,
+                width = width,
+                flex = opts.flex,
+                depends = opts.depends,
+                tooltip = { text = '0 keeps the default frame level.' },
+                currentValue = function()
+                    return getValue(levelKey) or 0
+                end,
+                onChange = function(value)
+                    setValue(levelKey, value > 0 and value or nil)
+                end,
+            },
+        }
+        if opts.noLevel then
+            fields[2] = nil
+        end
+        return fields
+    end,
+    applyFrameStrata = function(frame, strata, level)
+        applyFrameStrata(frame, strata, level)
     end,
     GetItemEnchant = function(itemLink)
         if not itemLink then

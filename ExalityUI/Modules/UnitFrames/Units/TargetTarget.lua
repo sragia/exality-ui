@@ -205,6 +205,7 @@ targettarget.Update = function(self, frame)
     frame:SetPoint(db.positionAnchorPoint, UIParent, db.positionRelativePoint, db.positionXOff, db.positionYOff)
     EXUI:SetSize(frame, db.sizeWidth, db.sizeHeight)
     core:SnapUnitFrame(frame)
+    core:ApplyFrameStrata(frame, db)
 
     core:UpdateFrame(frame)
 end

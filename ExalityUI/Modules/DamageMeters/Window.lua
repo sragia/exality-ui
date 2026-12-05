@@ -543,6 +543,7 @@ function windowMod:LayoutChrome(frame, db)
 end
 
 function windowMod:Layout(frame, db)
+    EXUI.utils.applyFrameStrata(frame, db.frameStrata, db.frameLevel)
     local key = layoutKey(frame, db)
     if frame._layoutKey == key then
         return

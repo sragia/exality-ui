@@ -257,6 +257,19 @@ function visualOptions:GetOptions(displayID, groupID)
                 auraDisplays:UpdateDisplayValue(displayID, 'frameStrata', v); auraDisplays:RefreshDisplay(displayID)
             end,
         },
+        {
+            type = 'range',
+            label = 'Frame Level',
+            name = 'frameLevel',
+            min = 1,
+            max = 100,
+            step = 1,
+            width = 50,
+            currentValue = function() return auraDisplays:GetDisplayValue(displayID, 'frameLevel') or 10 end,
+            onChange = function(v)
+                auraDisplays:UpdateDisplayValue(displayID, 'frameLevel', v); auraDisplays:RefreshDisplay(displayID)
+            end,
+        },
         { type = 'title', label = 'Group Layout',    width = 100 },
         {
             type = 'range',
