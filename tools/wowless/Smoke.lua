@@ -266,6 +266,55 @@ local function walkCDM()
     cdm.ApplyItem = applyItem
 end
 
+-- Resource Displays: empty page, a new display's tabs, then the display hosted in a CDM group while previewing.
+local function walkResourceDisplays()
+    local controller = EXUI:GetModule('options-controller')
+    local fields = EXUI:GetModule('options-fields')
+    local core = EXUI:GetModule('resource-displays-core')
+    local cdm = EXUI:GetModule('cdm')
+    local data = EXUI:GetModule('cdm-data')
+    step('rd walk', function()
+        controller:SetSelectedModule(core:GetName())
+        fields.currItemID = nil
+        fields:Refresh()
+        fields:_RefreshFields()
+        local empty = core:GetOptions(nil, nil)
+        local displayID = core:CreateNewDisplay()
+        core:InitFrames()
+        local display = core:GetDB()[displayID]
+        log('rd empty', #empty, 'new', display.resourceType)
+        fields:Refresh()
+        walkModule(core:GetName() .. ' (with display)', controller:GetAllModules()[core:GetName()])
+
+        local applyItem = cdm.ApplyItem
+        cdm.ApplyItem = function() end
+        local groupID = data:Create('group')
+        local itemID, node = data:Create('item', groupID)
+        node.source.type = 'resourceDisplay'
+        node.source.displayID = displayID
+        cdm:Rebuild()
+        local slot = cdm:GetFrame(itemID)
+        local function placeholder()
+            return slot and slot.Placeholder ~= nil and slot.Placeholder:IsShown() and slot:IsShown()
+        end
+        cdm:SetPreviewAll(true)
+        local shownDisplay = placeholder()
+        display.visibilityRule = 'hidden'
+        core:RefreshDisplayByID(displayID)
+        local hiddenDisplay = placeholder()
+        cdm:SetPreviewAll(false)
+        log('rd slot hosted', core:GetDisplayHost(displayID) ~= nil, 'placeholder shown/hidden/after',
+            shownDisplay, hiddenDisplay, placeholder())
+        data:Delete(groupID)
+        cdm:Refresh()
+        cdm.ApplyItem = applyItem
+        core:DeleteDisplay(displayID)
+        fields.currItemID = nil
+        fields:Refresh()
+        fields:_RefreshFields()
+    end)
+end
+
 local function run()
     log('start', GetLocale(), EXUI.IsRetail() and 'retail' or 'forever')
     step('options show', function() EXUI:GetModule('options-main'):Show() end)
@@ -317,6 +366,7 @@ local function run()
         end
     end
     step('cdm', walkCDM)
+    step('resource displays', walkResourceDisplays)
     step('onboarding', walkOnboarding)
     step('styles media', walkStylesMedia)
     log('done')
