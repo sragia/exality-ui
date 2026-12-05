@@ -244,7 +244,7 @@ function containerModule:ApplyCombatState()
     local auraDisplays = EXUI:GetModule('aura-displays')
     for displayID, frame in pairs(displayModule.frames or {}) do
         local display = auraDisplays:GetDisplay(displayID)
-        if frame.AuraContainer and display then
+        if frame.AuraContainer and display and resolver:DisplayUsesCombatLoad(display) then
             self:ApplyCombatEnabled(frame.AuraContainer, displayID, display)
         end
     end

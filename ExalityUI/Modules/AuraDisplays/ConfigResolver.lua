@@ -346,19 +346,39 @@ function resolver:ApplyCombatEnabled(container, displayID, display, getGroupKey,
     if not container or not container.SetAuraGroupEnabled or not container.HasAuraGroup or not display then
         return
     end
-    for _, entry in ipairs(self:IterActiveGroups(display, shouldIncludeGroup)) do
-        local groupKey = getGroupKey and getGroupKey(displayID, entry.groupID) or defaults:GetGroupKey(displayID, entry.groupID)
-        if container:HasAuraGroup(groupKey) then
-            local enabled = true
-            if matchesCombat then
-                enabled = matchesCombat(entry.group.load) and true or false
-            end
-            -- SetAuraGroupEnabled always queues a full aura rebuild, even when unchanged
-            if container:IsAuraGroupEnabled(groupKey) ~= enabled then
-                container:SetAuraGroupEnabled(groupKey, enabled)
+    for _, groupID in ipairs(display.groupOrder or {}) do
+        local group = display.groups and display.groups[groupID]
+        if group and group.conditions and group.conditions.enable
+            and (not shouldIncludeGroup or shouldIncludeGroup(group.load)) then
+            local groupKey = getGroupKey and getGroupKey(displayID, groupID) or defaults:GetGroupKey(displayID, groupID)
+            if container:HasAuraGroup(groupKey) then
+                local enabled = true
+                if matchesCombat then
+                    enabled = matchesCombat(group.load) and true or false
+                end
+                -- SetAuraGroupEnabled always queues a full aura rebuild, even when unchanged
+                if container:IsAuraGroupEnabled(groupKey) ~= enabled then
+                    container:SetAuraGroupEnabled(groupKey, enabled)
+                end
             end
         end
     end
+end
+
+-- Combat transitions only change groups with a combat load condition
+function resolver:DisplayUsesCombatLoad(display)
+    if not display or not display.groups then
+        return false
+    end
+    for _, groupID in ipairs(display.groupOrder or {}) do
+        local group = display.groups[groupID]
+        local load = group and group.load
+        if load and group.conditions and group.conditions.enable
+            and (load.loadInCombat or load.loadOutOfCombat) then
+            return true
+        end
+    end
+    return false
 end
 
 function resolver:RebuildGroups(container, displayID, display, buttonStyle, getGroupKey, shouldLoadGroup, matchesCombat)

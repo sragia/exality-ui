@@ -20,6 +20,7 @@ local displayModule = EXUI:GetModule('aura-displays-display')
 local auraDisplays = EXUI:GetModule('aura-displays')
 
 displayModule.frames = {}
+displayModule.unitIndex = {}
 
 function displayModule:CreateFrame(displayID)
     local frame = CreateFrame('Frame', 'EXUIAuraDisplay_' .. displayID, UIParent)
@@ -42,6 +43,7 @@ function displayModule:DestroyFrame(displayID)
     frame:Hide()
     frame:SetParent(nil)
     self.frames[displayID] = nil
+    self:RebuildUnitIndex()
 end
 
 function displayModule:RegisterEditor(frame, display)
@@ -90,18 +92,42 @@ function displayModule:SyncAllFrameSizes()
     end
 end
 
-function displayModule:ShouldSyncDisplayUnit(containerUnit, unitKeys)
-    if not containerUnit then
-        return false
+function displayModule:RebuildUnitIndex()
+    local index = self.unitIndex
+    for _, displayIDs in pairs(index) do
+        wipe(displayIDs)
     end
 
-    for _, key in ipairs(unitKeys) do
-        if containerUnit == key then
-            return true
+    local db = auraDisplays:GetDB()
+    for displayID in pairs(self.frames) do
+        local display = db.displays and db.displays[displayID]
+        if display and display.container then
+            local containerUnit = display.container.unit or 'player'
+            index[containerUnit] = index[containerUnit] or {}
+            index[containerUnit][displayID] = true
         end
     end
 
-    return containerUnit == unitResolver.CUSTOM
+    local mouseoverIDs = index.mouseover
+    local customIDs = index[unitResolver.CUSTOM]
+    unitResolver:SetMouseoverTracking(
+        (mouseoverIDs and next(mouseoverIDs) ~= nil) or (customIDs and next(customIDs) ~= nil)
+    )
+end
+
+function displayModule:SyncUnitKey(unitKey, db)
+    local displayIDs = self.unitIndex[unitKey]
+    if not displayIDs then
+        return
+    end
+    for displayID in pairs(displayIDs) do
+        local frame = self.frames[displayID]
+        local display = db.displays and db.displays[displayID]
+        if frame and display and auraDisplays:IsDisplayShown(display) and display.container
+            and (display.container.unit or 'player') == unitKey then
+            containerModule:SyncUnit(frame, display)
+        end
+    end
 end
 
 function displayModule:SyncUnitsForKeys(unitKeys)
@@ -110,19 +136,18 @@ function displayModule:SyncUnitsForKeys(unitKeys)
     end
 
     local db = auraDisplays:GetDB()
-    for displayID, frame in pairs(self.frames) do
-        local display = db.displays and db.displays[displayID]
-        if display and auraDisplays:IsDisplayShown(display) and display.container then
-            local containerUnit = display.container.unit or 'player'
-            if self:ShouldSyncDisplayUnit(containerUnit, unitKeys) then
-                containerModule:SyncUnit(frame, display)
-            end
+    for _, unitKey in ipairs(unitKeys) do
+        if unitKey ~= unitResolver.CUSTOM then
+            self:SyncUnitKey(unitKey, db)
         end
     end
+    self:SyncUnitKey(unitResolver.CUSTOM, db)
 end
 
+local CO_TANK_KEYS = { unitResolver.CO_TANK }
+
 function displayModule:SyncCoTankUnits()
-    self:SyncUnitsForKeys({ unitResolver.CO_TANK })
+    self:SyncUnitsForKeys(CO_TANK_KEYS)
 end
 
 function displayModule:Refresh(displayID, display)
@@ -136,6 +161,7 @@ function displayModule:Refresh(displayID, display)
     frame:Show()
     self:RegisterEditor(frame, display)
     containerModule:Refresh(frame, displayID, display)
+    self:RebuildUnitIndex()
 end
 
 function displayModule:RefreshAll()

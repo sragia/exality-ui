@@ -91,17 +91,34 @@ function unitResolver:GetContainerUnitSelection(containerConfig)
     return self.CUSTOM
 end
 
+local TARGET_CHANGED_KEYS = { 'target', 'targettarget' }
+local FOCUS_CHANGED_KEYS = { 'focus' }
+local MOUSEOVER_KEYS = { 'mouseover' }
+local TARGET_TARGET_KEYS = { 'targettarget' }
+
 function unitResolver:GetUnitsToSyncForEvent(event, eventUnit)
     if event == 'PLAYER_TARGET_CHANGED' then
-        return { 'target', 'targettarget', self.CUSTOM }
+        return TARGET_CHANGED_KEYS
     elseif event == 'PLAYER_FOCUS_CHANGED' then
-        return { 'focus', self.CUSTOM }
+        return FOCUS_CHANGED_KEYS
     elseif event == 'UPDATE_MOUSEOVER_UNIT' then
-        return { 'mouseover', self.CUSTOM }
+        return MOUSEOVER_KEYS
     elseif event == 'UNIT_TARGET' and eventUnit == 'target' then
-        return { 'targettarget', self.CUSTOM }
+        return TARGET_TARGET_KEYS
     end
     return nil
+end
+
+function unitResolver:SetMouseoverTracking(enabled)
+    self.trackMouseover = enabled and true or false
+    if not self.eventFrame then
+        return
+    end
+    if self.trackMouseover then
+        self.eventFrame:RegisterEvent('UPDATE_MOUSEOVER_UNIT')
+    else
+        self.eventFrame:UnregisterEvent('UPDATE_MOUSEOVER_UNIT')
+    end
 end
 
 function unitResolver:Init()
@@ -116,7 +133,9 @@ function unitResolver:Init()
     self.eventFrame:RegisterEvent('PLAYER_REGEN_ENABLED')
     self.eventFrame:RegisterEvent('PLAYER_TARGET_CHANGED')
     self.eventFrame:RegisterEvent('PLAYER_FOCUS_CHANGED')
-    self.eventFrame:RegisterEvent('UPDATE_MOUSEOVER_UNIT')
+    if self.trackMouseover then
+        self.eventFrame:RegisterEvent('UPDATE_MOUSEOVER_UNIT')
+    end
     self.eventFrame:RegisterUnitEvent('UNIT_TARGET', 'target')
     self.eventFrame:SetScript('OnEvent', function(_, event, eventUnit)
         local displayModule = EXUI:GetModule('aura-displays-display')

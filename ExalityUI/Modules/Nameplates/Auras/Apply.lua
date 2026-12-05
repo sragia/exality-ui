@@ -319,17 +319,29 @@ function apply:ApplyCombatEnabled(container, displayID, display)
     resolver:ApplyCombatEnabled(container, displayID, display, groupKey, shouldIncludeGroup, matchesCombat)
 end
 
+local combatLoadByDisplay = {}
+
+local function displayUsesCombatLoad(displayID, display)
+    local usesCombatLoad = combatLoadByDisplay[displayID]
+    if usesCombatLoad == nil then
+        usesCombatLoad = resolver:DisplayUsesCombatLoad(display)
+        combatLoadByDisplay[displayID] = usesCombatLoad
+    end
+    return usesCombatLoad
+end
+
 function apply:ApplyCombatState()
     if not npCore.ForEachPlate then
         return
     end
+    wipe(combatLoadByDisplay)
     npCore:ForEachPlate(function(frame)
         if not frame.NPAuraContainers then
             return
         end
         for displayID, container in pairs(frame.NPAuraContainers) do
             local display = npAuras:GetDisplay(displayID)
-            if container and display then
+            if container and display and displayUsesCombatLoad(displayID, display) then
                 self:ApplyCombatEnabled(container, displayID, display)
             end
         end
