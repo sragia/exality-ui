@@ -12,11 +12,16 @@ local function updateTime()
     local time = date('%H:%M')
     data.text = time
 end
-local untilNextMinute = 60 - tonumber(date('%S'))
-
-C_Timer.After(untilNextMinute, function()
+local timer
+EXUI:GetModule('data-broker-usage'):Track('EXUI: Clock', function()
     updateTime()
-    C_Timer.NewTicker(60, updateTime)
+    timer = C_Timer.NewTimer(60 - tonumber(date('%S')), function()
+        updateTime()
+        timer = C_Timer.NewTicker(60, updateTime)
+    end)
+end, function()
+    timer:Cancel()
+    timer = nil
 end)
 
 LDB:NewDataObject('EXUI: Clock', data)

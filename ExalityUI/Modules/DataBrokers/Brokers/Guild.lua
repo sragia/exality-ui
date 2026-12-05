@@ -120,11 +120,15 @@ local UpdateTooltipOnModifier = function(event, button, state)
     end
 end
 
-EXUI:RegisterEventHandler(
-    { 'GUILD_ROSTER_UPDATE', 'PLAYER_LOGIN', 'PLAYER_ENTERING_WORLD', 'PLAYER_GUILD_UPDATE' },
-    'guild-broker',
-    UpdateText
-)
-EXUI:RegisterEventHandler('MODIFIER_STATE_CHANGED', 'guild-broker', UpdateTooltipOnModifier)
+local EVENTS = { 'GUILD_ROSTER_UPDATE', 'PLAYER_ENTERING_WORLD', 'PLAYER_GUILD_UPDATE' }
+
+EXUI:GetModule('data-broker-usage'):Track('EXUI: Guild', function()
+    UpdateText()
+    EXUI:RegisterEventHandler(EVENTS, 'guild-broker', UpdateText)
+    EXUI:RegisterEventHandler('MODIFIER_STATE_CHANGED', 'guild-broker', UpdateTooltipOnModifier)
+end, function()
+    EXUI:UnregisterEventHandler(EVENTS, 'guild-broker')
+    EXUI:UnregisterEventHandler('MODIFIER_STATE_CHANGED', 'guild-broker')
+end)
 
 LDB:NewDataObject('EXUI: Guild', data)

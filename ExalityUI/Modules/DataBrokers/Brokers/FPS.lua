@@ -16,6 +16,13 @@ local function updateFPS()
     data.text = getFPS()
 end
 
-C_Timer.NewTicker(1, updateFPS)
+local ticker
+EXUI:GetModule('data-broker-usage'):Track('EXUI: FPS', function()
+    updateFPS()
+    ticker = C_Timer.NewTicker(1, updateFPS)
+end, function()
+    ticker:Cancel()
+    ticker = nil
+end)
 
 LDB:NewDataObject('EXUI: FPS', data)

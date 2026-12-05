@@ -474,6 +474,7 @@ dataBrokers.Displays = {
             self.ID = nil
             self.broker = nil
             dataBrokers.Displays.pool:Release(self)
+            EXUI:GetModule('data-broker-usage'):RequestRefresh()
         end
 
         local text = frame:CreateFontString(nil, 'OVERLAY')
@@ -504,11 +505,14 @@ dataBrokers.Displays = {
         local broker = LDB:GetDataObjectByName(db.brokerName)
         if (not db or not db.enable or not broker) then
             frame:Hide()
+            frame.broker = nil
+            EXUI:GetModule('data-broker-usage'):RequestRefresh()
             return
         end
         frame:Show()
 
         frame.broker = db.brokerName
+        EXUI:GetModule('data-broker-usage'):RequestRefresh()
 
         frame:ClearAllPoints()
         EXUI:SetPoint(frame, db.anchor, UIParent, db.relativeAnchor, db.XOff, db.YOff)

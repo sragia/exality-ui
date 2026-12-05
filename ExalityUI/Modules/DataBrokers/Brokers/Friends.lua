@@ -290,17 +290,21 @@ local UpdateTooltipOnModifier = function(event, button, state)
     end
 end
 
-EXUI:RegisterEventHandler(
-    {
-        'BN_FRIEND_ACCOUNT_ONLINE',
-        'BN_FRIEND_ACCOUNT_OFFLINE',
-        'BN_FRIEND_INFO_CHANGED',
-        'FRIENDLIST_UPDATE',
-        'PLAYER_ENTERING_WORLD'
-    },
-    'friends-broker',
-    ScheduleFriendsUpdate
-)
-EXUI:RegisterEventHandler('MODIFIER_STATE_CHANGED', 'friends-broker', UpdateTooltipOnModifier)
+local EVENTS = {
+    'BN_FRIEND_ACCOUNT_ONLINE',
+    'BN_FRIEND_ACCOUNT_OFFLINE',
+    'BN_FRIEND_INFO_CHANGED',
+    'FRIENDLIST_UPDATE',
+    'PLAYER_ENTERING_WORLD',
+}
+
+EXUI:GetModule('data-broker-usage'):Track('EXUI: Friends', function()
+    ScheduleFriendsUpdate()
+    EXUI:RegisterEventHandler(EVENTS, 'friends-broker', ScheduleFriendsUpdate)
+    EXUI:RegisterEventHandler('MODIFIER_STATE_CHANGED', 'friends-broker', UpdateTooltipOnModifier)
+end, function()
+    EXUI:UnregisterEventHandler(EVENTS, 'friends-broker')
+    EXUI:UnregisterEventHandler('MODIFIER_STATE_CHANGED', 'friends-broker')
+end)
 
 LDB:NewDataObject('EXUI: Friends', data)

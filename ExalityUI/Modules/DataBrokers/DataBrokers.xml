@@ -1,5 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="DataBrokers.lua"/>
+	<Script file="Usage.lua"/>
 
     <Script file="Brokers/Clock.lua"/>
     <Script file="Brokers/FPS.lua"/>

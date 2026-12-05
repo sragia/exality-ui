@@ -57,6 +57,7 @@ EXUI.GetChangelog = function()
                 { 'Profiles',        'Added Specialization Profiles: pick a profile per specialization and ExalityUI offers to switch to it (with a reload) when you change spec. On Forever this works with dual spec, picking a profile for your primary and secondary talents' },
                 { 'Nameplates',      'Performance: group roster changes and leaving combat no longer restyle every nameplate. Quest updates are throttled and skipped when Color Quest is off, classification changes recolor only that nameplate' },
                 { 'Unit Frames',     'Performance: cast, boss range and selection highlight events are only registered when those features are used' },
+                { 'Data Brokers',    'Performance: FPS, Clock, Gold, Guild and Friends brokers only update while a data broker display (ours or another addon\'s) shows them' },
                 { 'Aura Displays',   'Performance: entering and leaving combat skips displays without combat load conditions, and mouseover is only tracked when a display uses it' },
                 { 'Setup',           'Added first time setup: Minimal, Guided Setup (UI scale, features, style, fonts and bar textures, unit frames, Cooldown Manager), use an existing profile or skip. Open it again with /exui setup or the Setup link in options. Revert to Blizzard UI is available in General' },
                 { 'Chat',            'Performance: the chat window does much less work every frame while the input box is closed' },

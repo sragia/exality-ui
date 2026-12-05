@@ -27,8 +27,15 @@ local data = {
     text = getGold(),
 }
 
-EXUI:RegisterEventHandler({ 'PLAYER_MONEY', 'PLAYER_ENTERING_WORLD' }, 'gold-broker', function()
+local function updateGold()
     data.text = getGold()
+end
+
+EXUI:GetModule('data-broker-usage'):Track('EXUI: Gold', function()
+    updateGold()
+    EXUI:RegisterEventHandler({ 'PLAYER_MONEY', 'PLAYER_ENTERING_WORLD' }, 'gold-broker', updateGold)
+end, function()
+    EXUI:UnregisterEventHandler({ 'PLAYER_MONEY', 'PLAYER_ENTERING_WORLD' }, 'gold-broker')
 end)
 
 LDB:NewDataObject('EXUI: Gold', data)
