@@ -145,8 +145,26 @@ essence.CreateSingleEssence = function(self, parent)
     text:Hide()
 
     frame.OnUpdate = function(self, elapsed)
-        if self.DurationObject then
-            self.Text:SetText(string.format('%.1f', self.DurationObject:GetRemainingDuration()))
+        if not self.DurationObject then
+            return
+        end
+        if self._cdWait then
+            self._cdWait = self._cdWait - elapsed
+            if self._cdWait > 0 then
+                return
+            end
+            self._cdWait = nil
+        end
+        local remaining = self.DurationObject:GetRemainingDuration()
+        if issecretvalue(remaining) then
+            self.Text:SetText(string.format('%.1f', remaining))
+            return
+        end
+        local tenth = math.floor(remaining * 10 + 0.5)
+        self._cdWait = remaining - (tenth - 0.5) / 10
+        if self._cdTenth ~= tenth then
+            self._cdTenth = tenth
+            self.Text:SetText(string.format('%.1f', remaining))
         end
     end
 
@@ -180,6 +198,7 @@ essence.Create = function(self, frame)
                         essenceFrame.StatusBar:SetStatusBarColor(color.r, color.g, color.b, color.a)
                     end
                     essenceFrame.Text:SetText('')
+                    essenceFrame._cdTenth = nil
                     if essenceFrame:GetScript('OnUpdate') then
                         essenceFrame:SetScript('OnUpdate', nil)
                     end
@@ -187,6 +206,7 @@ essence.Create = function(self, frame)
                     essenceFrame.StatusBar:SetValue(0)
                     essenceFrame.StatusBar:SetMinMaxValues(0, 1)
                     essenceFrame.Text:SetText('')
+                    essenceFrame._cdTenth = nil
                     if essenceFrame:GetScript('OnUpdate') then
                         essenceFrame:SetScript('OnUpdate', nil)
                     end
@@ -194,6 +214,8 @@ essence.Create = function(self, frame)
                     local durationObject = essenceFrame.DurationObject or C_DurationUtil.CreateDuration()
                     durationObject:SetTimeFromEnd(cache.expirationTime, cache.duration)
                     essenceFrame.DurationObject = durationObject
+                    essenceFrame._cdTenth = nil
+                    essenceFrame._cdWait = nil
                     if self.db.essenceShowText and not essenceFrame:GetScript('OnUpdate') then
                         essenceFrame:SetScript('OnUpdate', essenceFrame.OnUpdate)
                     elseif not self.db.essenceShowText and essenceFrame:GetScript('OnUpdate') then

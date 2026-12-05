@@ -116,6 +116,23 @@ local function applyTotemSlot(frame, slot)
     applyVisibility(frame, haveTotem)
 end
 
+local function onTotemUpdate(frame, elapsed)
+    local wait = (frame._tickWait or 0) - elapsed
+    if wait > 0 then
+        frame._tickWait = wait
+        return
+    end
+    frame._tickWait = TICK
+    local activeSlot = getConfiguredSlot(frame.db)
+    local haveTotem = GetTotemInfo(activeSlot)
+    applyVisibility(frame, haveTotem)
+    local duration = frame.DurationObject
+    local zero = duration and duration.IsZero and duration:IsZero()
+    if issecretvalue(zero) or not zero then
+        helpers:ApplyDurationBarColor(frame.StatusBar, frame.db, duration)
+    end
+end
+
 totem.Create = function(self, frame)
     frame.IsActive = function(self) return totem:IsActive(self) end
     frame.StatusBar = statusBarElement:Create(frame)
@@ -156,22 +173,7 @@ totem.Create = function(self, frame)
         applyTotemSlot(self, slot)
 
         self._tickWait = nil
-        self:SetScript('OnUpdate', function(selfRef, elapsed)
-            local wait = (selfRef._tickWait or 0) - elapsed
-            if wait > 0 then
-                selfRef._tickWait = wait
-                return
-            end
-            selfRef._tickWait = TICK
-            local activeSlot = getConfiguredSlot(selfRef.db)
-            local haveTotem = GetTotemInfo(activeSlot)
-            applyVisibility(selfRef, haveTotem)
-            local duration = selfRef.DurationObject
-            local zero = duration and duration.IsZero and duration:IsZero()
-            if issecretvalue(zero) or not zero then
-                helpers:ApplyDurationBarColor(selfRef.StatusBar, selfRef.db, duration)
-            end
-        end)
+        self:SetScript('OnUpdate', onTotemUpdate)
     end
 
     frame.Enable = function(self)

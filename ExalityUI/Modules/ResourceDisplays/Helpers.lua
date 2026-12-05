@@ -169,20 +169,33 @@ function helpers:ClearResourceBarColorCurve(bar)
     bar._lowResourceColorCurveSig = nil
 end
 
+local curveCache = setmetatable({}, { __mode = 'k' })
+
 function helpers:InvalidateResourceColorCurveCache(db)
     if not db then
         return
     end
-    db._exuiCachedCurvePoints = nil
-    db._exuiCachedCurveSigBase = nil
+    curveCache[db] = nil
+end
+
+local function GetCurveCache(db)
+    local cache = curveCache[db]
+    if not cache then
+        cache = {}
+        curveCache[db] = cache
+        db._exuiCachedCurvePoints = nil
+        db._exuiCachedCurveSigBase = nil
+    end
+    return cache
 end
 
 function helpers:GetResourceColorCurvePoints(db)
     if not db then
         return {}
     end
-    if db._exuiCachedCurvePoints then
-        return db._exuiCachedCurvePoints
+    local cache = GetCurveCache(db)
+    if cache.points then
+        return cache.points
     end
 
     local points = {}
@@ -194,14 +207,16 @@ function helpers:GetResourceColorCurvePoints(db)
     table.sort(points, function(a, b)
         return a.percent < b.percent
     end)
-    db._exuiCachedCurvePoints = points
-    db._exuiCachedCurveSigBase = nil
+    cache.points = points
+    cache.sigBase = nil
+    cache.sig = nil
     return points
 end
 
 function helpers:GetResourceColorCurveSignature(db, normalColor)
     normalColor = normalColor or self:GetResourceBarNormalColor(db)
-    local base = db._exuiCachedCurveSigBase
+    local cache = GetCurveCache(db)
+    local base = cache.sigBase
     if not base then
         local parts = { tostring(db.resourceColorCurveEnabled) }
         for _, point in ipairs(self:GetResourceColorCurvePoints(db)) do
@@ -215,9 +230,16 @@ function helpers:GetResourceColorCurveSignature(db, normalColor)
             )
         end
         base = table.concat(parts, ':')
-        db._exuiCachedCurveSigBase = base
+        cache.sigBase = base
+        cache.sig = nil
     end
-    return string.format('%s:%s|%s|%s', base, normalColor.r or 1, normalColor.g or 1, normalColor.b or 1)
+    local r, g, b = normalColor.r or 1, normalColor.g or 1, normalColor.b or 1
+    if cache.sig and cache.sigR == r and cache.sigG == g and cache.sigB == b then
+        return cache.sig
+    end
+    cache.sig = string.format('%s:%s|%s|%s', base, r, g, b)
+    cache.sigR, cache.sigG, cache.sigB = r, g, b
+    return cache.sig
 end
 
 function helpers:BuildResourcePercentColorCurve(db, normalColor)

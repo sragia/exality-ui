@@ -1022,9 +1022,33 @@ end
 
 
 
-EXUI:RegisterEventHandler({ 'PLAYER_SPECIALIZATION_CHANGED', 'UPDATE_SHAPESHIFT_FORM' }, 'resource-displays-core', function()
+core.RefreshFramesForShapeshift = function(self)
+
+    for displayID, frame in pairs(self.frames) do
+
+        if self:ShouldShowDisplay(displayID, frame) ~= frame.rdShouldShow then
+
+            self:RefreshDisplayByID(displayID)
+
+        end
+
+    end
+
+end
+
+
+
+EXUI:RegisterEventHandler('PLAYER_SPECIALIZATION_CHANGED', 'resource-displays-core', function()
 
     core:RefreshAllFrames()
+
+end)
+
+
+
+EXUI:RegisterEventHandler('UPDATE_SHAPESHIFT_FORM', 'resource-displays-core', function()
+
+    core:RefreshFramesForShapeshift()
 
 end)
 
@@ -1123,6 +1147,8 @@ core.RefreshDisplayByID = function(self, displayID)
 
 
     local shouldShow = self:ShouldShowDisplay(displayID, frame)
+
+    frame.rdShouldShow = shouldShow
 
     local inEditor = not preview:HasActivePreviews() and (editor.activeFrame == frame or (frame.editor and frame.editor:IsShown()))
 

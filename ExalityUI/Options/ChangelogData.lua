@@ -59,6 +59,7 @@ EXUI.GetChangelog = function()
                 { 'Setup',           'Added first time setup: Minimal, Guided Setup (UI scale, features, style, fonts and bar textures, unit frames, Cooldown Manager), use an existing profile or skip. Open it again with /exui setup or the Setup link in options. Revert to Blizzard UI is available in General' },
                 { 'Chat',            'Performance: the chat window does much less work every frame while the input box is closed' },
                 { 'Damage Meters',   'Performance: meters stop updating a few seconds after combat ends instead of updating all the time, and cache styling' },
+                { 'Resource Displays', 'Performance: shapeshifting only refreshes displays that show or hide, color curves and Essence timers are cached' },
             },
             sections = {
                 {
