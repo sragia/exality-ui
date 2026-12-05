@@ -480,6 +480,7 @@ PAGES.media = {
         previewPanel:SetHeight(150)
 
         local sampleText = previewPanel:CreateFontString(nil, 'OVERLAY')
+        sampleText:SetFont(EXFrames.assets.font.default(), 14, 'OUTLINE')
         sampleText:SetPoint('TOPLEFT', GAP, -30)
         sampleText:SetPoint('TOPRIGHT', -GAP, -30)
         sampleText:SetText(L['The quick brown fox jumps over the lazy dog'])
@@ -500,8 +501,8 @@ PAGES.media = {
         frame.textureInfo:SetText(string.format(L['%d bar texture settings, mostly %s'], textureCount,
             currentTexture or '-'))
 
-        local font = LSM:Fetch('font', pending.font or currentFont or 'DMSans')
-        frame.sampleText:SetFont(font, 14, 'OUTLINE')
+        local font = LSM:Fetch('font', pending.font or currentFont or 'DMSans', true)
+        frame.sampleText:SetFont(font or EXFrames.assets.font.default(), 14, 'OUTLINE')
         frame.bar.bar:SetStatusBarTexture(LSM:Fetch('statusbar', pending.barTexture or currentTexture
             or 'ExalityUI Status Bar'))
     end,
