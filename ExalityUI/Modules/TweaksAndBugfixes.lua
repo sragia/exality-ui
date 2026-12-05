@@ -4,6 +4,9 @@ local EXUI = select(2, ...)
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
+---@class EXUIOptionsFields
+local optionsFields = EXUI:GetModule('options-fields')
+
 ---@class EXUIData
 local data = EXUI:GetModule('data')
 
@@ -57,15 +60,27 @@ tweaksAndBugfixes.GetOptions = function(self)
     local tweakOptions = {}
     local bugOptions = {}
 
-    for key, tweak in pairs(self.tweaks) do
+    local keys = {}
+    for key in pairs(self.tweaks) do
+        table.insert(keys, key)
+    end
+    table.sort(keys, function(a, b)
+        return self.tweaks[a].label < self.tweaks[b].label
+    end)
+
+    for _, key in ipairs(keys) do
+        local tweak = self.tweaks[key]
         if (tweak.type == 'tweak') then
             table.insert(tweakOptions, {
                 type = 'toggle',
-                label = tweak.name,
+                label = tweak.label,
                 name = key,
                 onChange = function(value)
                     self.Data:SetValue(key, value)
                     self:RefreshTweak(key)
+                    if (tweak.getOptions) then
+                        optionsFields:RefreshOptions()
+                    end
                 end,
                 currentValue = function()
                     return self.Data:GetValue(key)
@@ -90,7 +105,7 @@ tweaksAndBugfixes.GetOptions = function(self)
         elseif (tweak.type == 'bug') then
             table.insert(bugOptions, {
                 type = 'toggle',
-                label = tweak.name,
+                label = tweak.label,
                 name = key,
                 onChange = function(value)
                     self.Data:SetValue(key, value)
@@ -141,7 +156,7 @@ tweaksAndBugfixes.RefreshTweak = function(self, key)
     end
 end
 
----@param tweak { name: string, type: 'bug' | 'tweak', enable: function, disable: function, description?: string, getOptions?: function }
+---@param tweak { label: string, type: 'bug' | 'tweak', enable: function, disable: function, description?: string, getOptions?: function }
 tweaksAndBugfixes.RegisterTweak = function(self, key, tweak)
     self.tweaks[key] = tweak
 end
@@ -186,7 +201,7 @@ end
 -- })
 
 tweaksAndBugfixes:RegisterTweak('repair-notification', {
-    name = 'Repair notification (<20%)',
+    label = 'Repair Notification (<20%)',
     type = 'tweak',
     enable = function()
         local isNotificationActive = false
@@ -227,7 +242,7 @@ tweaksAndBugfixes:RegisterTweak('repair-notification', {
 })
 
 tweaksAndBugfixes:RegisterTweak('almost-full-bags', {
-    name = 'Low bag space notification (<5 slots)',
+    label = 'Low Bag Space Notification (<5 Slots)',
     type = 'tweak',
     enable = function()
         EXUI:RegisterEventHandler('BAG_UPDATE_DELAYED', 'almost-full-bags', function()
@@ -261,7 +276,7 @@ tweaksAndBugfixes:RegisterTweak('almost-full-bags', {
 })
 
 tweaksAndBugfixes:RegisterTweak('loot-tracker', {
-    name = 'Loot pickup notifications',
+    label = 'Loot Pickup Notifications',
     type = 'tweak',
     enable = function()
         local nextFallbackId = 0

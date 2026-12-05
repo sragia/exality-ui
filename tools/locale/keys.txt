@@ -404,6 +404,7 @@ Filter Tokens
 Finger
 Finish & Reload
 Flash
+Flight Timer
 Focus
 Font
 Font Color
@@ -593,9 +594,11 @@ Lock Position
 Logic
 Logic Options WIP
 Loot
+Loot Pickup Notifications
 Loot Rolls
 Loot Window
 Low
+Low Bag Space Notification (<5 Slots)
 Lunar
 M+ & Raid Encounters
 M+ Timer
@@ -815,6 +818,7 @@ Remaining Time
 Remove
 Remove Group
 Remove Text
+Repair Notification (<20%)
 Replace
 Replace All Fonts
 Replace Fonts

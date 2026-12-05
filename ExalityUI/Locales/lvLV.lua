@@ -1200,4 +1200,8 @@ EXUI:RegisterLocale('lvLV', {
     ['Tooltip'] = 'Rīka padoms',
     ['Show Damage Absorb'] = 'Rādīt bojājumu absorbciju',
     ['Nameplate'] = 'Vārda plāksnīte',
+    ['Flight Timer'] = 'Lidojuma taimeris',
+    ['Loot Pickup Notifications'] = 'Paziņojumi par savāktu laupījumu',
+    ['Low Bag Space Notification (<5 Slots)'] = 'Paziņojums par maz vietas somās (<5 vietas)',
+    ['Repair Notification (<20%)'] = 'Paziņojums par remontu (<20%)',
 })

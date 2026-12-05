@@ -287,7 +287,7 @@ flightTimer.Disable = function(self)
 end
 
 tweaksAndBugfixes:RegisterTweak('flight-timer', {
-    name = 'Flight timer',
+    label = 'Flight Timer',
     type = 'tweak',
     description =
     'Shows a bar with flight progress, intermediate stops and time left while on a flight path. Times get more accurate as you fly. Can be moved in the editor.',

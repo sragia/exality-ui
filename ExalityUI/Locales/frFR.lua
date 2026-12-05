@@ -1206,4 +1206,8 @@ EXUI:RegisterLocale('frFR', {
     ['Tooltip'] = 'Infobulle',
     ['Show Damage Absorb'] = "Afficher l'absorption de dégâts",
     ['Nameplate'] = 'Barre de nom',
+    ['Flight Timer'] = 'Minuteur de vol',
+    ['Loot Pickup Notifications'] = 'Notifications de butin ramassé',
+    ['Low Bag Space Notification (<5 Slots)'] = "Notification d'espace de sac faible (<5 emplacements)",
+    ['Repair Notification (<20%)'] = 'Notification de réparation (<20%)',
 })

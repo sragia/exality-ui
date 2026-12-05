@@ -1206,4 +1206,8 @@ EXUI:RegisterLocale('koKR', {
     ['Tooltip'] = '툴팁',
     ['Show Damage Absorb'] = '피해 흡수 표시',
     ['Nameplate'] = '이름표',
+    ['Flight Timer'] = '비행 타이머',
+    ['Loot Pickup Notifications'] = '전리품 획득 알림',
+    ['Low Bag Space Notification (<5 Slots)'] = '가방 공간 부족 알림 (<5칸)',
+    ['Repair Notification (<20%)'] = '수리 알림 (<20%)',
 })

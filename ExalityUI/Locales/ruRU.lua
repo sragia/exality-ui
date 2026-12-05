@@ -1206,4 +1206,8 @@ EXUI:RegisterLocale('ruRU', {
     ['Tooltip'] = 'Подсказка',
     ['Show Damage Absorb'] = 'Показывать поглощение урона',
     ['Nameplate'] = 'Индикатор здоровья',
+    ['Flight Timer'] = 'Таймер полёта',
+    ['Loot Pickup Notifications'] = 'Уведомления о добыче',
+    ['Low Bag Space Notification (<5 Slots)'] = 'Уведомление о нехватке места в сумках (<5 ячеек)',
+    ['Repair Notification (<20%)'] = 'Уведомление о ремонте (<20%)',
 })

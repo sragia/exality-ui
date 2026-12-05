@@ -1206,4 +1206,8 @@ EXUI:RegisterLocale('ukUA', {
     ['Tooltip'] = 'Підказка',
     ['Show Damage Absorb'] = 'Показувати поглинання шкоди',
     ['Nameplate'] = 'Табличка імені',
+    ['Flight Timer'] = 'Таймер польоту',
+    ['Loot Pickup Notifications'] = 'Сповіщення про здобич',
+    ['Low Bag Space Notification (<5 Slots)'] = 'Сповіщення про брак місця в сумках (<5 комірок)',
+    ['Repair Notification (<20%)'] = 'Сповіщення про ремонт (<20%)',
 })

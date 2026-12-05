@@ -1200,4 +1200,8 @@ EXUI:RegisterLocale('trTR', {
     ['Tooltip'] = 'İpucu',
     ['Show Damage Absorb'] = 'Hasar emilimini göster',
     ['Nameplate'] = 'İsim Plakası',
+    ['Flight Timer'] = 'Uçuş zamanlayıcısı',
+    ['Loot Pickup Notifications'] = 'Ganimet toplama bildirimleri',
+    ['Low Bag Space Notification (<5 Slots)'] = 'Çanta alanı az bildirimi (<5 yuva)',
+    ['Repair Notification (<20%)'] = 'Tamir bildirimi (<20%)',
 })

@@ -1206,4 +1206,8 @@ EXUI:RegisterLocale('esMX', {
     ['Tooltip'] = 'Descripción emergente',
     ['Show Damage Absorb'] = 'Mostrar absorción de daño',
     ['Nameplate'] = 'Placa de nombre',
+    ['Flight Timer'] = 'Temporizador de vuelo',
+    ['Loot Pickup Notifications'] = 'Notificaciones de botín recogido',
+    ['Low Bag Space Notification (<5 Slots)'] = 'Aviso de poco espacio en bolsas (<5 espacios)',
+    ['Repair Notification (<20%)'] = 'Aviso de reparación (<20%)',
 })

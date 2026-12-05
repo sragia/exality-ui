@@ -1206,4 +1206,8 @@ EXUI:RegisterLocale('zhCN', {
     ['Tooltip'] = '鼠标提示',
     ['Show Damage Absorb'] = '显示伤害吸收',
     ['Nameplate'] = '姓名板',
+    ['Flight Timer'] = '飞行计时器',
+    ['Loot Pickup Notifications'] = '拾取物品通知',
+    ['Low Bag Space Notification (<5 Slots)'] = '背包空间不足通知（<5格）',
+    ['Repair Notification (<20%)'] = '修理提醒（<20%）',
 })

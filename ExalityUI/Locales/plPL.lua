@@ -1200,4 +1200,8 @@ EXUI:RegisterLocale('plPL', {
     ['Tooltip'] = 'Podpowiedź',
     ['Show Damage Absorb'] = 'Pokaż absorpcję obrażeń',
     ['Nameplate'] = 'Tabliczka',
+    ['Flight Timer'] = 'Licznik lotu',
+    ['Loot Pickup Notifications'] = 'Powiadomienia o zebranych łupach',
+    ['Low Bag Space Notification (<5 Slots)'] = 'Powiadomienie o małej ilości miejsca w torbach (<5 miejsc)',
+    ['Repair Notification (<20%)'] = 'Powiadomienie o naprawie (<20%)',
 })
