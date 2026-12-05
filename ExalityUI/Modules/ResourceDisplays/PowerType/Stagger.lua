@@ -15,6 +15,72 @@ local statusBarElement = EXUI:GetModule('resource-displays-elements-status-bar')
 local textElement = EXUI:GetModule('resource-displays-elements-text')
 local RDCore = EXUI:GetModule('resource-displays-core')
 
+local SECRET_CURVES = Enum.SecretTag ~= nil and C_CurveUtil ~= nil
+
+local function toColor(color)
+    return CreateColor(color.r, color.g, color.b, color.a)
+end
+
+local function getSecretCurves(frame, maxHealth)
+    local curves = frame.staggerCurves
+    if curves and curves.maxHealth == maxHealth then
+        return curves
+    end
+    local db = frame.db
+    local lightThreshold = (db.staggerLightThreshold or 30) / 100
+    local heavyThreshold = (db.staggerHeavyThreshold or 60) / 100
+
+    local color = C_CurveUtil.CreateColorCurve()
+    color:SetType(Enum.LuaCurveType.Step)
+    color:AddPoint(0, toColor(db.lightStaggerColor))
+    if lightThreshold < heavyThreshold then
+        color:AddPoint(maxHealth * lightThreshold, toColor(db.moderateStaggerColor))
+        color:AddPoint(maxHealth * heavyThreshold, toColor(db.heavyStaggerColor))
+    else
+        color:AddPoint(maxHealth * lightThreshold, toColor(db.heavyStaggerColor))
+    end
+
+    local percent = C_CurveUtil.CreateCurve()
+    percent:SetType(Enum.LuaCurveType.Linear)
+    percent:AddPoint(0, 0)
+    percent:AddPoint(maxHealth * 10, 1000)
+
+    local alpha = C_CurveUtil.CreateCurve()
+    alpha:SetType(Enum.LuaCurveType.Step)
+    alpha:AddPoint(0, 0)
+    alpha:AddPoint(0.001, 1)
+
+    curves = { maxHealth = maxHealth, color = color, percent = percent, alpha = alpha }
+    frame.staggerCurves = curves
+    return curves
+end
+
+local function applySecretStagger(frame, amount, maxHealth)
+    local db = frame.db
+    local curves = SECRET_CURVES and maxHealth > 0 and getSecretCurves(frame, maxHealth)
+    if curves then
+        if db.hideWhenZero then
+            frame:SetAlpha(curves.alpha:Evaluate(amount))
+        else
+            frame:SetAlpha(1)
+        end
+        frame.StatusBar:SetStatusBarColor(curves.color:EvaluateUnpacked(amount))
+    else
+        frame:SetAlpha(1)
+        frame.StatusBar:SetStatusBarColor(db.moderateStaggerColor.r, db.moderateStaggerColor.g, db.moderateStaggerColor.b, db.moderateStaggerColor.a)
+    end
+
+    if db.showText then
+        if not db.staggerShowPercent then
+            textElement:SetPowerText(frame, amount, maxHealth)
+        elseif curves then
+            textElement:SetPowerText(frame, curves.percent:Evaluate(amount), 100)
+        else
+            frame.Text:SetText('')
+        end
+    end
+end
+
 stagger.Create = function(self, frame)
     frame.IsActive = function(self) return stagger:IsActive(self) end
     frame.StatusBar = statusBarElement:Create(frame)
@@ -28,17 +94,18 @@ stagger.Create = function(self, frame)
         if event == 'UNIT_ABSORB_AMOUNT_CHANGED' or event == 'PLAYER_DEAD' then
             local amount = UnitStagger('player')
             local maxHealth = UnitHealthMax('player')
+
+            self.StatusBar:SetMinMaxValues(0, maxHealth)
+            self.StatusBar:SetValue(amount, helpers:GetInterpolation(self.db.smoothFill))
+
+            if issecretvalue(amount) then
+                applySecretStagger(self, amount, maxHealth)
+                return
+            end
+
             local lightThreshold = (self.db.staggerLightThreshold or 30) / 100
             local heavyThreshold = (self.db.staggerHeavyThreshold or 60) / 100
             local perc = maxHealth > 0 and amount / maxHealth or 0
-
-            if self.db.staggerShowPercent then
-                self.StatusBar:SetMinMaxValues(0, 100)
-                self.StatusBar:SetValue(perc * 100, helpers:GetInterpolation(self.db.smoothFill))
-            else
-                self.StatusBar:SetMinMaxValues(0, maxHealth)
-                self.StatusBar:SetValue(amount, helpers:GetInterpolation(self.db.smoothFill))
-            end
 
             if amount == 0 and self.db.hideWhenZero then
                 self:SetAlpha(0)
@@ -78,6 +145,7 @@ stagger.Create = function(self, frame)
 end
 
 stagger.Update = function(frame)
+    frame.staggerCurves = nil
     frame:OnChange('UNIT_ABSORB_AMOUNT_CHANGED')
 end
 

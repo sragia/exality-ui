@@ -72,15 +72,13 @@ runes.CreateSingleRune = function(self, parent)
         end
         local remaining = self.DurationObject:GetRemainingDuration()
         local threshold = db.runeCDTextThreshold or 0
-        if threshold > 0 and remaining > threshold then
+        if threshold > 0 and not issecretvalue(remaining) and remaining > threshold then
             self._cdTenth = nil
             if self._cdText ~= '' then
                 self._cdText = ''
                 self.Text:SetText('')
             end
-            if not issecretvalue(remaining) then
-                self._cdWait = remaining - threshold
-            end
+            self._cdWait = remaining - threshold
             return
         end
         local formatName = db.runeCDTextFormat
