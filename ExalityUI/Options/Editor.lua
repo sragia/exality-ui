@@ -70,6 +70,11 @@ local function roundOffset(value)
     return math.ceil(value - 0.5)
 end
 
+local function isEntryEnabled(entry)
+    local isEnabled = entry.meta and entry.meta.isEnabled
+    return not isEnabled or isEnabled(entry.frame) ~= false
+end
+
 local function getEntryForFrame(frame)
     for _, entry in ipairs(editor.frames) do
         if entry.frame == frame then
@@ -89,6 +94,8 @@ editor.lastHitsCount = 0
 editor.cachedHits = nil
 editor.positionClipboard = nil
 editor.onExitEditMode = nil
+
+local COMBAT_EVENT_ID = 'editor-combat'
 
 editor.IsEditorEnabled = function(self)
     return self.enabled
@@ -311,23 +318,23 @@ editor.HandleOverlayMouseUp = function(self, x, y, frame, overlay, button)
 end
 
 editor.CycleAllFrames = function(self)
-    if #self.frames == 0 then
-        return
-    end
-
-    local nextIndex = 1
-    if self.activeFrame then
-        for i, entry in ipairs(self.frames) do
+    local active = {}
+    local currentIndex = 0
+    for _, entry in ipairs(self.frames) do
+        if entry.editorActive then
+            table.insert(active, entry)
             if entry.frame == self.activeFrame then
-                nextIndex = (i % #self.frames) + 1
-                break
+                currentIndex = #active
             end
         end
+    end
+    if #active == 0 then
+        return
     end
 
     self.cycleIndex = 1
     self.lastHitsCount = 1
-    self:SetActiveFrame(self.frames[nextIndex].frame, 1)
+    self:SetActiveFrame(active[(currentIndex % #active) + 1].frame, 1)
 end
 
 editor.RefreshEditorOverlayBorder = function(self, frame, isActive)
@@ -407,14 +414,16 @@ editor.RefreshMouseRouting = function(self)
             end
         end
 
-        if frame.editorMoveOverride then
-            overlay:SetMovable(false)
-            frame:SetMovable(false)
-            frame:EnableMouse(false)
-        else
-            frame.isMovable = isActive
-            frame:SetMovable(isActive)
-            frame:EnableMouse(isActive)
+        if entry.editorActive then
+            if frame.editorMoveOverride then
+                overlay:SetMovable(false)
+                frame:SetMovable(false)
+                frame:EnableMouse(false)
+            else
+                frame.isMovable = isActive
+                frame:SetMovable(isActive)
+                frame:EnableMouse(isActive)
+            end
         end
     end
 
@@ -726,6 +735,9 @@ editor.EnsureKeyboardCapture = function(self)
 
     capture:SetScript('OnEscapePressed', function(self)
         self:ClearFocus()
+        if editor.enabled and not InCombatLockdown() then
+            editor:DisableEditor()
+        end
     end)
 
     capture:SetScript('OnKeyDown', function(_, key)
@@ -1046,6 +1058,13 @@ editor.AddOffsetArrow = function(self, frame, direction, sign)
 end
 
 editor.EnableEditor = function(self)
+    if self.enabled then
+        return true
+    end
+    if InCombatLockdown() then
+        EXUI.utils.printOut(L['You cannot enter Edit Mode during combat.'])
+        return false
+    end
     self.enabled = true
     self.cycleIndex = 1
     self.lastHitsCount = 0
@@ -1057,27 +1076,36 @@ editor.EnableEditor = function(self)
 
     self:SyncUnitFrameEditVisibility(true)
 
+    local firstFrame = nil
     for _, f in ipairs(self.frames) do
-        if not f.frame:IsShown() then
-            f.frame:Show()
+        f.editorActive = isEntryEnabled(f)
+        if f.editorActive then
+            if not f.frame:IsShown() then
+                f.frame:Show()
+            end
+            if f.onShow then
+                f.onShow(f.frame)
+            end
+            f.frame.editor:Show()
+            self:SyncEditorOverlay(f.frame)
+            self:RefreshEditorOverlayBorder(f.frame)
+            firstFrame = firstFrame or f.frame
         end
-        if f.onShow then
-            f.onShow(f.frame)
-        end
-        f.frame.editor:Show()
-        self:SyncEditorOverlay(f.frame)
-        self:RefreshEditorOverlayBorder(f.frame)
     end
 
-    if #self.frames > 0 and not self.activeFrame then
-        self:SetActiveFrame(self.frames[1].frame, 1)
-    elseif self.activeFrame then
-        self:SetActiveFrame(self.activeFrame, 1)
+    if firstFrame then
+        self:SetActiveFrame(firstFrame, 1)
     else
         self:RefreshAllOverlayStyles()
     end
 
     self:ShowOptionBar()
+
+    EXUI:RegisterEventHandler('PLAYER_REGEN_DISABLED', COMBAT_EVENT_ID, function()
+        EXUI.utils.printOut(L['Edit Mode closed because you entered combat.'])
+        self:DisableEditor(true)
+    end)
+    return true
 end
 
 editor.CommitAllFramePositions = function(self)
@@ -1089,7 +1117,12 @@ editor.CommitAllFramePositions = function(self)
     end
 end
 
-editor.DisableEditor = function(self)
+---@param skipReopen boolean|nil don't run onExitEditMode (combat started)
+editor.DisableEditor = function(self, skipReopen)
+    if not self.enabled then
+        return
+    end
+    EXUI:UnregisterEventHandler('PLAYER_REGEN_DISABLED', COMBAT_EVENT_ID)
     self.pendingSelectionClick = nil
 
     if self.activeFrame and self.activeFrame.editor then
@@ -1097,15 +1130,18 @@ editor.DisableEditor = function(self)
     end
     self.activeFrame = nil
 
-    for _, f in ipairs(self.frames) do
+    for _, f in ipairs(copyHits(self.frames)) do
         f.frame.editor:Hide()
-        if f.onHide then
-            f.onHide(f.frame)
+        if f.editorActive then
+            f.editorActive = nil
+            if f.onHide then
+                f.onHide(f.frame)
+            end
+            f.frame.isMovable = false
+            f.frame:SetMovable(false)
+            f.frame.editorMoveOverride = nil
+            f.frame:EnableMouse(f.frame.editor.isMouseEnabledByDefault)
         end
-        f.frame.isMovable = false
-        f.frame:SetMovable(false)
-        f.frame.editorMoveOverride = nil
-        f.frame:EnableMouse(f.frame.editor.isMouseEnabledByDefault)
     end
 
     if self.keyboardCapture then
@@ -1125,7 +1161,7 @@ editor.DisableEditor = function(self)
         stateController:ApplyAll()
     end
 
-    if self.onExitEditMode then
+    if self.onExitEditMode and not skipReopen then
         self.onExitEditMode()
     end
 end

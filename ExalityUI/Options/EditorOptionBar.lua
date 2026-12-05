@@ -199,6 +199,16 @@ editor.EnsureOptionBar = function(self)
     yInput:SetPoint('LEFT', yLabel, 'RIGHT', 6, 0)
     bar.yInput = yInput
 
+    local hint = bar:CreateFontString(nil, 'OVERLAY')
+    hint:SetFont(EXUI.const.fonts.DEFAULT, 10, 'OUTLINE')
+    hint:SetPoint('TOPLEFT', offsetRow, 'BOTTOMLEFT', 0, -ROW_GAP)
+    hint:SetWidth(contentWidth)
+    hint:SetJustifyH('LEFT')
+    hint:SetSpacing(2)
+    hint:SetTextColor(theme.textMuted[1], theme.textMuted[2], theme.textMuted[3], 1)
+    hint:SetText(L['Arrow keys nudge (Shift: 10px), Tab selects the next frame, right-click for more, Escape exits.'])
+    bar:SetHeight(totalHeight + hint:GetStringHeight() + ROW_GAP)
+
     local exitBtn = simpleButton:Create(bar)
     exitBtn:SetOptionData({
         label = L['Exit Edit Mode'],
@@ -210,8 +220,8 @@ editor.EnsureOptionBar = function(self)
         end,
     })
     exitBtn:SetSize(contentWidth, EXIT_HEIGHT)
-    exitBtn:SetPoint('TOPLEFT', offsetRow, 'BOTTOMLEFT', 0, -ROW_GAP)
-    exitBtn:SetPoint('TOPRIGHT', offsetRow, 'BOTTOMRIGHT', 0, -ROW_GAP)
+    exitBtn:SetPoint('TOPLEFT', hint, 'BOTTOMLEFT', 0, -ROW_GAP)
+    exitBtn:SetPoint('RIGHT', offsetRow, 'RIGHT', 0, 0)
     exitBtn:SetHeight(EXIT_HEIGHT)
     bar.exitBtn = exitBtn
 
@@ -243,7 +253,7 @@ editor.EnsureOptionBar = function(self)
             end
         end
 
-        local label = entry and entry.label or 'Frame'
+        local label = entry and entry.label or L['Frame']
         if overlapCount and overlapCount > 1 then
             label = string.format('%d/%d · %s', editor.cycleIndex, overlapCount, label)
         end
