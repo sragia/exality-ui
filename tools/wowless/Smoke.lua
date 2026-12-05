@@ -281,6 +281,29 @@ local function walkCDM()
         fields:Refresh()
         fields:_RefreshFields()
     end)
+    step('cdm nested collapse keeps size', function()
+        local parentID, parentNode = data:Create('group')
+        parentNode.layout.mode = 'custom'
+        local childID, childNode = data:Create('group', parentID)
+        childNode.layout.mode = 'row'
+        childNode.layout.collapse = true
+        local firstID = data:Create('item', childID)
+        data:Create('item', childID)
+        cdm:Rebuild()
+        local childFrame, firstFrame = cdm.frames[childID], cdm.frames[firstID]
+        if childFrame and firstFrame then
+            local width, height = childFrame:GetSize()
+            local present = firstFrame.present
+            cdm:SetPresent(firstFrame, not present)
+            local afterWidth, afterHeight = childFrame:GetSize()
+            cdm:SetPresent(firstFrame, present)
+            log('cdm nested collapse size', width, height, afterWidth == width and afterHeight == height)
+        else
+            log('cdm nested collapse size', 'no frames', childFrame ~= nil, firstFrame ~= nil)
+        end
+        data:Delete(parentID)
+        cdm:Refresh()
+    end)
     cdm.ApplyItem = applyItem
 end
 

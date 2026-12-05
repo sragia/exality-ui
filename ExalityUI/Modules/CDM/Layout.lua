@@ -93,7 +93,8 @@ local function buildLines(cells, settings)
 end
 
 -- cells: ordered { frame, width, height }. Returns the bounding width and height.
-function layout:Arrange(container, cells, settings)
+-- minMain aligns lines within at least that length, for a group that keeps its size while collapsed.
+function layout:Arrange(container, cells, settings, minMain)
     local horizontal = settings.direction == 'horizontal'
     local gapMain = horizontal and settings.spacingX or settings.spacingY
     local gapCross = horizontal and settings.spacingY or settings.spacingX
@@ -102,7 +103,7 @@ function layout:Arrange(container, cells, settings)
     local point = (signY < 0 and 'TOP' or 'BOTTOM') .. (signX > 0 and 'LEFT' or 'RIGHT')
 
     local lines = buildLines(cells, settings)
-    local longest = 0
+    local longest = minMain or 0
     for _, line in ipairs(lines) do
         longest = math.max(longest, line.main)
     end

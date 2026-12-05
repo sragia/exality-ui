@@ -1031,21 +1031,46 @@ function cdm:LayoutGroup(id, skipParents)
             auras:Clear(frame)
         end
     end
+    local unchanged = false
     if flowActive then
         self:LayoutAuraRow(frame)
     elseif not layout:IsFree(node) then
-        local cells = {}
+        local collapse = node.layout.collapse
+        -- Inside another group, collapsing only moves items within this group; it keeps its full size so the
+        -- parent's layout stays put.
+        local keepSize = collapse and self:IsPositionedByParent(node)
+        local settings = node.layout
+        local wraps = settings.mode == 'grid' or settings.mode == 'auraRow'
+        local cells, full = {}, {}
         for _, child in ipairs(self:GetChildren(id)) do
             local childFrame = self.frames[child.id]
-            if childFrame and (childFrame.present or not node.layout.collapse) then
+            if childFrame then
                 local width, height = childFrame:GetSize()
-                cells[#cells + 1] = { frame = childFrame, width = width, height = height, line = child.node.line }
+                -- Kept-size groups keep each child on its full-layout line so the rest can't wrap past the box.
+                local line = child.node.line
+                if keepSize and settings.mode ~= 'custom' then
+                    line = wraps and math.floor(#full / math.max(1, settings.perLine)) + 1 or 1
+                end
+                full[#full + 1] = { width = width, height = height, line = child.node.line }
+                if childFrame.present or not collapse then
+                    cells[#cells + 1] = { frame = childFrame, width = width, height = height, line = line }
+                end
             end
         end
-        local width, height = layout:Arrange(frame, cells, node.layout)
+        local width, height
+        if keepSize then
+            width, height = layout:Arrange(nil, full, settings)
+            local horizontal = settings.direction == 'horizontal'
+            layout:Arrange(frame, cells, setmetatable({ mode = 'custom' }, { __index = settings }),
+                horizontal and width or height)
+            local oldWidth, oldHeight = frame:GetSize()
+            unchanged = math.abs(oldWidth - width) < 0.01 and math.abs(oldHeight - height) < 0.01
+        else
+            width, height = layout:Arrange(frame, cells, settings)
+        end
         frame:SetSize(width, height)
     end
-    if not skipParents and self:IsPositionedByParent(node) then
+    if not skipParents and not unchanged and self:IsPositionedByParent(node) then
         self:LayoutGroup(data:GetParentID(node))
     end
 end

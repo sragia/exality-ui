@@ -81,6 +81,7 @@ local function applyGroupLook(node, viewer, setting)
         or 'horizontal'
     if viewer.aura then
         layout.mode = 'row'
+        layout.align = 'center'
         layout.collapse = hideInactive
     else
         layout.mode = 'grid'
