@@ -13,3 +13,5 @@ cmake --build --preset default --target wowless_wow wow`.
 
 wowless is a simulator: missing APIs, no units, no secrets. Passing it means the code loads and the options
 build, not that it works in game.
+
+`FontCheck.lua` is loaded first and reports `SetText` on a FontString created without a font or template (the client errors with "Font not set"; wowless itself does not).

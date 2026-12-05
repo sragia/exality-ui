@@ -17,7 +17,9 @@ for entry in "$ROOT"/ExalityUI/*; do
     [[ "$name" == "ExalityUI.toc" ]] || ln -s "$entry" "$STAGE/ExalityUI/$name"
 done
 ln -s "$ROOT/tools/wowless/Smoke.lua" "$STAGE/ExalityUI/__Smoke.lua"
-{ cat "$ROOT/ExalityUI/ExalityUI.toc"; printf '\n__Smoke.lua\n'; } > "$STAGE/ExalityUI/ExalityUI.toc"
+ln -s "$ROOT/tools/wowless/FontCheck.lua" "$STAGE/ExalityUI/__FontCheck.lua"
+awk 'done || /^[[:space:]]*(#|$)/ { print; next } { print "__FontCheck.lua"; print; done = 1 } END { print "__Smoke.lua" }' \
+    "$ROOT/ExalityUI/ExalityUI.toc" > "$STAGE/ExalityUI/ExalityUI.toc"
 
 SVDIR="$WOWLESS_DIR/out/$PRODUCT/SavedVariables"
 mkdir -p "$SVDIR"
