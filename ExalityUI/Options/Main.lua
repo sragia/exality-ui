@@ -295,6 +295,9 @@ optionsMain.RegisterEscapeClose = function(self, window, name)
     local proxy = CreateFrame('Frame', name, UIParent)
     proxy:Hide()
     proxy:SetScript('OnHide', function()
+        if proxy:IsShown() then
+            return
+        end
         if window:IsShown() and not window.fadeOut:IsPlaying() then
             window:HideWindow()
         end
@@ -316,10 +319,11 @@ optionsMain.ToggleEditMode = function(self)
         editor:DisableEditor()
         return
     end
-    self.reopenAfterEditMode = self.window and self.window:IsShown() or false
+    local wasShown = self.window and self.window:IsShown() or false
     if not editor:EnableEditor() then
         return
     end
+    self.reopenAfterEditMode = wasShown
     if self.reopenAfterEditMode then
         self.window:HideWindow()
     end
@@ -345,7 +349,14 @@ optionsMain.CreateWindow = function(self)
         },
         onClose = function()
             if not editor:IsEditorEnabled() then
-                EXUI:GetModule('uf-core'):UnforceAll()
+                if InCombatLockdown() then
+                    EXUI:RegisterEventHandler('PLAYER_REGEN_ENABLED', 'options-unforce', function()
+                        EXUI:UnregisterEventHandler('PLAYER_REGEN_ENABLED', 'options-unforce')
+                        EXUI:GetModule('uf-core'):UnforceAll()
+                    end)
+                else
+                    EXUI:GetModule('uf-core'):UnforceAll()
+                end
             end
             optionsModuleSelector:HideFlyout()
         end,

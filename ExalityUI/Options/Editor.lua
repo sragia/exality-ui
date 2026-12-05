@@ -1131,11 +1131,16 @@ editor.DisableEditor = function(self, skipReopen)
     self.activeFrame = nil
 
     for _, f in ipairs(copyHits(self.frames)) do
-        f.frame.editor:Hide()
-        if f.editorActive then
+        if f.frame.editor then
+            f.frame.editor:Hide()
+        end
+        if f.editorActive and f.frame.editor then
             f.editorActive = nil
             if f.onHide then
                 f.onHide(f.frame)
+            end
+            if f.frame.isMovable then
+                f.frame:StopMovingOrSizing()
             end
             f.frame.isMovable = false
             f.frame:SetMovable(false)
