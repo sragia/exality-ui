@@ -48,17 +48,19 @@ auraDisplays.currGroupID = nil
 
 local QUESTION_MARK_ICON = 134400
 
+local function createAndSelectDisplay()
+    local displayID = auraDisplays:CreateNewDisplay()
+    auraDisplays:RefreshAll()
+    optionsFields:Refresh()
+    optionsFields:SetItemID(displayID)
+end
+
 auraDisplays.splitViewExtraButton = {
     actions = {
         {
             icon = 'plus',
             text = 'Create',
-            onClick = function()
-                local displayID = auraDisplays:CreateNewDisplay()
-                auraDisplays:RefreshAll()
-                optionsFields:Refresh()
-                optionsFields:SetItemID(displayID)
-            end,
+            onClick = createAndSelectDisplay,
         },
         share:ImportAction('aura-displays'),
         {
@@ -765,7 +767,22 @@ function auraDisplays:GetOptions(currTabID, currItemID)
         end
         currItemID = currItemID or groupID
     end
-    if not currItemID then return {} end
+    if not currItemID then
+        return {
+            {
+                type = 'description',
+                label = 'No aura displays yet. Aura displays show the buffs and debuffs you choose as icons or bars anywhere on screen.',
+                width = 100,
+            },
+            {
+                type = 'button',
+                label = 'Create Aura Display',
+                name = 'emptyCreate',
+                width = 50,
+                onClick = createAndSelectDisplay,
+            },
+        }
+    end
     if self:GetListGroup(currItemID) then
         return self:GetListGroupOptions(currItemID)
     end

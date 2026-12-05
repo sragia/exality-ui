@@ -27,15 +27,17 @@ local dataBrokers = EXUI:GetModule('data-brokers')
 
 dataBrokers.useTabs = false
 dataBrokers.useSplitView = true
+local function createAndSelectBroker()
+    local id = dataBrokers.Displays:CreateNew()
+    optionsFields:Refresh()
+    optionsFields:SetItemID(id)
+end
+
 dataBrokers.splitViewExtraButton = {
     icon = 'plus',
     text = 'New',
     color = { 249 / 255, 95 / 255, 9 / 255, 1 },
-    onClick = function()
-        local id = dataBrokers.Displays:CreateNew()
-        optionsFields:Refresh()
-        optionsFields:SetItemID(id)
-    end
+    onClick = createAndSelectBroker,
 }
 
 local function GetLDBBrokers()
@@ -78,7 +80,20 @@ end
 
 dataBrokers.GetOptions = function(self, _, currItemId)
     if (not currItemId) then
-        return {}
+        return {
+            {
+                type = 'description',
+                label = 'No data brokers yet. A data broker shows information from LibDataBroker sources, such as gold, friends, the clock or other addons, as text anywhere on screen.',
+                width = 100,
+            },
+            {
+                type = 'button',
+                label = 'New Data Broker',
+                name = 'emptyCreate',
+                width = 50,
+                onClick = createAndSelectBroker,
+            },
+        }
     end
 
     local db = dataBrokers.Data:GetById(currItemId)
