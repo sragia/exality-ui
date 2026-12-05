@@ -34,24 +34,42 @@ local function settingsOf(viewer)
     end
 end
 
--- Centre of the Blizzard viewer, relative to the centre of the screen.
-local function positionOf(viewer)
-    local frame = _G[viewer.frame]
-    if not frame then
-        return nil
+local GROUP_GAP = 10
+
+local function lineLength(count, size, spacing)
+    return count * size + math.max(0, count - 1) * spacing
+end
+
+-- Height of the group with every item shown.
+local function heightOf(group, viewer, count)
+    local layout = group.layout
+    if viewer.bar then
+        return lineLength(count, group.barAppearance.height, layout.spacingY)
     end
-    local x, y = frame:GetCenter()
-    if not x then
-        return nil
+    local size = group.iconAppearance.height
+    local perLine = math.max(1, layout.mode == 'grid' and layout.perLine or count)
+    if layout.direction == 'vertical' then
+        return lineLength(math.min(count, perLine), size, layout.spacingY)
     end
-    local scale = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
-    local centerX, centerY = UIParent:GetCenter()
-    return {
-        anchorPoint = 'CENTER',
-        relativePoint = 'CENTER',
-        XOff = math.floor(x * scale - centerX + 0.5),
-        YOff = math.floor(y * scale - centerY + 0.5),
-    }
+    return lineLength(math.ceil(count / perLine), size, layout.spacingY)
+end
+
+-- Stacks the groups top to bottom around the centre of the screen.
+local function centreGroups(created)
+    local total = -GROUP_GAP
+    for _, entry in ipairs(created) do
+        total = total + entry.height + GROUP_GAP
+    end
+    local top = total / 2
+    for _, entry in ipairs(created) do
+        entry.group.position = {
+            anchorPoint = 'CENTER',
+            relativePoint = 'CENTER',
+            XOff = 0,
+            YOff = math.floor(top - entry.height / 2 + 0.5),
+        }
+        top = top - entry.height - GROUP_GAP
+    end
 end
 
 local function currentSpecName()
@@ -139,7 +157,7 @@ local function addItem(groupID, viewer, info, hideInactive)
         node.source.type = 'aura'
         auraSource(node.source, entry)
         node.visibility.auraState = hideInactive and 'active' or 'always'
-        return
+        return true
     end
     local entry = catalog.BuildCooldownEntry(info)
     if not entry then
@@ -154,10 +172,11 @@ local function addItem(groupID, viewer, info, hideInactive)
     if info.hasAura and not auraHidden and not info.equipSlot then
         addLinkedAura(node, info)
     end
+    return true
 end
 
--- One group per Blizzard viewer that has entries, laid out like it. current: the active Cooldown Manager layout,
--- otherwise Blizzard's defaults. Returns the first group's id.
+-- One group per Blizzard viewer that has entries, laid out like it and stacked in the centre of the screen.
+-- current: the active Cooldown Manager layout, otherwise Blizzard's defaults. Returns the first group's id.
 function prefill:CreateGroups(current)
     local lists, reason = catalog:GetViewerLists(current)
     if not lists then
@@ -166,6 +185,7 @@ function prefill:CreateGroups(current)
     end
     local specName = currentSpecName()
     local firstID
+    local created = {}
     for _, viewer in ipairs(catalog.VIEWERS) do
         local list = lists[viewer.key]
         if #list > 0 then
@@ -173,18 +193,22 @@ function prefill:CreateGroups(current)
             group.name = viewer.label
             local setting = settingsOf(viewer)
             applyGroupLook(group, viewer, setting)
-            group.position = positionOf(viewer) or group.position
             if specName then
                 group.load.hasLoadConditions = true
                 group.load.loadSpecs = { specName }
             end
             local hideInactive = setting('HideWhenInactive', 0) == 1
+            local count = 0
             for _, info in ipairs(list) do
-                addItem(groupID, viewer, info, hideInactive)
+                if addItem(groupID, viewer, info, hideInactive) then
+                    count = count + 1
+                end
             end
+            created[#created + 1] = { group = group, height = heightOf(group, viewer, count) }
             firstID = firstID or groupID
         end
     end
+    centreGroups(created)
     if not firstID then
         EXUI.utils.printOut('Cooldown Manager has nothing to show for this spec.')
     end
