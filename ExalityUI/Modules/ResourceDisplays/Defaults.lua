@@ -428,7 +428,7 @@ function defaults:BuildNewDisplay(resourceType)
 
     display.resourceColorCurve = self:GetResourceColorCurveTemplate()
 
-    return display
+    return EXUI:GetModule('styles-typography'):ApplyGlobalTo(display)
 
 end
 

@@ -141,10 +141,30 @@ typography.GetGlobal = function(self, kind)
     return spec and styles.Data:GetValue(spec.storeKey)
 end
 
--- For newly created objects only: sets their font and bar texture settings to the stored global choice.
+local STYLE_KEYS = { style = true, iconStyle = true }
+
+local function applyDefaultStyle(tbl, styleID, seen)
+    if seen[tbl] then
+        return
+    end
+    seen[tbl] = true
+    for key, value in pairs(tbl) do
+        if type(value) == 'table' then
+            applyDefaultStyle(value, styleID, seen)
+        elseif STYLE_KEYS[key] and value == styles.NONE then
+            tbl[key] = styleID
+        end
+    end
+end
+
+-- For newly created objects only: sets their font, bar texture and shape style settings to the stored global choice.
 typography.ApplyGlobalTo = function(self, tbl)
     if type(tbl) ~= 'table' then
         return tbl
+    end
+    local styleID = styles:GetDefaultForNew()
+    if styleID then
+        applyDefaultStyle(tbl, styleID, {})
     end
     for kind, spec in pairs(KINDS) do
         local global = styles.Data:GetValue(spec.storeKey)

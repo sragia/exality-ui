@@ -146,6 +146,9 @@ end
 -- Where a style is the default, for the row's second line.
 local function usageText(styleID)
     local used = {}
+    if styles:GetDefaultForNew() == styleID then
+        table.insert(used, L['New items'])
+    end
     for _, target in ipairs(styles:GetTargets()) do
         if target.get() == styleID then
             table.insert(used, target.label)
@@ -332,6 +335,24 @@ local function targetFields(id)
             type = 'disclaimer',
             width = 100,
             label = L['Sets the default style. Units and aura groups with their own style keep it.'],
+        },
+        {
+            type = 'checkbox',
+            label = L['Default for New Items'],
+            name = 'default-for-new',
+            width = 100,
+            tooltip = { text = L['New Resource Displays, Aura Displays and Cooldown Manager groups and items start with this style.'] },
+            currentValue = function()
+                return styles:GetDefaultForNew() == id
+            end,
+            onChange = function(value)
+                if value then
+                    styles:SetDefaultForNew(id)
+                elseif styles:GetDefaultForNew() == id then
+                    styles:SetDefaultForNew(nil)
+                end
+                optionsFields:RefreshItemList()
+            end,
         },
     }
     for _, target in ipairs(styles:GetTargets()) do

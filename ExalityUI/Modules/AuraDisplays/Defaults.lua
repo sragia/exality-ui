@@ -154,6 +154,7 @@ defaults.GROUP_CONDITIONS = {
 
 defaults.GROUP_VISUAL = {
     displayStyle = 'icon',
+    iconStyle = 'default',
     barWidth = 160,
     barHeight = 20,
     barColor = { r = 0.2, g = 0.6, b = 1, a = 1 },

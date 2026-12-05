@@ -310,6 +310,7 @@ Default
 Default Font
 Default Page
 Default Visibility
+Default for New Items
 Delete
 Delete Group
 Deplete (Remaining)
@@ -684,7 +685,9 @@ Neck
 Need
 Neutral
 New Data Broker
+New Resource Displays, Aura Displays and Cooldown Manager groups and items start with this style.
 New files need a full game restart. Changes to existing files only need a `/reload`.
+New items
 Next
 Next Overlapping Frame
 No Cooldown Manager groups on this character

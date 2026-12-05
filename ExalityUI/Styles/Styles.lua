@@ -95,6 +95,16 @@ styles.IsStyle = function(self, id)
     return id ~= nil and registered[id] ~= nil
 end
 
+-- Style that newly created displays, groups and items start with, or nil.
+styles.GetDefaultForNew = function(self)
+    local id = self.Data:GetValue('defaultStyle')
+    return self:IsStyle(id) and id or nil
+end
+
+styles.SetDefaultForNew = function(self, id)
+    self.Data:SetValue('defaultStyle', id)
+end
+
 -- Bumps whenever a style is added, edited or removed so cached textures can be re-applied.
 styles.GetVersion = function(self)
     return version
@@ -253,6 +263,9 @@ styles.UpdateCustom = function(self, id, key, value)
 end
 
 styles.DeleteCustom = function(self, id)
+    if self.Data:GetValue('defaultStyle') == id then
+        self:SetDefaultForNew(nil)
+    end
     self:GetCustomDB()[id] = nil
     self:Unregister(id)
 end
