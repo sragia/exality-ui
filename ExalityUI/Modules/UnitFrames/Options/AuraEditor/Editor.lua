@@ -214,7 +214,7 @@ function editor:AddInnerTabs()
         self.splitView.scrollFrame:Hide()
     end
 
-    self.innerTabs:AddTabs(SECTION_TABS)
+    self.innerTabs:AddTabs(optionsFields:LocalizeTabs(SECTION_TABS))
     self.innerTabs:SetOnTabChange(function(id)
         self.currTabID = id
         self:PopulateFields()

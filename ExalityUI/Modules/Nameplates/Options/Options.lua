@@ -149,7 +149,7 @@ function options:HandleOptions()
             local fieldFrame = EXUI:GetModule('options-fields'):GetField(option)
             if fieldFrame then
                 EXUI:GetModule('options-fields'):CreateOrUpdateTooltip(fieldFrame, option.tooltip)
-                fieldFrame:SetOptionData(option)
+                fieldFrame:SetOptionData(EXUI:GetModule('options-fields'):LocalizeOption(option))
                 fieldFrame:SetParent(container)
                 table.insert(self.fields, fieldFrame)
             end
@@ -213,7 +213,7 @@ function options:Setup(container)
     for _, tab in ipairs(TABS) do
         table.insert(tabs, { ID = tab.id, label = tab.name })
     end
-    self.tabs:AddTabs(tabs)
+    self.tabs:AddTabs(EXUI:GetModule('options-fields'):LocalizeTabs(tabs))
     self.tabs:SetOnTabChange(function(id)
         options:OnTabChange(id)
     end)

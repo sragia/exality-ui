@@ -52,6 +52,81 @@ local BOTTOM_ALIGN_FIELD_TYPES = {
     ['anchor-point'] = true,
 }
 
+local DISPLAY_TEXT_KEYS = { 'label', 'text', 'buttonText', 'description' }
+
+local displaySource = setmetatable({}, { __mode = 'k' })
+
+local function translate(text)
+    if type(text) == 'string' and text ~= '' then
+        return L[text]
+    end
+    return text
+end
+
+local function localizeEntries(entries)
+    if type(entries) ~= 'table' then
+        return entries
+    end
+    local out = {}
+    for value, entry in pairs(entries) do
+        if type(entry) == 'string' then
+            out[value] = translate(entry)
+        elseif type(entry) == 'table' and type(entry.label) == 'string' then
+            out[value] = setmetatable({ label = translate(entry.label) }, { __index = entry })
+        else
+            out[value] = entry
+        end
+    end
+    return out
+end
+
+local function localizeTabs(tabs)
+    local out = {}
+    for i, tab in ipairs(tabs or {}) do
+        out[i] = setmetatable({ label = translate(tab.label) }, { __index = tab })
+    end
+    return out
+end
+
+--- Display copies of tab definitions ({ ID, label }) with translated labels.
+optionsFields.LocalizeTabs = function(self, tabs)
+    return localizeTabs(tabs)
+end
+
+--- Display copy of an option with its static text translated. The original table is left untouched.
+optionsFields.LocalizeOption = function(self, option)
+    if type(option) ~= 'table' or displaySource[option] then
+        return option
+    end
+    local display = setmetatable({}, { __index = option })
+    for _, key in ipairs(DISPLAY_TEXT_KEYS) do
+        local value = option[key]
+        if type(value) == 'string' then
+            display[key] = translate(value)
+        end
+    end
+    if type(option.info) == 'table' then
+        local info = {}
+        for i, entry in ipairs(option.info) do
+            info[i] = { label = translate(entry.label), depends = entry.depends }
+        end
+        display.info = info
+    end
+    if not option.isFontDropdown and not option.isTextureDropdown then
+        if type(option.options) == 'table' then
+            display.options = localizeEntries(option.options)
+        end
+        local getOptions = option.getOptions
+        if type(getOptions) == 'function' then
+            display.getOptions = function(...)
+                return localizeEntries(getOptions(...))
+            end
+        end
+    end
+    displaySource[display] = option
+    return display
+end
+
 optionsFields.Init = function(self)
     EXUI.utils.addObserver(self)
 
@@ -248,7 +323,7 @@ optionsFields.AddInnerTabs = function(self, module)
     end
 
     local tabs = module:GetSectionTabs(self.currItemID)
-    self.innerTabs:AddTabs(tabs)
+    self.innerTabs:AddTabs(localizeTabs(tabs))
     self.innerTabs:SetOnTabChange(function(id)
         self.currTabID = id
         self:RequestFieldsRefresh()
@@ -314,7 +389,7 @@ optionsFields.AddTabs = function(self, module)
     self.container = self.tabs.container
 
     local tabs = module:GetTabs()
-    self.tabs:AddTabs(tabs)
+    self.tabs:AddTabs(localizeTabs(tabs))
 
 
     self.tabs:SetOnTabChange(function(id)
@@ -919,6 +994,7 @@ local function cachedFieldMatchesNode(frame, node, parentLayout, mountPath)
         return false
     end
     local optionData = frame.optionData
+    optionData = optionData and displaySource[optionData] or optionData
     local frameType = optionData and optionData.type
     if frameType ~= node.type then
         return false
@@ -1047,7 +1123,7 @@ optionsFields.MountTree = function(self, parentLayout, nodes, builtFields, cache
                         if innerLayout and innerLayout ~= parentLayout and not wouldReparentCycle(group, parentLayout) then
                             self:MountTree(innerLayout, node.children or {}, builtFields, cachedFields, pathKey, onLayoutRequest)
                             group.expandSessionKey = self:GetOptionGroupExpandSessionKey(pathKey, node.label)
-                            group:SetOptionData(node)
+                            group:SetOptionData(self:LocalizeOption(node))
                             table.insert(builtFields, group)
                             parentLayout:Add(group, self:LayoutMountSpec(node))
                             group:Layout()
@@ -1089,7 +1165,7 @@ optionsFields.MountTree = function(self, parentLayout, nodes, builtFields, cache
                 self:CreateOrUpdateTooltip(fieldFrame, node.tooltip)
                 if fieldFrame.SetOptionData then
                     fieldFrame.suppressOnChange = true
-                    fieldFrame:SetOptionData(node)
+                    fieldFrame:SetOptionData(self:LocalizeOption(node))
                     fieldFrame.suppressOnChange = false
                 end
                 fieldFrame:Show()
@@ -1233,7 +1309,7 @@ optionsFields.CreateOrUpdateTooltip = function(self, field, tooltipInfo)
     end
     if (not field.Tooltip and tooltipInfo) then
         local tooltip = tooltip:Create(field, {
-            text = tooltipInfo.text,
+            text = translate(tooltipInfo.text),
         })
         field.Tooltip = tooltip
         field.isTooltipEnabled = true
@@ -1260,7 +1336,7 @@ optionsFields.CreateOrUpdateTooltip = function(self, field, tooltipInfo)
     end
 
     if (tooltipInfo and tooltipInfo.text and tooltipInfo.text ~= '') then
-        field.Tooltip:SetText(tooltipInfo.text)
+        field.Tooltip:SetText(translate(tooltipInfo.text))
         field.isTooltipEnabled = true
     else
         field.isTooltipEnabled = false

@@ -1,0 +1,1166 @@
+%d bar texture settings, mostly %s
+%d font settings, mostly %s
+%d settings changed. Reload UI to apply changes.
+%s: %d settings
+0 keeps the default frame level.
+12h  h:m
+12h  h:m AM/PM
+12h  h:m:s
+12h  h:m:s AM/PM
+24h  h:m
+24h  h:m:s
+32-bit `PNG` or `TGA` with an alpha channel.
+A full path like `Interface\\AddOns\\MyMedia\\mask.tga` works too.
+A style is a mask and a border image, plus margins that say how they stretch. Styles can be used on unit frames, nameplates, cast bars and aura icons.
+A style sets the shape and border of frames, bars and icons. Picking one here uses it everywhere at once. Single frames can still get their own style later.
+Above
+Above 0 fades instead of hiding, and the item keeps its spot in the group.
+Above Message
+Achievements
+Action Bars
+Action Proc Glow
+Actions
+Active
+Active Group
+Active Profile
+Activities
+Add
+Add Bottom Vignette
+Add Breakpoint
+Add Custom Text
+Add Group
+Add Tab
+Additive
+Additive brightens what is behind the texture. Alpha uses the texture transparency. Modulate darkens. Alpha Key cuts off faint pixels. Opaque ignores transparency.
+Addon Compartment
+Adds new groups next to any you already have.
+Advanced
+Advanced Options: Off
+Advanced Options: On
+Adventure
+Align
+Align Bottom
+Align Top
+Alignment
+All Bar Textures
+All Characters
+All Fonts
+All Set
+All Texts
+All margins `0` stretches the whole image. Works for any shape, but distorts with the frame size.
+Allows hovering for aura tooltips and right-click to cancel (when possible).
+Allows hovering for aura tooltips and right-click to cancel (when possible). Blocks clicks from passing through to the unit frame.
+Alpha
+Alpha Key
+Alpha When Hidden
+Also use previous key level (−1) when this level has no times
+Always
+Always (In Content)
+Always Show Myself
+An outline of the same shape, on the same canvas size, usually `1px` wide.
+Anchor
+Anchor Point
+Anchor to Frame
+Anyone in Raid can dispel
+Appearance
+Appearance Overrides
+Applies to LibDBIcon minimap buttons, the mail indicator and the button drawer.
+Applies to: %s
+Apply
+Apply Preset
+Arena
+As Extension of Health
+At the End of the Health Bar
+At the Start of the Health Bar
+Attached
+Aura Anchor
+Aura Displays
+Aura Flags
+Aura Icon
+Aura Instance ID
+Aura Row (collapses)
+Aura Swipe
+Aura Time Text Color
+Aura Unit
+Auto (Client: %s)
+Auto (pixel perfect, %.3f)
+Auto Scale
+Auto picks the scale where one UI pixel matches one screen pixel, which keeps borders crisp. The scale is applied after the reload at the end.
+Auto-Hide When Empty
+Autocast Particles
+Autocast Scale
+Available tags
+Back
+Backdrop Color
+Background
+Background Color
+Background Opacity
+Background Texture
+Bag Bar
+Bags
+Bank
+Bar
+Bar 1
+Bar 2
+Bar 3
+Bar 4
+Bar 5
+Bar 6
+Bar 7
+Bar 8
+Bar Border
+Bar Border Thickness
+Bar Color
+Bar Height
+Bar Icon
+Bar Spacing
+Bar Style
+Bar Texture
+Bar Textures
+Bar Width
+Bar texture: %s
+Bars
+Battle Ress
+Battle res counter, ready check and pull timer.
+Battleground
+Before Groups
+Below
+Below Message
+Beside Message
+Big Defensive
+Blank or square samples usually mean a wrong file name, or new files that need a game restart.
+Blend
+Bling When Ready
+Blizzard Bar Paging
+Blizzard Buttons
+Blizzard Minimap Buttons
+Bonus
+Border
+Border Color
+Border File
+Border Glow
+Border Size
+Border Style
+Border Thickness
+Border, Border Glow, and Bottom Glow: seconds to fade from Max Alpha to Min Alpha. Proc: length of one flipbook cycle.
+Boss
+Boss Killed Color
+Boss Name Alignment
+Boss Names
+Boss Pending Color
+Bottom
+Bottom Glow
+Bottom Left
+Bottom Margin
+Bottom Right
+Bright end of the border pulse.
+Broker Name
+Buff
+Buff / Debuff
+Bugfixes
+Built-in
+Built-in glows: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`.
+Built-in style. Duplicate it to make your own version.
+Built-in styles: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\UnitFrames\\Masks\\`.
+Button Background
+Button Drawer
+Button Order
+Button Scale
+Button Shape
+Button Style
+Buttons
+Buttons Per Row
+Buttons Shown
+CD Text Format
+CD Text Threshold
+Campaign
+Can Be Refreshed
+Cancel
+Cap Color
+Cap Highlight Color
+Cast Bar
+Cast Bar Style
+Caster Name
+Cat Form Only (Druid)
+Category Header Underline
+Category Header Underline Color
+Category Header Underline Thickness
+Category Spacing
+Category Title
+Center
+Center on Screen
+Change Color
+Changed your mind?
+Changelog
+Channel Tags
+Character Frame
+Charges / Stacks
+Chat
+Chest
+Chi
+Circle
+Class
+Class Color
+Class Color Name
+Class Colored Names
+Class Colors
+Class Icon
+Click Through
+Clock
+Close
+Close Gaps
+Co-Tank
+Color
+Color Quests by Difficulty
+Color by Aura Type
+Color the border by the aura's dispel type (Magic, Curse, Disease, Poison, Bleed). Only affects auras.
+Colors
+Colors the icon border using Blizzard aura-type colors (Poison, Bleed, Magic, …). Auras without a type keep the normal border color. Disables Minimal dispel border while enabled.
+Combat
+Combat or Target
+Combo Points
+Coming soon
+Comma separated list of player names.
+Comma separated list of players to load the display on.
+Comma separated list of players to load the group on.
+Comma separated list of players to not load the display on.
+Comma separated list of players to not load the group on.
+Complete
+Completed Quest Bar Color
+Conditions
+Consumables
+Container
+Cooldown Manager
+Cooldown Manager groups from your Blizzard Cooldown Manager layout
+Cooldown Swipe
+Cooldown Text
+Cooldown Time Left
+Coordinates
+Copy Chat
+Copy Position
+Copy link
+Copy my Cooldown Manager layout
+Copy to This Character
+Corner Icon On Border
+Corners are drawn in screen pixels, so they stay the same size on every frame.
+Cost Color
+Cost Prediction
+Cost Texture
+Create
+Create New Profile
+Current
+Current / Max
+Current Usage
+Current profile: |cfff96109%s|r
+Current profile: |cfff96109%s|r (%s specialization profile)
+Current profile: |cfff96109%s|r (%s specialization uses |cfff96109%s|r)
+Cursor
+Cursor Right
+Custom
+Custom Backdrop Color
+Custom Bar Color
+Custom Category Header Style
+Custom Color
+Custom Lines
+Custom Mods
+Custom Mythic+ timer with enemy forces, upgrade breakpoints, and boss tracking. Use Edit Mode to reposition when enabled.
+Custom Scale
+Custom Text
+Custom Texts
+Custom Unit
+Custom Windows
+Damage Absorb
+Damage Absorb Color
+Damage Absorb Texture
+Damage Meters
+Damage and healing meters built on the game's meter data.
+Data Brokers
+Death Counter
+Death Penalty
+Death Recap
+Debuff
+Decimal (1.5)
+Decimal (2.5)
+Decimals
+Default
+Default Font
+Default Page
+Default Visibility
+Delete
+Delete Group
+Deplete (Remaining)
+Desaturate Icon
+Dialog
+Difficulty
+Dim end of the border pulse.
+Discord
+Dispel
+Dispel Type Color
+Display
+Display Options WIP
+Display Style
+Display Test
+Dont Load On Player
+Down
+Draw a soft glow band around a cutout that matches your shape.
+Draw in white. Colors come from the border color settings.
+Drawer Position
+Dungeon
+Duplicate
+Duplicate Group
+Duplicate a built-in style to start from working values.
+Duplicate from current profile
+Duration
+Each margin is how many pixels from that side belong to a corner, so every corner can differ.
+Eclipse Colors
+Edge
+Edit
+Edit Box
+Edit Box Side
+Edit Mode
+Edit Tab
+Effect Active
+Effect Not Active
+Elapsed Timer
+Elapsed Timer Color
+Emote
+Empowered Stage Color
+Empowered Stage Width
+Enable
+Enable Button Drawer
+Enable Clock
+Enable Coordinates
+Enable Difficulty Text
+Enable Group
+Enable Load Conditions
+Enable Mouse
+Enable Nameplates
+Enable Skins
+Enable State Paging
+Enable Window
+Enable Zone Text
+Enabled
+Enabling or disabling the minimap module requires a UI reload.
+Encounter
+Encounter IDs
+Encounter Journal
+Encounter Timer
+Encounter extra actions and zone abilities share this anchor.
+End
+Enemy
+Energy
+Enter Keybind Mode
+Equipment
+Equipment Slot
+Essence
+Essence Countdown Text
+Essential
+Exality's Preset
+ExalityUI Setup
+ExalityUI can build its Cooldown Manager groups from your current Blizzard Cooldown Manager layout for this spec, with the same spells, sizes and positions.
+Examples and sharing
+Exclude SpellIDs
+Exit Edit Mode
+Experience
+Experience Bar
+Experience and reputation bar.
+Expiration
+Expiration Only
+Export
+Export Profile
+Export failed.
+Extra Abilities
+FIRST TIME SETUP
+Fade In (sec)
+Fade In / Out
+Fade Messages After
+Fade On Show
+Fade Out (sec)
+Fade Out of Range
+Fades the boss frame the same way party and raid frames fade when you are too far away.
+Fading
+Failed
+Features
+Feet
+File format
+Fill
+Fill (Elapsed)
+Fill Color
+Filter Tokens
+Finger
+Finish & Reload
+Flash
+Focus
+Font
+Font Color
+Font Flag
+Font Size
+Font Style
+Font: %s
+Fonts
+Fonts & Bar Textures
+For many of these, Notifications need to be enabled to show anything.
+Forces Bar
+Forces Bar Height
+Forces Count
+Forces Percent
+Format
+Frame
+Frame Level
+Frame Strata
+Frame Style
+Free (own positions)
+Friendly
+From
+Full Color Icon
+Full When Ready
+Fury
+Game Menu
+Game Tooltip
+Gap
+Gap X
+Gap Y
+Gear
+General
+Global Button Defaults
+Glow
+Glow Band
+Glow Band is the distance from the canvas edge to the cutout.
+Glow Color
+Glow File
+Glow Frame Level
+Glow Frequency
+Glow Type
+Glow band around a cutout. The cutout must match the shape and start Glow Band pixels from the edge.
+Greed
+Grid (wrap)
+Group
+Group Direction
+Group Finder
+Group Layout
+Group Quests By Quest Log Category
+Group Starts on New Row
+Groups
+Grow Direction
+Grow Horizontal
+Grow Horizontally
+Grow Vertical
+Grow Vertically
+Guide
+Guided Setup
+Guild
+Hands
+Has dispellable debuff
+Head
+Header Background
+Header Border
+Header Border Thickness
+Header Styling
+Heal Absorb
+Heal Absorb Color
+Heal Absorb Texture
+Healer
+Health
+Health Absorbs
+Health Bar
+Health Colors (for Smooth Health Color)
+Heavy Stagger
+Heavy Threshold %
+Height
+Height (0=auto)
+Hexagon
+Hidden
+Hidden items give up their spot. Items faded with Alpha When Hidden keep it.
+Hide Buff/Debuff Frames
+Hide Category Minimize Buttons
+Hide Collapse-All Button
+Hide Cooldown Charge
+Hide DPS
+Hide Healer
+Hide In Mythic+
+Hide Objective Tracker During M+
+Hide Objectives Header
+Hide On Encounter
+Hide Permanent
+Hide Quest POI Buttons
+Hide Tank
+Hide Tooltip In Combat
+Hide When Inactive
+Hide When No Stagger
+Hide When Unit Not Visible
+Hide this display while the unit is in a different instance or zone. Blizzard ignores most aura filters for such units and shows every buff/debuff.
+High
+Highlight Mouseover
+Highlight Target
+Highlights the aura while refreshing it keeps the remaining duration (pandemic window).
+Holy Power
+Honor
+Horizontal
+Horizontal Padding
+Horizontal Spacing
+How long the glow stays up after an aura is assigned, in seconds.
+I can dispel
+I'll figure it out myself. Keeps skins and fonts, turns everything else off and shows every option.
+Icon
+Icon Alpha When Missing
+Icon Anchor
+Icon Border
+Icon Color
+Icon Shadow Size
+Icon Size
+Icon Style
+Icon Zoom
+Ignore Global Cooldown
+Images are cut into 9 parts: corners keep their size, the middle stretches.
+Import
+Import Profile
+Important Only
+Imported partial profile data (%s) into |cfff96109%s|r.
+In Combat
+In Combat Only
+In Drawer
+In Group
+In Range
+In the style, type just the file name, e.g. `my-mask.png`.
+Inactive
+Include SpellIDs
+Individual Segment Colors
+Initiative
+Instance
+Interaction
+Interface
+Invalid export string.
+Invalid profile data.
+Is
+Is Active
+Is Missing
+Item
+Item Enchants
+Items Per Line
+Justify
+Keep Icon
+Keep current
+Keep current (%.3f)
+Keep current (%s)
+Keep the defaults and close. Run /exui setup any time.
+Key Level
+Key timer with forces and death counts.
+Keybind Mode
+Language
+Layout
+Layout Anchor
+Layout Axis
+Leave Vehicle
+Leave it empty to use the default glow.
+Left
+Left / Top
+Left Margin
+Legs
+Light Stagger
+Light Threshold %
+Line Direction
+Linked Auras
+Load
+Lock Position
+Logic
+Logic Options WIP
+Loot
+Loot Rolls
+Loot Window
+Low
+Lunar
+M+ & Raid Encounters
+M+ Timer
+Maelstrom
+Main Hand
+Make Visible to All
+Making your own styles
+Mana
+Manage Styles
+Map & Quest Log
+Map Height
+Marching Ants
+Margins
+Margins: pixels from each side of the image that keep their size, the middle stretches. Use the corner size + 1. Set top and bottom to 0 for slanted sides, all 0 to stretch the whole image.
+Mask
+Mask File
+Masque Skin
+Match Frame Width
+Match Unit Frame Width
+Max Alpha
+Max Auras
+Max Duration (0=off)
+Max Height
+Max Line Size
+Max Per Row
+Max Timer
+Max Timer Color
+Maximum size along the primary layout axis before wrapping (row width for Rows, column height for Columns).
+Medium
+Merchant
+Message
+Messages
+Micro Menu
+Milestone Timer
+Min %
+Min Alpha
+Minimal
+Minimap
+Minimap Button Appearance
+Misc Info
+Mode
+Model
+Moderate Stagger
+Modulate
+Module
+Modules
+Mog
+Mostly %s
+Mouseover
+Mouseover Border Color
+My Class
+Mythic+
+Mythic+ Only
+Mythic+ Timer
+NEW
+NPCs use Reaction Color. Border Color is used if neither is available.
+Name
+Name Max Width %
+Name Only
+Nameplates
+Names
+Neck
+Need
+Neutral
+New files need a full game restart. Changes to existing files only need a `/reload`.
+Next
+Next Overlapping Frame
+No Icon
+No Proc
+No custom texts added yet.
+No other profiles yet.
+No settings found.
+None
+None (keep current)
+Normal
+Normal Text
+Not Usable
+Not now
+Nothing to change, your current settings stay as they are.
+Nothing to change.
+Nothing to export.
+Notification Icons
+Notifications
+Objective Tracker
+Off Hand
+Officer
+Offset above the unit frame overlay (border). Shaped portraits sit at 5-7 by default.
+Offset above the unit frame overlay (border). Shaped portraits sit at 5-7.
+On Assign
+On CD Color
+On Cooldown
+On Hover
+One combined bag and bank window.
+Only Load On Player
+Only Mine
+Only When Active
+Opaque
+Open Aura Editor
+Open Chat Channels
+Open Settings
+Open World
+Options Detail
+Options Window Scale
+Options: %s
+Orbit Angle
+Orientation
+Other
+Out Of Combat Only
+Out of Combat
+Out of Range
+Outline
+Outline drawn over the edge of the shape, same canvas size as the mask.
+Outside
+Overlay
+Override Bar
+Overrides
+Overview
+Overwrite
+POI Scale
+Padding Bottom
+Padding Left
+Padding Right
+Padding Top
+Paging
+Pandemic
+Panel Background Color
+Panel Border Color
+Panel Border Thickness
+Paper Doll Improvements
+Party
+Pass
+Paste Position
+Paste a profile export string to import.
+Paste an export string.
+Percent
+Personal
+Pet
+Pet Bar
+Pet Info
+Pick a font or texture first.
+Pick from Cooldown Manager
+Pick how you want to start. Everything can be changed later from /exui, and this setup can be opened again with /exui setup.
+Pick what ExalityUI should take care of. Anything left off stays on the Blizzard default. Unit frame details come in a later step.
+Pick which unit frames ExalityUI should replace. The rest keep the Blizzard frame.
+Pixel Border
+Pixel Length
+Pixel Lines
+Pixel Thickness
+Place
+Placement
+Play Sound On Whisper
+Player
+Player, target, party, raid and other unit frames.
+Position
+Position on Nameplate
+Position on Unit Frame
+Possess / Vehicle Pages
+Power
+Press Ctrl+C to copy.
+Preview
+Proc
+Proc Active
+Proc Duration
+Proc Start Animation
+Professions Book
+Profile
+Profile Name
+Profile already exists. Overwrite?
+Profile exports include your styles, but not the image files. Share those separately.
+Profiles
+Progress Bar
+Pull Timer
+Pulse
+Pulse Interval
+Put your images in `World of Warcraft\\_retail_\\Interface\\Styles\\`.
+Quality of Life
+Quest
+Quest Category Title
+Quest Category Underline
+Quest Category Underline Color
+Quest Category Underline Thickness
+Quest Log Side
+Quest Title
+Quests
+Rage
+Raid
+Raid Encounters Only
+Raid Tools
+Ranged
+Rank
+Ready
+Ready Check
+Ready Glow
+Reagents
+Recharging a Charge
+Recipes
+Relative
+Relative Anchor
+Relative Anchor Point
+Relative Point
+Reload UI
+Reload UI to apply changes.
+Relog (character select) is required for floating damage numbers to use the new font. A /reload is not enough.
+Remaining Time
+Remove
+Remove Group
+Remove Text
+Replace
+Replace All Fonts
+Replace Fonts
+Replacement Font
+Replaces the Blizzard action bars.
+Replaces the character window.
+Replaces the chat window.
+Replaces the default Objective Tracker with a custom ExalityUI tracker. Use Edit Mode to move it when enabled.
+Replaces the loot window.
+Replaces the need / greed roll frames.
+Replaces the talents and spellbook window.
+Replaces the vendor window.
+Replaces the world map quest log.
+Reputation
+Requires a UI reload. While disabled, nameplates do nothing at runtime.
+Reset to Default
+Resource Color Curve
+Resource Displays
+Resource Type
+Rested Bar Color
+Restyled nameplates with auras and cast bars.
+Restyled quest and objective tracker.
+Restyles Blizzard windows to match ExalityUI.
+Result Duration
+Reverse Fill
+Reverse Order
+Reverse Swipe
+Revert & Reload
+Revert to Blizzard UI
+Right
+Right / Bottom
+Right Margin
+Role
+Rounded (Large)
+Rounded (Large) - EXUI Style
+Rounded (Medium)
+Rounded (Medium) - EXUI Style
+Rounded (Small)
+Rounded (Small) - EXUI Style
+Rows
+Rules
+Rune Countdown Text
+Runes
+Runic Power
+STEP %d OF %d
+Same as Status Bar
+Say
+Scale
+Scales quest, node, and point-of-interest icons drawn on the minimap. Addon buttons use Button Scale.
+Scenario
+Screen Position
+Secondary
+Seconds
+Seconds (2)
+Select All
+Select None
+Select all
+Select at least one module to export.
+Select modules to include:
+Select the link below and press Ctrl+C to copy.
+Selected Frame
+Session only. Stays enabled until you exit the game.
+Set Alpha
+Sets
+Sets the default style. Units and aura groups with their own style keep it.
+Sets the fill texture of every bar in the selected modules. Shared Media textures from other addons show up here too. Needs a reload.
+Sets the font and bar texture in every module at once. Shared Media fonts and textures from other addons show up here too.
+Sets the font of every text setting in the selected modules. Shared Media fonts from other addons show up here too. Needs a reload.
+Setup
+Setup closed. Type /exui setup to run it any time.
+Setup skipped. Type /exui setup to run it any time.
+Shadow
+Shadow Color
+Shadow X
+Shadow Y
+Shape
+Shard Text Format
+Shoulder
+Show
+Show / Hide Text
+Show Addon Compartment
+Show Always when Available
+Show As Percent
+Show At Max Level
+Show Background Panel
+Show Bags
+Show Blizzard (Default) Frame
+Show Blizzard Artwork
+Show Border
+Show Boss Names
+Show Caster Name
+Show Category Filter Chips
+Show Combat Timer
+Show Cooldown Sweep
+Show Coordinates
+Show Damage Absorb:
+Show Death Counter
+Show Duration Text
+Show For
+Show Icon
+Show Item Counts In Tooltip
+Show Max Timer
+Show Over Damage Absorb Indicator
+Show Over Heal Absorb Indicator
+Show Pandemic Glow
+Show Preview
+Show Quest Level
+Show Rank
+Show Realm
+Show Segment Text
+Show Spec / Class Icon
+Show Spell Name
+Show Split Comparison
+Show Stacks
+Show Timestamp
+Show View Title
+Show Watched Reputation
+Show When
+Show a full bar while the cooldown is ready instead of an empty one.
+Show indicator for dispellable auras
+Show spell IDs in aura tooltips
+Show this window's name in the header instead of the view category.
+Shown
+Shown while you can exit a vehicle or request taxi landing.
+Shows
+Shows a bar with flight progress, intermediate stops and time left while on a flight path. Times get more accurate as you fly. Can be moved in the editor.
+Shows dispel-type border chrome around the aura. Use Border Style for Default (Blizzard atlas) or Minimal (tight colored frame).
+Shows the Blizzard dispel-type icon. Can be combined with Border.
+Side
+Simple
+Simple hides fine tuning like offsets, spacing and frame levels. Advanced shows every option. You can switch any time from the bottom of the options window.
+Single Line
+Size
+Size & Position
+Skill-ups
+Skins
+Skip
+Skip Setup
+Skip Step
+Slanted sides: set left and right to the slant width, top and bottom to `0`.
+Slot Size
+Small alerts used by other features, like low durability.
+Small canvases like `16x16` or `32x32` work well for masks and borders.
+Smooth Fill
+Snap
+Solar
+Sort Direction
+Sort Method
+Sort Quest Categories By Distance
+Soul Fragments
+Soul Shards
+Sound
+Source
+Spacing
+Spacing X
+Spacing Y
+Spark Color
+Spark Width
+Spec
+Specialization Changed
+Specialization Profiles
+Spell
+Spell ID filters always apply to non-secret auras on any unit. For other auras they only apply to HELPFUL on friendly units and HARMFUL on enemy units.
+Spell ID or Name
+Spell IDs
+Spell IDs or Names (comma separated)
+Spell Name
+Split Ahead Color
+Split Behind Color
+Splits
+Square
+Square minimap with a button drawer, clock and coordinates.
+Stack Threshold
+Stack Threshold Color
+Stacks
+Stagger
+Stance Bar
+Start
+Start Guided
+Start Minimal
+State
+Static
+Stats
+Status Bar Texture
+Straight edges should touch the canvas edges.
+Strata
+Style
+Style Glow
+Style: %s
+Styles
+Styles Guide
+Super-Track Highlight
+Swipe
+Swipe Color
+Switch & Reload
+Switch profile when changing specialization
+Switch to a profile you already have.
+Switch to an empty "%s" profile with every ExalityUI module off and restore the game settings saved before ExalityUI? Your current profile is kept.
+Switch to an empty "%s" profile with every ExalityUI module off? No game settings were saved before ExalityUI, so they stay as they are. Your current profile is kept.
+Switch to the |cfff96109%s|r profile for %s? This reloads the UI.
+System
+Tab Side
+Tab name
+Tabs
+Tag
+Take Over While Active
+Talents
+Tank
+Target
+Target Border Color
+Target Glow (optional)
+Target Icons
+Target Target
+Target of Target
+Targeting
+Tenths (2)
+Text
+Text Alignment
+Text Background
+Text Color
+Text Colors
+Text Is
+Text Position
+Text Size
+Texts
+Texture
+Textures
+The desaturated icon shown while the aura is not up.
+The glow image must be `512x96`. It uses the style's margins plus the band.
+The nameplate target glow sits outside the plate, so it needs its own image.
+The preset could not be read.
+The quick brown fox jumps over the lazy dog
+The setup Exality plays with, added as a new profile.
+The shape itself: white where things stay visible, transparent where they get cut away.
+These changes are saved when you press Finish, then the UI reloads.
+These options only control how Notifications will look, or if they are enabled at all. Actual notifications come from other settings that you can enable.
+Thickness
+Thickness of the edge and corner textures, in pixels.
+This Character
+This export is for a different list.
+This overrides Custom Color.
+Time Format
+Time Left
+Time Left Below
+Timer Bar
+Timer Bar Height
+Timer Direction
+Timer Position
+Timestamp
+Tip of the Spear
+Titles
+To
+Toggle Preview
+Tooltip Anchor
+Top
+Top Left
+Top Margin
+Top Right
+Totem
+Totem Slot
+Track Color
+Tracked Bars
+Tracked Buffs
+Tracking
+Translations are in progress. Some options are still in English.
+Transmog
+Transparent inside. Make it from the mask so the two line up.
+Trinket
+Turn every module off and restore the game settings from before ExalityUI. Also available in General options.
+Turn off: %s
+Turn on: %s
+Tweaks
+Tweaks/Bugfixes
+Type
+UI Scale
+UI Scale & Options
+UI scale: %.3f
+Unit
+Unit Frame Debuff
+Unit Frames
+Unit frames: %s
+UnitFrame
+Units
+Up
+Update Every (sec)
+Update Interval
+Usable
+Usage
+Use Class Color
+Use Class Colored Backdrop
+Use Class Colored Border
+Use Custom Backdrop Color
+Use Custom Border Color
+Use Custom Color
+Use Custom Health Absorbs Color
+Use Custom Health Colors
+Use Default
+Use Default Font
+Use Existing Profile
+Use Fill Animation
+Use Global Appearance
+Use Global Size
+Use Global Style
+Use Masque
+Use Profile
+Use Smooth Health Color
+Use This Style
+Use Window Name
+Use the corner size `+ 1`, and keep left + right and top + bottom smaller than the canvas.
+Used around targeted nameplates. The glow sits outside the plate, so it needs its own art with a cutout matching your shape. Leave empty to use the default glow.
+Used when the item has no Style. With a Style the border follows its shape.
+Uses the ExalityUI font across the game.
+Utility
+Value
+Value Decimals
+Vertical
+Vertical Padding
+Vertical Spacing
+View
+Visibility
+Visibility & Behavior
+Visible To
+Visual
+Waist
+Waiting on
+Walk through UI scale, features, styles, fonts and unit frames step by step.
+Warband
+Weapons
+Welcome to ExalityUI
+When
+Where files go
+Where the aura tooltip appears relative to the icon (or follow the cursor).
+Which characters load this. Everything inside follows its top-level group.
+While Shown
+While casting, show the part of the bar the spell will spend
+While the aura is up it replaces the cooldown: its icon in full color, its swipe and texts, and on bars its duration bar. When the aura ends the cooldown shows again.
+Whisper
+Whisper Sound
+White shape on a transparent canvas. Everything inside the shape stays visible.
+Widget
+Width
+Width (0=auto)
+Width of the glow band in pixels, from canvas edge to cutout.
+Will Reload Later
+Window
+Windows
+With Target
+With a Style the border follows its shape.
+World
+Wrist
+X Offset
+XP Bar
+XP Bar Color
+Y Offset
+Yell
+You cannot finish the setup during combat.
+You cannot open options during combat.
+You cannot open the setup during combat.
+You cannot revert during combat.
+Zone Text
+Zoom
+Zoom %
+addLinkedAura
+always
+any
+auraRowRules
+auraStateNotice
+barInherited
+conditionsHint
+conditionsInfo
+copyToCharacter
+effectNotice
+effectUntracked
+fadeInherited
+groupDefaults
+iconInherited
+inheritTexts
+linkedAuraInfo
+linkedAuraSource
+modeInfo
+none
+ownershipNotice
+positionByGroup
+positionFree
+slotOrder
+sourceAuraRow
+unknown
+visibilityInfo
+|cffdb4900Note:|r %s

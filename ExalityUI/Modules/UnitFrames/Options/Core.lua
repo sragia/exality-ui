@@ -251,7 +251,7 @@ core.OptionHandler = function(container, shouldHide)
             label = option.name
         })
     end
-    core.tabs:AddTabs(tabs)
+    core.tabs:AddTabs(EXUI:GetModule('options-fields'):LocalizeTabs(tabs))
     core.tabs:SetOnTabChange(function(id) core:OnTabChange(id) end)
     local found = false
     for _, tab in ipairs(tabs) do
@@ -362,7 +362,7 @@ core.HandleOptions = function(self)
                         local fieldFrame = EXUI:GetModule('options-fields'):GetField(field)
                         EXUI:GetModule('options-fields'):CreateOrUpdateTooltip(fieldFrame, field.tooltip)
                         if (fieldFrame) then
-                            fieldFrame:SetOptionData(field)
+                            fieldFrame:SetOptionData(EXUI:GetModule('options-fields'):LocalizeOption(field))
                             fieldFrame:SetParent(container)
                             table.insert(self.fields, fieldFrame)
                         end
@@ -374,7 +374,7 @@ core.HandleOptions = function(self)
                 local fieldFrame = EXUI:GetModule('options-fields'):GetField(option)
                 EXUI:GetModule('options-fields'):CreateOrUpdateTooltip(fieldFrame, option.tooltip)
                 if (fieldFrame) then
-                    fieldFrame:SetOptionData(option)
+                    fieldFrame:SetOptionData(EXUI:GetModule('options-fields'):LocalizeOption(option))
                     fieldFrame:SetParent(container)
                     table.insert(self.fields, fieldFrame)
                 end

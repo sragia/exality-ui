@@ -201,7 +201,7 @@ editor.Populate = function(self, id)
             local field = EXUI:GetModule('options-fields'):GetField(option)
             EXUI:GetModule('options-fields'):CreateOrUpdateTooltip(field, option.tooltip)
             if field then
-                field:SetOptionData(option)
+                field:SetOptionData(EXUI:GetModule('options-fields'):LocalizeOption(option))
                 field:SetParent(self.window.container)
                 table.insert(self.fields, field)
             end

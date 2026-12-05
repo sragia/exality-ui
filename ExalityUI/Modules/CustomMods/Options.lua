@@ -212,7 +212,7 @@ options.RefreshFields = function(self)
                     local fieldFrame = optionsFields:GetField(funcField)
                     optionsFields:CreateOrUpdateTooltip(fieldFrame, funcField.tooltip)
                     if (fieldFrame) then
-                        fieldFrame:SetOptionData(funcField)
+                        fieldFrame:SetOptionData(optionsFields:LocalizeOption(funcField))
                         fieldFrame:SetParent(self.tabFrame.container)
                         table.insert(self.fields, fieldFrame)
                     end
@@ -222,7 +222,7 @@ options.RefreshFields = function(self)
             local fieldFrame = optionsFields:GetField(field)
             optionsFields:CreateOrUpdateTooltip(fieldFrame, field.tooltip)
             if (fieldFrame) then
-                fieldFrame:SetOptionData(field)
+                fieldFrame:SetOptionData(optionsFields:LocalizeOption(field))
                 fieldFrame:SetParent(self.tabFrame.container)
                 table.insert(self.fields, fieldFrame)
             end
@@ -257,7 +257,7 @@ options.SetTabs = function(self)
             label = 'Logic',
         },
     }
-    self.tabFrame:AddTabs(tabs)
+    self.tabFrame:AddTabs(optionsFields:LocalizeTabs(tabs))
     self.tabFrame:SetActiveTab(options.TABS.GENERAL)
 end
 
