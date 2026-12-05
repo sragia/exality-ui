@@ -78,7 +78,7 @@ end
 
 -- Blizzard's container only matches debuffs on the player by spell ID for never-secret spells. Such watches
 -- take any debuff the player cast on themself and show it only while Blizzard's Cooldown Manager has the spell
--- active (gated).
+-- active (gated). Gated slots sort newest first, so a self debuff that was already up doesn't take the slot.
 function auras:IsGated(watch)
     if watch.unit ~= 'player' or watch.filter ~= 'HARMFUL' then
         return false
@@ -469,10 +469,12 @@ function auras:Sync(frame, anchor, watches)
         table.insert(frame.AuraContainers, container)
         return container
     end
-    local function addSlot(container, watch, filter, candidateFilters)
+    local function addSlot(container, watch, filter, candidateFilters, newestFirst)
         local content = watch.content
         container:AddAuraSlot(watch.key, filter, {
             candidateFilters = candidateFilters,
+            sortMethod = newestFirst and AuraContainerSortMethod.AuraInstanceIDOnly or nil,
+            sortDirection = newestFirst and AuraContainerSortDirection.Reverse or nil,
             initializeFrame = function(button)
                 initializeSlot(button, content, anchor)
             end,
@@ -490,7 +492,7 @@ function auras:Sync(frame, anchor, watches)
     -- One container per gated watch, so each is shown on its own.
     for _, watch in ipairs(gated) do
         local container = newContainer('player')
-        addSlot(container, watch, 'HARMFUL|PLAYER')
+        addSlot(container, watch, 'HARMFUL|PLAYER', nil, true)
         container.gateSpellIDs = watch.spellIDs
         container:Hide()
         container:SetEnabled(true)
@@ -738,6 +740,8 @@ function auras:SyncFlow(frame, flow)
         container:AddAuraGroup(entry.key, gated and 'HARMFUL|PLAYER' or self:BuildFilter(entry), {
             maxFrameCount = gated and 0 or 1,
             candidateFilters = not gated and { includeSpellIDs = spellMap(entry.spellIDs) } or nil,
+            sortMethod = gated and AuraContainerSortMethod.AuraInstanceIDOnly or nil,
+            sortDirection = gated and AuraContainerSortDirection.Reverse or nil,
             layout = {
                 layoutIndex = index,
                 groupSpacing = flow.gapMain,

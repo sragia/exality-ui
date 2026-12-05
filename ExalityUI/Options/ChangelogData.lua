@@ -30,6 +30,7 @@ EXUI.GetChangelog = function()
                         { 'New', "Groups belong to a character. Other characters' groups are listed separately and can be copied to this character or made visible to all" },
                         { 'New', 'With nothing set up on this character, options open on a page to create a cooldown or group, or fill groups from Blizzard\'s Cooldown Manager' },
                         { 'Improved', "A group with Close Gaps inside another group keeps its size, so the rest of the layout stays in place when auras or items appear and go" },
+                        { 'Fixed', 'Tracked debuffs on yourself showing the icon and timer of another debuff you cast on yourself earlier' },
                     },
                 },
                 {
