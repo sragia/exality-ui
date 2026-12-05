@@ -889,7 +889,7 @@ function cdm:UpdateFrameVisibility(frame, skipLayout)
         local displayShown = resourceDisplay:IsShown(frame.displayID)
         local present = frame.previewing or self.previewAll or displayShown
         frame:SetShown(present)
-        resourceDisplay:UpdatePlaceholder(frame, node, present and not displayShown)
+        resourceDisplay:UpdatePlaceholder(frame, node, present and frame.displayID ~= nil and not displayShown)
         self:SetPresent(frame, present, skipLayout)
         return
     end

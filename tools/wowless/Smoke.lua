@@ -273,23 +273,25 @@ local function walkResourceDisplays()
     local core = EXUI:GetModule('resource-displays-core')
     local cdm = EXUI:GetModule('cdm')
     local data = EXUI:GetModule('cdm-data')
+    local applyItem = cdm.ApplyItem
+    local displayID, groupID
     step('rd walk', function()
         controller:SetSelectedModule(core:GetName())
         fields.currItemID = nil
         fields:Refresh()
         fields:_RefreshFields()
         local empty = core:GetOptions(nil, nil)
-        local displayID = core:CreateNewDisplay()
+        displayID = core:CreateNewDisplay()
         core:InitFrames()
         local display = core:GetDB()[displayID]
         log('rd empty', #empty, 'new', display.resourceType)
         fields:Refresh()
         walkModule(core:GetName() .. ' (with display)', controller:GetAllModules()[core:GetName()])
 
-        local applyItem = cdm.ApplyItem
         cdm.ApplyItem = function() end
-        local groupID = data:Create('group')
-        local itemID, node = data:Create('item', groupID)
+        local itemID, node
+        groupID = data:Create('group')
+        itemID, node = data:Create('item', groupID)
         node.source.type = 'resourceDisplay'
         node.source.displayID = displayID
         cdm:Rebuild()
@@ -305,10 +307,17 @@ local function walkResourceDisplays()
         cdm:SetPreviewAll(false)
         log('rd slot hosted', core:GetDisplayHost(displayID) ~= nil, 'placeholder shown/hidden/after',
             shownDisplay, hiddenDisplay, placeholder())
-        data:Delete(groupID)
-        cdm:Refresh()
-        cdm.ApplyItem = applyItem
-        core:DeleteDisplay(displayID)
+    end)
+    cdm.ApplyItem = applyItem
+    step('rd cleanup', function()
+        cdm:SetPreviewAll(false)
+        if groupID then
+            data:Delete(groupID)
+            cdm:Refresh()
+        end
+        if displayID then
+            core:DeleteDisplay(displayID)
+        end
         fields.currItemID = nil
         fields:Refresh()
         fields:_RefreshFields()
