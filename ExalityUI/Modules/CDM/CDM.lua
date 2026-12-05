@@ -181,6 +181,7 @@ function cdm:Refresh()
         return
     end
     self.refreshPending = true
+    self.childIndex = nil
     C_Timer.After(0.2, function()
         self.refreshPending = false
         self:Rebuild()
@@ -465,7 +466,10 @@ end
 local NO_CHILDREN = {}
 
 function cdm:GetChildren(id)
-    return self.childIndex and self.childIndex[id] or NO_CHILDREN
+    if not self.childIndex then
+        return data:GetChildren(id)
+    end
+    return self.childIndex[id] or NO_CHILDREN
 end
 
 function cdm:ApplyPosition(frame, node)

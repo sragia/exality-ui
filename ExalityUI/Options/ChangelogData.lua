@@ -61,7 +61,7 @@ EXUI.GetChangelog = function()
                 { 'Damage Meters',   'Performance: meters stop updating a few seconds after combat ends instead of updating all the time, and cache styling' },
                 { 'Resource Displays', 'Performance: shapeshifting only refreshes displays that show or hide, color curves and Essence timers are cached' },
                 { 'General',         'Performance: Raid Tools encounter timer and Minimap coordinates only redraw when their value changes' },
-                { 'Cooldown Manager', 'Less work in combat: only items that use aura tracking refresh on aura changes, and target changes only refresh items with a range.' },
+                { 'Cooldown Manager', "Performance: only items that read Blizzard's Cooldown Manager refresh when it changes, target changes only refresh items with a range, and events are skipped while nothing can load on this character" },
                 { 'Styles',          'New "Fonts & Bar Textures" section on the Styles page: see which fonts and bar textures are in use and replace them everywhere or only in selected modules.' },
             },
             sections = {
