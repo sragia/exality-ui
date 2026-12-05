@@ -150,6 +150,26 @@ function resourceDisplay:Detach(slot)
     end
 end
 
+-- While previewing, a slot whose display is hidden shows the display's name so it is not an empty gap.
+function resourceDisplay:UpdatePlaceholder(slot, node, show)
+    if not show then
+        if slot.Placeholder then
+            slot.Placeholder:Hide()
+            slot.PlaceholderBg:Hide()
+        end
+        return
+    end
+    if not slot.PlaceholderBg then
+        slot.PlaceholderBg = slot:CreateTexture(nil, 'BACKGROUND')
+        slot.PlaceholderBg:SetAllPoints()
+        slot.PlaceholderBg:SetColorTexture(0, 0, 0, 0.35)
+    end
+    rdCore:EnsurePlaceholder(slot)
+    slot.Placeholder:SetText(self:GetDisplayName(node.source.displayID) or node.name or '')
+    slot.Placeholder:Show()
+    slot.PlaceholderBg:Show()
+end
+
 -- Items naming this display, loaded here or not.
 function resourceDisplay:FindLinks(displayID)
     local links = {}

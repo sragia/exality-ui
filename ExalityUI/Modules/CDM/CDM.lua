@@ -256,6 +256,7 @@ function cdm:ReleaseFrame(id)
         table.insert(self.freeGroups, frame)
     elseif frame.isSlot then
         resourceDisplay:Detach(frame)
+        resourceDisplay:UpdatePlaceholder(frame, nil, false)
         frame:Hide()
         frame:ClearAllPoints()
         frame:SetParent(UIParent)
@@ -885,8 +886,10 @@ function cdm:UpdateFrameVisibility(frame, skipLayout)
         return
     end
     if frame.isSlot then
-        local present = frame.previewing or self.previewAll or resourceDisplay:IsShown(frame.displayID)
+        local displayShown = resourceDisplay:IsShown(frame.displayID)
+        local present = frame.previewing or self.previewAll or displayShown
         frame:SetShown(present)
+        resourceDisplay:UpdatePlaceholder(frame, node, present and not displayShown)
         self:SetPresent(frame, present, skipLayout)
         return
     end
