@@ -161,4 +161,13 @@ EXUI:RegisterLocale('plPL', {
     ['Built-in glows: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`.'] = 'Wbudowane poświaty: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`.',
     ['Duplicate a built-in style to start from working values.'] = 'Powiel wbudowany styl, aby zacząć od działających wartości.',
     ['Profile exports include your styles, but not the image files. Share those separately.'] = 'Eksport profilu zawiera style, ale nie pliki obrazów. Udostępnij je osobno.',
+    ['Specialization Profiles'] = 'Profile specjalizacji',
+    ['Switch profile when changing specialization'] = 'Zmieniaj profil przy zmianie specjalizacji',
+    ['None (keep current)'] = 'Brak (zachowaj bieżący)',
+    ['Specialization Changed'] = 'Zmieniono specjalizację',
+    ['Switch & Reload'] = 'Przełącz i przeładuj',
+    ['Not now'] = 'Nie teraz',
+    ['Switch to the |cfff96109%s|r profile for %s? This reloads the UI.'] = 'Przełączyć na profil |cfff96109%s|r dla %s? Interfejs zostanie przeładowany.',
+    ['Current profile: |cfff96109%s|r (%s specialization profile)'] = 'Bieżący profil: |cfff96109%s|r (profil specjalizacji %s)',
+    ['Current profile: |cfff96109%s|r (%s specialization uses |cfff96109%s|r)'] = 'Bieżący profil: |cfff96109%s|r (specjalizacja %s używa |cfff96109%s|r)',
 })

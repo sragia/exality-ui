@@ -52,6 +52,7 @@ EXUI.GetChangelog = function()
                 { 'General',         'Added text Shadow options (toggle, offset and color) everywhere a font outline can be picked: Aura Displays, Nameplates, Resource Displays, Damage Meters, Objective Tracker, Mythic+ Timer, XP Bar, Notifications, Minimap, Data Brokers and Raid Tools' },
                 { 'General',         'Added Language option. ExalityUI follows the game language by default and can be switched to English, Deutsch, Español, Français, Italiano, Português, Русский, Korean, Simplified and Traditional Chinese, Latviešu, Polski, Українська or Türkçe. Options window, Profiles and Styles are translated, more to follow' },
                 { 'Action Bars',     'Performance: pet bar, vehicle leave button and cooldown debug no longer react to events from other units or while disabled' },
+                { 'Profiles',        'Added Specialization Profiles: pick a profile per specialization and ExalityUI offers to switch to it (with a reload) when you change spec' },
             },
             sections = {
                 {

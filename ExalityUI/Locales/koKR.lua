@@ -161,4 +161,13 @@ EXUI:RegisterLocale('koKR', {
     ['Built-in glows: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`.'] = '기본 제공 강조 효과: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`.',
     ['Duplicate a built-in style to start from working values.'] = '기본 제공 스타일을 복제하면 검증된 값에서 시작할 수 있습니다.',
     ['Profile exports include your styles, but not the image files. Share those separately.'] = '프로필 내보내기에는 스타일이 포함되지만 이미지 파일은 포함되지 않습니다. 이미지는 따로 공유하세요.',
+    ['Specialization Profiles'] = '전문화 프로필',
+    ['Switch profile when changing specialization'] = '전문화 변경 시 프로필 전환',
+    ['None (keep current)'] = '없음 (현재 유지)',
+    ['Specialization Changed'] = '전문화 변경됨',
+    ['Switch & Reload'] = '전환 후 재시작',
+    ['Not now'] = '나중에',
+    ['Switch to the |cfff96109%s|r profile for %s? This reloads the UI.'] = '|cfff96109%s|r 프로필로 전환할까요? (%s) UI가 다시 불러와집니다.',
+    ['Current profile: |cfff96109%s|r (%s specialization profile)'] = '현재 프로필: |cfff96109%s|r (%s 전문화 프로필)',
+    ['Current profile: |cfff96109%s|r (%s specialization uses |cfff96109%s|r)'] = '현재 프로필: |cfff96109%s|r (%s 전문화는 |cfff96109%s|r 사용)',
 })

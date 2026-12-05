@@ -161,4 +161,13 @@ EXUI:RegisterLocale('zhCN', {
     ['Built-in glows: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`.'] = '内置发光：`Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`。',
     ['Duplicate a built-in style to start from working values.'] = '复制一个内置样式，从可用的数值开始。',
     ['Profile exports include your styles, but not the image files. Share those separately.'] = '配置文件导出包含你的样式，但不包含图像文件，请单独分享。',
+    ['Specialization Profiles'] = '专精配置文件',
+    ['Switch profile when changing specialization'] = '切换专精时切换配置文件',
+    ['None (keep current)'] = '无（保持当前）',
+    ['Specialization Changed'] = '专精已更改',
+    ['Switch & Reload'] = '切换并重载',
+    ['Not now'] = '暂不',
+    ['Switch to the |cfff96109%s|r profile for %s? This reloads the UI.'] = '切换到配置文件|cfff96109%s|r（%s）？将重新加载界面。',
+    ['Current profile: |cfff96109%s|r (%s specialization profile)'] = '当前配置文件：|cfff96109%s|r（%s专精配置文件）',
+    ['Current profile: |cfff96109%s|r (%s specialization uses |cfff96109%s|r)'] = '当前配置文件：|cfff96109%s|r（%s专精使用|cfff96109%s|r）',
 })

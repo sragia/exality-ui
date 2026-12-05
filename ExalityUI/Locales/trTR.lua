@@ -161,4 +161,13 @@ EXUI:RegisterLocale('trTR', {
     ['Built-in glows: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`.'] = 'Yerleşik parıltılar: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`.',
     ['Duplicate a built-in style to start from working values.'] = 'Çalışan değerlerle başlamak için yerleşik bir stili çoğaltın.',
     ['Profile exports include your styles, but not the image files. Share those separately.'] = 'Profil dışa aktarımları stillerinizi içerir ama görsel dosyalarını içermez. Onları ayrıca paylaşın.',
+    ['Specialization Profiles'] = 'Uzmanlık profilleri',
+    ['Switch profile when changing specialization'] = 'Uzmanlık değiştiğinde profili değiştir',
+    ['None (keep current)'] = 'Yok (mevcudu koru)',
+    ['Specialization Changed'] = 'Uzmanlık değişti',
+    ['Switch & Reload'] = 'Değiştir ve yeniden yükle',
+    ['Not now'] = 'Şimdi değil',
+    ['Switch to the |cfff96109%s|r profile for %s? This reloads the UI.'] = '|cfff96109%s|r profiline geçilsin mi (%s)? Arayüz yeniden yüklenecek.',
+    ['Current profile: |cfff96109%s|r (%s specialization profile)'] = 'Geçerli profil: |cfff96109%s|r (%s uzmanlık profili)',
+    ['Current profile: |cfff96109%s|r (%s specialization uses |cfff96109%s|r)'] = 'Geçerli profil: |cfff96109%s|r (%s uzmanlığı |cfff96109%s|r kullanıyor)',
 })

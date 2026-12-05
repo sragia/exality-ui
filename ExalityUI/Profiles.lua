@@ -18,9 +18,13 @@ local optionsController = EXUI:GetModule('options-controller')
 ---@class EXUIProfiles
 local profiles = EXUI:GetModule('profiles')
 
-local WINDOW_SIZE = { 980, 700 }
+local WINDOW_SIZE = { 980, EXUI.IsRetail() and 780 or 700 }
 local COLUMN_GAP = 10
 local PANEL_INSET = 10
+local SPEC_DROPDOWN_HEIGHT = 40
+local SPEC_ROW_GAP = 10
+local NO_SPEC_PROFILE = ''
+local SPEC_EVENT_ID = 'profiles-spec'
 
 profiles.window = nil
 profiles.copyFromCurrent = false
@@ -33,8 +37,245 @@ profiles.exportModules = {}
 profiles.moduleCheckboxes = {}
 profiles.selectAllCheckbox = nil
 profiles.cachedExportModules = nil
+profiles.specDropdowns = {}
+profiles.specDialog = nil
+profiles.pendingSpecProfile = nil
 
 profiles.Init = function(self)
+    if self:SupportsSpecProfiles() and data:GetSpecProfiles().enabled then
+        self:RegisterSpecEvents(true)
+    end
+end
+
+profiles.SupportsSpecProfiles = function(self)
+    return EXUI.IsRetail()
+end
+
+profiles.GetActiveSpec = function(self)
+    local specIndex = C_SpecializationInfo.GetSpecialization()
+    if not specIndex then
+        return
+    end
+    local specID, specName = C_SpecializationInfo.GetSpecializationInfo(specIndex)
+    if not specID or specID == 0 then
+        return
+    end
+    return specID, specName
+end
+
+profiles.GetClassSpecs = function(self)
+    local specs = {}
+    local classID = select(3, UnitClass('player'))
+    for specIndex = 1, C_SpecializationInfo.GetNumSpecializationsForClassID(classID) do
+        local specID, specName, _, icon = C_SpecializationInfo.GetSpecializationInfo(specIndex)
+        if specID and specID ~= 0 then
+            table.insert(specs, { id = specID, name = specName, icon = icon })
+        end
+    end
+    return specs
+end
+
+profiles.GetSpecProfile = function(self, specID)
+    local name = data:GetSpecProfiles()[specID]
+    if name and data:HasProfile(name) then
+        return name
+    end
+end
+
+profiles.RegisterSpecEvents = function(self, checkOnLogin)
+    -- Also fires on talent changes, only act when the spec itself changed.
+    self.lastSpecID = self:GetActiveSpec()
+    EXUI:RegisterEventHandler('PLAYER_SPECIALIZATION_CHANGED', SPEC_EVENT_ID, function(_, unit)
+        if unit ~= 'player' then
+            return
+        end
+        local specID = self:GetActiveSpec()
+        if specID ~= self.lastSpecID then
+            self.lastSpecID = specID
+            self:CheckSpecProfile()
+        end
+    end)
+    if checkOnLogin then
+        EXUI:RegisterEventHandler('PLAYER_ENTERING_WORLD', SPEC_EVENT_ID, function(_, isInitialLogin)
+            EXUI:UnregisterEventHandler('PLAYER_ENTERING_WORLD', SPEC_EVENT_ID)
+            self.lastSpecID = self:GetActiveSpec()
+            if isInitialLogin then
+                self:CheckSpecProfile()
+            end
+        end)
+    end
+end
+
+profiles.UnregisterSpecEvents = function(self)
+    EXUI:UnregisterEventHandler(
+        { 'PLAYER_SPECIALIZATION_CHANGED', 'PLAYER_ENTERING_WORLD', 'PLAYER_REGEN_ENABLED' },
+        SPEC_EVENT_ID
+    )
+    if self.specDialog then
+        self.specDialog:HideDialog()
+    end
+end
+
+profiles.SetSpecProfilesEnabled = function(self, enabled)
+    local settings = data:GetSpecProfiles()
+    if settings.enabled == enabled then
+        return
+    end
+    settings.enabled = enabled
+    if enabled then
+        self:RegisterSpecEvents(false)
+    else
+        self:UnregisterSpecEvents()
+    end
+    self:UpdateProfileLabel()
+end
+
+profiles.CheckSpecProfile = function(self)
+    if InCombatLockdown() then
+        EXUI:RegisterEventHandler('PLAYER_REGEN_ENABLED', SPEC_EVENT_ID, function()
+            EXUI:UnregisterEventHandler('PLAYER_REGEN_ENABLED', SPEC_EVENT_ID)
+            self:CheckSpecProfile()
+        end)
+        return
+    end
+
+    self:UpdateProfileLabel()
+    local specID, specName = self:GetActiveSpec()
+    local target = specID and self:GetSpecProfile(specID)
+    if not target or target == data:GetCurrentProfile() then
+        if self.specDialog then
+            self.specDialog:HideDialog()
+        end
+        return
+    end
+    self:ShowSpecDialog(specName, target)
+end
+
+profiles.ShowSpecDialog = function(self, specName, profileName)
+    if not self.specDialog then
+        local dialog = EXFrames:GetFrame('dialog-frame'):Create()
+        dialog:SetTitle(L['Specialization Changed'])
+        dialog:SetButtons({
+            {
+                text = L['Switch & Reload'],
+                onClick = function()
+                    local target = self.pendingSpecProfile
+                    if target and data:HasProfile(target) then
+                        data:SetCurrentProfile(target)
+                        ReloadUI()
+                    end
+                    dialog:HideDialog()
+                end,
+                color = { 25 / 255, 120 / 255, 0, 1 }
+            },
+            {
+                text = L['Not now'],
+                onClick = function()
+                    dialog:HideDialog()
+                end,
+                color = { 158 / 255, 0, 32 / 255, 1 }
+            }
+        })
+        self.specDialog = dialog
+    end
+
+    self.pendingSpecProfile = profileName
+    self.specDialog:SetText(L['Switch to the |cfff96109%s|r profile for %s? This reloads the UI.']:format(profileName, specName))
+    self.specDialog:ShowDialog()
+end
+
+profiles.UpdateProfileLabel = function(self)
+    if not self.profileLabel then
+        return
+    end
+
+    local current = data:GetCurrentProfile()
+    local text = L['Current profile: |cfff96109%s|r']:format(current)
+    if self:SupportsSpecProfiles() and data:GetSpecProfiles().enabled then
+        local specID, specName = self:GetActiveSpec()
+        local mapped = specID and self:GetSpecProfile(specID)
+        if mapped == current then
+            text = L['Current profile: |cfff96109%s|r (%s specialization profile)']:format(current, specName)
+        elseif mapped then
+            text = L['Current profile: |cfff96109%s|r (%s specialization uses |cfff96109%s|r)']:format(current, specName, mapped)
+        end
+    end
+    self.profileLabel:SetText(text)
+end
+
+profiles.GetSpecProfileOptions = function(self)
+    local options = {
+        [NO_SPEC_PROFILE] = { label = L['None (keep current)'], order = 0 }
+    }
+    for name in pairs(data:GetAllProfiles()) do
+        options[name] = { label = name }
+    end
+    return options
+end
+
+profiles.RefreshSpecDropdowns = function(self)
+    local options = self:GetSpecProfileOptions()
+    for specID, dropdown in pairs(self.specDropdowns) do
+        dropdown:SetOptions(options)
+        dropdown:SetValue('value', self:GetSpecProfile(specID) or NO_SPEC_PROFILE)
+    end
+end
+
+profiles.SetupSpecPanel = function(self, parent)
+    local specs = self:GetClassSpecs()
+    local rows = math.ceil(#specs / 2)
+
+    local specPanel = panel:Create()
+    specPanel:SetSubtleChrome()
+    specPanel:SetParent(parent)
+    specPanel:SetHeight(36 + 23 + 12 + rows * (SPEC_DROPDOWN_HEIGHT + SPEC_ROW_GAP) + PANEL_INSET)
+
+    self:CreateSectionTitle(specPanel, L['Specialization Profiles'])
+
+    local enableToggle = EXFrames:GetFrame('toggle'):Create({
+        text = L['Switch profile when changing specialization'],
+        value = data:GetSpecProfiles().enabled and true or false
+    })
+    enableToggle:Observe('value', function(value)
+        self:SetSpecProfilesEnabled(value and true or false)
+    end)
+    enableToggle:SetParent(specPanel)
+    enableToggle:SetPoint('TOPLEFT', specPanel, 'TOPLEFT', PANEL_INSET, -36)
+    enableToggle:SetPoint('TOPRIGHT', specPanel, 'TOPRIGHT', -PANEL_INSET, -36)
+
+    local dropdownFactory = EXFrames:GetFrame('dropdown')
+    local options = self:GetSpecProfileOptions()
+    self.specDropdowns = {}
+    for index, spec in ipairs(specs) do
+        local specID = spec.id
+        local label = spec.name or ''
+        if spec.icon then
+            label = ('|T%s:12:12|t %s'):format(spec.icon, label)
+        end
+        local dropdown = dropdownFactory:Create({
+            initial = self:GetSpecProfile(specID) or NO_SPEC_PROFILE,
+            onChange = function(value)
+                data:GetSpecProfiles()[specID] = value ~= NO_SPEC_PROFILE and value or nil
+                self:UpdateProfileLabel()
+            end,
+            options = options,
+            label = label,
+            height = SPEC_DROPDOWN_HEIGHT,
+        }, specPanel)
+
+        local row = math.ceil(index / 2) - 1
+        local offsetY = -(36 + 23 + 12 + row * (SPEC_DROPDOWN_HEIGHT + SPEC_ROW_GAP))
+        if index % 2 == 1 then
+            dropdown:SetPoint('TOPLEFT', specPanel, 'TOPLEFT', PANEL_INSET, offsetY)
+            dropdown:SetPoint('RIGHT', specPanel, 'CENTER', -COLUMN_GAP / 2, 0)
+        else
+            dropdown:SetPoint('TOPRIGHT', specPanel, 'TOPRIGHT', -PANEL_INSET, offsetY)
+            dropdown:SetPoint('LEFT', specPanel, 'CENTER', COLUMN_GAP / 2, 0)
+        end
+        self.specDropdowns[specID] = dropdown
+    end
+
+    return specPanel
 end
 
 profiles.SetCheckboxValue = function(self, cb, value)
@@ -220,6 +461,7 @@ profiles.SetupWindow = function(self)
     local profileLabel = profilePanel:CreateFontString(nil, 'OVERLAY')
     profileLabel:SetFont(EXUI.const.fonts.DEFAULT, 10, 'OUTLINE')
     profileLabel:SetTextColor(0.85, 0.85, 0.85, 1)
+    profileLabel:SetWordWrap(false)
     profileLabel:SetPoint('TOPLEFT', profilePanel, 'TOPLEFT', PANEL_INSET, -36)
     profileLabel:SetPoint('TOPRIGHT', profilePanel, 'TOPRIGHT', -PANEL_INSET, -36)
     self.profileLabel = profileLabel
@@ -275,11 +517,19 @@ profiles.SetupWindow = function(self)
     shouldCopyToggle:SetPoint('TOP', createButton, 'TOP', 0, 0)
     shouldCopyToggle:SetPoint('RIGHT', createInput, 'RIGHT', 0, 0)
 
+    local importAnchor = profilePanel
+    if self:SupportsSpecProfiles() then
+        local specPanel = self:SetupSpecPanel(leftColumn)
+        specPanel:SetPoint('TOPLEFT', profilePanel, 'BOTTOMLEFT', 0, -COLUMN_GAP)
+        specPanel:SetPoint('TOPRIGHT', profilePanel, 'BOTTOMRIGHT', 0, -COLUMN_GAP)
+        importAnchor = specPanel
+    end
+
     -- Left column: import
     local importPanel = panel:Create()
     importPanel:SetSubtleChrome()
     importPanel:SetParent(leftColumn)
-    importPanel:SetPoint('TOPLEFT', profilePanel, 'BOTTOMLEFT', 0, -COLUMN_GAP)
+    importPanel:SetPoint('TOPLEFT', importAnchor, 'BOTTOMLEFT', 0, -COLUMN_GAP)
     importPanel:SetPoint('BOTTOMRIGHT')
 
     self:CreateSectionTitle(importPanel, L['Import Profile'])
@@ -363,10 +613,8 @@ profiles.Show = function(self)
     self:InitExportModuleState()
     self:SyncModuleCheckboxStates()
 
-    if self.profileLabel then
-        self.profileLabel:SetText(L['Current profile: |cfff96109%s|r']:format(data:GetCurrentProfile()))
-    end
-
+    self:UpdateProfileLabel()
+    self:RefreshSpecDropdowns()
     self:RefreshProfileSelector()
     self.window:ShowWindow()
 end

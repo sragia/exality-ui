@@ -88,6 +88,26 @@ local function run()
     step('editor on', function() EXUI:GetModule('editor'):EnableEditor() end)
     step('editor off', function() EXUI:GetModule('editor'):DisableEditor() end)
 
+    local profiles = EXUI:GetModule('profiles')
+    step('profiles show', function() profiles:Show() end)
+    if profiles:SupportsSpecProfiles() then
+        step('spec profiles enable', function() profiles:SetSpecProfilesEnabled(true) end)
+        step('spec profiles map', function()
+            local count = 0
+            for _, dropdown in pairs(profiles.specDropdowns) do
+                dropdown:SetInputValue(data:GetCurrentProfile())
+                count = count + 1
+            end
+            log('spec dropdowns', count)
+        end)
+        step('spec profiles check', function() profiles:CheckSpecProfile() end)
+        log('spec profile label', profiles.profileLabel and profiles.profileLabel:GetText())
+        step('spec profiles dialog', function() profiles:ShowSpecDialog('Spec', data:GetCurrentProfile()) end)
+        step('spec profiles reshow', function() profiles:Show() end)
+        step('spec profiles disable', function() profiles:SetSpecProfilesEnabled(false) end)
+        log('profile label', profiles.profileLabel and profiles.profileLabel:GetText())
+    end
+
     if EXUI.SmokeExtra then
         for label, fn in pairs(EXUI.SmokeExtra) do
             step('extra ' .. label, fn)

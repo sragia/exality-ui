@@ -161,4 +161,13 @@ EXUI:RegisterLocale('lvLV', {
     ['Built-in glows: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`.'] = 'Iebūvētie mirdzumi: `Interface\\AddOns\\ExalityUI\\Assets\\Images\\Nameplates\\`.',
     ['Duplicate a built-in style to start from working values.'] = 'Dublē iebūvētu stilu, lai sāktu ar strādājošām vērtībām.',
     ['Profile exports include your styles, but not the image files. Share those separately.'] = 'Profila eksportā ir tavi stili, bet ne attēlu faili. Kopīgo tos atsevišķi.',
+    ['Specialization Profiles'] = 'Specializāciju profili',
+    ['Switch profile when changing specialization'] = 'Mainīt profilu, mainot specializāciju',
+    ['None (keep current)'] = 'Nav (paturēt pašreizējo)',
+    ['Specialization Changed'] = 'Specializācija nomainīta',
+    ['Switch & Reload'] = 'Pārslēgt un pārlādēt',
+    ['Not now'] = 'Ne tagad',
+    ['Switch to the |cfff96109%s|r profile for %s? This reloads the UI.'] = 'Pārslēgties uz profilu |cfff96109%s|r specializācijai %s? Saskarne tiks pārlādēta.',
+    ['Current profile: |cfff96109%s|r (%s specialization profile)'] = 'Pašreizējais profils: |cfff96109%s|r (specializācijas %s profils)',
+    ['Current profile: |cfff96109%s|r (%s specialization uses |cfff96109%s|r)'] = 'Pašreizējais profils: |cfff96109%s|r (specializācija %s izmanto |cfff96109%s|r)',
 })

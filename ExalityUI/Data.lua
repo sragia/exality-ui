@@ -121,6 +121,14 @@ data.GetCurrentProfile = function(self)
     return self.currentProfile
 end
 
+---@return { enabled: boolean, [number]: string }
+data.GetSpecProfiles = function(self)
+    if type(ExalityUICharData.specProfiles) ~= 'table' then
+        ExalityUICharData.specProfiles = { enabled = false }
+    end
+    return ExalityUICharData.specProfiles
+end
+
 data.GetAllProfiles = function(self)
     local profiles = {}
     for name, _ in pairs(self.data.profiles) do
