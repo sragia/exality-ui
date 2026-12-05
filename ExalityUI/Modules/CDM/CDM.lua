@@ -47,8 +47,8 @@ cdm.frames = {}
 cdm.freeItems = {}
 cdm.freeGroups = {}
 
+-- Only registered while a node could load here; PLAYER_ENTERING_WORLD always is, for the first Rebuild.
 local MODULE_EVENTS = {
-    'PLAYER_ENTERING_WORLD',
     'PLAYER_REGEN_DISABLED',
     'PLAYER_REGEN_ENABLED',
     'ZONE_CHANGED_NEW_AREA',
@@ -117,16 +117,40 @@ function cdm:GetProfileExportSpec()
     return { id = 'cdm', keys = { 'cdm' } }
 end
 
+local function onModuleEvent(event, ...)
+    cdm:OnModuleEvent(event, ...)
+end
+
 function cdm:Enable()
     if not self.enabled then
         self.enabled = true
-        EXUI:RegisterEventHandler(MODULE_EVENTS, 'cdm', function(event, ...)
-            cdm:OnModuleEvent(event, ...)
-        end)
+        EXUI:RegisterEventHandler('PLAYER_ENTERING_WORLD', 'cdm', onModuleEvent)
     end
     if IsLoggedIn() then
         self:Rebuild()
     end
+end
+
+function cdm:SetEventsActive(active)
+    if (self.eventsActive or false) == active then
+        return
+    end
+    self.eventsActive = active
+    if active then
+        EXUI:RegisterEventHandler(MODULE_EVENTS, 'cdm', onModuleEvent)
+    else
+        EXUI:UnregisterEventHandler(MODULE_EVENTS, 'cdm')
+    end
+end
+
+-- Load conditions, combat and unit changes only matter while some node is enabled and owned by this character.
+function cdm:HasLoadableNodes()
+    for id in pairs(data:GetNodes()) do
+        if data:IsEnabled(id) and data:IsOwnedHere(id) then
+            return true
+        end
+    end
+    return false
 end
 
 function cdm:OnModuleEvent(event, eventUnit)
@@ -330,7 +354,14 @@ function cdm:GetFlowLoadKey()
     return table.concat(loaded, ',')
 end
 
+-- Load conditions read only spec, role and instance type (name and class never change), so the full scan
+-- runs only when one of those differs from the last check.
 function cdm:LoadStateChanged()
+    local staticKey = loadConditions:GetStaticStateKey()
+    if staticKey == self.staticLoadKey then
+        return false
+    end
+    self.staticLoadKey = staticKey
     if self:GetFlowLoadKey() ~= self.flowLoadKey then
         return true
     end
@@ -367,7 +398,10 @@ function cdm:Rebuild()
         return
     end
     self.inCombat = UnitAffectingCombat('player')
+    self:SetEventsActive(self:HasLoadableNodes())
+    self.childIndex = data:GetChildIndex()
 
+    self.staticLoadKey = loadConditions:GetStaticStateKey()
     local wanted = self:GetWanted()
     self.flowLoadKey = self:GetFlowLoadKey()
     bridge:SetEnabled(self:NeedsBridge(wanted), function()
@@ -397,10 +431,14 @@ function cdm:Rebuild()
         end
     end
 
-    local ids = {}
-    for id in pairs(self.frames) do
+    local ids, groups = {}, {}
+    for id, frame in pairs(self.frames) do
         ids[#ids + 1] = id
+        if frame.isGroup then
+            groups[#groups + 1] = id
+        end
     end
+    self.layoutOrder = byDepth(groups, true)
     for _, id in ipairs(byDepth(ids)) do
         local frame = self.frames[id]
         local node = data:GetNode(id)
@@ -417,16 +455,17 @@ function cdm:Rebuild()
     EXUI:GetModule('cdm-designer'):RefreshShown()
 end
 
+-- Group frames only change in Rebuild, which also rebuilds the child index and this order.
 function cdm:LayoutAll()
-    local groups = {}
-    for id, frame in pairs(self.frames) do
-        if frame.isGroup then
-            groups[#groups + 1] = id
-        end
-    end
-    for _, id in ipairs(byDepth(groups, true)) do
+    for _, id in ipairs(self.layoutOrder or {}) do
         self:LayoutGroup(id, true)
     end
+end
+
+local NO_CHILDREN = {}
+
+function cdm:GetChildren(id)
+    return self.childIndex and self.childIndex[id] or NO_CHILDREN
 end
 
 function cdm:ApplyPosition(frame, node)
@@ -528,6 +567,7 @@ function cdm:ApplyItem(frame, node)
     sources:WatchSpell(frame.state, node.source)
     element:ApplyAuras(frame, node, look, texts)
     element:SetPreview(frame, preview:IsPreviewed(frame.nodeID))
+    frame.usesBridge = self:ItemUsesBridge(node)
 
     frame:UnregisterAllEvents()
     for _, event in ipairs(sources.EVENTS[node.source.type] or {}) do
@@ -565,13 +605,16 @@ function cdm:OnItemEvent(frame, event, ...)
 end
 
 function cdm:RefreshRanges()
+    local presenceChanged = false
     for _, frame in pairs(self.frames) do
-        if not frame.isGroup and frame.source and frame.source.type == 'spell' then
-            sources:WatchRange(frame.state, frame.source)
-            self:RefreshItem(frame, true)
+        if not frame.isGroup and frame.source and frame.source.type == 'spell'
+            and sources:WatchRange(frame.state, frame.source) then
+            presenceChanged = self:RefreshItemDeferred(frame) or presenceChanged
         end
     end
-    self:LayoutAll()
+    if presenceChanged then
+        self:LayoutAll()
+    end
 end
 
 function cdm:RefreshItem(frame, skipLayout, trustGCD)
@@ -579,12 +622,50 @@ function cdm:RefreshItem(frame, skipLayout, trustGCD)
     self:UpdateFrameVisibility(frame, skipLayout)
 end
 
+-- Refreshes without laying out the parent; returns whether the item appeared or went, for one LayoutAll after.
+function cdm:RefreshItemDeferred(frame)
+    local present = frame.present
+    self:RefreshItem(frame, true)
+    return frame.present ~= present
+end
+
 ------------------------------------------------------------
 -- Blizzard Cooldown Manager bridge (aura / effect state that is secret elsewhere)
 
+local NO_SPELLS = {}
+local sourceSpells = {}
+
+-- Reused list, only valid until the next call.
 local function spellIDsOf(source)
     local spellID = tonumber(source.spellID)
-    return spellID and { spellID, C_Spell.GetOverrideSpell(spellID) } or {}
+    if not spellID then
+        return NO_SPELLS
+    end
+    sourceSpells[1] = spellID
+    sourceSpells[2] = C_Spell.GetOverrideSpell(spellID)
+    return sourceSpells
+end
+
+-- Whether a loaded item reads Blizzard's Cooldown Manager (visibility, rules, take over or gated slots).
+function cdm:ItemUsesBridge(node)
+    if node.source.type == 'aura' and (node.visibility.auraState == 'active' or auras:IsGated(node.source)) then
+        return true
+    end
+    if node.visibility.cooldownState == 'effect' and node.source.type == 'spell' then
+        return true
+    end
+    if conditions:UsesBridge(node) then
+        return true
+    end
+    for _, linked in ipairs(node.source.type ~= 'aura' and node.linkedAuras or {}) do
+        if linked.takeover and linked.unit == 'player' and #linked.spellIDs > 0 then
+            return true
+        end
+        if auras:IsGated(linked) then
+            return true
+        end
+    end
+    return false
 end
 
 -- Only switched on while a loaded item relies on it.
@@ -592,7 +673,7 @@ function cdm:NeedsBridge(wanted)
     for id in pairs(wanted) do
         local node = data:GetNode(id)
         if node.kind == 'group' and node.layout.mode == 'auraRow' then
-            for _, child in ipairs(data:GetChildren(id)) do
+            for _, child in ipairs(self:GetChildren(id)) do
                 local childNode = child.node
                 local source = childNode.source
                 local watch = { unit = node.layout.flowUnit, filter = source.filter, spellIDs = source.spellIDs }
@@ -603,34 +684,25 @@ function cdm:NeedsBridge(wanted)
             end
         end
         -- Aura Row children are only loaded while previewed and never use it.
-        if node.kind == 'item' and not inAuraRow(id, false) then
-            if node.source.type == 'aura' and (node.visibility.auraState == 'active' or auras:IsGated(node.source)) then
-                return true
-            end
-            if node.visibility.cooldownState == 'effect' and node.source.type == 'spell' then
-                return true
-            end
-            if conditions:UsesBridge(node) then
-                return true
-            end
-            for _, linked in ipairs(node.source.type ~= 'aura' and node.linkedAuras or {}) do
-                if linked.takeover and linked.unit == 'player' and #linked.spellIDs > 0 then
-                    return true
-                end
-                if auras:IsGated(linked) then
-                    return true
-                end
-            end
+        if node.kind == 'item' and not inAuraRow(id, false) and self:ItemUsesBridge(node) then
+            return true
         end
     end
     return false
 end
 
+-- Only items reading the bridge can change, and groups re-lay out only when one of them appeared or went.
 function cdm:OnBridgeChanged()
+    local presenceChanged = false
     for _, frame in pairs(self.frames) do
         auras:UpdateGates(frame)
+        if frame.usesBridge and frame.source then
+            presenceChanged = self:RefreshItemDeferred(frame) or presenceChanged
+        end
     end
-    self:RefreshItems()
+    if presenceChanged then
+        self:LayoutAll()
+    end
 end
 
 -- Rules read combat and bridge state, so items re-resolve before visibility.
@@ -821,7 +893,7 @@ function cdm:BuildAuraRow(frame, node)
     local gapCross = math.max(0, horizontal and settings.spacingY or settings.spacingX)
     local entries = {}
     local maxMain = 1
-    for _, child in ipairs(data:GetChildren(frame.nodeID)) do
+    for _, child in ipairs(self:GetChildren(frame.nodeID)) do
         local childNode = child.node
         if self:IsFlowEligible(childNode) and data:IsEnabled(child.id) and self:PassesLoad(childNode) then
             local content = element:BuildFlowContent(childNode, frame)
@@ -875,7 +947,7 @@ function cdm:LayoutGroup(id, skipParents)
         self:LayoutAuraRow(frame)
     elseif not layout:IsFree(node) then
         local cells = {}
-        for _, child in ipairs(data:GetChildren(id)) do
+        for _, child in ipairs(self:GetChildren(id)) do
             local childFrame = self.frames[child.id]
             if childFrame and (childFrame.present or not node.layout.collapse) then
                 local width, height = childFrame:GetSize()

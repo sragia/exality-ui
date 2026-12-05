@@ -303,6 +303,22 @@ function data:GetChildren(parentID, skipID)
     return children
 end
 
+-- GetChildren for every group at once: groupID -> children in order. The lists are shared, read only.
+function data:GetChildIndex()
+    local index = {}
+    for id, node in pairs(self:GetNodes()) do
+        local parentID = self:GetParentID(node)
+        if parentID then
+            index[parentID] = index[parentID] or {}
+            table.insert(index[parentID], { id = id, node = node })
+        end
+    end
+    for _, children in pairs(index) do
+        table.sort(children, compareOrder)
+    end
+    return index
+end
+
 local function writeOrder(children)
     for index, child in ipairs(children) do
         child.node.order = index

@@ -23,9 +23,18 @@ local conditions = EXUI:GetModule('cdm-conditions')
 
 local COOLDOWN_SOURCES = { spell = true, item = true, equipment = true }
 
+local NO_SPELLS = {}
+local sourceSpells = {}
+
+-- Reused list, only valid until the next call.
 local function spellIDsOf(source)
     local spellID = tonumber(source.spellID)
-    return spellID and { spellID, C_Spell.GetOverrideSpell(spellID) } or {}
+    if not spellID then
+        return NO_SPELLS
+    end
+    sourceSpells[1] = spellID
+    sourceSpells[2] = C_Spell.GetOverrideSpell(spellID)
+    return sourceSpells
 end
 
 -- Checks read through Blizzard's Cooldown Manager; unknown (not tracked, or previewing) counts as false.
@@ -405,10 +414,22 @@ end
 
 -- result[prop] = { winner = candidate or nil, segments = { curve candidates above the winner } }
 -- ctx: { inCombat, previewing }. Previews skip fading (the item would vanish while edited) and the bridge.
+-- The result is kept on the plan and rewritten by the next call.
 function conditions:Resolve(plan, state, ctx)
-    local result = {}
+    local result = plan.resolved
+    if not result then
+        result = {}
+        plan.resolved = result
+    end
     for prop, candidates in pairs(plan.props) do
-        local entry = { segments = {} }
+        local entry = result[prop]
+        if entry then
+            entry.winner = nil
+            wipe(entry.segments)
+        else
+            entry = { segments = {} }
+            result[prop] = entry
+        end
         for _, candidate in ipairs(candidates) do
             local skipped = ctx.previewing and (candidate.channel == 'bridge' or candidate.effect.type == 'alpha')
             if not skipped and gatesPass(candidate.rule, ctx, state) then
@@ -429,7 +450,6 @@ function conditions:Resolve(plan, state, ctx)
                 end
             end
         end
-        result[prop] = entry
     end
     return result
 end

@@ -180,14 +180,16 @@ end
 
 -- Range checks are shared with Blizzard's Cooldown Manager, which switches them off when it re-lays out,
 -- so they are switched on again on every rebuild and target change and never switched off here.
+-- Returns whether the spell has a range at all.
 function sources:WatchRange(state, source)
     local spellID = source.type == 'spell' and tonumber(source.spellID)
     state.inRange = true
     if not spellID or not C_Spell.SpellHasRange(spellID) then
-        return
+        return false
     end
     C_Spell.EnableSpellRangeCheck(spellID, true)
     state.inRange = C_Spell.IsSpellInRange(spellID) ~= false
+    return true
 end
 
 function sources:WatchSpell(state, source)

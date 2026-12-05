@@ -366,7 +366,7 @@ function element:ApplyTexts(frame, texts, auraMode, plan)
 
             entry.colorSig = nil
             entry.fontSize = config.fontSize
-            entry.pointSig = nil
+            entry.placed = nil
             if config.kind == 'cooldown' then
                 local binding = ensureBinding(entry)
                 binding:SetFormatter(durationFormat:GetFormatter(config.format))
@@ -774,21 +774,47 @@ function element:SetAlphaLive(frame, live)
     end
 end
 
+-- Property names per text, built once per text id.
+local textKeys = setmetatable({}, { __mode = 'k' })
+
+local function keysOf(config)
+    local keys = textKeys[config]
+    if not keys or keys.id ~= config.id then
+        keys = {
+            id = config.id,
+            color = 'text:' .. config.id,
+            size = 'textSize:' .. config.id,
+            position = 'textPosition:' .. config.id,
+            shown = 'textShown:' .. config.id,
+        }
+        textKeys[config] = keys
+    end
+    return keys
+end
+
+local function effectSize(c) return c.effect.size end
+local function effectPoint(c) return c.effect end
+local function effectShown(c) return c.effect.visibility == 'show' and 1 or 0 end
+
 -- Size and position rules never run on a curve, so they always resolve to a plain winner.
-local function applyTextLayout(frame, entry, result)
+local function applyTextLayout(frame, entry, result, keys)
     local config = entry.config
     local fontString = entry.FontString
-    local sizeKey = 'textSize:' .. config.id
-    local size = resolve(frame, sizeKey, result[sizeKey], function(c) return c.effect.size end, config.fontSize)
+    local size = resolve(frame, keys.size, result[keys.size], effectSize, config.fontSize)
     if entry.fontSize ~= size then
         entry.fontSize = size
         fontString:SetFont(LSM:Fetch('font', config.font), size, config.fontFlag)
     end
-    local pointKey = 'textPosition:' .. config.id
-    local point = resolve(frame, pointKey, result[pointKey], function(c) return c.effect end, config)
-    local signature = string.format('%s:%s:%s:%s', point.anchorPoint, point.relativePoint, point.XOff, point.YOff)
-    if entry.pointSig ~= signature then
-        entry.pointSig = signature
+    local point = resolve(frame, keys.position, result[keys.position], effectPoint, config)
+    local placed = entry.placed
+    if not placed or placed.anchorPoint ~= point.anchorPoint or placed.relativePoint ~= point.relativePoint
+        or placed.XOff ~= point.XOff or placed.YOff ~= point.YOff then
+        entry.placed = {
+            anchorPoint = point.anchorPoint,
+            relativePoint = point.relativePoint,
+            XOff = point.XOff,
+            YOff = point.YOff,
+        }
         fontString:ClearAllPoints()
         fontString:SetPoint(point.anchorPoint, frame.Overlay, point.relativePoint, point.XOff, point.YOff)
     end
@@ -849,12 +875,16 @@ local function applyIconLook(frame, result, placeholder)
     addLive(frame, 'iconColor', cached.desaturated, frame.TextureDesat, true)
 end
 
+local resolveCtx = {}
+
 function element:ApplyResolved(frame, state)
     local cdm = EXUI:GetModule('cdm')
-    local result = next(frame.plan.props) and conditions:Resolve(frame.plan, state, {
-        inCombat = cdm.inCombat,
-        previewing = frame.previewing or cdm.previewAll,
-    }) or NO_RULES
+    local result = NO_RULES
+    if next(frame.plan.props) then
+        resolveCtx.inCombat = cdm.inCombat
+        resolveCtx.previewing = frame.previewing or cdm.previewAll
+        result = conditions:Resolve(frame.plan, state, resolveCtx)
+    end
     wipe(frame.liveCurves)
     local look = frame.look
     local placeholder = frame.placeholderAlpha or 1
@@ -880,7 +910,8 @@ function element:ApplyResolved(frame, state)
     for _, entry in ipairs(frame.Texts) do
         local config = entry.config
         if config then
-            local prop = 'text:' .. config.id
+            local keys = keysOf(config)
+            local prop = keys.color
             local isCooldown = config.kind == 'cooldown' and entry.Binding ~= nil
             local color, curve = resolve(frame, prop, result[prop], effectColor(1), config.color, true, isCooldown)
             if isCooldown then
@@ -894,12 +925,10 @@ function element:ApplyResolved(frame, state)
             else
                 APPLY.text(frame, color.r, color.g, color.b, color.a, entry)
             end
-            applyTextLayout(frame, entry, result)
+            applyTextLayout(frame, entry, result, keys)
 
-            local shownKey = 'textShown:' .. config.id
-            local shown, shownCurve = resolve(frame, shownKey, result[shownKey], function(c)
-                return c.effect.visibility == 'show' and 1 or 0
-            end, config.enable and 1 or 0)
+            local shown, shownCurve = resolve(frame, keys.shown, result[keys.shown], effectShown,
+                config.enable and 1 or 0)
             if shownCurve then
                 addLive(frame, 'textShown', shownCurve, entry)
             else

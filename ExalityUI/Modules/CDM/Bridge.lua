@@ -80,7 +80,11 @@ function bridge:Notify()
 end
 
 local function setState(cooldownID, value)
-    if bridge.states[cooldownID] ~= value then
+    local old = bridge.states[cooldownID]
+    if old ~= value then
+        if old == nil or value == nil then
+            bridge.spellIndex = nil
+        end
         bridge.states[cooldownID] = value
         bridge:Notify()
     end
@@ -302,6 +306,7 @@ function bridge:SetEnabled(enabled, onChange)
         self:InstallHooks()
         EXUI:RegisterEventHandler('COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED', 'cdm-bridge-override', function()
             wipe(bridge.spellsByCooldown)
+            bridge.spellIndex = nil
             bridge:Notify()
         end)
         eachViewer(function(viewer, kind)
@@ -313,6 +318,7 @@ function bridge:SetEnabled(enabled, onChange)
     else
         EXUI:UnregisterEventHandler('COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED', 'cdm-bridge-override')
         wipe(self.states)
+        self.spellIndex = nil
         wipe(self.frameIDs)
         wipe(self.pendingMouse)
         EXUI:UnregisterEventHandler('ADDON_RESTRICTION_STATE_CHANGED', 'cdm-bridge-mouse')
@@ -329,21 +335,42 @@ end
 ------------------------------------------------------------
 -- Queries
 
+-- spellID -> cooldownIDs with a live entry, rebuilt after entries come or go.
+local NO_COOLDOWNS = {}
+
+local function spellIndex()
+    local index = bridge.spellIndex
+    if index then
+        return index
+    end
+    index = {}
+    for cooldownID in pairs(bridge.states) do
+        for spellID in pairs(cooldownSpells(cooldownID).spells) do
+            local cooldownIDs = index[spellID]
+            if not cooldownIDs then
+                cooldownIDs = {}
+                index[spellID] = cooldownIDs
+            end
+            cooldownIDs[#cooldownIDs + 1] = cooldownID
+        end
+    end
+    bridge.spellIndex = index
+    return index
+end
+
 -- true / false when one of these spells has a live Blizzard Cooldown Manager entry, nil when none does.
 function bridge:IsActive(spellIDs)
     if not self.enabled then
         return nil
     end
+    local index = spellIndex()
     local tracked = nil
-    for cooldownID, state in pairs(self.states) do
-        local spells = cooldownSpells(cooldownID).spells
-        for _, spellID in ipairs(spellIDs) do
-            if spells[spellID] then
-                if state then
-                    return true
-                end
-                tracked = false
+    for _, spellID in ipairs(spellIDs) do
+        for _, cooldownID in ipairs(index[spellID] or NO_COOLDOWNS) do
+            if self.states[cooldownID] then
+                return true
             end
+            tracked = false
         end
     end
     return tracked
