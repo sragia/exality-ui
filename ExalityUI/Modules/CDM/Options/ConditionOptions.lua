@@ -388,7 +388,7 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
             first[3] = B:Anchor(id, spec('anchorPoint', 'Anchor Point', 25))
             second = {
                 B:Spacer(34),
-                B:Anchor(id, spec('relativePoint', 'Relative Point', 22)),
+                B:Anchor(id, spec('relativePoint', 'Relative Anchor Point', 22)),
                 B:Range(id, spec('XOff', 'X Offset', 22, { advanced = false }), -200, 200, 1),
                 B:Range(id, spec('YOff', 'Y Offset', 22, { advanced = false }), -200, 200, 1),
             }

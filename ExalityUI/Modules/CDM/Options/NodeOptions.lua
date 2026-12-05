@@ -283,7 +283,7 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
                 end, true)
             end,
         },
-        B:Toggle(id, spec('onlyMine', 'Only Mine', 25)),
+        B:Toggle(id, spec('onlyMine', 'Only Mine', 25, { tooltip = { text = 'Only auras you applied.' } })),
     })
     local unitField = B:Dropdown(id, spec('unit', 'Unit', 50, { refresh = true, list = true }), auras.UNITS)
     local auraRow, issue
@@ -363,7 +363,7 @@ local function resourceDisplayFields(id, node)
     local fields = row(first)
     append(fields, {
         B:Info('resourceDisplayInfo',
-            'The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.'),
+            'The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. Totem and Stagger displays with Hide When Inactive or Hide When No Stagger only fade out, so they keep their spot. When this item is not loaded, the display goes back to its own position.'),
     })
     if not next(options) then
         append(fields, { B:Disclaimer('resourceDisplayNone', 'There are no Resource Displays yet. Create one under Resource Displays first.') })
@@ -397,7 +397,12 @@ local function sourceFields(id, node)
     sourceType.disabled = auraRow ~= nil and issue ~= 'source'
     local first = { sourceType }
     if kind == 'spell' then
-        first[#first + 1] = B:Toggle(id, { path = 'source.ignoreGCD', label = 'Ignore Global Cooldown', width = 50 })
+        first[#first + 1] = B:Toggle(id, {
+            path = 'source.ignoreGCD',
+            label = 'Ignore Global Cooldown',
+            width = 50,
+            tooltip = { text = 'Show only the spell\'s own cooldown, not the global cooldown after every cast.' },
+        })
     end
     append(fields, row(first))
     local afterSource = #fields + 1
@@ -553,10 +558,30 @@ function nodeOptions:GetLayoutFields(id)
     if mode ~= 'free' then
         append(fields, { subSection('Direction') })
         append(fields, row({
-            B:Dropdown(id, { path = 'layout.direction', label = 'Line Direction', width = 25 }, layout.DIRECTIONS),
-            B:Dropdown(id, { path = 'layout.align', label = 'Align', width = 25 }, layout.ALIGN),
-            B:Dropdown(id, { path = 'layout.growX', label = 'Grow Horizontally', width = 25 }, layout.GROW_X),
-            B:Dropdown(id, { path = 'layout.growY', label = 'Grow Vertically', width = 25 }, layout.GROW_Y),
+            B:Dropdown(id, {
+                path = 'layout.direction',
+                label = 'Line Direction',
+                width = 25,
+                tooltip = { text = 'Which way items run along a line. New lines start beside it.' },
+            }, layout.DIRECTIONS),
+            B:Dropdown(id, {
+                path = 'layout.align',
+                label = 'Align',
+                width = 25,
+                tooltip = { text = 'Where lines shorter than the longest one sit.' },
+            }, layout.ALIGN),
+            B:Dropdown(id, {
+                path = 'layout.growX',
+                label = 'Grow Horizontally',
+                width = 25,
+                tooltip = { text = 'Which way items and new lines are added.' },
+            }, layout.GROW_X),
+            B:Dropdown(id, {
+                path = 'layout.growY',
+                label = 'Grow Vertically',
+                width = 25,
+                tooltip = { text = 'Which way items and new lines are added.' },
+            }, layout.GROW_Y),
         }))
         append(fields, { subSection('Spacing') })
         local spacing = {}
@@ -675,8 +700,16 @@ local function iconAppearanceFields(id, node, inherits)
     end
     append(fields, row(swipe))
     if not isAura then
-        append(fields, row({ B:Toggle(id, spec('showEdge', 'Edge', 25)) }))
-        append(fields, row({ B:Toggle(id, spec('showBling', 'Bling When Ready', 25)) }))
+        append(fields, row({
+            B:Toggle(id, spec('showEdge', 'Edge', 25, {
+                tooltip = { text = 'A bright line along the edge of the cooldown swipe.' },
+            })),
+        }))
+        append(fields, row({
+            B:Toggle(id, spec('showBling', 'Bling When Ready', 25, {
+                tooltip = { text = 'A short flash when the cooldown finishes.' },
+            })),
+        }))
     end
     return fields
 end
@@ -811,7 +844,9 @@ local function textFields(id, listPath, index, text, nested)
     local fields = { nested and subSection(title, { expanded = false }) or section(title, { expanded = false }) }
 
     local first = {
-        B:Toggle(id, spec('enable', 'Show', 25)),
+        B:Toggle(id, spec('enable', 'Show', 25, {
+            tooltip = { text = 'While off the text stays hidden unless a Show / Hide Text rule under Conditions shows it.' },
+        })),
         B:Dropdown(id, spec('kind', 'Shows', 25, { refresh = true }), defaults.TEXT_KINDS),
     }
     if text.kind == 'custom' then
@@ -821,7 +856,7 @@ local function textFields(id, listPath, index, text, nested)
     append(fields, row({
         B:Font(id, spec('font', 'Font', 25)),
         B:Range(id, spec('fontSize', 'Size', 25), 6, 64, 1),
-        B:Dropdown(id, spec('fontFlag', 'Outline', 25), EXUI.const.fontFlags),
+        B:Dropdown(id, spec('fontFlag', 'Font Flag', 25), EXUI.const.fontFlags),
         B:Dropdown(id, spec('justify', 'Justify', 25), JUSTIFY),
     }))
     append(fields, row({ B:Color(id, spec('color', 'Color', 25)) }))
@@ -843,7 +878,10 @@ local function textFields(id, listPath, index, text, nested)
     if text.kind == 'cooldown' then
         append(fields, row({
             B:Dropdown(id, spec('format', 'Time Format', 50), function() return durationFormat:GetFormatOptions() end),
-            B:Range(id, spec('updateInterval', 'Update Every (sec)', 50), 0.05, 1, 0.05),
+            B:Range(id, spec('updateInterval', 'Update Every (sec)', 50, {
+                advanced = true,
+                tooltip = { text = 'Seconds between updates of the remaining time. Lower values update more smoothly but cost more performance.' },
+            }), 0.05, 1, 0.05),
         }))
     end
     append(fields, {
