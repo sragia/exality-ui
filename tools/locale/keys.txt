@@ -705,6 +705,10 @@ Override Bar
 Overrides
 Overview
 Overwrite
+Own Fade
+Own Look
+Own Size
+Own Texts
 POI Scale
 Padding Bottom
 Padding Left

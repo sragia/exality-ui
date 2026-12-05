@@ -30,8 +30,9 @@ OPTION_LITERALS = [
     re.compile(r'\bspec\(\s*' + S + r'\s*,\s*' + S + END),
     re.compile(r'\bB:(?:Title|Description)\(\s*' + S + END),
     re.compile(r'\bB:(?:Disclaimer|Info|Button)\([^,()]*,\s*' + S + END),
+    re.compile(r'\boverrideToggle\([^,()]*,\s*' + S + r'\s*,\s*' + S + END),
 ]
-SPEC_LABEL = OPTION_LITERALS[2]
+SECOND_STRING = (OPTION_LITERALS[2], OPTION_LITERALS[-1])
 DROPDOWN_BLOCK = re.compile(r'\b(?:options\s*=|getOptions\s*=\s*function\s*\([^)]*\)\s*return)\s*\{')
 DROPDOWN_REF = re.compile(r'\b(?:options\s*=|getOptions\s*=\s*function\s*\([^)]*\)\s*return)\s*([A-Za-z_][\w.]*)\s*[,}\n]|'
                           r'\bgetOptions\s*=\s*function\s*\([^)]*\)\s*return\s+([A-Za-z_][\w.]*)\s+end')
@@ -163,7 +164,7 @@ def option_keys():
     refs = set()
     for rel, text in sources:
         for pattern in OPTION_LITERALS:
-            offset = 2 if pattern is SPEC_LABEL else 0
+            offset = 2 if pattern in SECOND_STRING else 0
             for m in pattern.finditer(text):
                 add(pick(m, offset), rel, text, m.start())
         for m in DROPDOWN_BLOCK.finditer(text):
