@@ -128,6 +128,7 @@ local function walkOnboarding()
         local _, bars = typography:Scan('statusbar')
         log('applied fonts', fonts.Bahnschrift, 'bars', bars['ExalityUI Noisy'], 'player uf',
             features:IsUnitEnabled('player'), 'reloads', reloads)
+        log('setup default style', EXUI:GetModule('styles'):GetDefaultForNew())
     end)
     lsm.IsValid = isValid
     step('onboarding minimal', function()

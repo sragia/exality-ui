@@ -60,7 +60,7 @@ EXUI.GetChangelog = function()
                     title = 'Styles',
                     changes = {
                         { 'New', 'Fonts & Bar Textures: see which fonts and bar textures are in use and replace them everywhere or only in selected modules' },
-                        { 'New', 'Default for New Items in a style\'s Usage tab. New Resource Displays, aura groups and Cooldown Manager groups and items start with that style' },
+                        { 'New', 'Default for New Items in a style\'s Usage tab, also set by the style picked in Setup. New Resource Displays, aura groups and Cooldown Manager groups and items start with that style' },
                         { 'Improved', 'New displays, windows and texts start with the font and bar texture picked in Setup or on the Styles page' },
                         { 'Fixed', 'Icon masks squeezing icons into a corner on 12.2' },
                     },

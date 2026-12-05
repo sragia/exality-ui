@@ -308,9 +308,11 @@ onboarding.ApplyPending = function(self, pending)
         data:SetOptionsMode(pending.optionsMode)
     end
     if pending.style then
-        for _, target in ipairs(EXUI:GetModule('styles'):GetTargets()) do
+        local styles = EXUI:GetModule('styles')
+        for _, target in ipairs(styles:GetTargets()) do
             target.set(pending.style)
         end
+        styles:SetDefaultForNew(styles:IsStyle(pending.style) and pending.style or nil)
     end
     local typography = EXUI:GetModule('styles-typography')
     if pending.font then
