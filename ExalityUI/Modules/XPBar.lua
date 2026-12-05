@@ -206,6 +206,9 @@ xpBar.GetOptions = function(self)
             type = 'toggle',
             label = 'Show At Max Level',
             name = 'showAtMaxLevel',
+            depends = function()
+                return self.Data:GetValue('enable')
+            end,
             onChange = function(value)
                 self.Data:SetValue('showAtMaxLevel', value)
                 self:HandleVisibility()
@@ -219,6 +222,9 @@ xpBar.GetOptions = function(self)
             type = 'toggle',
             label = 'Show Watched Reputation',
             name = 'showWatchedReputation',
+            depends = function()
+                return self.Data:GetValue('enable')
+            end,
             onChange = function(value)
                 self.Data:SetValue('showWatchedReputation', value)
                 self:HandleVisibility()
