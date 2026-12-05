@@ -160,7 +160,7 @@ notifications.GetOptions = function(self)
             return self.Data:GetValue('enable')
         end,
     })
-    return {
+    local fields = {
         {
             type = 'toggle',
             label = 'Enable',
@@ -383,10 +383,23 @@ notifications.GetOptions = function(self)
             end,
             width = 25,
         },
-        {
-            type = 'spacer',
-            width = 25,
-        },
+    }
+    EXUI.utils.append(fields, EXUI.utils.fontShadowFields(
+        'font',
+        function(key)
+            return self.Data:GetValue(key)
+        end,
+        function(key, value)
+            self.Data:SetValue(key, value)
+            self:UpdateActiveStyles()
+        end,
+        25,
+        function()
+            optionsFields:RefreshOptions()
+        end,
+        { depends = enabled }
+    ))
+    return EXUI.utils.append(fields, {
         {
             type = 'title',
             label = 'Background',
@@ -484,7 +497,7 @@ notifications.GetOptions = function(self)
             end,
             width = 25,
         },
-    }
+    })
 end
 
 --- Add New notification to show
@@ -707,6 +720,7 @@ notifications.ApplyStyle = function(self, f)
     local db = self.Data
     local entry = f.data
     f.text:SetFont(LSM:Fetch('font', db:GetValue('font')), db:GetValue('fontSize'), db:GetValue('fontFlag'))
+    EXUI.utils.applyFontShadowFrom(f.text, db:GetDB(), 'font')
     f.text:SetText(entry.message)
 
     local size = db:GetValue('iconSize')

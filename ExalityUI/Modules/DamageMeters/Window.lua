@@ -60,6 +60,10 @@ local function layoutKey(frame, db)
         db.font or '',
         db.fontSize or '',
         db.fontFlag or '',
+        db.fontShadow and 1 or 0,
+        db.fontShadowX or '',
+        db.fontShadowY or '',
+        db.fontShadowColor and colorKey(db.fontShadowColor) or '',
         db.clickThrough and 1 or 0,
         string.format('%.4f', frame:GetEffectiveScale()),
     }, '|')
@@ -434,6 +438,9 @@ function windowMod:ApplyFonts(frame, db)
     frame.viewButton.label:SetFont(fontPath, fontSize, fontFlag)
     frame.timer:SetFont(fontPath, fontSize, fontFlag)
     frame.emptyText:SetFont(fontPath, fontSize, fontFlag)
+    bars:ApplyFontShadow(frame.viewButton.label, db)
+    bars:ApplyFontShadow(frame.timer, db)
+    bars:ApplyFontShadow(frame.emptyText, db)
 
     local text = EXUI.const.theme.text
     frame.viewButton.label:SetTextColor(text[1], text[2], text[3], 1)

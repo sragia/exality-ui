@@ -1141,6 +1141,24 @@ minimap.GetFontFields = function(self, prefix, onChange)
     }
 end
 
+minimap.GetFontShadowFields = function(self, prefix, depends)
+    return EXUI.utils.fontShadowFields(
+        prefix .. 'Font',
+        function(key)
+            return self.Data:GetValue(key)
+        end,
+        function(key, value)
+            self.Data:SetValue(key, value)
+            self:ConfigureIfEnabled()
+        end,
+        25,
+        function()
+            self:RefreshOptionsView()
+        end,
+        { depends = depends }
+    )
+end
+
 minimap.GetPositionFields = function(self, prefix, onChange, splitRows)
     local anchorWidth = 23
     local offsetWidth = 16
@@ -1447,6 +1465,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
             width = 31,
             depends = zoneDepends,
         })
+        EXUI.utils.append(fields, self:GetFontShadowFields('zone', zoneDepends))
         table.insert(fields, {
             type = 'toggle',
             label = 'Text Background',
@@ -1522,6 +1541,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
             width = 31,
             depends = clockDepends,
         })
+        EXUI.utils.append(fields, self:GetFontShadowFields('clock', clockDepends))
         table.insert(fields, {
             type = 'toggle',
             label = 'Text Background',
@@ -1612,6 +1632,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
             width = 31,
             depends = coordsDepends,
         })
+        EXUI.utils.append(fields, self:GetFontShadowFields('coords', coordsDepends))
         table.insert(fields, {
             type = 'toggle',
             label = 'Text Background',
@@ -1687,6 +1708,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
             width = 31,
             depends = difficultyDepends,
         })
+        EXUI.utils.append(fields, self:GetFontShadowFields('difficulty', difficultyDepends))
         table.insert(fields, {
             type = 'toggle',
             label = 'Text Background',
@@ -2536,6 +2558,7 @@ minimap.ApplyFontString = function(self, fontString, fontKey, sizeKey, flagKey)
         fontPath = LSM:Fetch('font', font) or fontPath
     end
     fontString:SetFont(fontPath, fontSize, fontFlag)
+    EXUI.utils.applyFontShadowFrom(fontString, self.Data:GetDB(), fontKey)
 end
 
 local function PrepareMinimapOverlayFrame(frame)

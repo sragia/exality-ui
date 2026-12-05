@@ -73,6 +73,7 @@ customTexts.Update = function(self, frame)
         local textContainer = CustomTexts[ID]
         local text = textContainer.Text
         text:SetFont(LSM:Fetch('font', db.font), db.fontSize, db.fontFlag)
+        EXUI.utils.applyFontShadowFrom(text, db, 'font')
         text:SetVertexColor(db.fontColor.r, db.fontColor.g, db.fontColor.b, db.fontColor.a)
         textContainer:ClearAllPoints()
         text:ClearAllPoints()

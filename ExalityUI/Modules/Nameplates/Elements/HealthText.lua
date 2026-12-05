@@ -25,6 +25,7 @@ healthText.Update = function(self, frame)
     end
     fontString:Show()
     fontString:SetFont(LSM:Fetch('font', db.healthFont), db.healthFontSize, db.healthFontFlag)
+    EXUI.utils.applyFontShadowFrom(fontString, db, 'healthFont')
     fontString:ClearAllPoints()
     fontString:SetPoint(db.healthAnchorPoint, frame.ElementFrame, db.healthRelativeAnchorPoint, db.healthXOffset, db.healthYOffset)
     fontString:SetVertexColor(db.healthFontColor.r, db.healthFontColor.g, db.healthFontColor.b, db.healthFontColor.a)

@@ -32,6 +32,7 @@ display.inEncounter = false
 
 local DELVE_DISABLED_COLOR = { r = 0.5, g = 0.5, b = 0.5, a = 1 }
 local DELVE_SPELL_ICON_SIZE = 26
+local FONT_SHADOW_PREFIXES = { 'containerFont', 'moduleHeaderFont', 'blockHeaderFont', 'lineFont' }
 
 display.categoryPool = CreateFramePool('Frame', UIParent, 'BackdropTemplate')
 display.blockPool = CreateFramePool('Frame', UIParent, 'BackdropTemplate')
@@ -311,6 +312,10 @@ function display:GetFont(name, size, flag)
     return path, size, flag
 end
 
+function display:ApplyFontShadow(fontString, db, prefix)
+    EXUI.utils.applyFontShadowFrom(fontString, db, prefix)
+end
+
 function display:GetSpacing(db)
     return defaults.SPACING_DEFAULTS
 end
@@ -417,6 +422,18 @@ function display:GetSettingsSignature(db)
     signatureParts[#signatureParts + 1] = db.containerFont
     signatureParts[#signatureParts + 1] = db.containerFontSize
     signatureParts[#signatureParts + 1] = db.containerFontFlag
+    for _, prefix in ipairs(FONT_SHADOW_PREFIXES) do
+        signatureParts[#signatureParts + 1] = db[prefix .. 'Shadow']
+        signatureParts[#signatureParts + 1] = db[prefix .. 'ShadowX']
+        signatureParts[#signatureParts + 1] = db[prefix .. 'ShadowY']
+        local shadowColor = db[prefix .. 'ShadowColor']
+        if shadowColor then
+            signatureParts[#signatureParts + 1] = shadowColor.r
+            signatureParts[#signatureParts + 1] = shadowColor.g
+            signatureParts[#signatureParts + 1] = shadowColor.b
+            signatureParts[#signatureParts + 1] = shadowColor.a
+        end
+    end
     signatureParts[#signatureParts + 1] = db.progressBarHeight
     signatureParts[#signatureParts + 1] = db.progressBarBorderThickness
     signatureParts[#signatureParts + 1] = db.hideOnEncounter or db.hideInCombat
@@ -1114,6 +1131,7 @@ function display:AcquireProgressBar(parent, width, indent, isRightAlign, db)
     frame.label:SetPoint('RIGHT', frame.bar, 'RIGHT', -labelPad, 0)
     local lineFontPath, lineFontSize, lineFontFlag = self:GetFont(db.lineFont, db.lineFontSize, db.lineFontFlag)
     frame.label:SetFont(lineFontPath, lineFontSize, lineFontFlag)
+    self:ApplyFontShadow(frame.label, db, 'lineFont')
     local labelColor = self:GetColor(db, 'Normal')
     frame.label:SetTextColor(labelColor.r, labelColor.g, labelColor.b)
 
@@ -1688,6 +1706,7 @@ function display:AppendDelveSpells(frame, block, db, blockHeight, blockWidth, li
     local spellLine = self.linePool:Acquire()
     self:PrepareTrackerLine(spellLine, frame, blockWidth, lineIndent, isRightAlign, headerFontPath, headerFontSize,
         headerFontFlag)
+    self:ApplyFontShadow(spellLine.text, db, 'blockHeaderFont')
     spellLine.delveBlockWidth = blockWidth
     spellLine.delveLineIndent = lineIndent
     spellLine.delveRightAlign = isRightAlign
@@ -1724,6 +1743,7 @@ function display:AppendDelveReward(frame, block, db, blockHeight, blockWidth, li
     local rewardLine = self.linePool:Acquire()
     self:PrepareTrackerLine(rewardLine, frame, blockWidth, lineIndent, isRightAlign, headerFontPath, headerFontSize,
         headerFontFlag)
+    self:ApplyFontShadow(rewardLine.text, db, 'blockHeaderFont')
     if not self:ApplyDelveRewardLine(rewardLine, reward, db, iconSize) then
         rewardLine:EnableMouse(false)
         rewardLine.delveTooltip = nil
@@ -1774,6 +1794,7 @@ function display:AppendDelveCurrencies(frame, block, db, blockHeight, blockWidth
             currencyLine.text:SetJustifyH(align)
             currencyLine.text:SetWordWrap(false)
             currencyLine.text:SetFont(headerFontPath, headerFontSize, headerFontFlag)
+            self:ApplyFontShadow(currencyLine.text, db, 'blockHeaderFont')
             currencyLine.text:SetText(currencyText)
             local colorKey = currency.isCurrencyMaxed and 'Failed' or 'BlockHeader'
             local currencyColor = self:GetColor(db, colorKey)
@@ -1848,6 +1869,7 @@ function display:AppendScenarioStage(frame, block, db, blockHeight, blockWidth, 
         stageLine.text:SetMaxLines(0)
         stageLine.text:SetNonSpaceWrap(false)
         stageLine.text:SetFont(headerFontPath, headerFontSize, headerFontFlag)
+        self:ApplyFontShadow(stageLine.text, db, 'blockHeaderFont')
         self:SetScenarioStageLineText(stageLine, stageLabel, hasTimer and timeRemaining or nil, db, tierText, headerText)
 
         local stageHeight = self:MeasureFontString(stageLine.text, headerFontSize, lineTextWidth, headerFontFlag)
@@ -1894,6 +1916,7 @@ function display:AppendScenarioStage(frame, block, db, blockHeight, blockWidth, 
         descLine.text:SetMaxLines(0)
         descLine.text:SetNonSpaceWrap(false)
         descLine.text:SetFont(lineFontPath, lineFontSize, lineFontFlag)
+        self:ApplyFontShadow(descLine.text, db, 'lineFont')
         descLine.text:SetText(description)
         local descColor = self:GetColor(db, 'Normal')
         descLine.text:SetTextColor(descColor.r, descColor.g, descColor.b)
@@ -2107,6 +2130,7 @@ function display:AppendChallengeModeSection(frame, block, db, blockHeight, block
     levelLine.text:SetJustifyH(align)
     levelLine.text:SetWordWrap(false)
     levelLine.text:SetFont(headerFontPath, headerFontSize, headerFontFlag)
+    self:ApplyFontShadow(levelLine.text, db, 'blockHeaderFont')
     levelLine.text:SetText(challengeMode.levelText or '')
     local levelColor = self:GetColor(db, 'BlockHeader')
     levelLine.text:SetTextColor(levelColor.r, levelColor.g, levelColor.b)
@@ -2769,6 +2793,7 @@ function display:CreateCategoryFrame(parent, category, db, categoryWidth)
     frame.title:SetText(category.label)
 
     frame.title:SetFont(fontPath, fontSize, fontFlag)
+    self:ApplyFontShadow(frame.title, db, 'moduleHeaderFont')
     local headerColor = self:GetColor(db, 'CategoryHeader')
     frame.title:SetTextColor(headerColor.r, headerColor.g, headerColor.b)
 
@@ -2807,6 +2832,7 @@ function display:LayoutSubHeaderFrame(frame, block, db, blockWidth)
     local toggleWidth = showToggle and (self.COLLAPSE_BUTTON_SIZE + 4) or 0
 
     frame.title:SetFont(fontPath, fontSize, fontFlag)
+    self:ApplyFontShadow(frame.title, db, 'blockHeaderFont')
     frame.title:SetText(block.title or '')
     frame.title:SetJustifyH(align)
     frame.title:ClearAllPoints()
@@ -2937,6 +2963,7 @@ function display:CreateBlockFrame(parent, block, db, blockWidth)
 
     local fontPath, fontSize, fontFlag = self:GetFont(db.blockHeaderFont, db.blockHeaderFontSize, db.blockHeaderFontFlag)
     frame.title:SetFont(fontPath, fontSize, fontFlag)
+    self:ApplyFontShadow(frame.title, db, 'blockHeaderFont')
     frame.title:SetText(self:GetBlockTitle(block, db))
     self:SetBlockTitleColor(frame, block, db)
 
@@ -3008,6 +3035,7 @@ function display:CreateBlockFrame(parent, block, db, blockWidth)
             lineFrame.text:SetMaxLines(0)
             lineFrame.text:SetNonSpaceWrap(false)
             lineFrame.text:SetFont(lineFontPath, lineFontSize, lineFontFlag)
+            self:ApplyFontShadow(lineFrame.text, db, 'lineFont')
             lineFrame.text:SetText(objective.text)
 
             local colorKey = objective.colorKey or
@@ -3144,6 +3172,7 @@ function display:PatchBlockFrame(frame, block, db, blockWidth)
 
     if frame.title then
         frame.title:SetFont(fontPath, fontSize, fontFlag)
+        self:ApplyFontShadow(frame.title, db, 'blockHeaderFont')
         frame.title:SetText(self:GetBlockTitle(block, db))
         self:SetBlockTitleColor(frame, block, db)
     end
@@ -3246,6 +3275,7 @@ function display:PatchBlockFrame(frame, block, db, blockWidth)
                 return nil
             end
             lineFrame.text:SetFont(lineFontPath, lineFontSize, lineFontFlag)
+            self:ApplyFontShadow(lineFrame.text, db, 'lineFont')
             lineFrame.text:SetText(objective.text)
             local colorKey = objective.colorKey or
             (objective.failed and 'Failed' or (objective.finished and 'Complete' or 'Normal'))
@@ -3521,6 +3551,7 @@ function display:ApplyFrameSettings(db)
     frame.title:SetText(title)
     local fontPath, fontSize, fontFlag = self:GetFont(db.containerFont, db.containerFontSize, db.containerFontFlag)
     frame.title:SetFont(fontPath, fontSize, fontFlag)
+    self:ApplyFontShadow(frame.title, db, 'containerFont')
 
     local spacing = self:GetSpacing(db)
     local padX = spacing.headerPaddingX or 4

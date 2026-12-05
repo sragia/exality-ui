@@ -151,6 +151,10 @@ function defaults:GetDefaults()
         lineFont = 'DMSans',
         lineFontSize = 12,
         lineFontFlag = 'OUTLINE',
+        containerFontShadow = true,
+        moduleHeaderFontShadow = true,
+        blockHeaderFontShadow = true,
+        lineFontShadow = true,
         progressBarHeight = 12,
         progressBarBorderThickness = 1,
         progressBarFillColor = {

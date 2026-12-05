@@ -421,6 +421,7 @@ castBar.Update = function(self, frame)
     local holding = bar.interruptHold
 
     bar.Text:SetFont(font, nameSize, db.castbarFontFlag)
+    EXUI.utils.applyFontShadowFrom(bar.Text, db, 'castbarFont')
     bar.Text:SetVertexColor(fontColor.r, fontColor.g, fontColor.b, fontColor.a)
     bar.Text:ClearAllPoints()
     bar.Text:SetPoint(
@@ -439,6 +440,7 @@ castBar.Update = function(self, frame)
     end
 
     bar.Time:SetFont(font, timeSize, db.castbarFontFlag)
+    EXUI.utils.applyFontShadowFrom(bar.Time, db, 'castbarFont')
     bar.Time:SetVertexColor(fontColor.r, fontColor.g, fontColor.b, fontColor.a)
     bar.Time:ClearAllPoints()
     bar.Time:SetPoint(
@@ -455,6 +457,7 @@ castBar.Update = function(self, frame)
     end
 
     bar.TargetText:SetFont(font, targetSize, db.castbarFontFlag)
+    EXUI.utils.applyFontShadowFrom(bar.TargetText, db, 'castbarFont')
     bar.TargetText:ClearAllPoints()
     bar.TargetText:SetPoint(
         db.castbarTargetAnchorPoint or 'RIGHT',
@@ -478,6 +481,7 @@ castBar.Update = function(self, frame)
 
     local interruptFont = LSM:Fetch('font', db.castbarInterruptFont or db.castbarFont)
     bar.InterruptText:SetFont(interruptFont, interruptSize, db.castbarInterruptFontFlag or db.castbarFontFlag)
+    EXUI.utils.applyFontShadowFrom(bar.InterruptText, db, 'castbarInterruptFont')
     bar.InterruptText:ClearAllPoints()
     bar.InterruptText:SetPoint(
         db.castbarInterruptAnchorPoint or 'RIGHT',

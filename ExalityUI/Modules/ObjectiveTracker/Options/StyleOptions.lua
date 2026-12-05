@@ -31,7 +31,7 @@ local COLOR_KEYS = {
 }
 
 local function fontFields(prefix, label)
-    return {
+    local fields = {
         {
             type = 'dropdown',
             label = label .. ' Font',
@@ -96,6 +96,26 @@ local function fontFields(prefix, label)
             width = 25,
         },
     }
+    return EXUI.utils.append(fields, EXUI.utils.fontShadowFields(
+        prefix .. 'Font',
+        function(key)
+            return objectiveTracker.Data:GetValue(key)
+        end,
+        function(key, value)
+            objectiveTracker.Data:SetValue(key, value)
+            objectiveTracker:Configure()
+        end,
+        25,
+        function()
+            optionsFields:RefreshOptions()
+        end,
+        {
+            depends = function()
+                return objectiveTracker.Data:GetValue('enable')
+            end,
+            fillRow = true,
+        }
+    ))
 end
 
 function styleOptions:GetOptions()

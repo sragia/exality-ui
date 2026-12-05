@@ -63,13 +63,14 @@ function friendly:GetMenu()
             id = 'font',
             name = 'Name Font',
             options = function()
-                return {
+                local fields = {
                     helpers.FontDropdown('Font', 'friendlyNameFont', 33),
                     helpers.Dropdown('Font Flag', 'friendlyNameFontFlag', function()
                         return EXUI.const.fontFlags
                     end, 33),
                     helpers.Range('Size', 'friendlyNameFontSize', 1, 40, 1, 33),
                 }
+                return EXUI.utils.append(fields, helpers.ShadowFields('friendlyNameFont', 25))
             end,
         },
         {

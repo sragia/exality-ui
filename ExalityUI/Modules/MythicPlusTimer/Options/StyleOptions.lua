@@ -26,7 +26,7 @@ local function enabled()
 end
 
 local function fontFields(prefix, label)
-    return {
+    local fields = {
         {
             type = 'dropdown',
             label = label .. ' Font',
@@ -85,6 +85,21 @@ local function fontFields(prefix, label)
             width = 25,
         },
     }
+    return EXUI.utils.append(fields, EXUI.utils.fontShadowFields(
+        prefix .. 'Font',
+        function(key)
+            return mythicPlusTimer.Data:GetValue(key)
+        end,
+        function(key, value)
+            mythicPlusTimer.Data:SetValue(key, value)
+            mythicPlusTimer:Configure()
+        end,
+        25,
+        function()
+            EXUI:GetModule('options-fields'):RefreshOptions()
+        end,
+        { depends = enabled, fillRow = true }
+    ))
 end
 
 local function barColorFields(prefix, label)

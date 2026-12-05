@@ -196,8 +196,14 @@ helpers.Anchor = function(label, key, width)
     }
 end
 
+helpers.ShadowFields = function(prefix, width, fillRow)
+    return EXUI.utils.fontShadowFields(prefix, helpers.Get, helpers.Set, width, function()
+        EXUI:GetModule('np-options'):RefreshCurrentView()
+    end, { fillRow = fillRow })
+end
+
 helpers.TextOptions = function(prefix)
-    return {
+    local fields = {
         helpers.Toggle('Enable', prefix .. 'Enable'),
         { type = 'title', label = 'Font Style', width = 100, size = 18 },
         helpers.FontDropdown('Font', prefix .. 'Font', 23),
@@ -206,11 +212,15 @@ helpers.TextOptions = function(prefix)
         end, 23),
         helpers.Range('Size', prefix .. 'FontSize', 1, 40, 1, 20),
         helpers.Color('Color', prefix .. 'FontColor', 20),
+    }
+    EXUI.utils.append(fields, helpers.ShadowFields(prefix .. 'Font', 20))
+    EXUI.utils.append(fields, {
         { type = 'title', label = 'Position', width = 100, size = 18 },
         helpers.Anchor('Anchor Point', prefix .. 'AnchorPoint', 23),
         helpers.Anchor('Relative Anchor Point', prefix .. 'RelativeAnchorPoint', 23),
         { type = 'spacer', width = 54 },
         helpers.Range('X Offset', prefix .. 'XOffset', -200, 200, 1, 23),
         helpers.Range('Y Offset', prefix .. 'YOffset', -200, 200, 1, 23),
-    }
+    })
+    return fields
 end

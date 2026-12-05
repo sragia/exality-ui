@@ -183,7 +183,7 @@ xpBar.GetOptions = function(self)
             return self.Data:GetValue('enable')
         end,
     })
-    return {
+    local fields = {
         {
             type = 'toggle',
             label = 'Enable',
@@ -566,6 +566,26 @@ xpBar.GetOptions = function(self)
             width = 20
         },
     }
+    return EXUI.utils.insertAfterField(fields, 'barTexture', EXUI.utils.fontShadowFields(
+        'font',
+        function(key)
+            return self.Data:GetValue(key)
+        end,
+        function(key, value)
+            self.Data:SetValue(key, value)
+            self:Configure()
+        end,
+        25,
+        function()
+            optionsFields:RefreshOptions()
+        end,
+        {
+            depends = function()
+                return self.Data:GetValue('enable')
+            end,
+            fillRow = true,
+        }
+    ))
 end
 
 xpBar.CreateFrame = function(self)
@@ -732,6 +752,9 @@ xpBar.Configure = function(self)
     self.frame.Texts.CurrentXPPercent:SetFont(LSM:Fetch('font', db.font), db.fontSize, db.fontFlag)
     self.frame.Texts.ThisLevel:SetFont(LSM:Fetch('font', db.font), db.fontSize, db.fontFlag)
     self.frame.Texts.Prediction:SetFont(LSM:Fetch('font', db.font), db.fontSize, db.fontFlag)
+    for _, text in pairs(self.frame.Texts) do
+        EXUI.utils.applyFontShadowFrom(text, db, 'font')
+    end
 
     local barTexture = LSM:Fetch('statusbar', db.barTexture)
     self.frame.XPBar:SetStatusBarTexture(barTexture)

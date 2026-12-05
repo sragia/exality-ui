@@ -146,7 +146,8 @@ function visualOptions:MakeTextFields(displayID, groupID, prefix, label, options
             updateVisual(displayID, groupID, key, value)
         end,
         25,
-        refreshEditorOptions
+        refreshEditorOptions,
+        { fillRow = true }
     ))
 
     append(fields, {

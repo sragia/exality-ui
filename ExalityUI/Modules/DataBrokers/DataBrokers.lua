@@ -93,7 +93,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
         dataBrokers.Displays:UpdateById(currItemId)
     end)
 
-    return {
+    local fields = {
         {
             type = 'toggle',
             label = 'Enable',
@@ -382,6 +382,21 @@ dataBrokers.GetOptions = function(self, _, currItemId)
             color = { 171 / 255, 0, 20 / 255, 1 }
         },
     }
+    return EXUI.utils.insertBeforeField(fields, 'fontAnchor', EXUI.utils.fontShadowFields(
+        'font',
+        function(key)
+            return dataBrokers.Data:GetValueForBroker(currItemId, key)
+        end,
+        function(key, value)
+            dataBrokers.Data:UpdateValueForBroker(currItemId, key, value)
+            dataBrokers.Displays:UpdateById(currItemId)
+        end,
+        25,
+        function()
+            optionsFields:RefreshOptions()
+        end,
+        { fillRow = true }
+    ))
 end
 
 -----------------------
@@ -472,6 +487,7 @@ dataBrokers.Displays = {
 
         local text = frame.Text
         text:SetFont(LSM:Fetch('font', db.font), db.fontSize, db.fontFlag)
+        EXUI.utils.applyFontShadowFrom(text, db, 'font')
         text:ClearAllPoints()
         text:SetPoint(db.fontAnchor, frame, db.fontRelativeAnchor, db.fontXOff, db.fontYOff)
         text:SetText(broker.text or db.brokerName)

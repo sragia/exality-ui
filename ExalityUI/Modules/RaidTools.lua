@@ -165,6 +165,10 @@ raidToolsModule.GetDefaults = function(self)
         encounterTimerFontSize = 14,
         encounterTimerFontFlag = 'OUTLINE',
         encounterTimerFontColor = { r = 1, g = 1, b = 1, a = 1 },
+        encounterTimerFontShadow = false,
+        encounterTimerFontShadowX = 1,
+        encounterTimerFontShadowY = -1,
+        encounterTimerFontShadowColor = { r = 0, g = 0, b = 0, a = 1 },
         encounterTimerType = EncounterTimerType.ENCOUNTER, -- encounter, combat
         encounterTimerBackgroundColor = { r = 0, g = 0, b = 0, a = 0.8 },
         encounterTimerBorderColor = { r = 0, g = 0, b = 0, a = 1 },
@@ -676,7 +680,7 @@ raidToolsModule.GetOptions = function(self, currTabID)
         local strataFields = GetStrataFields('encounterTimer', function()
             self:CreateOrRefreshEncounterTimer()
         end)
-        return {
+        local fields = {
             {
                 type = 'toggle',
                 name = 'encounterTimerEnabled',
@@ -897,6 +901,21 @@ raidToolsModule.GetOptions = function(self, currTabID)
             strataFields[1],
             strataFields[2],
         }
+        return EXUI.utils.insertBeforeField(fields, 'encounterTimerFontColor', EXUI.utils.fontShadowFields(
+            'encounterTimerFont',
+            function(key)
+                return data:GetDataByKey(key)
+            end,
+            function(key, value)
+                data:SetDataByKey(key, value)
+                self:CreateOrRefreshEncounterTimer()
+            end,
+            25,
+            function()
+                EXUI:GetModule('options-fields'):RefreshOptions()
+            end,
+            { fillRow = true }
+        ))
     end
 
     return {
@@ -1447,6 +1466,9 @@ raidToolsModule.CreateOrRefreshEncounterTimer = function(self)
 
     self.encounterTimerFrame.Text:SetFont(LSM:Fetch('font', data:GetDataByKey('encounterTimerFont')),
         data:GetDataByKey('encounterTimerFontSize'), data:GetDataByKey('encounterTimerFontFlag'))
+    EXUI.utils.applyFontShadow(self.encounterTimerFrame.Text, data:GetDataByKey('encounterTimerFontShadow'),
+        data:GetDataByKey('encounterTimerFontShadowX'), data:GetDataByKey('encounterTimerFontShadowY'),
+        data:GetDataByKey('encounterTimerFontShadowColor'))
     self.encounterTimerFrame.Text:SetVertexColor(data:GetDataByKey('encounterTimerFontColor').r,
         data:GetDataByKey('encounterTimerFontColor').g, data:GetDataByKey('encounterTimerFontColor').b,
         data:GetDataByKey('encounterTimerFontColor').a)

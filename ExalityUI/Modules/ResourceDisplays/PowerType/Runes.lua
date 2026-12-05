@@ -264,6 +264,7 @@ runes.Update = function(frame)
         runeFrame.StatusBar:SetStatusBarColor(db.runeColor.r, db.runeColor.g, db.runeColor.b, db.runeColor.a)
         core:ApplySegmentChrome(runeFrame, db.runeBackgroundColor, db.runeBorderColor, db.style)
         runeFrame.Text:SetFont(LSM:Fetch('font', db.runeFont), db.runeFontSize, db.runeFontFlag)
+        EXUI.utils.applyFontShadowFrom(runeFrame.Text, db, 'runeFont')
         runeFrame.Text:SetVertexColor(db.runeTextColor.r, db.runeTextColor.g, db.runeTextColor.b, db.runeTextColor.a)
         runeFrame.Text:ClearAllPoints()
         runeFrame.Text:SetPoint(db.runeTextAnchorPoint, runeFrame, db.runeTextRelativeAnchorPoint, db.runeTextXOff,
@@ -697,6 +698,10 @@ runes.GetOptions = function(self, displayID)
             end,
         },
     }
+
+    EXUI.utils.insertAfterField(options, 'runeTextColor', helpers:FontShadowFields(displayID, 'runeFont', function()
+        return RDCore:GetValueForDisplay(displayID, 'runeShowText')
+    end))
 
     return options
 end

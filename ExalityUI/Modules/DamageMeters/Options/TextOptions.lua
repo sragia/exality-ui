@@ -48,7 +48,26 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
         meters:UpdateById(windowID)
     end
 
-    return {
+    local shadowPrefix = textKey .. 'Font'
+    local function shadowKey(key)
+        return 'font' .. key:sub(#shadowPrefix + 1)
+    end
+    local shadowFields = EXUI.utils.fontShadowFields(
+        shadowPrefix,
+        function(key)
+            return meters:GetTextValue(windowID, textKey, shadowKey(key))
+        end,
+        function(key, value)
+            updateText(shadowKey(key), value)
+        end,
+        25,
+        function()
+            optionsFields:RefreshOptions()
+        end,
+        { depends = customFont, fillRow = true }
+    )
+
+    return EXUI.utils.insertAfterField({
         {
             type = 'title',
             label = label,
@@ -215,7 +234,7 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
                 updateText('width', value)
             end,
         },
-    }
+    }, textKey .. 'FontSize', shadowFields)
 end
 
 function textOptions:GetOptions(windowID)
@@ -276,6 +295,23 @@ function textOptions:GetOptions(windowID)
                 meters:UpdateById(windowID)
             end,
         },
+    }
+    EXUI.utils.append(options, EXUI.utils.fontShadowFields(
+        'font',
+        function(key)
+            return meters:GetValue(windowID, key)
+        end,
+        function(key, value)
+            meters:UpdateValue(windowID, key, value)
+            meters:UpdateById(windowID)
+        end,
+        25,
+        function()
+            optionsFields:RefreshOptions()
+        end,
+        { depends = enabled, fillRow = true }
+    ))
+    EXUI.utils.append(options, {
         {
             type = 'toggle',
             label = 'Class Color Name',
@@ -453,7 +489,7 @@ function textOptions:GetOptions(windowID)
                 meters:UpdateById(windowID)
             end,
         },
-    }
+    })
 
     for _, section in ipairs(TEXT_SECTIONS) do
         local sectionOptions = self:GetTextSection(windowID, section.key, section.label, enabled)

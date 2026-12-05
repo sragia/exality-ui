@@ -392,6 +392,25 @@ function helpers:LayoutSegments(frame, activeFrames, db, widthKey, heightKey, sp
     return totalWidth, height
 end
 
+function helpers:FontShadowFields(displayID, prefix, depends)
+    local RDCore = EXUI:GetModule('resource-displays-core')
+    return EXUI.utils.fontShadowFields(
+        prefix,
+        function(key)
+            return RDCore:GetValueForDisplay(displayID, key)
+        end,
+        function(key, value)
+            RDCore:UpdateValueForDisplay(displayID, key, value)
+            RDCore:RefreshDisplayByID(displayID)
+        end,
+        25,
+        function()
+            optionsFields:RefreshOptionsDelayed()
+        end,
+        { depends = depends, fillRow = true }
+    )
+end
+
 function helpers:BuildIndividualColorOptions(displayID, prefix, count, sharedColorKey, colorsKey, RDCore)
     local fields = {
         {

@@ -225,6 +225,8 @@ function tooltip:LayoutHeader(frame, source, extraText)
     frame.title:SetFont(fontPath, fontSize, fontFlag)
     frame.title:SetWidth(0)
     frame.titleHint:SetFont(fontPath, fontSize, fontFlag)
+    bars:ApplyFontShadow(frame.title, self.db)
+    bars:ApplyFontShadow(frame.titleHint, self.db)
     frame.titleHint:SetTextColor(unpack(EXUI.const.theme.text))
     frame.titleHint:SetWidth(0)
 

@@ -84,6 +84,15 @@ function defaults:GetDefaults()
         bossFont = 'DMSans',
         bossFontSize = 13,
         bossFontFlag = 'OUTLINE',
+        deathFontShadow = true,
+        maxTimerFontShadow = true,
+        deathPenaltyFontShadow = true,
+        elapsedFontShadow = true,
+        keyLevelFontShadow = true,
+        milestoneFontShadow = true,
+        forcesPercentFontShadow = true,
+        forcesRawFontShadow = true,
+        bossFontShadow = true,
 
         timerBar = barColorSet({
             r = theme.accent[1],

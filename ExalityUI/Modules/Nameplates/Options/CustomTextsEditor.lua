@@ -27,7 +27,7 @@ editor.CreateWindow = function(self)
 end
 
 editor.GetOptions = function(self, id)
-    return {
+    local fields = {
         { type = 'title', width = 100, label = 'Font Style', size = 18 },
         {
             type = 'dropdown',
@@ -85,6 +85,26 @@ editor.GetOptions = function(self, id)
             end,
             width = 50,
         },
+    }
+    EXUI.utils.append(fields, EXUI.utils.fontShadowFields(
+        'font',
+        function(key)
+            return ctCore:GetValue(id, key)
+        end,
+        function(key, value)
+            ctCore:UpdateValue(id, key, value)
+            npCore:UpdateAllPlates()
+        end,
+        25,
+        function()
+            C_Timer.After(0, function()
+                if self.window and self.window:IsShown() and self.currentID == id then
+                    self:Populate(id)
+                end
+            end)
+        end
+    ))
+    EXUI.utils.append(fields, {
         { type = 'title', width = 100, label = 'Position', size = 18 },
         {
             type = 'anchor-point',
@@ -167,7 +187,8 @@ editor.GetOptions = function(self, id)
             squareSize = 29,
             align = 'bottom',
         },
-    }
+    })
+    return fields
 end
 
 editor.Populate = function(self, id)
@@ -176,12 +197,14 @@ editor.Populate = function(self, id)
     end
     wipe(self.fields)
     for _, option in ipairs(self:GetOptions(id)) do
-        local field = EXUI:GetModule('options-fields'):GetField(option)
-        EXUI:GetModule('options-fields'):CreateOrUpdateTooltip(field, option.tooltip)
-        if field then
-            field:SetOptionData(option)
-            field:SetParent(self.window.container)
-            table.insert(self.fields, field)
+        if not option.depends or option.depends() then
+            local field = EXUI:GetModule('options-fields'):GetField(option)
+            EXUI:GetModule('options-fields'):CreateOrUpdateTooltip(field, option.tooltip)
+            if field then
+                field:SetOptionData(option)
+                field:SetParent(self.window.container)
+                table.insert(self.fields, field)
+            end
         end
     end
     EXUI:GetModule('options-fields'):LayoutWidgets(self.window.container, self.fields, 10, 10, 10)

@@ -257,6 +257,7 @@ essence.Update = function(frame)
         essenceFrame.StatusBar:SetStatusBarTexture(LSM:Fetch('statusbar', db.essenceBarTexture))
         core:ApplySegmentChrome(essenceFrame, db.essenceBackgroundColor, db.essenceBorderColor, db.style)
         essenceFrame.Text:SetFont(LSM:Fetch('font', db.essenceFont), db.essenceFontSize, db.essenceFontFlag)
+        EXUI.utils.applyFontShadowFrom(essenceFrame.Text, db, 'essenceFont')
         essenceFrame.Text:SetVertexColor(db.essenceTextColor.r, db.essenceTextColor.g, db.essenceTextColor.b,
             db.essenceTextColor.a)
         essenceFrame.Text:ClearAllPoints()
@@ -635,6 +636,11 @@ essence.GetOptions = function(self, displayID)
             width = 16,
         },
     }
+
+    local shadowFields = helpers:FontShadowFields(displayID, 'essenceFont', function()
+        return RDCore:GetValueForDisplay(displayID, 'essenceShowText')
+    end)
+    EXUI.utils.insertBeforeField(options, 'essenceTextAnchorPoint', shadowFields)
 
     local colorFields = helpers:BuildIndividualColorOptions(displayID, 'essence', 6, 'essenceColor', 'essenceColors',
         RDCore)

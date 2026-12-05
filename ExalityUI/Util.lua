@@ -363,12 +363,28 @@ applyFrameStrata = function(frame, strata, level)
     end
 end
 
+local function insertFieldsAt(fields, name, newFields, shift)
+    for index, field in ipairs(fields) do
+        if field.name == name then
+            for offset, newField in ipairs(newFields) do
+                table.insert(fields, index + shift + offset - 1, newField)
+            end
+            return fields
+        end
+    end
+    for _, newField in ipairs(newFields) do
+        fields[#fields + 1] = newField
+    end
+    return fields
+end
+
 EXUI.utils = {
     applyFontShadow = function(fontString, enabled, x, y, color)
         if not fontString then
             return
         end
         if not enabled then
+            fontString:SetShadowColor(0, 0, 0, 0)
             fontString:SetShadowOffset(0, 0)
             return
         end
@@ -376,19 +392,36 @@ EXUI.utils = {
         fontString:SetShadowColor(color.r or 0, color.g or 0, color.b or 0, color.a ~= nil and color.a or 1)
         fontString:SetShadowOffset(x == nil and 1 or x, y == nil and -1 or y)
     end,
-    fontShadowFields = function(namePrefix, getValue, setValue, width, onToggle)
+    applyFontShadowFrom = function(fontString, source, prefix)
+        if not source then
+            return
+        end
+        EXUI.utils.applyFontShadow(
+            fontString,
+            source[prefix .. 'Shadow'],
+            source[prefix .. 'ShadowX'],
+            source[prefix .. 'ShadowY'],
+            source[prefix .. 'ShadowColor']
+        )
+    end,
+    fontShadowFields = function(namePrefix, getValue, setValue, width, onToggle, opts)
+        local depends = opts and opts.depends
         local function shadowOn()
+            if depends and not depends() then
+                return false
+            end
             return getValue(namePrefix .. 'Shadow') and true or false
         end
         local fieldWidth = width or 20
-        return {
+        local fields = {
             {
                 type = 'toggle',
                 label = 'Shadow',
                 name = namePrefix .. 'Shadow',
                 width = fieldWidth,
+                depends = depends,
                 currentValue = function()
-                    return shadowOn()
+                    return getValue(namePrefix .. 'Shadow') and true or false
                 end,
                 onChange = function(value)
                     setValue(namePrefix .. 'Shadow', value and true or false)
@@ -451,6 +484,16 @@ EXUI.utils = {
                 end,
             },
         }
+        if opts and opts.fillRow and fieldWidth < 100 then
+            table.insert(fields, {
+                type = 'spacer',
+                width = 100 - fieldWidth,
+                depends = function()
+                    return (not depends or depends()) and not shadowOn()
+                end,
+            })
+        end
+        return fields
     end,
     frameStrataFields = function(getValue, setValue, opts)
         opts = opts or {}
@@ -633,6 +676,12 @@ EXUI.utils = {
             target[#target + 1] = value
         end
         return target
+    end,
+    insertAfterField = function(fields, name, newFields)
+        return insertFieldsAt(fields, name, newFields, 1)
+    end,
+    insertBeforeField = function(fields, name, newFields)
+        return insertFieldsAt(fields, name, newFields, 0)
     end,
     deepCloneTable = function(orig)
         local orig_type = type(orig)

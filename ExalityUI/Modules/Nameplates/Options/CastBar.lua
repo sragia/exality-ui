@@ -82,7 +82,7 @@ function castBar:GetMenu()
             id = 'interrupted',
             name = 'Interrupted',
             options = function()
-                return {
+                local fields = {
                     helpers.Toggle('Show Interrupted', 'castbarShowInterrupt'),
                     helpers.Range('Hold Duration', 'castbarInterruptHold', 0.2, 3, 0.1, 50),
                     helpers.Color('Bar Color', 'castbarInterruptBarColor', 50),
@@ -91,26 +91,31 @@ function castBar:GetMenu()
                         return EXUI.const.fontFlags
                     end, 33),
                     helpers.Range('Size', 'castbarInterruptFontSize', 1, 40, 1, 33),
+                }
+                EXUI.utils.append(fields, helpers.ShadowFields('castbarInterruptFont', 25, true))
+                EXUI.utils.append(fields, {
                     helpers.Color('Fallback Color', 'castbarInterruptColor', 50),
                     { type = 'title', label = 'Position', width = 100, size = 18 },
                     helpers.Anchor('Anchor Point', 'castbarInterruptAnchorPoint', 25),
                     helpers.Anchor('Relative Point', 'castbarInterruptRelativeAnchorPoint', 25),
                     helpers.Range('X Offset', 'castbarInterruptXOffset', -200, 200, 1, 25),
                     helpers.Range('Y Offset', 'castbarInterruptYOffset', -200, 200, 1, 25),
-                }
+                })
+                return fields
             end,
         },
         {
             id = 'font',
             name = 'Font',
             options = function()
-                return {
+                local fields = {
                     helpers.FontDropdown('Font', 'castbarFont', 33),
                     helpers.Dropdown('Font Flag', 'castbarFontFlag', function()
                         return EXUI.const.fontFlags
                     end, 33),
                     helpers.Color('Color', 'castbarFontColor', 33),
                 }
+                return EXUI.utils.append(fields, helpers.ShadowFields('castbarFont', 25))
             end,
         },
         {

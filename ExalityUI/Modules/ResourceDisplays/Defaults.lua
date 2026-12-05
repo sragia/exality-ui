@@ -210,6 +210,12 @@ defaults.TYPE_SPECIFIC_KEYS = {
 
     'druidFormAdaptive', 'totemSpellID', 'totemSlot',
 
+    'fontShadow', 'fontShadowX', 'fontShadowY', 'fontShadowColor', 'runeFontShadow', 'runeFontShadowX',
+
+    'runeFontShadowY', 'runeFontShadowColor', 'essenceFontShadow', 'essenceFontShadowX', 'essenceFontShadowY',
+
+    'essenceFontShadowColor',
+
 }
 
 

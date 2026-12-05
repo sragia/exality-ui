@@ -107,6 +107,7 @@ end
 function display:ApplyFontString(text, fontKey, sizeKey, flagKey, db, color, verticalAlign)
     local fontPath, fontSize, fontFlag = self:GetFont(fontKey, sizeKey, flagKey, db)
     text:SetFont(fontPath, fontSize, fontFlag)
+    EXUI.utils.applyFontShadowFrom(text, db, fontKey)
     if color then
         text:SetTextColor(color.r, color.g, color.b, color.a or 1)
     end
@@ -507,6 +508,7 @@ function display:ApplyStyles(db)
     local deltaFont, deltaSize, deltaFlag = self:GetFont('forcesPercentFont', 'forcesPercentFontSize',
         'forcesPercentFontFlag', db)
     frame.forcesDelta:SetFont(deltaFont, math.max(8, deltaSize - 2), deltaFlag)
+    EXUI.utils.applyFontShadowFrom(frame.forcesDelta, db, 'forcesPercentFont')
     if db.elapsedColor then
         frame.forcesDelta:SetTextColor(db.elapsedColor.r, db.elapsedColor.g, db.elapsedColor.b,
             db.elapsedColor.a or 1)

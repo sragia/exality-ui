@@ -25,6 +25,7 @@ healthPerc.Update = function(self, frame)
     end
     fontString:Show()
     fontString:SetFont(LSM:Fetch('font', db.healthpercFont), db.healthpercFontSize, db.healthpercFontFlag)
+    EXUI.utils.applyFontShadowFrom(fontString, db, 'healthpercFont')
     fontString:SetVertexColor(db.healthpercFontColor.r, db.healthpercFontColor.g, db.healthpercFontColor.b, db.healthpercFontColor.a)
     fontString:ClearAllPoints()
     fontString:SetPoint(

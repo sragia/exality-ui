@@ -51,6 +51,15 @@ function bars:GetTextFont(db, textKey)
     return self:GetFont(db)
 end
 
+function bars:ApplyFontShadow(fontString, db, textKey)
+    local settings = textKey and self:GetTextSettings(db, textKey)
+    if settings and settings.useDefaultFont == false then
+        EXUI.utils.applyFontShadowFrom(fontString, settings, 'font')
+    else
+        EXUI.utils.applyFontShadowFrom(fontString, db or {}, 'font')
+    end
+end
+
 function bars:GetJustifyH(point)
     point = point or 'LEFT'
     if point:find('RIGHT', 1, true) then
@@ -71,6 +80,7 @@ function bars:ApplyTextLayout(fontString, row, db, textKey)
     local settings = self:GetTextSettings(db, textKey) or defaults.WINDOW.texts[textKey]
     local fontPath, fontSize, fontFlag = self:GetTextFont(db, textKey)
     fontString:SetFont(fontPath, fontSize, fontFlag)
+    self:ApplyFontShadow(fontString, db, textKey)
     fontString:SetJustifyH(self:GetJustifyH(settings.relativePoint or settings.anchorPoint))
     fontString:SetWordWrap(false)
 
@@ -261,6 +271,10 @@ function bars:BuildStyleKey(db)
         (db and db.font) or 'DMSans',
         (db and db.fontSize) or 11,
         (db and db.fontFlag) or 'OUTLINE',
+        stylePart(db and db.fontShadow),
+        stylePart(db and db.fontShadowX),
+        stylePart(db and db.fontShadowY),
+        stylePart(db and db.fontShadowColor),
         db and db.showRank ~= false,
         db and db.showIcon ~= false,
         not icon or icon.show ~= false,
@@ -281,6 +295,10 @@ function bars:BuildStyleKey(db)
             chunks[#chunks + 1] = settings.font
             chunks[#chunks + 1] = settings.fontSize
             chunks[#chunks + 1] = settings.fontFlag
+            chunks[#chunks + 1] = settings.fontShadow
+            chunks[#chunks + 1] = settings.fontShadowX
+            chunks[#chunks + 1] = settings.fontShadowY
+            chunks[#chunks + 1] = settings.fontShadowColor
             chunks[#chunks + 1] = settings.anchorPoint
             chunks[#chunks + 1] = settings.relativePoint
             chunks[#chunks + 1] = settings.XOff
@@ -331,6 +349,7 @@ function bars:ApplyStyle(row, db)
     local showRank = db.showRank ~= false and self:IsTextShown(db, 'name')
     local nameFontPath, nameFontSize, nameFontFlag = self:GetTextFont(db, 'name')
     row.rank:SetFont(nameFontPath, nameFontSize, nameFontFlag)
+    self:ApplyFontShadow(row.rank, db, 'name')
     row.rank:SetJustifyH('LEFT')
     row.rank:SetWordWrap(false)
     row.rank:SetWidth(0)

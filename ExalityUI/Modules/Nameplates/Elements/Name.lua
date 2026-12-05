@@ -81,6 +81,7 @@ local function applyFriendlyName(frame, fontString, db)
     local unit = frame.unit or frame.__unit
     fontString:Show()
     fontString:SetFont(LSM:Fetch('font', db.friendlyNameFont), db.friendlyNameFontSize, db.friendlyNameFontFlag)
+    EXUI.utils.applyFontShadowFrom(fontString, db, 'friendlyNameFont')
     fontString:SetWordWrap(false)
     if EXUI.IsForever() and unit and UnitIsPlayer(unit) then
         fontString:SetWidth(0)
@@ -123,6 +124,7 @@ local function applyFriendlyBarName(frame, fontString, db)
     end
     ensureNameTag()
     fontString:SetFont(LSM:Fetch('font', db.friendlyNameFont), db.friendlyNameFontSize, db.friendlyNameFontFlag)
+    EXUI.utils.applyFontShadowFrom(fontString, db, 'friendlyNameFont')
     fontString:SetHeight(db.friendlyNameFontSize + db.friendlyNameFontSize / 2)
     local override = npCore:GetFriendlyPlayerColor(unit)
     local useClass = not override and UnitIsPlayer(unit) and db.friendlyNameClassColor ~= false
@@ -164,6 +166,7 @@ name.Update = function(self, frame)
     end
     fontString:Show()
     fontString:SetFont(LSM:Fetch('font', db.nameFont), db.nameFontSize, db.nameFontFlag)
+    EXUI.utils.applyFontShadowFrom(fontString, db, 'nameFont')
     local width = db.sizeWidth
     if db.nameMaxWidth then
         width = Round(db.sizeWidth * db.nameMaxWidth / 100)

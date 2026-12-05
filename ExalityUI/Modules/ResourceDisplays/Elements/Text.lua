@@ -41,6 +41,7 @@ textElement.Update = function(self, frame)
         local font = LSM:Fetch('font', db.font)
         text:SetFont(font, db.fontSize, db.fontFlag)
     end
+    EXUI.utils.applyFontShadowFrom(text, db, 'font')
 
     if db.textColor then
         text:SetVertexColor(db.textColor.r, db.textColor.g, db.textColor.b, db.textColor.a)
@@ -64,7 +65,10 @@ textElement.SetPowerText = function(self, frame, current, max)
 end
 
 textElement.GetOptions = function(self, displayID)
-    return {
+    local function showText()
+        return RDCore:GetValueForDisplay(displayID, 'showText')
+    end
+    local fields = {
         {
             type = 'title',
             label = 'Text',
@@ -217,6 +221,9 @@ textElement.GetOptions = function(self, displayID)
             type = 'spacer',
             width = 4,
         },
+    }
+    EXUI.utils.append(fields, helpers:FontShadowFields(displayID, 'font', showText))
+    EXUI.utils.append(fields, {
         {
             type = 'anchor-point',
             label = 'Anchor Point',
@@ -291,5 +298,6 @@ textElement.GetOptions = function(self, displayID)
             end,
             width = 23,
         },
-    }
+    })
+    return fields
 end
