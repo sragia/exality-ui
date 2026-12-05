@@ -685,7 +685,7 @@ Neck
 Need
 Neutral
 New Data Broker
-New Resource Displays, Aura Displays and Cooldown Manager groups and items start with this style.
+New Resource Displays, Aura Displays, Cooldown Manager groups and items and Damage Meter windows start with this style.
 New files need a full game restart. Changes to existing files only need a `/reload`.
 New items
 Next
@@ -1231,6 +1231,7 @@ Width (0=auto)
 Width of the glow band in pixels, from canvas edge to cutout.
 Will Reload Later
 Window
+Window Style
 Windows
 With Target
 With a Style the border follows its shape.

@@ -430,6 +430,28 @@ local function run()
             changelog.window:Hide()
         end
     end)
+    step('damage meter styles', function()
+        local meters = EXUI:GetModule('damage-meters')
+        local ID, frame = next(meters.frames)
+        if not ID then
+            log('dm styles: no window')
+            return
+        end
+        local db = meters:GetWindowDB(ID)
+        local oldWindow, oldBar = db.windowStyle, db.barStyle
+        meters:UpdateValue(ID, 'windowStyle', 'round-6')
+        meters:UpdateValue(ID, 'barStyle', 'cut-4')
+        meters:UpdateById(ID)
+        local bars = EXUI:GetModule('damage-meters-bars')
+        local row = bars:CreateRow(frame.scrollChild)
+        bars:ApplyStyle(row, meters:GetWindowDB(ID))
+        log('dm styles window', frame.meterShape and frame.meterShape.Border:IsShown(),
+            'row', row and row.shape and row.shape.Border:IsShown())
+        meters:UpdateValue(ID, 'windowStyle', oldWindow)
+        meters:UpdateValue(ID, 'barStyle', oldBar)
+        meters:UpdateById(ID)
+        log('dm styles cleared', frame.meterShape and not frame.meterShape.Border:IsShown())
+    end)
     step('cdm', walkCDM)
     step('resource displays', walkResourceDisplays)
     step('onboarding', walkOnboarding)

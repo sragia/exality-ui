@@ -60,7 +60,7 @@ EXUI.GetChangelog = function()
                     title = 'Styles',
                     changes = {
                         { 'New', 'Fonts & Bar Textures: see which fonts and bar textures are in use and replace them everywhere or only in selected modules' },
-                        { 'New', 'Default for New Items in a style\'s Usage tab, also set by the style picked in Setup. New Resource Displays, aura groups and Cooldown Manager groups and items start with that style' },
+                        { 'New', 'Default for New Items in a style\'s Usage tab, also set by the style picked in Setup. New Resource Displays, aura groups, Cooldown Manager groups and items and Damage Meter windows start with that style' },
                         { 'Improved', 'New displays, windows and texts start with the font and bar texture picked in Setup or on the Styles page' },
                         { 'Fixed', 'Icon masks squeezing icons into a corner on 12.2' },
                     },
@@ -145,7 +145,8 @@ EXUI.GetChangelog = function()
                 {
                     title = 'Other',
                     changes = {
-                        { 'Improved', "Minimap: Blizzard's event button shows around the minimap, and button options only list loaded addons" },
+                        { 'New', 'Damage Meters: Window Style and Bar Style options' },
+                        { 'Improved', "Minimap: Blizzard's event button shows around the minimap, and button options only list loaded addons. ExalityUI's own button starts outside the drawer" },
                         { 'Fixed', 'General: UI Scale being set to 1 on new characters and profiles' },
                         { 'Fixed', 'Damage Meters: Lua error in combat on 12.2. Bars stay empty during combat and fill once it ends' },
                         { 'Fixed', 'Skins: Lua error and missing skin in the Professions Book on 12.2' },

@@ -15,6 +15,32 @@ local LSM = LibStub('LibSharedMedia-3.0', true)
 ---@class EXUIDamageMetersBars
 local bars = EXUI:GetModule('damage-meters-bars')
 
+---@class EXUIStyles
+local styles = EXUI:GetModule('styles')
+
+---@class EXUIUnitFramesElementsShape
+local ufShape = EXUI:GetModule('uf-element-shape')
+
+local function applyBarShape(row, styleID)
+    if not row.shape and not styles:IsStyle(styleID) then
+        return
+    end
+    local state = row.shape
+    if not state then
+        local mask = row:CreateMaskTexture()
+        mask:SetAllPoints(row)
+        local border = row.overlay:CreateTexture(nil, 'OVERLAY', nil, -8)
+        border:SetAllPoints(row)
+        border:SetVertexColor(0, 0, 0, 1)
+        state = { Mask = mask, Border = border, masked = {} }
+        row.shape = state
+    end
+    local enabled = ufShape:SelectStyle(state, styleID)
+    ufShape:SetMasked(state, row.bg, enabled)
+    ufShape:SetMasked(state, row.bar:GetStatusBarTexture(), enabled)
+    state.Border:SetShown(enabled)
+end
+
 local CREATURE_COLOR = { 0.55, 0.55, 0.55, 1 }
 
 function bars:GetBarTexture(db)
@@ -295,6 +321,8 @@ function bars:BuildStyleKey(db)
         icon and icon.relativePoint or 'LEFT',
         icon and icon.XOff or 1,
         icon and icon.YOff or 0,
+        tostring(db and db.barStyle),
+        styles:GetVersion(),
     }
     for _, textKey in ipairs({ 'name', 'value', 'secondary', 'percent' }) do
         local settings = self:GetTextSettings(db, textKey)
@@ -338,6 +366,7 @@ function bars:ApplyStyle(row, db)
     if row.overlay then
         row.overlay:SetFrameLevel(row.bar:GetFrameLevel() + 1)
     end
+    applyBarShape(row, db.barStyle)
 
     EXUI:SetSize(row.icon, iconWidth, iconHeight)
     row.icon:ClearAllPoints()

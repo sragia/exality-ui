@@ -6,6 +6,26 @@ local meters = EXUI:GetModule('damage-meters')
 
 local LSM = LibStub('LibSharedMedia-3.0', true)
 
+---@class EXUIStyles
+local styles = EXUI:GetModule('styles')
+
+local function styleDropdown(windowID, key, field)
+    field.type = 'dropdown'
+    field.name = key
+    field.width = 50
+    field.getOptions = function()
+        return styles:GetDropdownOptions()
+    end
+    field.currentValue = function()
+        return meters:GetValue(windowID, key) or styles.NONE
+    end
+    field.onChange = function(value)
+        meters:UpdateValue(windowID, key, value)
+        meters:UpdateById(windowID)
+    end
+    return field
+end
+
 ---@class EXUIDamageMetersStyleOptions
 local styleOptions = EXUI:GetModule('damage-meters-style-options')
 
@@ -74,6 +94,7 @@ function styleOptions:GetOptions(windowID)
                 meters:UpdateById(windowID)
             end,
         },
+        styleDropdown(windowID, 'windowStyle', { label = 'Window Style', depends = enabled }),
         {
             type = 'color-picker',
             label = 'Border Color',
@@ -107,6 +128,7 @@ function styleOptions:GetOptions(windowID)
             label = 'Bars',
             width = 100,
         },
+        styleDropdown(windowID, 'barStyle', { label = 'Bar Style', depends = enabled }),
         {
             type = 'dropdown',
             label = 'Bar Texture',

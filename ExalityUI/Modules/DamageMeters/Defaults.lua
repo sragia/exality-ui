@@ -66,6 +66,8 @@ defaults.WINDOW = {
     showTimer = true,
     borderColor = { r = 61 / 255, g = 53 / 255, b = 48 / 255, a = 1 },
     backdropColor = { r = 0.05, g = 0.04, b = 0.03, a = 0.75 },
+    windowStyle = 'default',
+    barStyle = 'default',
     headerHeight = 22,
     anchorPoint = 'TOPLEFT',
     relativePoint = 'TOPLEFT',

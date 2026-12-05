@@ -106,6 +106,7 @@ function meters:Init()
         self:CreateNew()
     end
     optionsController:RegisterModule(self)
+    self:RegisterStyleTarget()
 
     if self:GetModuleValue('enable') then
         self:Enable()
@@ -116,6 +117,46 @@ end
 
 function meters:GetName()
     return 'Damage Meters'
+end
+
+function meters:RegisterStyleTarget()
+    local styles = EXUI:GetModule('styles')
+    local function refresh()
+        bars:InvalidateStyleKeys()
+        if self:GetModuleValue('enable') then
+            self:UpdateAll()
+        end
+    end
+    styles:RegisterCallback(refresh)
+    styles:RegisterTarget('damage-meters', {
+        label = 'Damage Meters',
+        order = 45,
+        get = function()
+            local shared
+            for ID, entry in pairs(self:GetBaseDB()) do
+                if self:IsWindowEntry(ID, entry) then
+                    for _, style in ipairs({ entry.windowStyle or styles.NONE, entry.barStyle or styles.NONE }) do
+                        if shared and shared ~= style then
+                            return nil
+                        end
+                        shared = style
+                    end
+                end
+            end
+            return shared
+        end,
+        set = function(styleID)
+            local db = self:GetBaseDB()
+            for ID, entry in pairs(db) do
+                if self:IsWindowEntry(ID, entry) then
+                    entry.windowStyle = styleID
+                    entry.barStyle = styleID
+                end
+            end
+            self:SaveBaseDB(db)
+            refresh()
+        end,
+    })
 end
 
 function meters:GetOrder()

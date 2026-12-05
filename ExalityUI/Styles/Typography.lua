@@ -141,7 +141,7 @@ typography.GetGlobal = function(self, kind)
     return spec and styles.Data:GetValue(spec.storeKey)
 end
 
-local STYLE_KEYS = { style = true, iconStyle = true }
+local STYLE_KEYS = { style = true, iconStyle = true, windowStyle = true, barStyle = true }
 
 local function applyDefaultStyle(tbl, styleID, seen)
     if seen[tbl] then

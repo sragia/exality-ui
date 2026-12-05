@@ -25,6 +25,12 @@ local defaults = EXUI:GetModule('damage-meters-defaults')
 local windowMod = EXUI:GetModule('damage-meters-window')
 
 local EXFrames = EXUI.EXFrames
+
+---@class EXUIStyles
+local styles = EXUI:GetModule('styles')
+
+---@class EXUIUnitFramesElementsShape
+local ufShape = EXUI:GetModule('uf-element-shape')
 local HEADER_HEIGHT = 22
 local SESSION_ICON_SIZE = 14
 local FAVORITE_COLUMNS = 2
@@ -68,7 +74,50 @@ local function layoutKey(frame, db)
         db.fontShadowColor and colorKey(db.fontShadowColor) or '',
         db.clickThrough and 1 or 0,
         string.format('%.4f', frame:GetEffectiveScale()),
+        tostring(db.windowStyle),
+        styles:GetVersion(),
     }, '|')
+end
+
+local function ensureWindowShape(frame)
+    if frame.meterShape then
+        return frame.meterShape
+    end
+    local mask = frame:CreateMaskTexture()
+    mask:SetAllPoints(frame)
+    local background = frame:CreateTexture(nil, 'BACKGROUND', nil, -8)
+    background:SetAllPoints(frame)
+    background:AddMaskTexture(mask)
+    background:Hide()
+    local overlay = CreateFrame('Frame', nil, frame)
+    overlay:SetAllPoints(frame)
+    local border = overlay:CreateTexture(nil, 'OVERLAY')
+    border:SetAllPoints(frame)
+    border:Hide()
+    frame.meterShape = { Mask = mask, Background = background, Border = border, Overlay = overlay, masked = {} }
+    return frame.meterShape
+end
+
+-- Returns true when the window style replaces the backdrop and pixel border.
+local function applyWindowShape(frame, styleID, backdrop, border)
+    if not frame.meterShape and not styles:IsStyle(styleID) then
+        return false
+    end
+    local state = ensureWindowShape(frame)
+    local enabled = ufShape:SelectStyle(state, styleID)
+    ufShape:SetMasked(state, frame.header.bg, enabled)
+    if frame.favoriteOverlay then
+        ufShape:SetMasked(state, frame.favoriteOverlay.bg, enabled)
+    end
+    state.Background:SetShown(enabled)
+    state.Border:SetShown(enabled)
+    if not enabled then
+        return false
+    end
+    state.Overlay:SetFrameLevel(frame.body:GetFrameLevel() + 30)
+    state.Background:SetColorTexture(colorRGBA(backdrop))
+    state.Border:SetVertexColor(colorRGBA(border))
+    return true
 end
 
 local function applyButtonTexture(button, color)
@@ -565,17 +614,18 @@ function windowMod:Layout(frame, db)
     EXUI:SetSize(frame, width, height)
 
     local backdrop = db.backdropColor or defaults.WINDOW.backdropColor
+    local border = db.borderColor or defaults.WINDOW.borderColor
+    local shaped = applyWindowShape(frame, db.windowStyle, backdrop, border)
     local br, bg, bb, ba = colorRGBA(backdrop)
-    frame:SetBackdropColor(br, bg, bb, ba)
+    frame:SetBackdropColor(br, bg, bb, shaped and 0 or ba)
     if frame.header.bg then
         frame.header.bg:SetColorTexture(br, bg, bb, ba)
     end
 
-    local border = db.borderColor or defaults.WINDOW.borderColor
     local cr, cg, cb, ca = colorRGBA(border)
     if frame.PPBorder then
         frame.PPBorder:SetBorderColor(cr, cg, cb, ca)
-        if ca <= 0 then
+        if shaped or ca <= 0 then
             frame.PPBorder:Hide()
         else
             frame.PPBorder:Show()
@@ -988,6 +1038,10 @@ function windowMod:EnsureFavoriteOverlay(frame)
     end
 
     frame.favoriteOverlay = overlay
+    local shape = frame.meterShape
+    if shape and shape.Background:IsShown() then
+        ufShape:SetMasked(shape, overlay.bg, true)
+    end
     return overlay
 end
 

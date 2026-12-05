@@ -341,7 +341,7 @@ local function targetFields(id)
             label = L['Default for New Items'],
             name = 'default-for-new',
             width = 100,
-            tooltip = { text = L['New Resource Displays, Aura Displays and Cooldown Manager groups and items start with this style.'] },
+            tooltip = { text = L['New Resource Displays, Aura Displays, Cooldown Manager groups and items and Damage Meter windows start with this style.'] },
             currentValue = function()
                 return styles:GetDefaultForNew() == id
             end,
