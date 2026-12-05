@@ -224,6 +224,16 @@ generalModule.GetOptions = function(self)
                     return data:GetDataByKey('replaceFonts')
                 end,
             },
+            {
+                label = L['Revert to Blizzard UI'],
+                name = 'revertToBlizzard',
+                type = 'button',
+                onClick = function()
+                    EXUI:GetModule('onboarding'):ConfirmRevert()
+                end,
+                width = 180,
+                hoverColor = EXUI.EXFrames.Theme.danger,
+            },
         },
     }
 

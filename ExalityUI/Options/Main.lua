@@ -333,6 +333,12 @@ optionsMain.CreateWindow = function(self)
     })
 
     window:AddFooterLink({
+        label = L['Setup'],
+        onClick = function()
+            EXUI:GetModule('onboarding'):Show()
+        end,
+    })
+    window:AddFooterLink({
         label = L['Styles'],
         onClick = function()
             EXUI:GetModule('styles-options'):Open()

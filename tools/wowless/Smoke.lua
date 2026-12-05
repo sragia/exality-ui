@@ -63,6 +63,116 @@ local function walkModule(name, entry)
     end
 end
 
+local function click(button, script)
+    button:GetScript(script or 'OnClick')(button)
+end
+
+-- Opens the setup wizard and goes through every mode and step. Reloads are counted instead of run.
+local function walkOnboarding()
+    local onboarding = EXUI:GetModule('onboarding')
+    local wizard = EXUI:GetModule('onboarding-wizard')
+    local features = EXUI:GetModule('onboarding-features')
+    local typography = EXUI:GetModule('styles-typography')
+    local data = EXUI:GetModule('data')
+    local profile = data:GetCurrentProfile()
+    local reloads = 0
+    onboarding.Reload = function() reloads = reloads + 1 end
+    log('onboarding pending', onboarding:IsPending(), 'snapshot', onboarding:HasSnapshot())
+
+    -- wowless rejects media registration, so treat ExalityUI's own media as valid while applying.
+    local lsm = LibStub('LibSharedMedia-3.0')
+    local isValid = lsm.IsValid
+    local media = { DMSans = true, Bahnschrift = true, ['ExalityUI Status Bar'] = true, ['ExalityUI Noisy'] = true }
+    lsm.IsValid = function(self, kind, key)
+        return media[key] or isValid(self, kind, key)
+    end
+    log('scan before', typography:Scan('font'), typography:Scan('statusbar'))
+
+    step('onboarding slash', function() SlashCmdList.EXALITYUI('setup') end)
+    step('onboarding guided', function()
+        click(wizard.pages.welcome.presetCard.button)
+        wizard:StartMode('guided')
+        local visited = {}
+        for _ = 1, 20 do
+            local page = wizard.pages[wizard.pageID]
+            visited[#visited + 1] = wizard.pageID
+            if wizard.pageID == 'scale' then
+                page.presetDropdown:SetInputValue('auto')
+                page.modeDropdown:SetInputValue('advanced')
+            elseif wizard.pageID == 'features' then
+                for id, toggle in pairs(page.toggles) do
+                    if not wizard.pending.features[id] then
+                        click(toggle, 'OnMouseDown')
+                    end
+                end
+            elseif wizard.pageID == 'styles' then
+                page.dropdown:SetInputValue('cut-6')
+            elseif wizard.pageID == 'media' then
+                page.fontDropdown:SetInputValue('Bahnschrift')
+                page.textureDropdown:SetInputValue('ExalityUI Noisy')
+            elseif wizard.pageID == 'unitFrames' then
+                click(page.toggles.player, 'OnMouseDown')
+            elseif wizard.pageID == 'cdm' then
+                click(page.toggle, 'OnMouseDown')
+            end
+            if wizard.pageID == 'finish' then
+                break
+            end
+            click(wizard.nextButton)
+        end
+        click(wizard.backButton)
+        click(wizard.skipButton)
+        log('guided', table.concat(visited, '>'), '|', (wizard.pages.finish.summary:GetText():gsub('\n', ' ')))
+        click(wizard.nextButton)
+        local _, fonts = typography:Scan('font')
+        local _, bars = typography:Scan('statusbar')
+        log('applied fonts', fonts.Bahnschrift, 'bars', bars['ExalityUI Noisy'], 'player uf',
+            features:IsUnitEnabled('player'), 'reloads', reloads)
+    end)
+    lsm.IsValid = isValid
+    step('onboarding minimal', function()
+        onboarding:Show()
+        wizard:StartMode('minimal')
+        click(wizard.backButton)
+        wizard:StartMode('minimal')
+        click(wizard.nextButton)
+        local on = {}
+        for id, value in pairs(features:GetStates()) do
+            if value then
+                on[#on + 1] = id
+            end
+        end
+        table.sort(on)
+        log('minimal on:', table.concat(on, ','), 'mode', data:GetOptionsMode(), 'reloads', reloads)
+    end)
+    step('onboarding profile', function()
+        data:CreateProfile('Smoke Other', false)
+        onboarding:Show()
+        click(wizard.pages.welcome.profileCard.button)
+        log('profile', data:GetCurrentProfile(), 'reloads', reloads)
+        data:SetCurrentProfile(profile)
+    end)
+    step('onboarding skip', function()
+        onboarding:Show()
+        wizard:Skip()
+        onboarding:Show()
+        click(wizard.window.close)
+    end)
+    step('onboarding revert', function()
+        onboarding:ConfirmRevert()
+        onboarding.revertDialog:HideDialog()
+        onboarding:RevertToBlizzard()
+        local on = {}
+        for id, value in pairs(features:GetStates()) do
+            if value then
+                on[#on + 1] = id
+            end
+        end
+        log('revert profile', data:GetCurrentProfile(), 'on:', #on, 'reloads', reloads)
+        data:SetCurrentProfile(profile)
+    end)
+end
+
 local function run()
     log('start', GetLocale(), EXUI.IsRetail() and 'retail' or 'forever')
     step('options show', function() EXUI:GetModule('options-main'):Show() end)
@@ -113,6 +223,7 @@ local function run()
             step('extra ' .. label, fn)
         end
     end
+    step('onboarding', walkOnboarding)
     log('done')
     geterrorhandler()('EXUI-SMOKE ' .. table.concat(lines, ' | '))
 end

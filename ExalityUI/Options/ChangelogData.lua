@@ -56,6 +56,7 @@ EXUI.GetChangelog = function()
                 { 'Nameplates',      'Performance: group roster changes and leaving combat no longer restyle every nameplate. Quest updates are throttled and skipped when Color Quest is off, classification changes recolor only that nameplate' },
                 { 'Unit Frames',     'Performance: cast, boss range and selection highlight events are only registered when those features are used' },
                 { 'Aura Displays',   'Performance: entering and leaving combat skips displays without combat load conditions, and mouseover is only tracked when a display uses it' },
+                { 'Setup',           'Added first time setup: Minimal, Guided Setup (UI scale, features, style, fonts and bar textures, unit frames, Cooldown Manager), use an existing profile or skip. Open it again with /exui setup or the Setup link in options. Revert to Blizzard UI is available in General' },
             },
             sections = {
                 {

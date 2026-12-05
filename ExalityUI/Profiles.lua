@@ -672,13 +672,8 @@ profiles.OnImport = function(self)
         return
     end
 
-    local ok, profileData = pcall(function()
-        local decoded = C_EncodingUtil.DecodeBase64(importString)
-        local decompressed = C_EncodingUtil.DecompressString(decoded)
-        return C_EncodingUtil.DeserializeCBOR(decompressed)
-    end)
-
-    if not ok or not profileData then
+    local profileData = self:DecodeImportString(importString)
+    if not profileData then
         EXUI.utils.printOut(L['Invalid profile data.'])
         return
     end
@@ -740,6 +735,17 @@ profiles.OnImport = function(self)
     data:CreateProfileFromData(profileData.name, profileData.data)
     data:SetCurrentProfile(profileData.name)
     ReloadUI()
+end
+
+profiles.DecodeImportString = function(self, importString)
+    local ok, profileData = pcall(function()
+        local decoded = C_EncodingUtil.DecodeBase64(importString)
+        local decompressed = C_EncodingUtil.DecompressString(decoded)
+        return C_EncodingUtil.DeserializeCBOR(decompressed)
+    end)
+    if ok and type(profileData) == 'table' then
+        return profileData
+    end
 end
 
 profiles.Validate = function(self, importData)

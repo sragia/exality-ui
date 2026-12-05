@@ -26,6 +26,8 @@ function SlashCmdList.EXALITYUI(msg)
         if debugMod.enabled then
             debugMod:Toggle()
         end
+    elseif msg == 'setup' then
+        EXUI:GetModule('onboarding'):Show()
     else
         optionsMain:Show()
     end
