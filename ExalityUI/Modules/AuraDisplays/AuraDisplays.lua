@@ -52,7 +52,7 @@ local function createAndSelectDisplay()
     local displayID = auraDisplays:CreateNewDisplay()
     auraDisplays:RefreshAll()
     optionsFields:Refresh()
-    optionsFields:SetItemID(displayID)
+    optionsFields:SelectNewItem(displayID)
 end
 
 auraDisplays.splitViewExtraButton = {

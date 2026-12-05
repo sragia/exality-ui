@@ -49,7 +49,7 @@ end
 
 local function selectStyle(id)
     optionsFields:Refresh()
-    optionsFields:SetItemID(id)
+    optionsFields:SelectNewItem(id)
 end
 
 stylesOptions.Init = function(self)

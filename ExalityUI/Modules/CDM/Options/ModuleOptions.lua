@@ -108,7 +108,7 @@ function cdm:SelectCreated(id)
     self:Refresh()
     optionsFields:Refresh()
     if id then
-        optionsFields:SetItemID(id)
+        optionsFields:SelectNewItem(id)
     end
 end
 

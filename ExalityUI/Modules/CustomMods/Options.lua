@@ -37,7 +37,7 @@ options.splitViewExtraButton = {
         local id = customData:Create()
         local fields = EXUI:GetModule('options-fields')
         fields:RefreshItemList()
-        fields:SetItemID(id)
+        fields:SelectNewItem(id)
     end,
 }
 

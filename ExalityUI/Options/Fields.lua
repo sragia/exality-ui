@@ -231,9 +231,10 @@ optionsFields.AddSplitView = function(self, module)
     self.splitView:AddItems(items)
     self.splitView:SetOnItemChange(function(id)
         self.currItemID = id
-        -- Inner-tab modules (e.g. Action Bars) reuse currTabID for section tabs.
-        -- Modules with outer tabs + splitViewTabID (e.g. Minimap Buttons) must keep currTabID.
+        -- Inner-tab modules (e.g. Action Bars) reuse currTabID for section tabs; the new item opens on the same
+        -- section when it has one. Modules with outer tabs + splitViewTabID (e.g. Minimap Buttons) must keep currTabID.
         if module.useInnerTabs then
+            self.lastInnerTabID = self.currTabID or self.lastInnerTabID
             self.currTabID = nil
         end
         if self:HasInnerTabs(module, id) then
@@ -330,9 +331,11 @@ optionsFields.AddInnerTabs = function(self, module)
     end)
 
     if (#tabs > 0) then
+        local wanted = self.currTabID or self.lastInnerTabID
         local found = false
         for _, tab in ipairs(tabs) do
-            if (tab.ID == self.currTabID) then
+            if (tab.ID == wanted) then
+                self.currTabID = tab.ID
                 self.innerTabs:onTabClick(tab.ID)
                 found = true
                 break
@@ -399,7 +402,6 @@ optionsFields.AddTabs = function(self, module)
         if currentModule and currentModule.splitViewTabID then
             self:RefreshSplitViewForTab()
         elseif currentModule and currentModule.useSplitView then
-            self.currItemID = nil
             self:ClearInnerTabs()
             if self.splitView then
                 self.splitView:Destroy()
@@ -561,6 +563,12 @@ optionsFields.ResolveOptionIDs = function(self, module)
         local tabs = module:GetSectionTabs(self.currItemID)
         if tabs and tabs[1] then
             self.currTabID = tabs[1].ID
+            for _, tab in ipairs(tabs) do
+                if tab.ID == self.lastInnerTabID then
+                    self.currTabID = tab.ID
+                    break
+                end
+            end
         end
     end
     if not self.currTabID and module.useTabs and module.GetTabs then
@@ -582,6 +590,7 @@ optionsFields.Refresh = function(self)
     if self._moduleKey ~= moduleKey then
         self.currTabID = nil
         self.currItemID = nil
+        self.lastInnerTabID = nil
         self._moduleKey = moduleKey
     end
 
@@ -1485,6 +1494,13 @@ optionsFields.SetItemID = function(self, itemID)
     if (self.splitView) then
         self.splitView:onItemClick(itemID)
     end
+end
+
+-- Newly created items open on their first tab instead of the remembered one.
+optionsFields.SelectNewItem = function(self, itemID)
+    self.lastInnerTabID = nil
+    self.currTabID = nil
+    self:SetItemID(itemID)
 end
 
 optionsFields.GetField = function(self, field)

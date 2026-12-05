@@ -95,7 +95,7 @@ meters.splitViewExtraButton = {
         local frame = meters:CreateNew()
         meters:UpdateAll()
         optionsFields:Refresh()
-        optionsFields:SetItemID(frame.ID)
+        optionsFields:SelectNewItem(frame.ID)
     end,
 }
 

@@ -34,7 +34,7 @@ local function createAndSelectDisplay()
     local displayID = core:CreateNewDisplay()
     core:InitFrames()
     optionsFields:Refresh()
-    optionsFields:SetItemID(displayID)
+    optionsFields:SelectNewItem(displayID)
 end
 
 core.splitViewItemStyle = 'advanced'
