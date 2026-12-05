@@ -135,7 +135,8 @@ function meters:RegisterStyleTarget()
             local shared
             for ID, entry in pairs(self:GetBaseDB()) do
                 if self:IsWindowEntry(ID, entry) then
-                    for _, style in ipairs({ entry.windowStyle or styles.NONE, entry.barStyle or styles.NONE }) do
+                    local iconStyle = type(entry.icon) == 'table' and entry.icon.style or styles.NONE
+                    for _, style in ipairs({ entry.windowStyle or styles.NONE, entry.barStyle or styles.NONE, iconStyle }) do
                         if shared and shared ~= style then
                             return nil
                         end
@@ -151,6 +152,8 @@ function meters:RegisterStyleTarget()
                 if self:IsWindowEntry(ID, entry) then
                     entry.windowStyle = styleID
                     entry.barStyle = styleID
+                    entry.icon = entry.icon or defaults:CopyTable(defaults.WINDOW.icon)
+                    entry.icon.style = styleID
                 end
             end
             self:SaveBaseDB(db)

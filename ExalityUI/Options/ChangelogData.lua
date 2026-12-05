@@ -146,7 +146,7 @@ EXUI.GetChangelog = function()
                 {
                     title = 'Other',
                     changes = {
-                        { 'New', 'Damage Meters: Window Style and Bar Style options' },
+                        { 'New', 'Damage Meters: Window Style, Bar Style and Icon Style options' },
                         { 'Improved', "Minimap: Blizzard's event button shows around the minimap, and button options only list loaded addons. ExalityUI's own button starts outside the drawer" },
                         { 'Fixed', 'General: UI Scale being set to 1 on new characters and profiles' },
                         { 'Fixed', 'Damage Meters: Lua error in combat on 12.2. Bars stay empty during combat and fill once it ends' },

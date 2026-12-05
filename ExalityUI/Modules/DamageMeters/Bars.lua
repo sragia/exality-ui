@@ -41,6 +41,25 @@ local function applyBarShape(row, styleID)
     state.Border:SetShown(enabled)
 end
 
+local function applyIconShape(row, styleID)
+    if not row.iconShape and not styles:IsStyle(styleID) then
+        return
+    end
+    local state = row.iconShape
+    if not state then
+        local mask = row.overlay:CreateMaskTexture()
+        mask:SetAllPoints(row.icon)
+        local border = row.overlay:CreateTexture(nil, 'ARTWORK', nil, 1)
+        border:SetAllPoints(row.icon)
+        border:SetVertexColor(0, 0, 0, 1)
+        state = { Mask = mask, Border = border, masked = {}, isIcon = true }
+        row.iconShape = state
+    end
+    state.enabled = ufShape:SelectStyle(state, styleID)
+    ufShape:SetMasked(state, row.icon, state.enabled)
+    state.Border:SetShown(state.enabled and row.icon:IsShown())
+end
+
 local CREATURE_COLOR = { 0.55, 0.55, 0.55, 1 }
 
 function bars:GetBarTexture(db)
@@ -321,6 +340,7 @@ function bars:BuildStyleKey(db)
         icon and icon.relativePoint or 'LEFT',
         icon and icon.XOff or 1,
         icon and icon.YOff or 0,
+        tostring(icon and icon.style),
         tostring(db and db.barStyle),
         styles:GetVersion(),
     }
@@ -379,6 +399,7 @@ function bars:ApplyStyle(row, db)
         icon.YOff or 0
     )
     self:ApplyIconCrop(row.icon, iconWidth, iconHeight, icon.zoom)
+    applyIconShape(row, icon.style)
 
     self:ApplyTextLayout(row.name, row, db, 'name')
     self:ApplyTextLayout(row.value, row, db, 'value')
@@ -564,6 +585,9 @@ function bars:UpdateRow(row, source, db, meterType, index, styleKey)
     end
 
     self:UpdateIcon(row, source, db, meterType)
+    if row.iconShape then
+        row.iconShape.Border:SetShown(row.iconShape.enabled and row.icon:IsShown())
+    end
     self:UpdateValues(row, source, db, meterType)
 
     row.source = source

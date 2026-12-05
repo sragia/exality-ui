@@ -84,6 +84,7 @@ defaults.WINDOW = {
         width = 16,
         height = 16,
         zoom = 8,
+        style = 'default',
         anchorPoint = 'LEFT',
         relativePoint = 'LEFT',
         XOff = 1,

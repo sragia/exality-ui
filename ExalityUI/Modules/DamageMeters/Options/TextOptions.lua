@@ -7,6 +7,9 @@ local meters = EXUI:GetModule('damage-meters')
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
+---@class EXUIStyles
+local styles = EXUI:GetModule('styles')
+
 local LSM = LibStub('LibSharedMedia-3.0', true)
 
 ---@class EXUIDamageMetersTextOptions
@@ -407,6 +410,23 @@ function textOptions:GetOptions(windowID)
             end,
             onChange = function(value)
                 meters:UpdateIconValue(windowID, 'height', value)
+                meters:UpdateById(windowID)
+            end,
+        },
+        {
+            type = 'dropdown',
+            label = 'Style',
+            name = 'iconStyle',
+            width = 50,
+            depends = enabled,
+            getOptions = function()
+                return styles:GetDropdownOptions()
+            end,
+            currentValue = function()
+                return meters:GetIconValue(windowID, 'style') or styles.NONE
+            end,
+            onChange = function(value)
+                meters:UpdateIconValue(windowID, 'style', value)
                 meters:UpdateById(windowID)
             end,
         },
