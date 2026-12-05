@@ -177,11 +177,14 @@ end
 
 -- Options fire on every slider step; aura slots cannot be reused, so rebuilds wait for the edit to settle.
 function cdm:Refresh()
-    if not self.enabled or self.refreshPending then
+    if not self.enabled then
+        return
+    end
+    self.childIndex = nil
+    if self.refreshPending then
         return
     end
     self.refreshPending = true
-    self.childIndex = nil
     C_Timer.After(0.2, function()
         self.refreshPending = false
         self:Rebuild()

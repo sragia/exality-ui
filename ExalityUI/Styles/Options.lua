@@ -189,7 +189,12 @@ local function resolveStyleID(itemID)
 end
 
 stylesOptions.UpdateOptionsChrome = function(self, fields)
-    EXUI:GetModule('options-style-preview'):Show(resolveStyleID(fields.currItemID))
+    local preview = EXUI:GetModule('options-style-preview')
+    if mediaOptions:IsItem(fields.currItemID) then
+        preview:Hide()
+        return
+    end
+    preview:Show(resolveStyleID(fields.currItemID))
 end
 
 stylesOptions.TeardownOptionsChrome = function(self)
