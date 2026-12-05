@@ -104,7 +104,7 @@ profiles.GetSpecProfile = function(self, specID)
 end
 
 profiles.RegisterSpecEvents = function(self, checkOnLogin)
-    -- Also fires on talent changes, only act when the spec itself changed.
+    -- Retail also fires this on talent changes; only act when the spec itself changed.
     self.lastSpecID = self:GetActiveSpec()
     EXUI:RegisterEventHandler(SPEC_CHANGED_EVENT, SPEC_EVENT_ID, function(_, unit)
         if not USE_TALENT_GROUPS and unit ~= 'player' then
