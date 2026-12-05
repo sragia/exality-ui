@@ -115,6 +115,11 @@ function composer:Create(editBg)
             composer.editFocused = false
             composer.syncNow = true
         end)
+        hooksecurefunc(editBox, 'SetAlpha', function(_, alpha)
+            if alpha ~= 0 then
+                composer.syncNow = true
+            end
+        end)
     end
     if editBox.SetIgnoreParentAlpha then
         editBox:SetIgnoreParentAlpha(true)
