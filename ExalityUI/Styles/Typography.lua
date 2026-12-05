@@ -24,7 +24,7 @@ local KINDS = {
     statusbar = {
         keyPart = 'texture',
         storeKey = 'globalBarTexture',
-        -- Absorb bars use their own art, the rest are not bar fills.
+        -- Absorb bars keep their own look; the rest are not bar fills.
         exclude = { 'background', 'bg', 'border', 'mask', 'icon', 'absorb' },
     },
 }

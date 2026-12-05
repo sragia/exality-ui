@@ -191,7 +191,9 @@ onboarding.RevertToBlizzard = function(self)
     if profiles:SupportsSpecProfiles() then
         profiles:SetSpecProfilesEnabled(false)
     end
-    data:CreateProfile(BLIZZARD_PROFILE, false)
+    if not data:HasProfile(BLIZZARD_PROFILE) then
+        data:CreateProfile(BLIZZARD_PROFILE, false)
+    end
     data:SetCurrentProfile(BLIZZARD_PROFILE)
     features:DisableAll()
     self:MarkDone()
