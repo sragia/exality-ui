@@ -81,6 +81,13 @@ EXUI.GetChangelog = function()
                 { 'Resource Displays', 'Added tooltips to Show Always When Available, Fade On Show, Resource Color Curve, stack, cap and Stagger thresholds and the rune countdown. Rune and Essence On CD Color and CD Text options are now On Cooldown Color and Countdown' },
                 { 'Resource Displays', 'Frame Strata lists every strata, the same as other modules' },
                 { 'Resource Displays', 'Fix Lua errors on the Stagger display in combat on 12.2. When the amount is hidden from addons, the bar, threshold colors, percent text and Hide When No Stagger keep working' },
+                { 'Options',         'Edit Mode can no longer be entered in combat and closes when combat starts. Escape exits it, and its panel lists the keyboard controls (arrow keys nudge, Shift moves 10px, Tab picks the next frame)' },
+                { 'Options',         'Turned off unit frames, action bars, Micro Menu, Bag Bar, XP Bar, Raid Tools, Damage Meter windows and Data Brokers no longer show in Edit Mode. Deleted Data Brokers no longer leave an empty frame there' },
+                { 'Options',         'Escape closes the options and Profiles windows. The Profiles and Edit Mode buttons show what they are on hover' },
+                { 'General',         '/exui edit toggles Edit Mode and /exui help lists the commands. Unknown commands show that list instead of opening options' },
+                { 'General',         'Minimap button tooltip lists its actions. Right-click now toggles Edit Mode, left-click still opens options' },
+                { 'Profiles',        'Creating a profile with the name of an existing one no longer overwrites it' },
+                { 'Damage Meters',   'Empty windows explain that they fill in as you fight' },
             },
             sections = {
                 {
