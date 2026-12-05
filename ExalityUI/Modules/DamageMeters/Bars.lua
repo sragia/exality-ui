@@ -263,7 +263,17 @@ local function stylePart(value)
     return tostring(value)
 end
 
+local styleKeys = setmetatable({}, { __mode = 'k' })
+
+function bars:InvalidateStyleKeys()
+    wipe(styleKeys)
+end
+
 function bars:BuildStyleKey(db)
+    local cached = db and styleKeys[db]
+    if cached then
+        return cached
+    end
     local icon = (db and db.icon) or defaults.WINDOW.icon
     local chunks = {
         db and db.barHeight or 18,
@@ -310,7 +320,11 @@ function bars:BuildStyleKey(db)
     for i = 1, #chunks do
         chunks[i] = stylePart(chunks[i])
     end
-    return table.concat(chunks, '|')
+    local key = table.concat(chunks, '|')
+    if db then
+        styleKeys[db] = key
+    end
+    return key
 end
 
 function bars:ApplyStyle(row, db)

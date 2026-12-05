@@ -242,12 +242,14 @@ function meterData:IsAvailable()
 end
 
 local missingSession = {}
+local sessionCacheTable = {}
 
 function meterData:BeginSessionCache()
     local now = GetTime()
     if self.sessionCacheAt ~= now or not self.sessionCache then
         self.sessionCacheAt = now
-        self.sessionCache = {}
+        wipe(sessionCacheTable)
+        self.sessionCache = sessionCacheTable
         self.sessionCacheDepth = 1
         return
     end

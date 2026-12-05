@@ -34,6 +34,9 @@ local textOptions = EXUI:GetModule('damage-meters-text-options')
 ---@class EXUIDamageMetersViews
 local views = EXUI:GetModule('damage-meters-views')
 
+---@class EXUIDamageMetersBars
+local bars = EXUI:GetModule('damage-meters-bars')
+
 ---@class EXUIDamageMetersModule
 local meters = EXUI:GetModule('damage-meters')
 
@@ -280,6 +283,8 @@ function meters:RegisterEditor(frame)
     end)
 end
 
+local TICKER_IDLE_STOP = 3
+
 local function getUpdateInterval(db)
     local value = db and db.updateInterval
     if type(value) ~= 'number' then
@@ -490,6 +495,7 @@ end
 function meters:MarkDirty(ID)
     if ID then
         self.dirtyByID[ID] = true
+        self:EnsureUpdateTicker()
     end
 end
 
@@ -500,7 +506,8 @@ function meters:MarkAllDirty()
 end
 
 function meters:EnsureUpdateTicker()
-    if self.updateTicker or not C_Timer then
+    self.tickerIdleSince = nil
+    if self.updateTicker or not self.enabled or not C_Timer then
         return
     end
     self.updateTicker = C_Timer.NewTicker(0.1, function()
@@ -509,6 +516,7 @@ function meters:EnsureUpdateTicker()
 end
 
 function meters:StopUpdateTicker()
+    self.tickerIdleSince = nil
     if self.updateTicker then
         self.updateTicker:Cancel()
         self.updateTicker = nil
@@ -518,6 +526,7 @@ end
 function meters:ProcessPendingUpdates()
     meterData:BeginSessionCache()
     local now = GetTime()
+    local pending = false
     for ID, frame in pairs(self.frames) do
         if self.dirtyByID[ID] then
             local last = self.lastRefreshByID[ID] or 0
@@ -525,12 +534,21 @@ function meters:ProcessPendingUpdates()
                 self.dirtyByID[ID] = nil
                 self.lastRefreshByID[ID] = now
                 windowMod:Refresh(frame)
+            else
+                pending = true
             end
         elseif frame:IsShown() and frame.db and frame.db.showTimer ~= false and not self:IsShowingTestBars(ID) then
             windowMod:UpdateHeader(frame, frame.db, nil, false)
         end
     end
     meterData:EndSessionCache()
+    if pending or self:IsLiveCombat() then
+        self.tickerIdleSince = nil
+    elseif not self.tickerIdleSince then
+        self.tickerIdleSince = now
+    elseif now - self.tickerIdleSince >= TICKER_IDLE_STOP then
+        self:StopUpdateTicker()
+    end
 end
 
 function meters:UpdateById(ID)
@@ -580,6 +598,7 @@ function meters:ClearFrame(frame)
     frame._posKey = nil
     frame._layoutKey = nil
     frame._rowLayoutKey = nil
+    frame._titleText = nil
     frame.heldDuration = nil
     frame:Destroy()
 end
@@ -633,6 +652,8 @@ function meters:OnEvent(event, ...)
         end
         return
     end
+
+    self:EnsureUpdateTicker()
 
     if event == 'ENCOUNTER_START' then
         self.encounterActive = true
@@ -703,6 +724,7 @@ function meters:OnEvent(event, ...)
     end
 
     if event == 'DAMAGE_METER_COMBAT_SESSION_UPDATED' then
+        meterData:BeginSessionCache()
         local meterType, sessionID = ...
         if meterType == views.Type.DamageDone
             and not self:IsInCombatGrace()
@@ -724,11 +746,15 @@ function meters:OnEvent(event, ...)
                 end
             end
         end
+        meterData:EndSessionCache()
         return
     end
 
     if event == 'DAMAGE_METER_CURRENT_SESSION_UPDATED' then
-        if not self:ShouldAdoptLiveCurrent() then
+        meterData:BeginSessionCache()
+        local adoptLive = self:ShouldAdoptLiveCurrent()
+        meterData:EndSessionCache()
+        if not adoptLive then
             return
         end
         local current = views.Session.Current
@@ -803,6 +829,7 @@ function meters:GetBaseDB()
 end
 
 function meters:SaveBaseDB(db)
+    bars:InvalidateStyleKeys()
     data:SetDataByKey('damageMeters', db)
 end
 

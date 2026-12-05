@@ -730,7 +730,10 @@ function windowMod:UpdateHeader(frame, db, session, isDummy)
     if db.titleUseWindowName and db.name and db.name ~= '' then
         title = db.name
     end
-    frame.viewButton.label:SetText(title)
+    if frame._titleText ~= title then
+        frame._titleText = title
+        frame.viewButton.label:SetText(title)
+    end
 
     local duration = nil
     if not isDummy then
