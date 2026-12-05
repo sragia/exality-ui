@@ -93,6 +93,7 @@ local function UpdateAll()
         or FindFrameForUnit(core.raidFrames, 'mouseover')
 
     if (prevTargetFrame or prevHoverFrame or targetFrame or hoverFrame) then
+        wipe(seen)
         Touch(prevTargetFrame)
         Touch(prevHoverFrame)
         Touch(targetFrame)

@@ -183,7 +183,7 @@ range.UpdateBoss = function(self, bossUnit)
 
     local enabled = false
     for _, frame in pairs(bossUnit.frames) do
-        if (frame.db and frame.db.fadeOutOfRange) then
+        if (frame.db and frame.db.enable and frame.db.fadeOutOfRange) then
             enabled = true
             break
         end
