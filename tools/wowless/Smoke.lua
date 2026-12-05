@@ -173,6 +173,68 @@ local function walkOnboarding()
     end)
 end
 
+local function findField(fields, name)
+    for _, field in ipairs(fields) do
+        if field.name == name then
+            return field
+        end
+    end
+end
+
+-- Styles page Fonts / Bar Textures: pick media, uncheck a module, replace one texture, count reload prompts.
+local function walkStylesMedia()
+    local controller = EXUI:GetModule('options-controller')
+    local fields = EXUI:GetModule('options-fields')
+    local media = EXUI:GetModule('styles-media-options')
+    local typography = EXUI:GetModule('styles-typography')
+    local reloadDialog = EXUI:GetModule('options-reload-dialog')
+    local showDialog = reloadDialog.ShowDialog
+    local prompts = {}
+    reloadDialog.ShowDialog = function(_, message) prompts[#prompts + 1] = message end
+
+    local lsm = LibStub('LibSharedMedia-3.0')
+    local isValid = lsm.IsValid
+    local valid = { DMSans = true, Bahnschrift = true, ['ExalityUI Status Bar'] = true, ['ExalityUI Noisy'] = true }
+    lsm.IsValid = function(self, kind, key)
+        return valid[key] or isValid(self, kind, key)
+    end
+
+    step('styles media font', function()
+        controller:SetSelectedModule('Styles')
+        fields:Refresh()
+        fields:SetItemID('media-font')
+        fields:_RefreshFields()
+        local options = media:GetOptions('media-font')
+        local skipped
+        for _, field in ipairs(options) do
+            if not skipped and field.type == 'checkbox' then
+                skipped = field.name
+                field.onChange(false)
+            end
+        end
+        findField(options, 'media-to').onChange('DMSans')
+        findField(options, 'media-apply').onClick()
+        local _, counts = typography:Scan('font')
+        log('styles fonts DMSans', counts.DMSans, 'Bahnschrift', counts.Bahnschrift, 'skipped', skipped,
+            'prompt', prompts[#prompts])
+        findField(media:GetOptions('media-font'), 'media-all').onClick()
+    end)
+    step('styles media bars', function()
+        fields:SetItemID('media-statusbar')
+        fields:_RefreshFields()
+        local options = media:GetOptions('media-statusbar')
+        findField(options, 'media-from').onChange('ExalityUI Noisy')
+        findField(options, 'media-to').onChange('ExalityUI Status Bar')
+        findField(options, 'media-apply').onClick()
+        local _, counts = typography:Scan('statusbar')
+        log('styles bars Noisy', counts['ExalityUI Noisy'], 'Status Bar', counts['ExalityUI Status Bar'],
+            'prompts', #prompts, 'items', #media:GetSplitViewItems())
+    end)
+
+    lsm.IsValid = isValid
+    reloadDialog.ShowDialog = showDialog
+end
+
 local function run()
     log('start', GetLocale(), EXUI.IsRetail() and 'retail' or 'forever')
     step('options show', function() EXUI:GetModule('options-main'):Show() end)
@@ -224,6 +286,7 @@ local function run()
         end
     end
     step('onboarding', walkOnboarding)
+    step('styles media', walkStylesMedia)
     log('done')
     geterrorhandler()('EXUI-SMOKE ' .. table.concat(lines, ' | '))
 end

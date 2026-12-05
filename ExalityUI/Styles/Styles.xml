@@ -2,5 +2,6 @@
 	<Script file="Styles.lua"/>
 	<Script file="Typography.lua"/>
 	<Script file="Guide.lua"/>
+	<Script file="MediaOptions.lua"/>
 	<Script file="Options.lua"/>
 </Ui>

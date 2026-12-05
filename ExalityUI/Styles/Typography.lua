@@ -117,19 +117,22 @@ typography.Scan = function(self, kind, targetIDs)
 end
 
 -- Returns how many settings changed. Modules read these on load, so a reload is needed afterwards.
-typography.Apply = function(self, kind, mediaName, targetIDs)
+-- fromName: only replace settings currently using that media. The global choice is stored only for full applies.
+typography.Apply = function(self, kind, mediaName, targetIDs, fromName)
     local spec = KINDS[kind]
     if not spec or type(mediaName) ~= 'string' or mediaName == '' or not LSM:IsValid(kind, mediaName) then
         return 0
     end
     local changed = 0
     eachValue(kind, targetIDs, function(tbl, key, value)
-        if value ~= mediaName then
+        if value ~= mediaName and (not fromName or value == fromName) then
             tbl[key] = mediaName
             changed = changed + 1
         end
     end)
-    styles.Data:SetValue(spec.storeKey, mediaName)
+    if not targetIDs and not fromName then
+        styles.Data:SetValue(spec.storeKey, mediaName)
+    end
     return changed
 end
 

@@ -15,6 +15,9 @@ local optionsFields = EXUI:GetModule('options-fields')
 ---@class EXUIStylesGuide
 local guide = EXUI:GetModule('styles-guide')
 
+---@class EXUIStylesMediaOptions
+local mediaOptions = EXUI:GetModule('styles-media-options')
+
 ---@class EXUIStylesOptions
 local stylesOptions = EXUI:GetModule('styles-options')
 
@@ -170,6 +173,9 @@ stylesOptions.GetSplitViewItems = function(self)
             iconDecorator = style.mask and iconDecorator(style.id) or nil,
             contextMenuItems = self:ContextMenu(style.builtin),
         })
+    end
+    for _, item in ipairs(mediaOptions:GetSplitViewItems()) do
+        table.insert(items, item)
     end
     return items
 end
@@ -342,7 +348,7 @@ local function targetFields(id)
 end
 
 stylesOptions.GetSectionTabs = function(self, itemID)
-    if not styles:IsStyle(resolveStyleID(itemID)) then
+    if mediaOptions:IsItem(itemID) or not styles:IsStyle(resolveStyleID(itemID)) then
         return {}
     end
     return {
@@ -352,6 +358,9 @@ stylesOptions.GetSectionTabs = function(self, itemID)
 end
 
 stylesOptions.GetOptions = function(self, tabID, itemID)
+    if mediaOptions:IsItem(itemID) then
+        return mediaOptions:GetOptions(itemID)
+    end
     itemID = resolveStyleID(itemID)
     local style = styles:Get(itemID)
     if not style then
