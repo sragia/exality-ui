@@ -1,6 +1,8 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+local L = EXUI.L
+
 ---@class EXUIDamageMetersViews
 local views = EXUI:GetModule('damage-meters-views')
 
@@ -849,11 +851,11 @@ function windowMod:Refresh(frame)
 
     if shown == 0 then
         if views:IsDeaths(meterType) then
-            frame.emptyText:SetText('No deaths')
+            frame.emptyText:SetText(L['No deaths'])
         elseif meterType == views.Type.AvoidableDamageTaken then
             frame.emptyText:SetText(_G.DAMAGE_METER_AVOIDABLE_DAMAGE_NOT_ACTIVE or 'Avoidable damage is not active')
         else
-            frame.emptyText:SetText('No data')
+            frame.emptyText:SetText(L['No data yet. It fills in as you fight.'])
         end
         frame.emptyText:Show()
     else
