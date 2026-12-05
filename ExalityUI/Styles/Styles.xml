@@ -1,5 +1,6 @@
 <Ui xmlns="http://www.blizzard.com/wow/ui/">
 	<Script file="Styles.lua"/>
+	<Script file="Typography.lua"/>
 	<Script file="Guide.lua"/>
 	<Script file="Options.lua"/>
 </Ui>
