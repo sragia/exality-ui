@@ -89,6 +89,9 @@ function sources:GetSourceID(source)
 end
 
 function sources:GetTexture(source)
+    if source.type == 'resourceDisplay' then
+        return EXUI:GetModule('cdm-resource-display'):GetIcon(source.displayID), true
+    end
     local id = self:GetSourceID(source)
     if not id then
         return defaults.QUESTION_MARK_ICON, true

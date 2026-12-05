@@ -2,6 +2,7 @@
 %d font settings, mostly %s
 %d settings changed. Reload UI to apply changes.
 %s (before setup)
+%s already places this Resource Display, so this spot stays empty.
 %s: %d settings
 0 keeps the default frame level.
 12h  h:m
@@ -37,6 +38,7 @@ Add Group
 Add Linked Aura
 Add Tab
 Add Text
+Add to Cooldown Manager Group
 Additive
 Additive brightens what is behind the texture. Alpha uses the texture transparency. Modulate darkens. Alpha Key cuts off faint pixels. Opaque ignores transparency.
 Addon Compartment
@@ -660,6 +662,7 @@ Neutral
 New files need a full game restart. Changes to existing files only need a `/reload`.
 Next
 Next Overlapping Frame
+No Cooldown Manager groups on this character
 No Icon
 No Proc
 No cooldowns are set up for this character yet.
@@ -694,8 +697,10 @@ Only auras with a refresh window have one, mostly your own damage and healing ov
 Opaque
 Open Aura Editor
 Open Chat Channels
+Open Resource Display
 Open Settings
 Open World
+Open in Cooldown Manager
 Options Detail
 Options Window Scale
 Options: %s
@@ -740,6 +745,7 @@ Pet Info
 Pick a font or texture first.
 Pick from Cooldown Manager
 Pick how you want to start. Everything can be changed later from /exui, and this setup can be opened again with /exui setup.
+Pick the Resource Display to place here.
 Pick what ExalityUI should take care of. Anything left off stays on the Blizzard default. Unit frame details come in a later step.
 Pick which unit frames ExalityUI should replace. The rest keep the Blizzard frame.
 Pixel Border
@@ -747,6 +753,7 @@ Pixel Length
 Pixel Lines
 Pixel Thickness
 Place
+Placed in Cooldown Manager group %s, which is not loaded on this character, so the position here is used.
 Placement
 Play Sound On Whisper
 Player
@@ -755,6 +762,7 @@ Position
 Position on Nameplate
 Position on Unit Frame
 Position, strata and level come from the parent group.
+Positioned by Cooldown Manager group %s. Position, strata and level come from the group.
 Possess / Vehicle Pages
 Power
 Press Ctrl+C to copy.
@@ -823,6 +831,7 @@ Reputation
 Requires a UI reload. While disabled, nameplates do nothing at runtime.
 Reset to Default
 Resource Color Curve
+Resource Display
 Resource Displays
 Resource Type
 Rested Bar Color
@@ -932,6 +941,7 @@ Show indicator for dispellable auras
 Show spell IDs in aura tooltips
 Show this window's name in the header instead of the view category.
 Shown
+Shown and hidden by the Resource Display's own Visibility and Load settings, and with its group. In groups with Close Gaps its spot closes while it is hidden.
 Shown while you can exit a vehicle or request taxi landing.
 Shows
 Shows a bar with flight progress, intermediate stops and time left while on a flight path. Times get more accurate as you fly. Can be moved in the editor.
@@ -1040,6 +1050,8 @@ Texts
 Texts come from the group. Turn on Own Texts to set them here.
 Texture
 Textures
+The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.
+The Resource Display this item placed was deleted. Pick another one.
 The aura is drawn over the cooldown. For auras on the player that are in Blizzard's Cooldown Manager under Tracked Buffs (visibility Always in Edit Mode) the cooldown's own texts and bar are also hidden while it is up; otherwise texts outside the icon and the bar can show past it.
 The desaturated icon shown while the aura is not up.
 The glow image must be `512x96`. It uses the style's margins plus the band.
@@ -1048,6 +1060,7 @@ The preset could not be read.
 The quick brown fox jumps over the lazy dog
 The setup Exality plays with, added as a new profile.
 The shape itself: white where things stay visible, transparent where they get cut away.
+There are no Resource Displays yet. Create one under Resource Displays first.
 These changes are saved when you press Finish, then the UI reloads.
 These options only control how Notifications will look, or if they are enabled at all. Actual notifications come from other settings that you can enable.
 Thickness

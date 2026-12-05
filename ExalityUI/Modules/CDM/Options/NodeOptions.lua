@@ -3,6 +3,8 @@ local EXUI = select(2, ...)
 
 local LSM = LibStub:GetLibrary('LibSharedMedia-3.0', true)
 
+local L = EXUI.L
+
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
@@ -38,6 +40,9 @@ local nodeOptions = EXUI:GetModule('cdm-node-options')
 
 ---@class EXUICDMConditions
 local conditions = EXUI:GetModule('cdm-conditions')
+
+---@class EXUICDMResourceDisplay
+local resourceDisplay = EXUI:GetModule('cdm-resource-display')
 
 local append = EXUI.utils.append
 
@@ -83,6 +88,7 @@ local SOURCE_TYPES = {
     item = { label = 'Item', order = 2 },
     equipment = { label = 'Equipment Slot', order = 3 },
     aura = { label = 'Buff / Debuff', order = 4 },
+    resourceDisplay = { label = 'Resource Display', order = 5 },
 }
 
 local ORIENTATIONS = {
@@ -326,6 +332,55 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
     return fields
 end
 
+local function resourceDisplayFields(id, node)
+    local displayID = node.source.displayID
+    local options = resourceDisplay:GetDisplayOptions()
+    local first = {
+        {
+            type = 'dropdown',
+            label = 'Resource Display',
+            name = 'source.displayID',
+            width = 50,
+            getOptions = function() return (resourceDisplay:GetDisplayOptions()) end,
+            currentValue = function() return data:GetValue(id, 'source.displayID') end,
+            onChange = function(value)
+                local current = data:GetNode(id)
+                local previousName = resourceDisplay:GetDisplayName(current.source.displayID)
+                if current.name == defaults.ITEM.name or current.name == previousName then
+                    current.name = resourceDisplay:GetDisplayName(value) or current.name
+                end
+                current.source.displayID = value
+                refreshAll()
+            end,
+        },
+    }
+    local exists = resourceDisplay:GetDisplay(displayID) ~= nil
+    if exists then
+        first[#first + 1] = B:Button('openResourceDisplay', 'Open Resource Display', function()
+            resourceDisplay:OpenDisplay(displayID)
+        end, 35)
+    end
+    local fields = row(first)
+    append(fields, {
+        B:Info('resourceDisplayInfo',
+            'The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.'),
+    })
+    if not next(options) then
+        append(fields, { B:Disclaimer('resourceDisplayNone', 'There are no Resource Displays yet. Create one under Resource Displays first.') })
+    elseif not displayID then
+        append(fields, { B:Disclaimer('resourceDisplayPick', 'Pick the Resource Display to place here.') })
+    elseif not exists then
+        append(fields, { B:Disclaimer('resourceDisplayMissing', 'The Resource Display this item placed was deleted. Pick another one.') })
+    else
+        local owner = cdm().displayOwners[displayID]
+        if owner and owner ~= id then
+            append(fields, { B:Disclaimer('resourceDisplayTaken', string.format(
+                L['%s already places this Resource Display, so this spot stays empty.'], data:GetValue(owner, 'name') or '')) })
+        end
+    end
+    return fields
+end
+
 local function sourceFields(id, node)
     local kind = node.source.type
     local fields = { section('Source') }
@@ -407,6 +462,8 @@ local function sourceFields(id, node)
         }))
     elseif kind == 'aura' then
         append(fields, nodeOptions:GetAuraWatchFields(id, 'source', 'source'))
+    elseif kind == resourceDisplay.SOURCE then
+        append(fields, resourceDisplayFields(id, node))
     end
     if issue == 'source' then
         table.insert(fields, afterSource, B:Disclaimer('sourceAuraRow', string.format(
@@ -421,10 +478,11 @@ function nodeOptions:GetItemGeneral(id)
     local fields = {
         B:Toggle(id, { path = 'enable', label = 'Enable', width = 100, list = true }),
     }
-    append(fields, row({
-        B:Edit(id, { path = 'name', label = 'Name', width = 50, list = true }),
-        B:Dropdown(id, { path = 'display', label = 'Display', width = 25, refresh = true }, DISPLAYS),
-    }))
+    local nameRow = { B:Edit(id, { path = 'name', label = 'Name', width = 50, list = true }) }
+    if not resourceDisplay:IsLinked(node) then
+        nameRow[#nameRow + 1] = B:Dropdown(id, { path = 'display', label = 'Display', width = 25, refresh = true }, DISPLAYS)
+    end
+    append(fields, row(nameRow))
     append(fields, self:GetScopeFields(id))
     append(fields, sourceFields(id, node))
     return fields
@@ -1008,6 +1066,12 @@ end
 
 function nodeOptions:GetVisibilityFields(id)
     local node = data:GetNode(id)
+    if resourceDisplay:IsLinked(node) then
+        return {
+            section('Visibility'),
+            B:Description("Shown and hidden by the Resource Display's own Visibility and Load settings, and with its group. In groups with Close Gaps its spot closes while it is hidden."),
+        }
+    end
     local fields = { section('Visibility') }
     append(fields, { B:Info('visibilityInfo', 'Items hidden here give up their spot in groups with Close Gaps. Set Alpha rules under Conditions only fade them.') })
     if node.kind == 'group' then

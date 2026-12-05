@@ -160,6 +160,7 @@ defaults.ITEM = {
         spellID = nil,
         itemID = nil,
         slot = 13,
+        displayID = nil,
         ignoreGCD = true,
         input = '',
         spellIDs = {},

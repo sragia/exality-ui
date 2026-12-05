@@ -86,6 +86,7 @@ EXUI.GetChangelog = function()
                         'Export and import single cooldowns or whole groups. Old Cooldowns strings can be imported too',
                         "Dispel Type Color border option colors aura borders by the aura's dispel type (Magic, Curse, Disease, Poison, Bleed)",
                         "Items in an Aura Row always use the row's Aura Unit. Items that don't fit the row get a warning icon in the list, with an explanation in their options",
+                        "Resource Displays can be put into groups: pick Resource Display as an item's Source, add one with the group's \"+\", or use Add to Cooldown Manager Group in the display's options. The display keeps its own look and visibility, and Close Gaps closes its spot while it is hidden",
                     },
                 },
             }

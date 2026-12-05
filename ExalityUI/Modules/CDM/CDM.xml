@@ -3,6 +3,7 @@
 	<Script file="Data.lua"/>
 	<Script file="Migration.lua"/>
 	<Script file="Sources.lua"/>
+	<Script file="ResourceDisplay.lua"/>
 	<Script file="Auras.lua"/>
 	<Script file="Bridge.lua"/>
 	<Script file="Conditions.lua"/>

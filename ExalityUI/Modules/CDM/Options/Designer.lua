@@ -22,6 +22,9 @@ local layout = EXUI:GetModule('cdm-layout')
 ---@class EXUICDMCatalog
 local catalog = EXUI:GetModule('cdm-catalog')
 
+---@class EXUICDMResourceDisplay
+local resourceDisplay = EXUI:GetModule('cdm-resource-display')
+
 ---@class EXUICDMDesigner
 local designer = EXUI:GetModule('cdm-designer')
 
@@ -89,6 +92,9 @@ local function tileSize(node)
     if node.kind == 'group' then
         return GROUP_TILE, GROUP_TILE
     end
+    if resourceDisplay:IsLinked(node) then
+        return resourceDisplay:GetSize(node.source.displayID)
+    end
     local look = node.display == 'bar' and data:ResolveBar(node) or data:ResolveIcon(node)
     return look.width, look.height
 end
@@ -107,8 +113,30 @@ local function addChild(groupID, configure)
     changed()
 end
 
+local function addResourceDisplayEntries(entries, groupID)
+    local _, displays = resourceDisplay:GetDisplayOptions()
+    if #displays == 0 or layout:IsAuraRow(data:GetNode(groupID)) then
+        return entries
+    end
+    entries[#entries + 1] = { isDivider = true }
+    entries[#entries + 1] = { text = 'Resource Display', isHeader = true }
+    for _, entry in ipairs(displays) do
+        entries[#entries + 1] = {
+            text = entry.display.name or entry.id,
+            onClick = function()
+                addChild(groupID, function(node)
+                    node.source.type = resourceDisplay.SOURCE
+                    node.source.displayID = entry.id
+                    node.name = entry.display.name or node.name
+                end)
+            end,
+        }
+    end
+    return entries
+end
+
 local function showAddMenu(anchor, groupID)
-    EXFrames:GetFrame('list-menu-frame'):ToggleAt(anchor, {
+    EXFrames:GetFrame('list-menu-frame'):ToggleAt(anchor, addResourceDisplayEntries({
         {
             text = 'Cooldown from Cooldown Manager',
             onClick = function()
@@ -169,7 +197,7 @@ local function showAddMenu(anchor, groupID)
                 changed()
             end,
         },
-    }, 'drawer')
+    }, groupID), 'drawer')
 end
 
 ------------------------------------------------------------

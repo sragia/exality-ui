@@ -350,6 +350,12 @@ function cdm:GetSectionTabs(id)
             { ID = 'load', label = 'Load' },
         }
     end
+    if node.source.type == 'resourceDisplay' then
+        return {
+            { ID = 'general', label = 'General' },
+            { ID = 'load', label = 'Load' },
+        }
+    end
     local tabs = {
         { ID = 'general', label = 'General' },
         { ID = 'appearance', label = 'Appearance' },

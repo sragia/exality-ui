@@ -40,12 +40,17 @@ local conditions = EXUI:GetModule('cdm-conditions')
 ---@class EXUIAuraDisplaysLoadConditions
 local loadConditions = EXUI:GetModule('aura-displays-load-conditions')
 
+---@class EXUICDMResourceDisplay
+local resourceDisplay = EXUI:GetModule('cdm-resource-display')
+
 ---@class EXUICDMModule
 local cdm = EXUI:GetModule('cdm')
 
 cdm.frames = {}
 cdm.freeItems = {}
 cdm.freeGroups = {}
+cdm.freeSlots = {}
+cdm.displayOwners = {}
 
 -- Only registered while a node could load here; PLAYER_ENTERING_WORLD always is, for the first Rebuild.
 local MODULE_EVENTS = {
@@ -216,6 +221,19 @@ function cdm:CreateGroupFrame()
     return frame
 end
 
+function cdm:CreateSlotFrame()
+    local frame = CreateFrame('Frame', nil, UIParent)
+    frame:SetSize(1, 1)
+    return frame
+end
+
+local function frameKind(node)
+    if node.kind == 'group' then
+        return 'group'
+    end
+    return resourceDisplay:IsLinked(node) and 'slot' or 'item'
+end
+
 function cdm:ReleaseFrame(id)
     local frame = self.frames[id]
     if not frame then
@@ -236,6 +254,12 @@ function cdm:ReleaseFrame(id)
         frame:ClearAllPoints()
         frame:SetParent(UIParent)
         table.insert(self.freeGroups, frame)
+    elseif frame.isSlot then
+        resourceDisplay:Detach(frame)
+        frame:Hide()
+        frame:ClearAllPoints()
+        frame:SetParent(UIParent)
+        table.insert(self.freeSlots, frame)
     else
         element:Reset(frame)
         frame:SetParent(UIParent)
@@ -411,25 +435,29 @@ function cdm:Rebuild()
     bridge:SetEnabled(self:NeedsBridge(wanted), function()
         cdm:OnBridgeChanged()
     end)
+    self.displayOwners = resourceDisplay:ClaimOwners(wanted)
     for id in pairs(self.frames) do
         local frame = self.frames[id]
         local node = data:GetNode(id)
-        if not wanted[id] or not node or frame.isGroup ~= (node.kind == 'group') then
+        if not wanted[id] or not node or frame.kind ~= frameKind(node) then
             self:ReleaseFrame(id)
         end
     end
 
     for id in pairs(wanted) do
         if not self.frames[id] then
-            local node = data:GetNode(id)
+            local kind = frameKind(data:GetNode(id))
             local frame
-            if node.kind == 'group' then
+            if kind == 'group' then
                 frame = acquire(self.freeGroups, function() return self:CreateGroupFrame() end)
-                frame.isGroup = true
+            elseif kind == 'slot' then
+                frame = acquire(self.freeSlots, function() return self:CreateSlotFrame() end)
             else
                 frame = acquire(self.freeItems, function() return self:CreateItemFrame() end)
-                frame.isGroup = false
             end
+            frame.kind = kind
+            frame.isGroup = kind == 'group'
+            frame.isSlot = kind == 'slot'
             frame.nodeID = id
             self.frames[id] = frame
         end
@@ -443,6 +471,7 @@ function cdm:Rebuild()
         end
     end
     self.layoutOrder = byDepth(groups, true)
+    self.rebuilding = true
     for _, id in ipairs(byDepth(ids)) do
         local frame = self.frames[id]
         local node = data:GetNode(id)
@@ -450,10 +479,13 @@ function cdm:Rebuild()
         frame:SetParent(parentFrame or UIParent)
         if frame.isGroup then
             self:ApplyGroup(frame, node)
+        elseif frame.isSlot then
+            self:ApplySlot(frame, node)
         else
             self:ApplyItem(frame, node)
         end
     end
+    self.rebuilding = false
 
     self:RefreshVisibility()
     EXUI:GetModule('cdm-designer'):RefreshShown()
@@ -550,7 +582,7 @@ end
 
 function cdm:RestartPreviews()
     for _, frame in pairs(self.frames) do
-        if frame.previewing and not frame.isGroup then
+        if frame.previewing and frame.kind == 'item' then
             element:RestartPreview(frame)
         end
     end
@@ -584,6 +616,43 @@ function cdm:ApplyItem(frame, node)
         cdm:OnItemEvent(selfFrame, event, ...)
     end)
     self:RefreshItem(frame, true)
+end
+
+-- The slot takes the display's size; the display shows and hides itself, and the slot follows for Close Gaps.
+function cdm:ApplySlot(frame, node)
+    self:ApplyPosition(frame, node)
+    frame.previewing = preview:IsPreviewed(frame.nodeID)
+    local displayID = node.source.displayID
+    local owned = displayID ~= nil and self.displayOwners[displayID] == frame.nodeID
+    if frame.displayID and (not owned or frame.displayID ~= displayID) then
+        resourceDisplay:Detach(frame)
+    end
+    if owned then
+        resourceDisplay:Attach(frame, displayID)
+    end
+    self:SyncSlot(frame, true)
+end
+
+function cdm:SyncSlot(frame, skipLayout)
+    local id = frame.nodeID
+    local node = data:GetNode(id)
+    if not node or self.frames[id] ~= frame then
+        return
+    end
+    local width, height = resourceDisplay:GetSize(node.source.displayID)
+    local oldWidth, oldHeight = frame:GetSize()
+    local resized = math.abs(oldWidth - width) > 0.01 or math.abs(oldHeight - height) > 0.01
+    if resized then
+        frame:SetSize(width, height)
+    end
+    local present = frame.present
+    self:UpdateFrameVisibility(frame, true)
+    if not skipLayout and not self.rebuilding and (resized or present ~= frame.present) then
+        local parentID = data:GetParentID(node)
+        if parentID then
+            self:LayoutGroup(parentID)
+        end
+    end
 end
 
 function cdm:OnItemEvent(frame, event, ...)
@@ -655,6 +724,9 @@ end
 
 -- Whether a loaded item reads Blizzard's Cooldown Manager (visibility, rules, take over or gated slots).
 function cdm:ItemUsesBridge(node)
+    if resourceDisplay:IsLinked(node) then
+        return false
+    end
     if node.source.type == 'aura' and (node.visibility.auraState == 'active' or auras:IsGated(node.source)) then
         return true
     end
@@ -810,6 +882,12 @@ function cdm:UpdateFrameVisibility(frame, skipLayout)
     local id = frame.nodeID
     local node = data:GetNode(id)
     if not node then
+        return
+    end
+    if frame.isSlot then
+        local present = frame.previewing or self.previewAll or resourceDisplay:IsShown(frame.displayID)
+        frame:SetShown(present)
+        self:SetPresent(frame, present, skipLayout)
         return
     end
     local visible = frame.previewing or self:EvaluateVisibility(node, not frame.isGroup and frame.state or nil)

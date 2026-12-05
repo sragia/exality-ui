@@ -100,6 +100,8 @@ core.useInnerTabs = true
 
 core.frames = {}
 
+core.hosts = {}
+
 
 
 core.GENERIC_RESOURCE_TYPES = {
@@ -804,10 +806,59 @@ core.ApplyFramePresentation = function(self, frame, displayDB)
 
     frame:SetScale(scale)
 
+    local host = self.hosts[frame.displayID]
+    if host then
+        frame:SetFrameStrata(host.frame:GetFrameStrata())
+        frame:SetFrameLevel(host.frame:GetFrameLevel() + 1)
+        return
+    end
+
     frame:SetFrameStrata(displayDB.frameStrata or 'MEDIUM')
 
     frame:SetFrameLevel(displayDB.frameLevel or 100)
 
+end
+
+-- A host (a Cooldown Manager slot) positions the display instead of its saved position and the editor.
+core.SetDisplayHost = function(self, displayID, host)
+    self.hosts[displayID] = host
+    self:RefreshDisplayByID(displayID)
+end
+
+core.ClearDisplayHost = function(self, displayID, hostFrame)
+    local host = self.hosts[displayID]
+    if host and host.frame == hostFrame then
+        self.hosts[displayID] = nil
+        self:RefreshDisplayByID(displayID)
+    end
+end
+
+core.GetDisplayHost = function(self, displayID)
+    return self.hosts[displayID]
+end
+
+core.NotifyHost = function(self, displayID)
+    local host = displayID and self.hosts[displayID]
+    if host then
+        host.onChange()
+    end
+end
+
+core.ApplyHostParent = function(self, frame)
+    local host = self.hosts[frame.displayID]
+    if host then
+        frame:SetParent(host.frame)
+        if editor:IsFrameRegistered(frame) then
+            editor:UnregisterFrameForEditor(frame)
+        end
+        if frame.editor then
+            frame.editor:Hide()
+        end
+    elseif frame:GetParent() ~= UIParent then
+        frame:SetParent(UIParent)
+        frame:ClearAllPoints()
+    end
+    return host
 end
 
 
@@ -859,6 +910,10 @@ core.Create = function(self, resourceType)
     self:ApplyDisplayChrome(frame, resourceType)
 
     EXUI:RegisterSnapFrame(frame)
+
+    frame:HookScript('OnSizeChanged', function(self)
+        core:NotifyHost(self.displayID)
+    end)
 
     frame.ApplyContentInsets = function()
 
@@ -941,6 +996,8 @@ core.ClearFrame = function(self, frame)
     end
 
     frame:ClearAllPoints()
+
+    frame:SetParent(UIParent)
 
 end
 
@@ -1150,6 +1207,8 @@ core.RefreshDisplayByID = function(self, displayID)
 
     frame.rdShouldShow = shouldShow
 
+    local host = self:ApplyHostParent(frame)
+
     local inEditor = not preview:HasActivePreviews() and (editor.activeFrame == frame or (frame.editor and frame.editor:IsShown()))
 
 
@@ -1172,6 +1231,8 @@ core.RefreshDisplayByID = function(self, displayID)
 
         self:UpdatePlaceholder(frame, false)
 
+        self:NotifyHost(displayID)
+
         return
 
     end
@@ -1186,7 +1247,11 @@ core.RefreshDisplayByID = function(self, displayID)
 
 
 
-    if not editor:IsFrameRegistered(frame) then
+    if host then
+
+        frame:ClearAllPoints()
+
+    elseif not editor:IsFrameRegistered(frame) then
 
         editor:RegisterFrameForEditor(frame, displayDB.name, function()
 
@@ -1226,9 +1291,17 @@ core.RefreshDisplayByID = function(self, displayID)
 
 
 
-    EXUI:SetPoint(frame, displayDB.anchorPoint, UIParent, displayDB.relativeAnchorPoint, displayDB.XOff, displayDB.YOff)
+    if host then
 
-    EXUI:SnapFrameToPixels(frame)
+        frame:SetPoint('TOPLEFT', host.frame, 'TOPLEFT')
+
+    else
+
+        EXUI:SetPoint(frame, displayDB.anchorPoint, UIParent, displayDB.relativeAnchorPoint, displayDB.XOff, displayDB.YOff)
+
+        EXUI:SnapFrameToPixels(frame)
+
+    end
 
     self:ApplyDisplayChrome(frame)
 
@@ -1279,6 +1352,8 @@ core.RefreshDisplayByID = function(self, displayID)
         self:ApplyFrameAlpha(frame, displayDB)
 
     end
+
+    self:NotifyHost(displayID)
 
 end
 
@@ -1528,6 +1603,10 @@ core.DeleteDisplay = function(self, displayID)
         self.frames[displayID] = nil
 
     end
+
+    self:NotifyHost(displayID)
+
+    self.hosts[displayID] = nil
 
 end
 
