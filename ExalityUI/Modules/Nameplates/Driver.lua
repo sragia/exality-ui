@@ -253,6 +253,7 @@ driver.ApplyFriendlyHitTest = function(self, frame)
     hit:Show()
     self:ShowHitBoxMarker(plate, anchor, self.hitBoxPreview)
     if plate.CanChangeHitTestPoints and not plate:CanChangeHitTestPoints() then
+        self.hitTestDirty = true
         return
     end
     plate:SetAllHitTestPoints(hit)
@@ -412,71 +413,177 @@ driver.Enable = function(self)
     npCore:ScanCoTank()
 end
 
+local SPELLCAST_EVENTS = {
+    'UNIT_SPELLCAST_START',
+    'UNIT_SPELLCAST_STOP',
+    'UNIT_SPELLCAST_CHANNEL_START',
+    'UNIT_SPELLCAST_CHANNEL_STOP',
+    'UNIT_SPELLCAST_INTERRUPTED',
+    'UNIT_SPELLCAST_FAILED',
+}
+
+local ROSTER_DEBOUNCE = 0.2
+local QUEST_THROTTLE = 0.2
+
+local function wantsSpellcastEvents()
+    local db = npCore:GetDB()
+    -- Threat colors have no event of their own; cast recolors keep idle mobs current
+    return db and (db.colorCasting or db.colorThreat) and true or false
+end
+
+local function onRosterTimer()
+    driver.rosterPending = false
+    if InCombatLockdown() then
+        return
+    end
+    npCore:ScanCoTank()
+    npCore:RefreshPlateHealthColors()
+end
+
+local function onQuestTimer()
+    driver.questPending = false
+    npCore:RefreshPlateHealthColors()
+end
+
+local function onSpellcast(unit)
+    if type(unit) == 'string' and unit:find('^nameplate') then
+        npCore:UpdateHealthColorForUnit(unit)
+    end
+end
+
+local EVENT_HANDLERS = {
+    PLAYER_TARGET_CHANGED = function()
+        EXUI:GetModule('np-element-target-highlight'):OnTargetChanged()
+    end,
+    UPDATE_MOUSEOVER_UNIT = function()
+        EXUI:GetModule('np-element-target-highlight'):OnMouseoverChanged()
+    end,
+    PLAYER_ENTERING_WORLD = function()
+        hookBlizzardPlateSize()
+        driver:ApplySize()
+        npCore.rosterDirty = true
+        if InCombatLockdown() then
+            npCore.restyleDirty = true
+            return
+        end
+        npCore:ScanCoTank()
+        npCore:UpdateAllPlates()
+    end,
+    GROUP_ROSTER_UPDATE = function()
+        npCore.rosterDirty = true
+        if driver.rosterPending then
+            return
+        end
+        driver.rosterPending = true
+        C_Timer.After(ROSTER_DEBOUNCE, onRosterTimer)
+    end,
+    PLAYER_REGEN_ENABLED = function()
+        if driver.engineSizeDirty then
+            driver:ApplyEnginePlateSize()
+        end
+        if npCore.rosterDirty then
+            npCore:ScanCoTank()
+        end
+        if npCore.restyleDirty then
+            npCore:UpdateAllPlates()
+            return
+        end
+        if driver.hitTestDirty then
+            driver.hitTestDirty = nil
+            npCore:ForEachPlate(function(frame)
+                driver:ApplyFriendlyHitTest(frame)
+            end)
+        end
+        npCore:RefreshPlateHealthColors()
+    end,
+    ADDON_RESTRICTION_STATE_CHANGED = function(_, state)
+        if driver.engineSizeDirty and state == Enum.AddOnRestrictionState.Inactive then
+            driver:ApplyEnginePlateSize()
+        end
+    end,
+    UNIT_CLASSIFICATION_CHANGED = function(unit)
+        local frame = npCore:GetPlateFrameForUnit(unit)
+        if frame then
+            npCore:RefreshPlateHealthColor(frame)
+        end
+    end,
+    QUEST_LOG_UPDATE = function()
+        if driver.questPending or not npCore:GetValue('colorQuest') then
+            return
+        end
+        driver.questPending = true
+        C_Timer.After(QUEST_THROTTLE, onQuestTimer)
+    end,
+    PLAYER_LEVEL_UP = function()
+        npCore:RefreshPlateHealthColors()
+    end,
+    INSTANCE_ENCOUNTER_ENGAGE_UNIT = function()
+        npCore:RefreshPlateHealthColors()
+    end,
+    UNIT_FACTION = function(unit)
+        if type(unit) == 'string' and unit:find('^nameplate') then
+            npCore:RefreshPlateFriendship(unit)
+        end
+    end,
+    DUEL_FINISHED = function()
+        npCore:RefreshPlateFriendship()
+    end,
+}
+
+for _, event in ipairs(SPELLCAST_EVENTS) do
+    EVENT_HANDLERS[event] = onSpellcast
+end
+EVENT_HANDLERS.PLAYER_ROLES_ASSIGNED = EVENT_HANDLERS.GROUP_ROSTER_UPDATE
+
+local ALWAYS_EVENTS = {
+    'GROUP_ROSTER_UPDATE',
+    'PLAYER_ROLES_ASSIGNED',
+    'PLAYER_ENTERING_WORLD',
+    'PLAYER_REGEN_ENABLED',
+    'ADDON_RESTRICTION_STATE_CHANGED',
+    'PLAYER_TARGET_CHANGED',
+    'UPDATE_MOUSEOVER_UNIT',
+    'UNIT_CLASSIFICATION_CHANGED',
+    'QUEST_LOG_UPDATE',
+    'PLAYER_LEVEL_UP',
+    'INSTANCE_ENCOUNTER_ENGAGE_UNIT',
+    'UNIT_FACTION',
+    'DUEL_FINISHED',
+}
+
 driver.RegisterSupportEvents = function(self)
     if self.eventFrame then
         return
     end
     local frame = CreateFrame('Frame')
-    frame:RegisterEvent('GROUP_ROSTER_UPDATE')
-    frame:RegisterEvent('PLAYER_ENTERING_WORLD')
-    frame:RegisterEvent('PLAYER_REGEN_ENABLED')
-    frame:RegisterEvent('ADDON_RESTRICTION_STATE_CHANGED')
-    frame:RegisterEvent('PLAYER_TARGET_CHANGED')
-    frame:RegisterEvent('UPDATE_MOUSEOVER_UNIT')
-    frame:RegisterEvent('UNIT_CLASSIFICATION_CHANGED')
-    frame:RegisterEvent('QUEST_LOG_UPDATE')
-    frame:RegisterEvent('PLAYER_LEVEL_UP')
-    frame:RegisterEvent('INSTANCE_ENCOUNTER_ENGAGE_UNIT')
-    frame:RegisterEvent('UNIT_FACTION')
-    frame:RegisterEvent('DUEL_FINISHED')
-    frame:RegisterEvent('UNIT_SPELLCAST_START')
-    frame:RegisterEvent('UNIT_SPELLCAST_STOP')
-    frame:RegisterEvent('UNIT_SPELLCAST_CHANNEL_START')
-    frame:RegisterEvent('UNIT_SPELLCAST_CHANNEL_STOP')
-    frame:RegisterEvent('UNIT_SPELLCAST_INTERRUPTED')
-    frame:RegisterEvent('UNIT_SPELLCAST_FAILED')
-    frame:SetScript('OnEvent', function(_, event, unit, arg2)
-        if event == 'PLAYER_TARGET_CHANGED' then
-            EXUI:GetModule('np-element-target-highlight'):OnTargetChanged()
-        elseif event == 'UPDATE_MOUSEOVER_UNIT' then
-            EXUI:GetModule('np-element-target-highlight'):OnMouseoverChanged()
-        elseif event == 'GROUP_ROSTER_UPDATE' or event == 'PLAYER_ENTERING_WORLD' then
-            hookBlizzardPlateSize()
-            driver:ApplySize()
-            npCore.rosterDirty = true
-            if not InCombatLockdown() then
-                npCore:ScanCoTank()
-                npCore.rosterDirty = false
-                npCore:UpdateAllPlates()
-            end
-        elseif event == 'PLAYER_REGEN_ENABLED' then
-            if npCore.rosterDirty then
-                npCore:ScanCoTank()
-                npCore.rosterDirty = false
-            end
-            if driver.engineSizeDirty then
-                driver:ApplyEnginePlateSize()
-            end
-            npCore:UpdateAllPlates()
-        elseif event == 'ADDON_RESTRICTION_STATE_CHANGED' then
-            if driver.engineSizeDirty and arg2 == Enum.AddOnRestrictionState.Inactive then
-                driver:ApplyEnginePlateSize()
-            end
-        elseif event == 'UNIT_CLASSIFICATION_CHANGED' or event == 'QUEST_LOG_UPDATE' or event == 'PLAYER_LEVEL_UP' then
-            npCore:RefreshPlateHealthColors()
-        elseif event == 'INSTANCE_ENCOUNTER_ENGAGE_UNIT' then
-            npCore:RefreshPlateHealthColors()
-        elseif event == 'UNIT_FACTION' then
-            if type(unit) == 'string' and unit:find('^nameplate') then
-                npCore:RefreshPlateFriendship(unit)
-            end
-        elseif event == 'DUEL_FINISHED' then
-            npCore:RefreshPlateFriendship()
-        elseif event:find('SPELLCAST', 1, true) then
-            if unit and unit:find('^nameplate') then
-                npCore:UpdateHealthColorForUnit(unit)
-            end
+    for _, event in ipairs(ALWAYS_EVENTS) do
+        frame:RegisterEvent(event)
+    end
+    frame:SetScript('OnEvent', function(_, event, ...)
+        local handler = EVENT_HANDLERS[event]
+        if handler then
+            handler(...)
         end
     end)
     self.eventFrame = frame
+    self:UpdateOptionalEvents()
+end
+
+driver.UpdateOptionalEvents = function(self)
+    local frame = self.eventFrame
+    if not frame then
+        return
+    end
+    local wantCasts = wantsSpellcastEvents()
+    if wantCasts == self.spellcastRegistered then
+        return
+    end
+    self.spellcastRegistered = wantCasts
+    for _, event in ipairs(SPELLCAST_EVENTS) do
+        if wantCasts then
+            frame:RegisterEvent(event)
+        else
+            frame:UnregisterEvent(event)
+        end
+    end
 end

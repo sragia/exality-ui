@@ -47,6 +47,7 @@ core.EnsureDB = function(self)
 end
 
 core.ScanCoTank = function(self)
+    self.rosterDirty = false
     self.cachedCoTank = nil
     self.cachedTanks = {}
     if IsInRaid() then
@@ -81,16 +82,10 @@ core.OtherTankHasAggro = function(self, mob)
     if not mob then
         return false
     end
+    if self.rosterDirty and not InCombatLockdown() then
+        self:ScanCoTank()
+    end
     local tanks = self.cachedTanks
-    if not tanks or #tanks == 0 then
-        if not InCombatLockdown() then
-            self:ScanCoTank()
-            tanks = self.cachedTanks
-        end
-    end
-    if not tanks then
-        return false
-    end
     for i = 1, #tanks do
         local tank = tanks[i]
         if UnitExists(tank) and UnitThreatSituation(tank, mob) == 3 then
@@ -508,21 +503,25 @@ core.UpdateAllPlates = function(self)
         end
         return
     end
+    self.restyleDirty = InCombatLockdown() or nil
     self:UpdateHealthCurve()
     self:InvalidateStyle()
     local apply = EXUI:GetModule('np-auras-apply')
     if apply and apply.InvalidateSignatures then
         apply:InvalidateSignatures()
     end
-    EXUI:GetModule('np-driver'):ApplySize()
-    EXUI:GetModule('np-driver'):ApplyBlizzardPlateFont()
+    local driver = EXUI:GetModule('np-driver')
+    driver:UpdateOptionalEvents()
+    driver:ApplySize()
+    driver:ApplyBlizzardPlateFont()
+    driver.hitTestDirty = nil
     self:ForEachPlate(function(frame)
-        EXUI:GetModule('np-driver'):ApplyFrameSize(frame)
+        driver:ApplyFrameSize(frame)
         self:UpdatePlate(frame)
         if frame.UpdateAllElements then
             frame:UpdateAllElements('RefreshUnit')
         end
-        EXUI:GetModule('np-driver'):ApplyFriendlyHitTest(frame)
+        driver:ApplyFriendlyHitTest(frame)
     end)
     local preview = EXUI:GetModule('np-preview')
     if preview and preview.Refresh then
@@ -557,13 +556,17 @@ core.RefreshPlateFriendship = function(self, unit)
     end)
 end
 
+core.RefreshPlateHealthColor = function(self, frame)
+    frame._exuiIsMiniboss = nil
+    frame._exuiMinibossUnit = nil
+    local unit = frame.unit or frame.__unit
+    if frame.Health and unit then
+        EXUI:GetModule('np-element-health').PostUpdateColor(frame.Health, unit)
+    end
+end
+
 core.RefreshPlateHealthColors = function(self)
     self:ForEachPlate(function(frame)
-        frame._exuiIsMiniboss = nil
-        frame._exuiMinibossUnit = nil
-        local unit = frame.unit or frame.__unit
-        if frame.Health and unit then
-            EXUI:GetModule('np-element-health').PostUpdateColor(frame.Health, unit)
-        end
+        self:RefreshPlateHealthColor(frame)
     end)
 end
