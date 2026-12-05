@@ -12,9 +12,11 @@
 24h  h:m
 24h  h:m:s
 32-bit `PNG` or `TGA` with an alpha channel.
+A bright line along the edge of the cooldown swipe.
 A check here does not apply to this source, so the rule is skipped.
 A copy of your current profile is saved as "%s".
 A full path like `Interface\\AddOns\\MyMedia\\mask.tga` works too.
+A short flash when the cooldown finishes.
 A style is a mask and a border image, plus margins that say how they stretch. Styles can be used on unit frames, nameplates, cast bars and aura icons.
 A style sets the shape and border of frames, bars and icons. Picking one here uses it everywhere at once. Single frames can still get their own style later.
 Above
@@ -39,6 +41,7 @@ Add Linked Aura
 Add Tab
 Add Text
 Add to Cooldown Manager Group
+Add to Group
 Additive
 Additive brightens what is behind the texture. Alpha uses the texture transparency. Modulate darkens. Alpha Key cuts off faint pixels. Opaque ignores transparency.
 Addon Compartment
@@ -63,6 +66,7 @@ Allows hovering for aura tooltips and right-click to cancel (when possible). Blo
 Alpha
 Alpha Key
 Alpha When Hidden
+Also show it while this is not your active resource, for example Mana while in Cat Form or Shadowform.
 Also use previous key level (−1) when this level has no times
 Always
 Always (In Content)
@@ -128,6 +132,7 @@ Bar Style
 Bar Texture
 Bar Textures
 Bar Width
+Bar color at maximum stacks.
 Bar texture: %s
 Bars
 Battle Ress
@@ -181,8 +186,6 @@ Button Style
 Buttons
 Buttons Per Row
 Buttons Shown
-CD Text Format
-CD Text Threshold
 Campaign
 Can Be Refreshed
 Cancel
@@ -200,6 +203,7 @@ Category Title
 Center
 Center on Screen
 Change Color
+Change the bar color with how full the resource is, using the color points below.
 Changed your mind?
 Changelog
 Channel Tags
@@ -256,11 +260,14 @@ Corners are drawn in screen pixels, so they stay the same size on every frame.
 Cost Color
 Cost Prediction
 Cost Texture
+Countdown Format
+Countdown Threshold
 Create
 Create Aura Display
 Create Cooldown
 Create Group
 Create New Profile
+Create Resource Display
 Current
 Current / Max
 Current Usage
@@ -393,6 +400,7 @@ Fade On Show
 Fade Out (sec)
 Fade Out of Range
 Fade comes from the group. Turn on Own Fade to set it here.
+Fade in briefly when the display appears.
 Fades the boss frame the same way party and raid frames fade when you are too far away.
 Fading
 Failed
@@ -432,6 +440,7 @@ Friendly
 From
 From Blizzard Default
 From Cooldown Manager
+From this many stacks the bar uses Stack Threshold Color. 0 turns it off.
 Full Color Icon
 Full When Ready
 Fullscreen
@@ -680,6 +689,7 @@ No cooldowns are set up for this character yet.
 No custom texts added yet.
 No data brokers yet. A data broker shows information from LibDataBroker sources, such as gold, friends, the clock or other addons, as text anywhere on screen.
 No other profiles yet.
+No resource displays yet. A resource display shows your power, combo points, runes or another class resource as a bar or segments anywhere on screen. A new one starts with your current resource, which you can change under Resource Type.
 No settings found.
 None
 None (keep current)
@@ -698,14 +708,16 @@ Officer
 Offset above the unit frame overlay (border). Shaped portraits sit at 5-7 by default.
 Offset above the unit frame overlay (border). Shaped portraits sit at 5-7.
 On Assign
-On CD Color
 On Cooldown
+On Cooldown Color
 On Hover
 One combined bag and bank window.
 Only Load On Player
 Only Mine
 Only When Active
 Only auras with a refresh window have one, mostly your own damage and healing over time.
+Only auras you applied.
+Only show the countdown once this many seconds or fewer are left. 0 always shows it.
 Opacity of nameplates for units out of line of sight, for example behind a wall.
 Opaque
 Open Aura Editor
@@ -816,7 +828,6 @@ Reagents
 Recharging a Charge
 Recipes
 Relative Anchor Point
-Relative Point
 Reload UI
 Reload UI to apply changes.
 Relog (character select) is required for floating damage numbers to use the new font. A /reload is not enough.
@@ -882,6 +893,8 @@ Secondary
 Seconds
 Seconds (2)
 Seconds between meter updates. Lower values update faster but cost more performance.
+Seconds between updates of the remaining time. Lower values update more smoothly but cost more performance.
+Segment color while Holy Power is full.
 Select All
 Select None
 Select all
@@ -910,7 +923,7 @@ Shoulder
 Show
 Show / Hide Text
 Show Addon Compartment
-Show Always when Available
+Show Always When Available
 Show As Percent
 Show At Max Level
 Show Background Panel
@@ -950,6 +963,7 @@ Show When
 Show a buff or debuff on this cooldown. Its icon, swipe and texts appear only while it is up; Remaining Time and Charges / Stacks texts read from the aura.
 Show a full bar while the cooldown is ready instead of an empty one.
 Show indicator for dispellable auras
+Show only the spell's own cooldown, not the global cooldown after every cast.
 Show spell IDs in aura tooltips
 Show this window's name in the header instead of the view category.
 Show vehicle, possess, override and skyriding abilities on this bar while they are active.
@@ -958,6 +972,7 @@ Shown and hidden by the Resource Display's own Visibility and Load settings, and
 Shown while you can exit a vehicle or request taxi landing.
 Shows
 Shows a bar with flight progress, intermediate stops and time left while on a flight path. Times get more accurate as you fly. Can be moved in the editor.
+Shows current / max combo points below the display.
 Shows dispel-type border chrome around the aura. Use Border Style for Default (Blizzard atlas) or Minimal (tight colored frame).
 Shows only while the spell's buff or totem is up. Needs the spell in Blizzard's Cooldown Manager under Essential or Utility, with that bar's visibility set to Always in Edit Mode. It is turned on for you and kept hidden.
 Shows the Blizzard dispel-type icon. Can be combined with Border.
@@ -1011,6 +1026,8 @@ Stack Threshold
 Stack Threshold Color
 Stacks
 Stagger
+Stagger at or above this percent of your maximum health uses the Heavy Stagger color.
+Stagger below this percent of your maximum health uses the Light Stagger color.
 Stance Bar
 Start
 Start Guided
@@ -1063,7 +1080,7 @@ Texts
 Texts come from the group. Turn on Own Texts to set them here.
 Texture
 Textures
-The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.
+The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. Totem and Stagger displays with Hide When Inactive or Hide When No Stagger only fade out, so they keep their spot. When this item is not loaded, the display goes back to its own position.
 The Resource Display this item placed was deleted. Pick another one.
 The aura is drawn over the cooldown. For auras on the player that are in Blizzard's Cooldown Manager under Tracked Buffs (visibility Always in Edit Mode) the cooldown's own texts and bar are also hidden while it is up; otherwise texts outside the icon and the bar can show past it.
 The desaturated icon shown while the aura is not up.
@@ -1082,6 +1099,7 @@ Thickness of the edge and corner textures, in pixels.
 This Character
 This effect cannot react to this check, so it is skipped.
 This export is for a different list.
+This group is empty. Click + to add items.
 This item already tracks an aura. Linked auras are for cooldowns.
 This overrides Custom Color.
 This spell is not in Blizzard's Cooldown Manager Tracked Buffs or Tracked Bars right now, so it won't show.
@@ -1179,11 +1197,15 @@ Weapons
 Welcome to ExalityUI
 When
 Where files go
+Where lines shorter than the longest one sit.
 Where the aura tooltip appears relative to the icon (or follow the cursor).
 Whether an aura is up is hidden from addons in combat. With the buff in Blizzard's Cooldown Manager under Tracked Buffs the item also gives up its spot in groups; otherwise it keeps it.
 Which characters load this. Everything inside follows its top-level group.
+Which way items and new lines are added.
+Which way items run along a line. New lines start beside it.
 While Shown
 While casting, show the part of the bar the spell will spend
+While off the text stays hidden unless a Show / Hide Text rule under Conditions shows it.
 While the aura is up it replaces the cooldown: its icon in full color, its swipe and texts, and on bars its duration bar. When the aura ends the cooldown shows again.
 Whisper
 Whisper Sound
