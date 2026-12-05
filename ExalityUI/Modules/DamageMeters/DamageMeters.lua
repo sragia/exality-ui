@@ -280,7 +280,11 @@ function meters:RegisterEditor(frame)
     end, function()
         self.editorShowing = false
         self:UpdateAll()
-    end)
+    end, {
+        isEnabled = function()
+            return self.enabled and frame.db ~= nil and frame.db.enable and true or false
+        end,
+    })
 end
 
 local TICKER_IDLE_STOP = 3

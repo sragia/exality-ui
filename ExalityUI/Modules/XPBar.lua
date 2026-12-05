@@ -727,7 +727,11 @@ xpBar.CreateFrame = function(self)
         else
             self.frame:Hide()
         end
-    end)
+    end, {
+        isEnabled = function()
+            return self.Data:GetValue('enable') and true or false
+        end,
+    })
 end
 
 xpBar.ApplyContentInsets = function(self)

@@ -276,7 +276,7 @@ microMenu.ApplyBags = function(self, db)
             if BagsBar.Layout then
                 BagsBar:Layout()
             end
-        end)
+        end, actionBars:GetEditorMeta(function(currentDb) return currentDb.bags or {} end))
         self.bagsEditorRegistered = true
     end
 end
@@ -349,7 +349,7 @@ microMenu.Apply = function(self, db)
             MicroMenuContainer.editorMoveOverride = nil
             self:ConfigureMicroMouse(actionBars:GetDB().microMenu or {})
             self:ApplyLayout()
-        end)
+        end, actionBars:GetEditorMeta(function(currentDb) return currentDb.microMenu or {} end))
         self.editorRegistered = true
     end
 end

@@ -185,7 +185,7 @@ targettarget.Create = function(self, frame)
         core:PersistEditorFramePosition(frame, self.unit)
     end, function(frame)
         frame.editor:SetEditorAsMovable()
-    end)
+    end, nil, core:GetEditorMeta(self.unit))
 end
 
 targettarget.Update = function(self, frame)

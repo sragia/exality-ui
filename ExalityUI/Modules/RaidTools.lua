@@ -83,6 +83,14 @@ local function GetStrataFields(prefix, refresh)
     })
 end
 
+local function EditorMeta(enableKey)
+    return {
+        isEnabled = function()
+            return data:GetDataByKey(enableKey) and true or false
+        end,
+    }
+end
+
 local EncounterTimerType = {
     ENCOUNTER = 'encounter',
     COMBAT = 'combat',
@@ -1174,7 +1182,7 @@ raidToolsModule.CreateBrezz = function(self)
     end, function()
         raidToolsModule.brezzEditorShowing = false
         raidToolsModule:UpdateBrezzVisibility()
-    end)
+    end, EditorMeta('brezzEnabled'))
 end
 
 raidToolsModule.CreateOrRefreshBrezz = function(self)
@@ -1248,7 +1256,7 @@ raidToolsModule.CreateReadyCheck = function(self)
         data:SetDataByKey('readyCheckRelativePoint', relativePoint)
         data:SetDataByKey('readyCheckXOff', xOfs)
         data:SetDataByKey('readyCheckYOff', yOfs)
-    end, editorOnShow, editorOnHide)
+    end, editorOnShow, editorOnHide, EditorMeta('readyCheckEnabled'))
 end
 
 raidToolsModule.CreateOrRefreshReadyCheck = function(self)
@@ -1351,7 +1359,7 @@ raidToolsModule.CreatePullTimer = function(self)
         data:SetDataByKey('pullTimerRelativePoint', relativePoint)
         data:SetDataByKey('pullTimerXOff', xOfs)
         data:SetDataByKey('pullTimerYOff', yOfs)
-    end, editorOnShow, editorOnHide)
+    end, editorOnShow, editorOnHide, EditorMeta('pullTimerEnabled'))
 end
 
 raidToolsModule.CreateOrRefreshPullTimer = function(self)
@@ -1479,7 +1487,7 @@ raidToolsModule.CreateEncounterTimer = function(self)
         data:SetDataByKey('encounterTimerRelativePoint', relativePoint)
         data:SetDataByKey('encounterTimerXOff', xOfs)
         data:SetDataByKey('encounterTimerYOff', yOfs)
-    end, function() frame:DisplayTest() end, function() frame:DisplayTest() end)
+    end, function() frame:DisplayTest() end, function() frame:DisplayTest() end, EditorMeta('encounterTimerEnabled'))
 
     self.encounterTimerFrame = frame
     frame:Hide()

@@ -176,6 +176,15 @@ actionBars.GetOptions = function(self, currTabID, currItemID)
     return {}
 end
 
+---@param getConfig fun(db: table): table returns the config holding `enable` for the frame
+actionBars.GetEditorMeta = function(self, getConfig)
+    return {
+        isEnabled = function()
+            return self.enabled and getConfig(self:GetDB()).enable ~= false
+        end,
+    }
+end
+
 actionBars.Enable = function(self)
     if self.enabled then return end
     self.enabled = true

@@ -166,7 +166,7 @@ boss.Init = function(self)
         core:PersistEditorFramePosition(frame, self.unit)
     end, function(frame)
         frame.editor:SetEditorAsMovable()
-    end)
+    end, nil, core:GetEditorMeta(self.unit))
 end
 
 boss.Create = function(self, frame)

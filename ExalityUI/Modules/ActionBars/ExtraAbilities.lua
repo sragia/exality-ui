@@ -415,7 +415,7 @@ extraAbilities.Apply = function(self, db)
                 frame._exuiSavedAlpha = nil
             end
             self:ApplyLayout()
-        end)
+        end, actionBars:GetEditorMeta(function(currentDb) return configResolver:GetBarConfig(currentDb, 'extra') end))
         self.editorRegistered = true
     elseif frame.editor then
         editor:UpdateFrameLabel(frame, config.name or 'Extra Abilities')

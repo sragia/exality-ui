@@ -463,6 +463,14 @@ dataBrokers.Displays = {
         self.frames[id] = frame
 
         frame.Destroy = function(self)
+            if editor:IsFrameRegistered(self) then
+                editor:UnregisterFrameForEditor(self)
+            end
+            if self.editor then
+                self.editor:Hide()
+                self.editor:SetParent(nil)
+                self.editor = nil
+            end
             self.ID = nil
             self.broker = nil
             dataBrokers.Displays.pool:Release(self)
@@ -481,7 +489,12 @@ dataBrokers.Displays = {
             dataBrokers.Data:UpdateValueForBroker(id, 'relativeAnchor', relativePoint)
             dataBrokers.Data:UpdateValueForBroker(id, 'XOff', xOfs)
             dataBrokers.Data:UpdateValueForBroker(id, 'YOff', yOfs)
-        end)
+        end, nil, nil, {
+            isEnabled = function()
+                local db = dataBrokers.Data:GetById(id)
+                return db ~= nil and db.enable and true or false
+            end,
+        })
         return frame
     end,
     UpdateById = function(self, id)

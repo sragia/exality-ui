@@ -316,7 +316,7 @@ leaveVehicle.RegisterEditor = function(self)
             frame._exuiSavedAlpha = nil
         end
         self:UpdateShownState()
-    end)
+    end, actionBars:GetEditorMeta(function(currentDb) return configResolver:GetBarConfig(currentDb, 'vehicleLeave') end))
     self.editorRegistered = true
 end
 

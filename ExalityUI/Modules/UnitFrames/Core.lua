@@ -271,7 +271,16 @@ self:SetWidth(%d); self:SetHeight(%d);]], unitWidth, unitHeight)
         core:PersistEditorFramePosition(frame, unit)
     end, function(frame)
         frame.editor:SetEditorAsMovable()
-    end)
+    end, nil, self:GetEditorMeta(unit))
+end
+
+core.GetEditorMeta = function(self, unit)
+    return {
+        isEnabled = function()
+            local db = self:GetDBForUnit(unit)
+            return db ~= nil and db.enable ~= false
+        end,
+    }
 end
 
 core.SnapUnitFrame = function(self, frame)

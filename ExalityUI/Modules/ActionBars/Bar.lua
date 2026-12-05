@@ -165,7 +165,7 @@ barMod.RegisterEditor = function(self, frame, barId)
             frame:SetAlpha(frame._exuiSavedAlpha)
             frame._exuiSavedAlpha = nil
         end
-    end)
+    end, actionBars:GetEditorMeta(function(currentDb) return configResolver:GetBarConfig(currentDb, barId) end))
     frame.editorRegistered = true
 end
 
