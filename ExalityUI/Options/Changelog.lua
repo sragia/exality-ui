@@ -34,6 +34,9 @@ local TAG_PALETTE = {
 }
 
 local TAG_COLORS = {
+    ['New'] = '98d68f',
+    ['Improved'] = '84c5f5',
+    ['Fixed'] = 'f08585',
     ['Options'] = 'f2c879',
     ['General'] = 'f2c879',
     ['Misc'] = '9fb0c2',

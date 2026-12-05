@@ -421,6 +421,14 @@ local function run()
             step('extra ' .. label, fn)
         end
     end
+    step('changelog', function()
+        local changelog = EXUI:GetModule('changelog')
+        changelog:Show()
+        changelog:Layout(true)
+        if changelog.window then
+            changelog.window:Hide()
+        end
+    end)
     step('cdm', walkCDM)
     step('resource displays', walkResourceDisplays)
     step('onboarding', walkOnboarding)
