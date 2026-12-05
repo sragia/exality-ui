@@ -42,7 +42,7 @@ function castBar:GetMenu()
                     helpers.Range('Size', 'castbarNameFontSize', 1, 40, 1, 50),
                     { type = 'title', label = 'Position', width = 100, size = 18 },
                     helpers.Anchor('Anchor Point', 'castbarNameAnchorPoint', 25),
-                    helpers.Anchor('Relative Point', 'castbarNameRelativeAnchorPoint', 25),
+                    helpers.Anchor('Relative Anchor Point', 'castbarNameRelativeAnchorPoint', 25),
                     helpers.Range('X Offset', 'castbarNameXOffset', -200, 200, 1, 25),
                     helpers.Range('Y Offset', 'castbarNameYOffset', -200, 200, 1, 25),
                 }
@@ -57,7 +57,7 @@ function castBar:GetMenu()
                     helpers.Range('Size', 'castbarTimeFontSize', 1, 40, 1, 50),
                     { type = 'title', label = 'Position', width = 100, size = 18 },
                     helpers.Anchor('Anchor Point', 'castbarTimeAnchorPoint', 25),
-                    helpers.Anchor('Relative Point', 'castbarTimeRelativeAnchorPoint', 25),
+                    helpers.Anchor('Relative Anchor Point', 'castbarTimeRelativeAnchorPoint', 25),
                     helpers.Range('X Offset', 'castbarTimeXOffset', -200, 200, 1, 25),
                     helpers.Range('Y Offset', 'castbarTimeYOffset', -200, 200, 1, 25),
                 }
@@ -72,7 +72,7 @@ function castBar:GetMenu()
                     helpers.Range('Size', 'castbarTargetFontSize', 1, 40, 1, 50),
                     { type = 'title', label = 'Position', width = 100, size = 18 },
                     helpers.Anchor('Anchor Point', 'castbarTargetAnchorPoint', 25),
-                    helpers.Anchor('Relative Point', 'castbarTargetRelativeAnchorPoint', 25),
+                    helpers.Anchor('Relative Anchor Point', 'castbarTargetRelativeAnchorPoint', 25),
                     helpers.Range('X Offset', 'castbarTargetXOffset', -200, 200, 1, 25),
                     helpers.Range('Y Offset', 'castbarTargetYOffset', -200, 200, 1, 25),
                 }
@@ -97,7 +97,7 @@ function castBar:GetMenu()
                     helpers.Color('Fallback Color', 'castbarInterruptColor', 50),
                     { type = 'title', label = 'Position', width = 100, size = 18 },
                     helpers.Anchor('Anchor Point', 'castbarInterruptAnchorPoint', 25),
-                    helpers.Anchor('Relative Point', 'castbarInterruptRelativeAnchorPoint', 25),
+                    helpers.Anchor('Relative Anchor Point', 'castbarInterruptRelativeAnchorPoint', 25),
                     helpers.Range('X Offset', 'castbarInterruptXOffset', -200, 200, 1, 25),
                     helpers.Range('Y Offset', 'castbarInterruptYOffset', -200, 200, 1, 25),
                 })

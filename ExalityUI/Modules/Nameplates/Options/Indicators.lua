@@ -17,7 +17,7 @@ function indicators:GetMenu()
                     helpers.Toggle('Enable', 'raidTargetIndicatorEnable'),
                     helpers.Range('Scale', 'raidTargetIndicatorScale', 0.5, 3, 0.1, 25),
                     helpers.Anchor('Anchor Point', 'raidTargetIndicatorAnchorPoint', 25),
-                    helpers.Anchor('Relative Point', 'raidTargetIndicatorRelativeAnchorPoint', 25),
+                    helpers.Anchor('Relative Anchor Point', 'raidTargetIndicatorRelativeAnchorPoint', 25),
                     helpers.Range('X Offset', 'raidTargetIndicatorXOff', -200, 200, 1, 25),
                     helpers.Range('Y Offset', 'raidTargetIndicatorYOff', -200, 200, 1, 25),
                     helpers.Dropdown('Frame Strata', 'raidTargetIndicatorFrameStrata', function()

@@ -120,7 +120,7 @@ function containerOptions:GetOptions(displayID)
         },
         {
             type = 'anchor-point',
-            label = 'UnitFrame',
+            label = 'Unit Frame',
             name = 'relativePoint',
             width = 25,
             currentValue = function() return ufAuras:GetDisplayValue(displayID, 'relativePoint') end,
@@ -131,7 +131,7 @@ function containerOptions:GetOptions(displayID)
         },
         {
             type = 'range',
-            label = 'X',
+            label = 'X Offset',
             name = 'XOff',
             advanced = false,
             min = -500,
@@ -146,7 +146,7 @@ function containerOptions:GetOptions(displayID)
         },
         {
             type = 'range',
-            label = 'Y',
+            label = 'Y Offset',
             name = 'YOff',
             advanced = false,
             min = -500,

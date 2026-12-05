@@ -68,7 +68,6 @@ Always (In Content)
 Always Show Myself
 An aura used here is not in Blizzard's Cooldown Manager right now, so this rule does nothing. Add it under Tracked Buffs.
 An outline of the same shape, on the same canvas size, usually `1px` wide.
-Anchor
 Anchor Point
 Anchor to Frame
 Anyone in Raid can dispel
@@ -657,6 +656,7 @@ NPCs use Reaction Color. Border Color is used if neither is available.
 Name
 Name Max Width %
 Name Only
+Nameplate
 Nameplates
 Names
 Neck
@@ -806,8 +806,6 @@ Ready Glow
 Reagents
 Recharging a Charge
 Recipes
-Relative
-Relative Anchor
 Relative Anchor Point
 Relative Point
 Reload UI
@@ -915,7 +913,7 @@ Show Category Filter Chips
 Show Combat Timer
 Show Cooldown Sweep
 Show Coordinates
-Show Damage Absorb:
+Show Damage Absorb
 Show Death Counter
 Show Duration Text
 Show For
@@ -1116,10 +1114,10 @@ UI Scale
 UI Scale & Options
 UI scale: %.3f
 Unit
+Unit Frame
 Unit Frame Debuff
 Unit Frames
 Unit frames: %s
-UnitFrame
 Units
 Up
 Update Every (sec)

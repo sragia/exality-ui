@@ -62,7 +62,7 @@ function generalOptions:GetOptions()
         },
         {
             type = 'anchor-point',
-            label = 'Relative Anchor',
+            label = 'Relative Anchor Point',
             name = 'relativeAnchor',
             depends = function()
                 return selfModule.Data:GetValue('enable')

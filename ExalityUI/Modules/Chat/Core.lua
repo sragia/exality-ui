@@ -900,7 +900,7 @@ chat.GetOptions = function(self, currTabID)
         },
         {
             type = 'anchor-point',
-            label = 'Relative Anchor',
+            label = 'Relative Anchor Point',
             name = 'relativeAnchor',
             width = 50,
             depends = enabled,

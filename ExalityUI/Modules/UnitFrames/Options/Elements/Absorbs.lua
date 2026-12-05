@@ -33,7 +33,7 @@ absorbs.GetOptions = function(self, unit)
         },
         {
             type = 'dropdown',
-            label = 'Show Damage Absorb:',
+            label = 'Show Damage Absorb',
             name = 'damageAbsorbShowAt',
             getOptions = function()
                 return {

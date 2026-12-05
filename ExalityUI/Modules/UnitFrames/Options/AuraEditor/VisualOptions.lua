@@ -114,7 +114,7 @@ function visualOptions:MakeTextFields(displayID, groupID, prefix, label, options
         },
         {
             type = 'dropdown',
-            label = 'Outline',
+            label = 'Font Flag',
             name = prefix .. 'FontFlag',
             width = 25,
             getOptions = function() return EXUI.const.fontFlags end,
@@ -153,7 +153,7 @@ function visualOptions:MakeTextFields(displayID, groupID, prefix, label, options
     append(fields, {
         {
             type = 'anchor-point',
-            label = 'Anchor',
+            label = 'Anchor Point',
             name = prefix .. 'AnchorPoint',
             width = 25,
             currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, prefix .. 'AnchorPoint') end,
@@ -164,7 +164,7 @@ function visualOptions:MakeTextFields(displayID, groupID, prefix, label, options
         },
         {
             type = 'anchor-point',
-            label = 'Relative',
+            label = 'Relative Anchor Point',
             name = prefix .. 'RelativePoint',
             width = 25,
             currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, prefix .. 'RelativePoint') end,
@@ -175,7 +175,7 @@ function visualOptions:MakeTextFields(displayID, groupID, prefix, label, options
         },
         {
             type = 'range',
-            label = 'X',
+            label = 'X Offset',
             name = prefix .. 'XOff',
             min = -200,
             max = 200,
@@ -189,7 +189,7 @@ function visualOptions:MakeTextFields(displayID, groupID, prefix, label, options
         },
         {
             type = 'range',
-            label = 'Y',
+            label = 'Y Offset',
             name = prefix .. 'YOff',
             min = -200,
             max = 200,
@@ -1245,7 +1245,7 @@ function visualOptions:GetOptions(displayID, groupID)
                 },
                 {
                     type = 'anchor-point',
-                    label = 'Relative',
+                    label = 'Relative Anchor Point',
                     name = 'dispelIconRelativePoint',
                     width = 25,
                     currentValue = function()
@@ -1257,7 +1257,7 @@ function visualOptions:GetOptions(displayID, groupID)
                 },
                 {
                     type = 'range',
-                    label = 'X',
+                    label = 'X Offset',
                     name = 'dispelIconXOff',
                     min = -50,
                     max = 50,
@@ -1272,7 +1272,7 @@ function visualOptions:GetOptions(displayID, groupID)
                 },
                 {
                     type = 'range',
-                    label = 'Y',
+                    label = 'Y Offset',
                     name = 'dispelIconYOff',
                     min = -50,
                     max = 50,
