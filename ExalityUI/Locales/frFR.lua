@@ -1203,4 +1203,9 @@ EXUI:RegisterLocale('frFR', {
     ['The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.'] = "L'affichage de ressource est déplacé à cet emplacement et garde son apparence et ses réglages de chargement et de visibilité. Sa taille vient de l'affichage. Tant qu'il est masqué, les groupes avec Combler les espaces libèrent son emplacement. Quand cet élément n'est pas chargé, l'affichage revient à sa propre position.",
     ['The Resource Display this item placed was deleted. Pick another one.'] = "L'affichage de ressource placé par cet élément a été supprimé. Choisissez-en un autre.",
     ['There are no Resource Displays yet. Create one under Resource Displays first.'] = "Aucun affichage de ressource pour l'instant. Créez-en d'abord un dans Affichage des ressources.",
+    ['Thick Outline'] = 'Contour épais',
+    ['Monochrome'] = 'Monochrome',
+    ['Fullscreen'] = 'Plein écran',
+    ['Fullscreen Dialog'] = 'Dialogue plein écran',
+    ['Tooltip'] = 'Infobulle',
 })

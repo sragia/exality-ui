@@ -1203,4 +1203,9 @@ EXUI:RegisterLocale('zhCN', {
     ['The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.'] = '资源显示会移动到这个位置，并保留自身的外观、加载和可见性设置。尺寸来自资源显示。隐藏时，启用收拢空隙的分组会让出它的位置。此项目未加载时，资源显示会回到自身的位置。',
     ['The Resource Display this item placed was deleted. Pick another one.'] = '此项目放置的资源显示已被删除。请选择另一个。',
     ['There are no Resource Displays yet. Create one under Resource Displays first.'] = '还没有资源显示。请先在资源显示中创建一个。',
+    ['Thick Outline'] = '粗描边',
+    ['Monochrome'] = '单色',
+    ['Fullscreen'] = '全屏',
+    ['Fullscreen Dialog'] = '全屏对话框',
+    ['Tooltip'] = '鼠标提示',
 })

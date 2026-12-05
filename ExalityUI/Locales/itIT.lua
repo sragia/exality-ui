@@ -1203,4 +1203,9 @@ EXUI:RegisterLocale('itIT', {
     ['The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.'] = "L'indicatore risorse viene spostato in questo spazio e mantiene il proprio aspetto e le proprie impostazioni di caricamento e visibilità. La sua dimensione viene dall'indicatore. Mentre è nascosto, i gruppi con Chiudi spazi vuoti liberano il suo spazio. Quando questo elemento non è caricato, l'indicatore torna alla propria posizione.",
     ['The Resource Display this item placed was deleted. Pick another one.'] = "L'indicatore risorse posizionato da questo elemento è stato eliminato. Scegline un altro.",
     ['There are no Resource Displays yet. Create one under Resource Displays first.'] = 'Non ci sono ancora indicatori risorse. Creane prima uno in Indicatori risorse.',
+    ['Thick Outline'] = 'Contorno spesso',
+    ['Monochrome'] = 'Monocromatico',
+    ['Fullscreen'] = 'Schermo intero',
+    ['Fullscreen Dialog'] = 'Finestra a schermo intero',
+    ['Tooltip'] = 'Tooltip',
 })

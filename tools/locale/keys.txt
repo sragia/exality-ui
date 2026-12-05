@@ -431,6 +431,8 @@ From Blizzard Default
 From Cooldown Manager
 Full Color Icon
 Full When Ready
+Fullscreen
+Fullscreen Dialog
 Fury
 Game Menu
 Game Tooltip
@@ -642,6 +644,7 @@ Modulate
 Module
 Modules
 Mog
+Monochrome
 Mostly %s
 Mouseover
 Mouseover Border Color
@@ -1063,6 +1066,7 @@ The shape itself: white where things stay visible, transparent where they get cu
 There are no Resource Displays yet. Create one under Resource Displays first.
 These changes are saved when you press Finish, then the UI reloads.
 These options only control how Notifications will look, or if they are enabled at all. Actual notifications come from other settings that you can enable.
+Thick Outline
 Thickness
 Thickness of the edge and corner textures, in pixels.
 This Character
@@ -1085,6 +1089,7 @@ Tip of the Spear
 Titles
 To
 Toggle Preview
+Tooltip
 Tooltip Anchor
 Top
 Top Left

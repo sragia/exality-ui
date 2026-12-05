@@ -1203,4 +1203,9 @@ EXUI:RegisterLocale('koKR', {
     ['The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.'] = '자원 표시가 이 칸으로 옮겨지며 자체 모양, 불러오기 및 표시 조건 설정은 그대로 유지됩니다. 크기는 자원 표시를 따릅니다. 숨겨져 있는 동안 빈칸 제거를 사용하는 그룹은 그 자리를 비웁니다. 이 항목을 불러오지 않으면 자원 표시는 원래 위치로 돌아갑니다.',
     ['The Resource Display this item placed was deleted. Pick another one.'] = '이 항목이 배치하던 자원 표시가 삭제되었습니다. 다른 자원 표시를 선택하세요.',
     ['There are no Resource Displays yet. Create one under Resource Displays first.'] = '아직 자원 표시가 없습니다. 먼저 자원 표시에서 하나를 만드세요.',
+    ['Thick Outline'] = '두꺼운 외곽선',
+    ['Monochrome'] = '단색',
+    ['Fullscreen'] = '전체 화면',
+    ['Fullscreen Dialog'] = '전체 화면 대화 상자',
+    ['Tooltip'] = '툴팁',
 })

@@ -1197,4 +1197,9 @@ EXUI:RegisterLocale('lvLV', {
     ['The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.'] = 'Resursu rādītājs tiek pārvietots uz šo vietu un saglabā savu izskatu, ielādes un redzamības iestatījumus. Tā izmērs nāk no rādītāja. Kamēr tas ir paslēpts, grupas ar "Aizvērt spraugas" atdod tā vietu. Kad šis elements nav ielādēts, rādītājs atgriežas savā pozīcijā.',
     ['The Resource Display this item placed was deleted. Pick another one.'] = 'Resursu rādītājs, ko novietoja šis elements, ir izdzēsts. Izvēlies citu.',
     ['There are no Resource Displays yet. Create one under Resource Displays first.'] = 'Vēl nav neviena resursu rādītāja. Vispirms izveido to sadaļā Resursu rādītāji.',
+    ['Thick Outline'] = 'Biezs kontūrs',
+    ['Monochrome'] = 'Vienkrāsains',
+    ['Fullscreen'] = 'Pilnekrāns',
+    ['Fullscreen Dialog'] = 'Pilnekrāna dialogs',
+    ['Tooltip'] = 'Rīka padoms',
 })

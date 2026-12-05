@@ -1197,4 +1197,9 @@ EXUI:RegisterLocale('plPL', {
     ['The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.'] = 'Wskaźnik zasobów zostaje przeniesiony w to miejsce i zachowuje własny wygląd oraz ustawienia wczytywania i widoczności. Jego rozmiar pochodzi ze wskaźnika. Gdy jest ukryty, grupy z opcją Zamknij luki zwalniają jego miejsce. Gdy ten element nie jest wczytany, wskaźnik wraca na własną pozycję.',
     ['The Resource Display this item placed was deleted. Pick another one.'] = 'Wskaźnik zasobów umieszczony przez ten element został usunięty. Wybierz inny.',
     ['There are no Resource Displays yet. Create one under Resource Displays first.'] = 'Nie ma jeszcze wskaźników zasobów. Najpierw utwórz jeden w sekcji Wskaźniki zasobów.',
+    ['Thick Outline'] = 'Gruby kontur',
+    ['Monochrome'] = 'Monochromatyczny',
+    ['Fullscreen'] = 'Pełny ekran',
+    ['Fullscreen Dialog'] = 'Okno dialogowe pełnoekranowe',
+    ['Tooltip'] = 'Podpowiedź',
 })

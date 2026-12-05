@@ -1197,4 +1197,9 @@ EXUI:RegisterLocale('trTR', {
     ['The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.'] = 'Kaynak göstergesi bu yere taşınır ve kendi görünümünü, yükleme ve görünürlük ayarlarını korur. Boyutu göstergeden gelir. Gizliyken Boşlukları kapat açık gruplar yerini bırakır. Bu öğe yüklenmediğinde gösterge kendi konumuna döner.',
     ['The Resource Display this item placed was deleted. Pick another one.'] = 'Bu öğenin yerleştirdiği kaynak göstergesi silindi. Başka birini seç.',
     ['There are no Resource Displays yet. Create one under Resource Displays first.'] = 'Henüz kaynak göstergesi yok. Önce Kaynak Göstergeleri altında bir tane oluştur.',
+    ['Thick Outline'] = 'Kalın kontur',
+    ['Monochrome'] = 'Tek renkli',
+    ['Fullscreen'] = 'Tam ekran',
+    ['Fullscreen Dialog'] = 'Tam ekran iletişim kutusu',
+    ['Tooltip'] = 'İpucu',
 })

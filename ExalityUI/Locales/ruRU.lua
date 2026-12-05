@@ -1203,4 +1203,9 @@ EXUI:RegisterLocale('ruRU', {
     ['The Resource Display is moved into this spot and keeps its own look, load and visibility settings. Its size comes from the display. While it is hidden, groups with Close Gaps give up its spot. When this item is not loaded, the display goes back to its own position.'] = 'Индикатор ресурсов перемещается на это место и сохраняет свой вид, настройки загрузки и видимости. Его размер берётся из индикатора. Пока он скрыт, группы с «Убирать промежутки» освобождают его место. Когда этот элемент не загружен, индикатор возвращается на своё положение.',
     ['The Resource Display this item placed was deleted. Pick another one.'] = 'Индикатор ресурсов, который размещал этот элемент, удалён. Выберите другой.',
     ['There are no Resource Displays yet. Create one under Resource Displays first.'] = 'Индикаторов ресурсов пока нет. Сначала создайте его в разделе «Индикаторы ресурсов».',
+    ['Thick Outline'] = 'Толстый контур',
+    ['Monochrome'] = 'Монохромный',
+    ['Fullscreen'] = 'Полноэкранный',
+    ['Fullscreen Dialog'] = 'Полноэкранный диалог',
+    ['Tooltip'] = 'Подсказка',
 })
