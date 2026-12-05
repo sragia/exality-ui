@@ -2828,11 +2828,14 @@ minimap.UpdateCoordsText = function(self)
 
     if (position) then
         local x, y = position:GetXY()
-        frame.text:SetFormattedText(self:GetCoordsFormat(), x * 100, y * 100)
+        if (x == frame.lastX and y == frame.lastY) then return end
+        frame.lastX, frame.lastY = x, y
+        frame.text:SetFormattedText(self.coordsFormat or self:GetCoordsFormat(), x * 100, y * 100)
         if (frame.bg) then
-            frame.bg:SetShown(self.Data:GetValue('coordsBgEnable'))
+            frame.bg:SetShown(self.coordsBgShown)
         end
     else
+        frame.lastX, frame.lastY = nil, nil
         frame.text:SetText('')
         if (frame.bg) then
             frame.bg:Hide()
@@ -2864,6 +2867,9 @@ minimap.ConfigureCoords = function(self)
         self.coordsFrame:SetAlpha(Minimap:IsMouseOver() and 1 or 0)
     end
 
+    self.coordsFormat = self:GetCoordsFormat()
+    self.coordsBgShown = db.coordsBgEnable and true or false
+    self.coordsFrame.lastX, self.coordsFrame.lastY = nil, nil
     self.coordsFrame.elapsed = 0
     self:UpdateCoordsText()
 end

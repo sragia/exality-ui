@@ -60,6 +60,7 @@ EXUI.GetChangelog = function()
                 { 'Chat',            'Performance: the chat window does much less work every frame while the input box is closed' },
                 { 'Damage Meters',   'Performance: meters stop updating a few seconds after combat ends instead of updating all the time, and cache styling' },
                 { 'Resource Displays', 'Performance: shapeshifting only refreshes displays that show or hide, color curves and Essence timers are cached' },
+                { 'General',         'Performance: Raid Tools encounter timer and Minimap coordinates only redraw when their value changes' },
             },
             sections = {
                 {

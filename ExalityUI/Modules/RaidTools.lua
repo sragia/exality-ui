@@ -1390,17 +1390,18 @@ raidToolsModule.CreateEncounterTimer = function(self)
 
     frame.Update = function(self)
         if (not self.isRunning or not self.isEnabled) then return end
-        local elapsed = GetTime() - self.startTime
-        local minutes = math.floor(elapsed / 60)
-        local seconds = elapsed % 60
-        local milliseconds = (elapsed - math.floor(elapsed)) * 100
-        self.Text:SetText(string.format('%02d:%02d.%02d', minutes, seconds, milliseconds))
+        local centiseconds = math.floor((GetTime() - self.startTime) * 100)
+        if centiseconds == self.shownCentiseconds then return end
+        self.shownCentiseconds = centiseconds
+        local seconds = math.floor(centiseconds / 100)
+        self.Text:SetFormattedText('%02d:%02d.%02d', math.floor(seconds / 60), seconds % 60, centiseconds % 100)
     end
 
     frame.Start = function(self)
         if (not self.isEnabled and not self.isPreview) then return end
         self.isRunning = true
         self.startTime = GetTime()
+        self.shownCentiseconds = nil
         self:Show()
         self:SetScript('OnUpdate', self.Update)
     end
