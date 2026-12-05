@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
@@ -68,7 +70,7 @@ local function CreateCategoryHeader(parent, name)
     text:SetTextColor(unpack(CategoryTitleColor()))
     text:SetPoint('LEFT', LABEL_LEFT, 0)
     text:SetJustifyH('LEFT')
-    text:SetText(name)
+    text:SetText(L[name])
     header.label = text
 
     return header
@@ -246,7 +248,7 @@ optionsModuleSelector.ToggleFlyout = function(self, anchorItem)
         local item = EXFrames:GetFrame('menu-item'):Create(flyout)
         item._navModule = nil
         item:SetIcon(navIcons:Get(sub.name, sub.data))
-        item:SetText(sub.name)
+        item:SetText(L[sub.name])
         item:SetData(sub.data)
         item:SetCompact(true)
         item:SetOnClick(function(clicked)
@@ -271,7 +273,7 @@ end
 optionsModuleSelector.ConfigureItem = function(self, item, module)
     item._navModule = module
     item:SetIcon(navIcons:Get(module.name, module.data))
-    item:SetText(module.name)
+    item:SetText(L[module.name])
     item:SetLabelInset(LABEL_LEFT)
     item:SetExpandable(false)
     item:SetOnClick(module.onClick)

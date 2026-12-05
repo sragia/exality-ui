@@ -1,6 +1,8 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+local L = EXUI.L
+
 ---@class EXUIStyles
 local styles = EXUI:GetModule('styles')
 
@@ -47,27 +49,26 @@ local function selectStyle(id)
     optionsFields:SetItemID(id)
 end
 
-stylesOptions.splitViewExtraButton = {
-    actions = {
-        {
-            icon = 'plus',
-            text = 'Create',
-            onClick = function()
-                selectStyle(styles:CreateCustom())
-            end,
-        },
-        {
-            icon = { file = EXUI.const.textures.frame.icons.info, width = 14, color = GUIDE_ICON_COLOR },
-            align = 'right',
-            tooltip = 'Guide',
-            onClick = function()
-                guide:Show()
-            end,
-        },
-    },
-}
-
 stylesOptions.Init = function(self)
+    self.splitViewExtraButton = {
+        actions = {
+            {
+                icon = 'plus',
+                text = L['Create'],
+                onClick = function()
+                    selectStyle(styles:CreateCustom())
+                end,
+            },
+            {
+                icon = { file = EXUI.const.textures.frame.icons.info, width = 14, color = GUIDE_ICON_COLOR },
+                align = 'right',
+                tooltip = L['Guide'],
+                onClick = function()
+                    guide:Show()
+                end,
+            },
+        },
+    }
     optionsController:RegisterModule(self)
 end
 
@@ -91,7 +92,7 @@ end
 stylesOptions.ContextMenu = function(self, builtin)
     local menu = {
         {
-            label = 'Duplicate',
+            label = L['Duplicate'],
             color = { 2 / 255, 145 / 255, 227 / 255, 1 },
             onClick = function(itemID)
                 selectStyle(styles:CreateCustom(itemID))
@@ -100,7 +101,7 @@ stylesOptions.ContextMenu = function(self, builtin)
     }
     if not builtin then
         table.insert(menu, {
-            label = 'Delete',
+            label = L['Delete'],
             color = EXUI.EXFrames.Theme.danger,
             onClick = function(itemID)
                 styles:DeleteCustom(itemID)
@@ -156,7 +157,8 @@ stylesOptions.GetSplitViewItems = function(self)
     for _, style in ipairs(styles:List()) do
         local group = style.builtin and 'Built-in' or 'Custom'
         if group ~= lastGroup then
-            table.insert(items, { type = 'category', ID = 'category-' .. group, label = group })
+            local label = style.builtin and L['Built-in'] or L['Custom']
+            table.insert(items, { type = 'category', ID = 'category-' .. group, label = label })
             lastGroup = group
         end
         table.insert(items, {
@@ -222,10 +224,10 @@ local function styleFields(id, style)
         }
     end
 
-    local function marginField(index, side)
+    local function marginField(index, side, label)
         return {
             type = 'range',
-            label = side .. ' Margin',
+            label = label,
             name = 'margin' .. side,
             advanced = false,
             min = 0,
@@ -248,13 +250,13 @@ local function styleFields(id, style)
         table.insert(fields, {
             type = 'disclaimer',
             width = 100,
-            label = 'Built-in style. Duplicate it to make your own version.',
+            label = L['Built-in style. Duplicate it to make your own version.'],
         })
     end
     local rest = {
         {
             type = 'edit-box',
-            label = 'Name',
+            label = L['Name'],
             name = 'name',
             width = 50,
             disabled = readOnly,
@@ -266,40 +268,38 @@ local function styleFields(id, style)
             end,
         },
         { type = 'spacer', width = 50 },
-        { type = 'title', label = 'Shape', width = 100, size = 18 },
-        fileField('mask', 'Mask File',
-            'White shape on a transparent canvas. Everything inside the shape stays visible.'),
-        fileField('border', 'Border File',
-            'Outline drawn over the edge of the shape, same canvas size as the mask.'),
+        { type = 'title', label = L['Shape'], width = 100, size = 18 },
+        fileField('mask', L['Mask File'],
+            L['White shape on a transparent canvas. Everything inside the shape stays visible.']),
+        fileField('border', L['Border File'],
+            L['Outline drawn over the edge of the shape, same canvas size as the mask.']),
         {
             type = 'disclaimer',
             width = 100,
-            label = 'Margins: pixels from each side of the image that keep their size, the middle stretches. '
-                .. 'Use the corner size + 1. Set top and bottom to 0 for slanted sides, all 0 to stretch the whole image.',
+            label = L['Margins: pixels from each side of the image that keep their size, the middle stretches. Use the corner size + 1. Set top and bottom to 0 for slanted sides, all 0 to stretch the whole image.'],
         },
-        marginField(1, 'Left'),
-        marginField(2, 'Top'),
-        marginField(3, 'Right'),
-        marginField(4, 'Bottom'),
-        { type = 'title', label = 'Target Glow (optional)', width = 100, size = 18 },
+        marginField(1, 'Left', L['Left Margin']),
+        marginField(2, 'Top', L['Top Margin']),
+        marginField(3, 'Right', L['Right Margin']),
+        marginField(4, 'Bottom', L['Bottom Margin']),
+        { type = 'title', label = L['Target Glow (optional)'], width = 100, size = 18 },
         {
             type = 'disclaimer',
             width = 100,
-            label = 'Used around targeted nameplates. The glow sits outside the plate, so it needs its own art '
-                .. 'with a cutout matching your shape. Leave empty to use the default glow.',
+            label = L['Used around targeted nameplates. The glow sits outside the plate, so it needs its own art with a cutout matching your shape. Leave empty to use the default glow.'],
         },
-        fileField('glow', 'Glow File',
-            'Glow band around a cutout. The cutout must match the shape and start Glow Band pixels from the edge.'),
+        fileField('glow', L['Glow File'],
+            L['Glow band around a cutout. The cutout must match the shape and start Glow Band pixels from the edge.']),
         {
             type = 'range',
-            label = 'Glow Band',
+            label = L['Glow Band'],
             name = 'glowBand',
             min = 1,
             max = 64,
             step = 1,
             width = 50,
             disabled = readOnly,
-            tooltip = { text = 'Width of the glow band in pixels, from canvas edge to cutout.' },
+            tooltip = { text = L['Width of the glow band in pixels, from canvas edge to cutout.'] },
             currentValue = function()
                 return get('glowBand')
             end,
@@ -316,11 +316,11 @@ end
 
 local function targetFields(id)
     local fields = {
-        { type = 'title', label = 'Use This Style', width = 100, size = 18 },
+        { type = 'title', label = L['Use This Style'], width = 100, size = 18 },
         {
             type = 'disclaimer',
             width = 100,
-            label = 'Sets the default style. Units and aura groups with their own style keep it.',
+            label = L['Sets the default style. Units and aura groups with their own style keep it.'],
         },
     }
     for _, target in ipairs(styles:GetTargets()) do
@@ -346,8 +346,8 @@ stylesOptions.GetSectionTabs = function(self, itemID)
         return {}
     end
     return {
-        { ID = 'style', label = 'Style' },
-        { ID = 'usage', label = 'Usage' },
+        { ID = 'style', label = L['Style'] },
+        { ID = 'usage', label = L['Usage'] },
     }
 end
 

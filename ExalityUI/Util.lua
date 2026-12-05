@@ -250,7 +250,7 @@ local strataOptions
 
 local function getFrameStrataOptions()
     if not strataOptions then
-        strataOptions = { [FRAME_STRATA_DEFAULT] = { label = 'Default', order = 0 } }
+        strataOptions = { [FRAME_STRATA_DEFAULT] = { label = EXUI.L['Default'], order = 0 } }
         for key, entry in pairs(EXUI.const.frameStrata) do
             strataOptions[key] = entry
         end
@@ -406,6 +406,7 @@ EXUI.utils = {
     end,
     fontShadowFields = function(namePrefix, getValue, setValue, width, onToggle, opts)
         local depends = opts and opts.depends
+        local L = EXUI.L
         local function shadowOn()
             if depends and not depends() then
                 return false
@@ -416,7 +417,7 @@ EXUI.utils = {
         local fields = {
             {
                 type = 'toggle',
-                label = 'Shadow',
+                label = L['Shadow'],
                 name = namePrefix .. 'Shadow',
                 width = fieldWidth,
                 depends = depends,
@@ -432,7 +433,7 @@ EXUI.utils = {
             },
             {
                 type = 'range',
-                label = 'Shadow X',
+                label = L['Shadow X'],
                 name = namePrefix .. 'ShadowX',
                 min = -10,
                 max = 10,
@@ -452,7 +453,7 @@ EXUI.utils = {
             },
             {
                 type = 'range',
-                label = 'Shadow Y',
+                label = L['Shadow Y'],
                 name = namePrefix .. 'ShadowY',
                 min = -10,
                 max = 10,
@@ -472,7 +473,7 @@ EXUI.utils = {
             },
             {
                 type = 'color-picker',
-                label = 'Shadow Color',
+                label = L['Shadow Color'],
                 name = namePrefix .. 'ShadowColor',
                 width = fieldWidth,
                 depends = shadowOn,
@@ -497,13 +498,14 @@ EXUI.utils = {
     end,
     frameStrataFields = function(getValue, setValue, opts)
         opts = opts or {}
+        local L = EXUI.L
         local strataKey = opts.strataKey or 'frameStrata'
         local levelKey = opts.levelKey or 'frameLevel'
         local width = not opts.flex and (opts.width or 23) or nil
         local fields = {
             {
                 type = 'dropdown',
-                label = 'Frame Strata',
+                label = L['Frame Strata'],
                 name = strataKey,
                 width = width,
                 flex = opts.flex,
@@ -518,7 +520,7 @@ EXUI.utils = {
             },
             {
                 type = 'range',
-                label = 'Frame Level',
+                label = L['Frame Level'],
                 name = levelKey,
                 min = 0,
                 max = 100,
@@ -526,7 +528,7 @@ EXUI.utils = {
                 width = width,
                 flex = opts.flex,
                 depends = opts.depends,
-                tooltip = { text = '0 keeps the default frame level.' },
+                tooltip = { text = L['0 keeps the default frame level.'] },
                 currentValue = function()
                     return getValue(levelKey) or 0
                 end,

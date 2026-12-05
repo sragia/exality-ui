@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---------
 
 ---@class EXUICopyLinkDialog
@@ -15,7 +17,7 @@ copyLinkDialog.editBox = nil
 copyLinkDialog.Init = function(self)
     local window = EXFrames:GetFrame('window-frame'):Create({
         size = { 440, 130 },
-        title = 'Copy link',
+        title = L['Copy link'],
         disableLogoAndVersion = true,
     })
 
@@ -23,7 +25,7 @@ copyLinkDialog.Init = function(self)
     hint:SetFont(EXUI.const.fonts.DEFAULT, 11, 'OUTLINE')
     hint:SetTextColor(0.85, 0.85, 0.85, 1)
     hint:SetJustifyH('LEFT')
-    hint:SetText('Select the link below and press Ctrl+C to copy.')
+    hint:SetText(L['Select the link below and press Ctrl+C to copy.'])
     hint:SetPoint('TOPLEFT', window.container, 'TOPLEFT', 10, -10)
     hint:SetPoint('TOPRIGHT', window.container, 'TOPRIGHT', -10, -10)
 
@@ -52,7 +54,7 @@ copyLinkDialog.Show = function(self, url, title)
     if not self.window then
         return
     end
-    self.window:SetTitle(title or 'Copy link')
+    self.window:SetTitle(title or L['Copy link'])
     self.editBox:SetText(url or '')
     self.window:ShowWindow()
     C_Timer.After(0, function()

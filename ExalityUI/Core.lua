@@ -77,6 +77,7 @@ end
 
 EXUI.handler:SetScript('OnEvent', function(self, event, ...)
     if (event == 'ADDON_LOADED' and ... == addonName) then
+        EXUI:ApplyLocale()
         EXUI:InitModules()
     elseif (event == 'PLAYER_LOGOUT') then
         EXUI:GetModule('data'):Save()

@@ -15,6 +15,8 @@ local skins = EXUI:GetModule('skins')
 
 local LSM = LibStub:GetLibrary("LibSharedMedia-3.0", true)
 
+local L = EXUI.L
+
 ----------------
 ---@class EXUIGeneralModule
 ---@field pendingUIScale boolean
@@ -225,6 +227,49 @@ generalModule.GetOptions = function(self)
         },
     }
 
+    local languageGroup = {
+        type = 'optionGroup',
+        label = L['Language'],
+        widthPercent = 100,
+        collapsible = true,
+        expanded = true,
+        children = {
+            {
+                label = L['Language'],
+                name = 'locale',
+                type = 'dropdown',
+                width = 50,
+                getOptions = function()
+                    local options = {
+                        auto = {
+                            label = L['Auto (Client: %s)']:format(EXUI:GetLanguageName(EXUI:GetClientLocale())),
+                            order = 0,
+                        },
+                    }
+                    for index, language in ipairs(EXUI.languages) do
+                        options[language.code] = { label = language.name, order = index }
+                    end
+                    return options
+                end,
+                onChange = function(value)
+                    local code = value ~= 'auto' and value or nil
+                    if code == EXUI:GetSavedLocale() then return end
+                    data:SetLocale(code)
+                    EXUI:GetModule('options-reload-dialog'):ShowDialog()
+                end,
+                currentValue = function()
+                    return EXUI:GetSavedLocale() or 'auto'
+                end,
+            },
+            {
+                type = 'disclaimer',
+                width = 100,
+                label = L['Translations are in progress. Some options are still in English.'],
+                name = 'localeNotice',
+            },
+        },
+    }
+
     local skinsGroup = {
         type = 'optionGroup',
         label = 'Skins',
@@ -292,6 +337,7 @@ generalModule.GetOptions = function(self)
                 interfaceGroup,
             },
         },
+        languageGroup,
         skinsGroup,
     }
 end

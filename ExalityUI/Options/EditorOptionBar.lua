@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---@class EXUIOptionsEditor
 local editor = EXUI:GetModule('editor')
 
@@ -120,14 +122,14 @@ editor.EnsureOptionBar = function(self)
     title:SetFont(EXUI.const.fonts.DEFAULT, 14, 'OUTLINE')
     title:SetPoint('TOPLEFT', PADDING, -PADDING)
     title:SetTextColor(theme.text[1], theme.text[2], theme.text[3], 1)
-    title:SetText('Edit Mode')
+    title:SetText(L['Edit Mode'])
     bar.title = title
 
     local snapCheck = checkbox:Create()
     snapCheck:SetParent(bar)
     snapCheck:SetPoint('TOPLEFT', title, 'BOTTOMLEFT', 0, -6)
     snapCheck:SetFrameWidth(52)
-    snapCheck:SetLabel('Snap')
+    snapCheck:SetLabel(L['Snap'])
     snapCheck:SetValue('value', editor.snapEnabled)
     snapCheck.onChange = function(value)
         editor.snapEnabled = value and true or false
@@ -137,7 +139,7 @@ editor.EnsureOptionBar = function(self)
     local frameLabel = bar:CreateFontString(nil, 'OVERLAY')
     frameLabel:SetFont(EXUI.const.fonts.DEFAULT, 10, 'OUTLINE')
     frameLabel:SetPoint('TOPLEFT', snapCheck, 'BOTTOMLEFT', 0, -ROW_GAP)
-    frameLabel:SetText('Selected Frame')
+    frameLabel:SetText(L['Selected Frame'])
     frameLabel:SetTextColor(theme.textMuted[1], theme.textMuted[2], theme.textMuted[3], 1)
 
     local frameValue = bar:CreateFontString(nil, 'OVERLAY')
@@ -199,7 +201,7 @@ editor.EnsureOptionBar = function(self)
 
     local exitBtn = simpleButton:Create(bar)
     exitBtn:SetOptionData({
-        label = 'Exit Edit Mode',
+        label = L['Exit Edit Mode'],
         color = theme.danger,
         hoverColor = theme.dangerHover,
         hoverBorderColor = theme.dangerHover,
@@ -223,7 +225,7 @@ editor.EnsureOptionBar = function(self)
     bar.RefreshPosition = function(f, overlapCount)
         local frame = editor.activeFrame
         if not frame then
-            f.frameValue:SetText('None')
+            f.frameValue:SetText(L['None'])
             f.updatingFields = true
             f.xInput.editBox:SetText('')
             f.yInput.editBox:SetText('')

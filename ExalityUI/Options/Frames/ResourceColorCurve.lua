@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---@class EXUIOptionsResourceColorCurve
 local curveEditor = EXUI:GetModule('options-resource-color-curve')
 
@@ -188,7 +190,7 @@ local function updateRow(editor, row, index, point, curve)
 
     row.PercentRange:SetOnChange(nil)
     row.PercentRange:SetOptionData({
-        label = 'Min %',
+        label = L['Min %'],
         min = minPercentForIndex(curve, index),
         max = maxPercentForIndex(curve, index),
         step = 1,
@@ -211,7 +213,7 @@ local function updateRow(editor, row, index, point, curve)
 
     row.ColorPicker.onChange = nil
     row.ColorPicker:SetOptionData({
-        label = 'Color',
+        label = L['Color'],
         width = 16,
         currentValue = function()
             return point.color or { r = 1, g = 1, b = 1, a = 1 }
@@ -264,7 +266,7 @@ local function configureEditor(editor)
 
     editor.AddButton = EXFrames:GetFrame('simple-button'):Create(editor)
     editor.AddButton:SetOptionData({
-        label = 'Add Breakpoint',
+        label = L['Add Breakpoint'],
         color = { 30 / 255, 120 / 255, 0, 1 },
         onClick = function()
             editor:AddPoint()

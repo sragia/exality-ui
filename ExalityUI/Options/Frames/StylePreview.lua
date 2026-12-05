@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 local LSM = LibStub('LibSharedMedia-3.0')
 
 ---@class EXUIOptionsMain
@@ -86,7 +88,7 @@ stylePreview.CreateHost = function(self, window)
     local title = content:CreateFontString(nil, 'OVERLAY')
     title:SetFont(EXFrames.assets.font.default(), 12, 'OUTLINE')
     title:SetPoint('TOP', 0, -10)
-    title:SetText('Preview')
+    title:SetText(L['Preview'])
 
     host.Frame = CreateSample(content, 200, 40)
     CreateBar(host.Frame, 0.7)
@@ -113,7 +115,7 @@ stylePreview.CreateHost = function(self, window)
     hint:SetPoint('BOTTOMLEFT', 10, 8)
     hint:SetPoint('BOTTOMRIGHT', -10, 8)
     hint:SetJustifyH('CENTER')
-    hint:SetText('Blank or square samples usually mean a wrong file name, or new files that need a game restart.')
+    hint:SetText(L['Blank or square samples usually mean a wrong file name, or new files that need a game restart.'])
     hint:SetTextColor(unpack(EXFrames.Theme.textMuted))
 
     return host

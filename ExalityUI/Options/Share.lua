@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---@class EXUIShare
 local share = EXUI:GetModule('share')
 
@@ -311,14 +313,14 @@ function share:Export(moduleID, kind, id)
         payload = self:BuildItemPayload(adapter, id)
     end
     if not payload then
-        EXUI.utils.printOut('Nothing to export.')
+        EXUI.utils.printOut(L['Nothing to export.'])
         return
     end
     local ok, encoded = pcall(function()
         return self:Encode(payload)
     end)
     if not ok or type(encoded) ~= 'string' or encoded == '' then
-        EXUI.utils.printOut('Export failed.')
+        EXUI.utils.printOut(L['Export failed.'])
         return
     end
     self:ShowExport(encoded)
@@ -340,7 +342,7 @@ function share:ImportMenu()
     end
     local data = self:Decode(self.dialog:GetText())
     if not data then
-        EXUI.utils.printOut('Invalid export string.')
+        EXUI.utils.printOut(L['Invalid export string.'])
         return
     end
     -- Adapters can take over exports from a module they replaced.
@@ -348,12 +350,12 @@ function share:ImportMenu()
         data = adapter.convert(data) or data
     end
     if data.module ~= moduleID then
-        EXUI.utils.printOut('This export is for a different list.')
+        EXUI.utils.printOut(L['This export is for a different list.'])
         return
     end
     local selectID = self:Apply(adapter, data)
     if not selectID then
-        EXUI.utils.printOut('Invalid export string.')
+        EXUI.utils.printOut(L['Invalid export string.'])
         return
     end
     self:HideDialog()
@@ -364,7 +366,7 @@ end
 
 function share:ExportMenuItem(moduleID, kind)
     return {
-        label = 'Export',
+        label = L['Export'],
         color = EXPORT_COLOR,
         onClick = function(itemID)
             share:Export(moduleID, kind, itemID)
@@ -376,7 +378,7 @@ function share:ImportAction(moduleID)
     return {
         icon = 'import',
         align = 'right',
-        tooltip = 'Import',
+        tooltip = L['Import'],
         onClick = function()
             share:OpenImport(moduleID)
         end,
@@ -404,17 +406,17 @@ function share:ShowDialog(mode, text)
     local buttons
     if isExport then
         buttons = {
-            { text = 'Close', onClick = function() dialog:Close() end },
+            { text = L['Close'], onClick = function() dialog:Close() end },
         }
     else
         buttons = {
-            { text = 'Import', onClick = function() self:ImportMenu() end },
-            { text = 'Cancel', onClick = function() dialog:Close() end },
+            { text = L['Import'], onClick = function() self:ImportMenu() end },
+            { text = L['Cancel'], onClick = function() dialog:Close() end },
         }
     end
     dialog:Open({
-        title = isExport and 'Export' or 'Import',
-        hint = isExport and 'Press Ctrl+C to copy.' or 'Paste an export string.',
+        title = isExport and L['Export'] or L['Import'],
+        hint = isExport and L['Press Ctrl+C to copy.'] or L['Paste an export string.'],
         text = isExport and WrapExport(text, dialog) or (text or ''),
         highlight = isExport,
         buttons = buttons,

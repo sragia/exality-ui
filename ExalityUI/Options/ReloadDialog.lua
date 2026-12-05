@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---------
 
 ---@class EXUIOptionsReloadDialog
@@ -11,22 +13,23 @@ local optionsReloadDialog = EXUI:GetModule('options-reload-dialog')
 
 optionsReloadDialog.dialog = nil
 
-optionsReloadDialog.defaultText = 'Reload UI to apply changes.'
+optionsReloadDialog.defaultText = nil
 
 optionsReloadDialog.Init = function(self)
     EXUI.utils.addObserver(self)
+    self.defaultText = L['Reload UI to apply changes.']
     self.dialog = EXFrames:GetFrame('dialog-frame'):Create()
     self.dialog:SetText(self.defaultText)
     self.dialog:SetButtons({
         {
-            text = 'Reload UI',
+            text = L['Reload UI'],
             onClick = function()
                 ReloadUI()
             end,
             color = { 25 / 255, 120 / 255, 0, 1 }
         },
         {
-            text = 'Will Reload Later',
+            text = L['Will Reload Later'],
             onClick = function()
                 self.dialog:HideDialog()
             end,

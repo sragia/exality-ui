@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---@class EXUIChangelog
 local changelog = EXUI:GetModule('changelog')
 
@@ -322,7 +324,7 @@ local function BuildGroups(parent)
                 bar:SetPoint('BOTTOMRIGHT', sectionTitle, 'BOTTOMLEFT', -6, -1)
 
                 if section.new then
-                    CreatePill(content, sectionTitle, 'NEW', NEW_COLOR[1], NEW_COLOR[2], NEW_COLOR[3])
+                    CreatePill(content, sectionTitle, L['NEW'], NEW_COLOR[1], NEW_COLOR[2], NEW_COLOR[3])
                 end
                 local sectionBlock = Add(sectionTitle, PAD + 8, 16)
                 sectionBlock.after = 2
@@ -338,7 +340,7 @@ local function BuildGroups(parent)
 
         if version.notes then
             for _, text in ipairs(version.notes) do
-                AddParagraph('|cffdb4900Note:|r ' .. text, PAD)
+                AddParagraph(L['|cffdb4900Note:|r %s']:format(text), PAD)
             end
         end
 
@@ -360,7 +362,7 @@ end
 changelog.SetupWindow = function(self)
     local window = EXFrames:GetFrame('window-frame'):Create({
         size = { 600, optionsMain.LAYOUT.window[2] },
-        title = 'Changelog'
+        title = L['Changelog']
     })
 
     local scrollFrame = EXFrames:GetFrame('smooth-scroll-frame'):Create()

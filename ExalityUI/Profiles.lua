@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---@class ExalityFramesPanelFrame
 local panel = EXFrames:GetFrame('panel-frame')
 
@@ -134,7 +136,7 @@ profiles.RefreshProfileSelector = function(self)
             ReloadUI()
         end,
         options = data:GetAllProfiles(),
-        label = 'Profile',
+        label = L['Profile'],
         height = 40,
     }, self.profileSelectorContainer)
     self.profileSelector:SetPoint('TOPLEFT')
@@ -147,7 +149,7 @@ profiles.SetupExportCheckboxes = function(self, container)
     local selectAll = EXFrames:GetFrame('checkbox'):Create()
     selectAll:SetParent(container)
     selectAll:SetOptionData({
-        label = 'Select all',
+        label = L['Select all'],
         name = 'select-all',
         width = 100,
         currentValue = function()
@@ -166,7 +168,7 @@ profiles.SetupExportCheckboxes = function(self, container)
         local cb = EXFrames:GetFrame('checkbox'):Create()
         cb:SetParent(container)
         cb:SetOptionData({
-            label = mod.name,
+            label = L[mod.name],
             name = mod.id,
             width = 50,
             currentValue = function()
@@ -192,7 +194,7 @@ end
 profiles.SetupWindow = function(self)
     local window = EXFrames:GetFrame('window-frame'):Create({
         size = WINDOW_SIZE,
-        title = 'Profiles'
+        title = L['Profiles']
     })
 
     local leftColumn = CreateFrame('Frame', nil, window.container)
@@ -213,7 +215,7 @@ profiles.SetupWindow = function(self)
     profilePanel:SetPoint('TOPRIGHT')
     profilePanel:SetHeight(225)
 
-    self:CreateSectionTitle(profilePanel, 'Active Profile')
+    self:CreateSectionTitle(profilePanel, L['Active Profile'])
 
     local profileLabel = profilePanel:CreateFontString(nil, 'OVERLAY')
     profileLabel:SetFont(EXUI.const.fonts.DEFAULT, 10, 'OUTLINE')
@@ -231,12 +233,12 @@ profiles.SetupWindow = function(self)
     local createTitle = profilePanel:CreateFontString(nil, 'OVERLAY')
     createTitle:SetFont(EXUI.const.fonts.DEFAULT, 16, 'OUTLINE')
     createTitle:SetTextColor(1, 1, 1, 1)
-    createTitle:SetText('Create New Profile')
+    createTitle:SetText(L['Create New Profile'])
     createTitle:SetPoint('TOPLEFT', profileSelectorContainer, 'BOTTOMLEFT', 0, -16)
     createTitle:SetPoint('TOPRIGHT', profileSelectorContainer, 'BOTTOMRIGHT', 0, -16)
 
     local createInput = EXFrames:GetFrame('edit-box-input'):Create({
-        label = 'Profile Name',
+        label = L['Profile Name'],
         onChange = function(value)
             self.newProfileName = value
         end
@@ -248,7 +250,7 @@ profiles.SetupWindow = function(self)
 
     local createButton = EXFrames:GetFrame('simple-button'):Create(profilePanel)
     createButton:SetOptionData({
-        label = 'Create',
+        label = L['Create'],
         onClick = function()
             if (self.newProfileName and self.newProfileName ~= '') then
                 data:CreateProfile(self.newProfileName, self.copyFromCurrent)
@@ -262,7 +264,7 @@ profiles.SetupWindow = function(self)
     createButton:SetPoint('TOPLEFT', createInput, 'BOTTOMLEFT', 0, -10)
 
     local shouldCopyToggle = EXFrames:GetFrame('toggle'):Create({
-        text = 'Duplicate from current profile',
+        text = L['Duplicate from current profile'],
         value = false
     })
     shouldCopyToggle:Observe('value', function(value)
@@ -280,11 +282,11 @@ profiles.SetupWindow = function(self)
     importPanel:SetPoint('TOPLEFT', profilePanel, 'BOTTOMLEFT', 0, -COLUMN_GAP)
     importPanel:SetPoint('BOTTOMRIGHT')
 
-    self:CreateSectionTitle(importPanel, 'Import Profile')
+    self:CreateSectionTitle(importPanel, L['Import Profile'])
 
     local importButton = EXFrames:GetFrame('simple-button'):Create(importPanel)
     importButton:SetOptionData({
-        label = 'Import',
+        label = L['Import'],
         onClick = function()
             self:OnImport()
         end,
@@ -307,12 +309,12 @@ profiles.SetupWindow = function(self)
     exportPanel:SetParent(rightColumn)
     exportPanel:SetAllPoints()
 
-    self:CreateSectionTitle(exportPanel, 'Export Profile')
+    self:CreateSectionTitle(exportPanel, L['Export Profile'])
 
     local exportModulesLabel = exportPanel:CreateFontString(nil, 'OVERLAY')
     exportModulesLabel:SetFont(EXUI.const.fonts.DEFAULT, 10, 'OUTLINE')
     exportModulesLabel:SetTextColor(0.75, 0.75, 0.75, 1)
-    exportModulesLabel:SetText('Select modules to include:')
+    exportModulesLabel:SetText(L['Select modules to include:'])
     exportModulesLabel:SetPoint('TOPLEFT', exportPanel, 'TOPLEFT', PANEL_INSET, -36)
     exportModulesLabel:SetPoint('TOPRIGHT', exportPanel, 'TOPRIGHT', -PANEL_INSET, -36)
 
@@ -323,7 +325,7 @@ profiles.SetupWindow = function(self)
 
     local exportButton = EXFrames:GetFrame('simple-button'):Create(exportBottom)
     exportButton:SetOptionData({
-        label = 'Export',
+        label = L['Export'],
         onClick = function()
             self:GenerateExportString()
         end,
@@ -362,7 +364,7 @@ profiles.Show = function(self)
     self:SyncModuleCheckboxStates()
 
     if self.profileLabel then
-        self.profileLabel:SetText(string.format('Current profile: |cfff96109%s|r', data:GetCurrentProfile()))
+        self.profileLabel:SetText(L['Current profile: |cfff96109%s|r']:format(data:GetCurrentProfile()))
     end
 
     self:RefreshProfileSelector()
@@ -372,7 +374,7 @@ end
 profiles.GenerateExportString = function(self)
     local selectedModules = self:GetSelectedExportModules()
     if #selectedModules == 0 then
-        EXUI.utils.printOut('Select at least one module to export.')
+        EXUI.utils.printOut(L['Select at least one module to export.'])
         return
     end
 
@@ -418,7 +420,7 @@ end
 profiles.OnImport = function(self)
     local importString = self.importInput:GetText()
     if not importString or importString:match('^%s*$') then
-        EXUI.utils.printOut('Paste a profile export string to import.')
+        EXUI.utils.printOut(L['Paste a profile export string to import.'])
         return
     end
 
@@ -429,7 +431,7 @@ profiles.OnImport = function(self)
     end)
 
     if not ok or not profileData then
-        EXUI.utils.printOut('Invalid profile data.')
+        EXUI.utils.printOut(L['Invalid profile data.'])
         return
     end
 
@@ -440,9 +442,9 @@ profiles.OnImport = function(self)
 
     if profileData.partial then
         data:MergeProfileData(profileData.data)
-        local moduleList = profileData.modules and table.concat(profileData.modules, ', ') or 'unknown'
+        local moduleList = profileData.modules and table.concat(profileData.modules, ', ') or L['unknown']
         EXUI.utils.printOut(string.format(
-            'Imported partial profile data (%s) into |cfff96109%s|r.',
+            L['Imported partial profile data (%s) into |cfff96109%s|r.'],
             moduleList,
             data:GetCurrentProfile()
         ))
@@ -452,10 +454,10 @@ profiles.OnImport = function(self)
 
     if (data:HasProfile(profileData.name)) then
         local dialog = EXFrames:GetFrame('dialog-frame'):Create()
-        dialog:SetText('Profile already exists. Overwrite?')
+        dialog:SetText(L['Profile already exists. Overwrite?'])
         dialog:SetButtons({
             {
-                text = 'Overwrite',
+                text = L['Overwrite'],
                 onClick = function()
                     data:CreateProfileFromData(profileData.name, profileData.data)
                     data:SetCurrentProfile(profileData.name)
@@ -464,7 +466,7 @@ profiles.OnImport = function(self)
                 color = { 235 / 255, 162 / 255, 52 / 255, 1 }
             },
             {
-                text = 'Duplicate',
+                text = L['Duplicate'],
                 onClick = function()
                     local newName = data:GetDuplicateProfileName(profileData.name)
                     data:CreateProfileFromData(newName, profileData.data)
@@ -474,7 +476,7 @@ profiles.OnImport = function(self)
                 color = { 235 / 255, 162 / 255, 52 / 255, 1 }
             },
             {
-                text = 'Cancel',
+                text = L['Cancel'],
                 onClick = function()
                     dialog:HideDialog()
                     return
@@ -494,11 +496,11 @@ end
 
 profiles.Validate = function(self, importData)
     if (not importData) then
-        EXUI.utils.printOut('Invalid profile data')
+        EXUI.utils.printOut(L['Invalid profile data.'])
         return false
     end
     if (not importData.name or not importData.data) then
-        EXUI.utils.printOut('Invalid profile data')
+        EXUI.utils.printOut(L['Invalid profile data.'])
         return false
     end
 

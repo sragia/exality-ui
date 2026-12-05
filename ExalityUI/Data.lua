@@ -129,6 +129,11 @@ data.GetAllProfiles = function(self)
     return profiles
 end
 
+---@param code string|nil nil follows the client language
+data.SetLocale = function(self, code)
+    self.data.locale = code
+end
+
 data.GetData = function(self)
     return self.data.profiles[self.currentProfile]
 end

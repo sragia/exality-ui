@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
@@ -1380,7 +1382,7 @@ optionsFields.GetField = function(self, field)
     return EXUI.utils.switch(field.type, {
         ['editbox'] = function()
             local f = EXFrames:GetFrame('edit-box-input'):Create({
-                label = 'Edit Box',
+                label = L['Edit Box'],
                 onChange = field.onChange,
                 initial = field.currentValue and field.currentValue() or nil,
             })
@@ -1505,7 +1507,7 @@ function optionsFields:GetGroupFields(config)
     local fields = {
         {
             type = 'toggle',
-            label = 'Enable',
+            label = L['Enable'],
             name = 'enable',
             width = 100,
             currentValue = function()
@@ -1517,7 +1519,7 @@ function optionsFields:GetGroupFields(config)
         },
         {
             type = 'edit-box',
-            label = 'Name',
+            label = L['Name'],
             name = 'name',
             width = 50,
             currentValue = function()
@@ -1529,7 +1531,7 @@ function optionsFields:GetGroupFields(config)
         },
         {
             type = 'icon-input',
-            label = 'Icon',
+            label = L['Icon'],
             name = 'icon',
             width = 50,
             currentValue = function()
@@ -1544,7 +1546,7 @@ function optionsFields:GetGroupFields(config)
     if config.onDelete then
         table.insert(fields, {
             type = 'button',
-            label = config.deleteLabel or 'Delete Group',
+            label = config.deleteLabel or L['Delete Group'],
             name = 'deleteGroup',
             width = 50,
             onClick = config.onDelete,

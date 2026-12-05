@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ------------
 
 ---@class EXUIOptionsEditor
@@ -769,9 +771,9 @@ editor.ShowContextMenu = function(self, frame, anchor)
 
     if MenuUtil and MenuUtil.CreateContextMenu then
         MenuUtil.CreateContextMenu(anchor, function(_, rootDescription)
-            rootDescription:CreateTitle(frame.editor.labelText and frame.editor.labelText:GetText() or 'Frame')
+            rootDescription:CreateTitle(frame.editor.labelText and frame.editor.labelText:GetText() or L['Frame'])
 
-            rootDescription:CreateButton('Next Overlapping Frame', function()
+            rootDescription:CreateButton(L['Next Overlapping Frame'], function()
                 local x, y = GetCursorPosition()
                 local scale = UIParent:GetEffectiveScale()
                 editor:HandleSelectionClick(x / scale, y / scale)
@@ -779,23 +781,23 @@ editor.ShowContextMenu = function(self, frame, anchor)
 
             rootDescription:CreateDivider()
 
-            rootDescription:CreateButton('Center on Screen', function()
+            rootDescription:CreateButton(L['Center on Screen'], function()
                 editor:ApplyPosition(frame, 'CENTER', UIParent, 'CENTER', 0, 0)
             end)
 
-            rootDescription:CreateButton('Align Top', function()
+            rootDescription:CreateButton(L['Align Top'], function()
                 local left = select(1, frame:GetRect())
                 local inset = EXUI:ScalePixel(4, frame)
                 editor:ApplyPosition(frame, 'TOP', UIParent, 'TOP', left or 0, -inset)
             end)
 
-            rootDescription:CreateButton('Align Bottom', function()
+            rootDescription:CreateButton(L['Align Bottom'], function()
                 local left = select(1, frame:GetRect())
                 local inset = EXUI:ScalePixel(4, frame)
                 editor:ApplyPosition(frame, 'BOTTOM', UIParent, 'BOTTOM', left or 0, inset)
             end)
 
-            local anchorMenu = rootDescription:CreateButton('Anchor Point')
+            local anchorMenu = rootDescription:CreateButton(L['Anchor Point'])
             for _, anchorPoint in ipairs(ANCHOR_POINTS) do
                 anchorMenu:CreateButton(anchorPoint, function()
                     local pos = editor:GetFramePosition(frame)
@@ -808,11 +810,11 @@ editor.ShowContextMenu = function(self, frame, anchor)
 
             rootDescription:CreateDivider()
 
-            rootDescription:CreateButton('Copy Position', function()
+            rootDescription:CreateButton(L['Copy Position'], function()
                 editor.positionClipboard = editor:GetFramePosition(frame)
             end)
 
-            rootDescription:CreateButton('Paste Position', function()
+            rootDescription:CreateButton(L['Paste Position'], function()
                 local clip = editor.positionClipboard
                 if not clip then return end
                 editor:ApplyPosition(frame, clip.point, clip.relativeTo, clip.relativePoint, clip.x, clip.y)
@@ -821,7 +823,7 @@ editor.ShowContextMenu = function(self, frame, anchor)
             local entry = getEntryForFrame(frame)
             local meta = entry and entry.meta
             if meta and meta.getDefaults then
-                rootDescription:CreateButton('Reset to Default', function()
+                rootDescription:CreateButton(L['Reset to Default'], function()
                     local defaults = meta.getDefaults(frame)
                     if defaults then
                         editor:ApplyPosition(
@@ -840,7 +842,7 @@ editor.ShowContextMenu = function(self, frame, anchor)
             end
 
             if meta and meta.openSettings then
-                rootDescription:CreateButton('Open Settings', function()
+                rootDescription:CreateButton(L['Open Settings'], function()
                     meta.openSettings(frame)
                 end)
             end
@@ -853,19 +855,19 @@ editor.ShowContextMenu = function(self, frame, anchor)
         if listMenu then
             local entries = {
                 {
-                    label = 'Center on Screen',
+                    label = L['Center on Screen'],
                     onClick = function()
                         editor:ApplyPosition(frame, 'CENTER', UIParent, 'CENTER', 0, 0)
                     end
                 },
                 {
-                    label = 'Copy Position',
+                    label = L['Copy Position'],
                     onClick = function()
                         editor.positionClipboard = editor:GetFramePosition(frame)
                     end
                 },
                 {
-                    label = 'Paste Position',
+                    label = L['Paste Position'],
                     onClick = function()
                         local clip = editor.positionClipboard
                         if clip then

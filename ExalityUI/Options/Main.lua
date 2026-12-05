@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---@class EXUIData
 local data = EXUI:GetModule('data')
 
@@ -143,7 +145,7 @@ end
 
 optionsMain.SetPageTitle = function(self, title)
     if self.window then
-        self.window:SetTitle(title or '')
+        self.window:SetTitle(title and L[title] or '')
     end
 end
 
@@ -265,7 +267,7 @@ optionsMain.CreateSidebar = function(self, window)
 end
 
 optionsMain.GetModeLabel = function(self)
-    return data:GetOptionsMode() == 'advanced' and 'Advanced Options: On' or 'Advanced Options: Off'
+    return data:GetOptionsMode() == 'advanced' and L['Advanced Options: On'] or L['Advanced Options: Off']
 end
 
 optionsMain.ToggleOptionsMode = function(self)
@@ -283,7 +285,7 @@ optionsMain.CreateWindow = function(self)
 
     local window = EXFrames:GetFrame('window-frame'):Create({
         size = LAYOUT.window,
-        title = optionsController:GetSelectedModuleName() or 'General',
+        title = L[optionsController:GetSelectedModuleName() or 'General'],
         versionBottom = true,
         onVersionClick = function()
             changelog:Show()
@@ -331,7 +333,7 @@ optionsMain.CreateWindow = function(self)
     })
 
     window:AddFooterLink({
-        label = 'Styles',
+        label = L['Styles'],
         onClick = function()
             EXUI:GetModule('styles-options'):Open()
         end,
@@ -372,7 +374,7 @@ end
 
 optionsMain.Show = function(self)
     if InCombatLockdown() then
-        EXUI.utils.printOut('You cannot open options during combat.')
+        EXUI.utils.printOut(L['You cannot open options during combat.'])
         return
     end
     if not self.window then
