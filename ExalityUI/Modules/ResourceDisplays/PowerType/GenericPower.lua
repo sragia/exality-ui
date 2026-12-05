@@ -13,6 +13,9 @@ local genericPower = EXUI:GetModule('resource-displays-generic-power')
 local statusBarElement = EXUI:GetModule('resource-displays-elements-status-bar')
 local textElement = EXUI:GetModule('resource-displays-elements-text')
 
+---@class EXUIResourceDisplaysHelpers
+local helpers = EXUI:GetModule('resource-displays-helpers')
+
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
@@ -63,7 +66,11 @@ local function applyPower(frame)
     local power = UnitPower('player', frame.powerType)
     local maxPower = UnitPowerMax('player', frame.powerType)
     statusBarElement:ApplyPowerValue(frame, power, maxPower)
-    textElement:SetPowerText(frame, power, maxPower)
+    local percent
+    if helpers:IsPercentFormat(frame.db.textFormat) then
+        percent = UnitPowerPercent('player', frame.powerType, false, CurveConstants.ScaleTo100)
+    end
+    textElement:SetPowerText(frame, power, maxPower, percent)
 end
 
 genericPower.Create = function(self, frame)
@@ -208,7 +215,7 @@ genericPower.GetOptions = function(self, displayID)
             },
         })
     end
-    tAppendAll(options, textElement:GetOptions(displayID))
+    tAppendAll(options, textElement:GetOptions(displayID, true))
     return options
 end
 

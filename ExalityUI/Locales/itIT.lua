@@ -1268,4 +1268,10 @@ EXUI:RegisterLocale('itIT', {
     ['Rename'] = 'Rinomina',
     ['Select at least one module to import.'] = 'Seleziona almeno un modulo da importare.',
     ['The new profile is loaded right away. This reloads the UI.'] = 'Il nuovo profilo viene caricato subito. L’interfaccia verrà ricaricata.',
+    ['Number Style'] = 'Stile numeri',
+    ['Abbreviated'] = 'Abbreviato',
+    ['Full'] = 'Completo',
+    ['Full (Plain)'] = 'Completo (senza separatori)',
+    ['Current (Percent)'] = 'Attuale (percentuale)',
+    ['Abbreviated shortens large values (1.2M). Full writes the whole value with separators (1,234,567), Full (Plain) without them.'] = 'Abbreviato accorcia i valori grandi (1,2 Mln). Completo mostra il valore intero con i separatori (1.234.567), Completo (senza separatori) senza.',
 })

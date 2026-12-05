@@ -1262,4 +1262,10 @@ EXUI:RegisterLocale('plPL', {
     ['Rename'] = 'Zmień nazwę',
     ['Select at least one module to import.'] = 'Wybierz co najmniej jeden moduł do importu.',
     ['The new profile is loaded right away. This reloads the UI.'] = 'Nowy profil zostanie od razu wczytany. Interfejs zostanie przeładowany.',
+    ['Number Style'] = 'Styl liczb',
+    ['Abbreviated'] = 'Skrócony',
+    ['Full'] = 'Pełny',
+    ['Full (Plain)'] = 'Pełny (bez separatorów)',
+    ['Current (Percent)'] = 'Bieżąca (procent)',
+    ['Abbreviated shortens large values (1.2M). Full writes the whole value with separators (1,234,567), Full (Plain) without them.'] = 'Skrócony skraca duże wartości (1,2 mln). Pełny pokazuje całą wartość z separatorami (1 234 567), Pełny (bez separatorów) bez nich.',
 })

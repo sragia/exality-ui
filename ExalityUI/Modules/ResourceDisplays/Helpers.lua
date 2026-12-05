@@ -10,6 +10,20 @@ local helpers = EXUI:GetModule('resource-displays-helpers')
 helpers.TEXT_FORMATS = {
     current = 'current',
     ['current/max'] = 'current/max',
+    percent = 'percent',
+    ['current-percent'] = 'current-percent',
+}
+
+helpers.NUMBER_STYLES = {
+    abbreviated = 'abbreviated',
+    full = 'full',
+    plain = 'plain',
+}
+
+local PLAIN_NUMBER = {
+    breakpointData = {
+        { breakpoint = 1, abbreviation = '', significandDivisor = 1, fractionDivisor = 1, abbreviationIsGlobal = false },
+    },
 }
 
 helpers.VISIBILITY_RULES = {
@@ -25,15 +39,36 @@ helpers.SEGMENT_LAYOUTS = {
     vertical = 'vertical',
 }
 
-function helpers:FormatPowerText(format, current, max)
+-- All three accept secret values.
+function helpers:FormatNumber(value, style)
+    if style == 'full' then
+        return BreakUpLargeNumbers(value)
+    elseif style == 'plain' then
+        return AbbreviateNumbers(value, PLAIN_NUMBER)
+    end
+    return AbbreviateNumbers(value)
+end
+
+function helpers:IsPercentFormat(format)
+    return format == 'percent' or format == 'current-percent'
+end
+
+---@param percent number? 0-100, only from displays that offer the percent formats
+function helpers:FormatPowerText(format, current, max, style, percent)
     format = format or 'current'
     max = max or 0
     current = current or 0
 
     if format == 'current/max' then
-        return string.format('%s/%s', AbbreviateNumbers(current), AbbreviateNumbers(max))
+        return string.format('%s/%s', self:FormatNumber(current, style), self:FormatNumber(max, style))
     end
-    return AbbreviateNumbers(current)
+    if percent and format == 'percent' then
+        return string.format('%.0f%%', percent)
+    end
+    if percent and format == 'current-percent' then
+        return string.format('%s (%.0f%%)', self:FormatNumber(current, style), percent)
+    end
+    return self:FormatNumber(current, style)
 end
 
 function helpers:FormatShardText(format, tenths)

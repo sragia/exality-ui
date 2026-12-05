@@ -74,7 +74,7 @@ local function applySecretStagger(frame, amount, maxHealth)
         if not db.staggerShowPercent then
             textElement:SetPowerText(frame, amount, maxHealth)
         elseif curves then
-            textElement:SetPowerText(frame, curves.percent:Evaluate(amount), 100)
+            textElement:SetPowerText(frame, curves.percent:Evaluate(amount), 100, nil, 'abbreviated')
         else
             frame.Text:SetText('')
         end
@@ -123,7 +123,7 @@ stagger.Create = function(self, frame)
 
             if self.db.showText then
                 if self.db.staggerShowPercent then
-                    textElement:SetPowerText(self, perc * 100, 100)
+                    textElement:SetPowerText(self, perc * 100, 100, nil, 'abbreviated')
                 else
                     textElement:SetPowerText(self, amount, maxHealth)
                 end

@@ -1262,4 +1262,10 @@ EXUI:RegisterLocale('trTR', {
     ['Rename'] = 'Yeniden adlandır',
     ['Select at least one module to import.'] = 'İçe aktarmak için en az bir modül seç.',
     ['The new profile is loaded right away. This reloads the UI.'] = 'Yeni profil hemen yüklenir. Arayüz yeniden yüklenir.',
+    ['Number Style'] = 'Sayı biçimi',
+    ['Abbreviated'] = 'Kısaltılmış',
+    ['Full'] = 'Tam',
+    ['Full (Plain)'] = 'Tam (ayırıcısız)',
+    ['Current (Percent)'] = 'Mevcut (yüzde)',
+    ['Abbreviated shortens large values (1.2M). Full writes the whole value with separators (1,234,567), Full (Plain) without them.'] = 'Kısaltılmış büyük değerleri kısaltır (1,2 Mn). Tam, değerin tamamını ayırıcılarla gösterir (1.234.567), Tam (ayırıcısız) ayırıcı olmadan gösterir.',
 })

@@ -21,6 +21,8 @@ A profile named |cfff96109%s|r already exists.
 A short flash when the cooldown finishes.
 A style is a mask and a border image, plus margins that say how they stretch. Styles can be used on unit frames, nameplates, cast bars and aura icons.
 A style sets the shape and border of frames, bars and icons. Picking one here uses it everywhere at once. Single frames can still get their own style later.
+Abbreviated
+Abbreviated shortens large values (1.2M). Full writes the whole value with separators (1,234,567), Full (Plain) without them.
 Above
 Above 0 fades instead of hiding, and the item keeps its spot in the group.
 Above Message
@@ -277,6 +279,7 @@ Create Group
 Create New Profile
 Create Resource Display
 Current
+Current (Percent)
 Current / Max
 Current Usage
 Current profile: |cfff96109%s|r
@@ -455,6 +458,8 @@ From
 From Blizzard Default
 From Cooldown Manager
 From this many stacks the bar uses Stack Threshold Color. 0 turns it off.
+Full
+Full (Plain)
 Full Color Icon
 Full When Ready
 Fullscreen
@@ -721,6 +726,7 @@ Nothing to change.
 Nothing to export.
 Notification Icons
 Notifications
+Number Style
 Objective Tracker
 Off Hand
 Officer

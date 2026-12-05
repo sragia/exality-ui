@@ -1268,4 +1268,10 @@ EXUI:RegisterLocale('zhCN', {
     ['Rename'] = '重命名',
     ['Select at least one module to import.'] = '请至少选择一个要导入的模块。',
     ['The new profile is loaded right away. This reloads the UI.'] = '新配置会立即载入。这将重载界面。',
+    ['Number Style'] = '数字样式',
+    ['Abbreviated'] = '缩写',
+    ['Full'] = '完整',
+    ['Full (Plain)'] = '完整（无分隔符）',
+    ['Current (Percent)'] = '当前（百分比）',
+    ['Abbreviated shortens large values (1.2M). Full writes the whole value with separators (1,234,567), Full (Plain) without them.'] = '缩写会缩短较大的数值（120万）。完整显示带分隔符的完整数值（1,234,567），完整（无分隔符）则不带分隔符。',
 })

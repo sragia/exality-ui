@@ -6,7 +6,7 @@ local lines = {}
 local function log(...)
     local parts = {}
     for i = 1, select('#', ...) do
-        parts[#parts + 1] = tostring((select(i, ...)))
+        parts[#parts + 1] = (tostring((select(i, ...))):gsub('%%', ' pct'))
     end
     lines[#lines + 1] = table.concat(parts, ' ')
 end
@@ -490,6 +490,15 @@ local function run()
             step('extra ' .. label, fn)
         end
     end
+    step('rd number styles', function()
+        local helpers = EXUI:GetModule('resource-displays-helpers')
+        log('rd formats', helpers:FormatPowerText('current', 1234567, 2000000, 'abbreviated'),
+            helpers:FormatPowerText('current', 1234567, 2000000, 'full'),
+            helpers:FormatPowerText('current/max', 1234567, 2000000, 'plain'),
+            helpers:FormatPowerText('percent', 1234567, 2000000, nil, 61.7),
+            helpers:FormatPowerText('current-percent', 1234567, 2000000, 'full', 61.7),
+            helpers:FormatPowerText('percent', 5, 10))
+    end)
     step('changelog', function()
         local changelog = EXUI:GetModule('changelog')
         changelog:Show()

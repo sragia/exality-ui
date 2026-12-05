@@ -11,6 +11,18 @@ local helpers = EXUI:GetModule('resource-displays-helpers')
 
 local textElement = EXUI:GetModule('resource-displays-elements-text')
 
+local FORMAT_OPTIONS = {
+    current = 'Current',
+    ['current/max'] = 'Current / Max',
+}
+
+local POWER_FORMAT_OPTIONS = {
+    current = 'Current',
+    ['current/max'] = 'Current / Max',
+    percent = 'Percent',
+    ['current-percent'] = 'Current (Percent)',
+}
+
 textElement.JUSTIFY_MAP = {
     LEFT = 'LEFT',
     CENTER = 'CENTER',
@@ -54,19 +66,45 @@ textElement.Update = function(self, frame)
     text:SetPoint(db.textAnchorPoint, frame.ElementFrame, db.textRelativeAnchorPoint, db.textXOff, db.textYOff)
 end
 
-textElement.SetPowerText = function(self, frame, current, max)
+---@param percent number? 0-100, for displays that offer the percent formats
+textElement.SetPowerText = function(self, frame, current, max, percent, style)
     local db = frame.db
     local text = frame.Text
     if not text or not db.showText then
         return
     end
-    text:SetText(helpers:FormatPowerText(db.textFormat, current, max))
+    text:SetText(helpers:FormatPowerText(db.textFormat, current, max, style or db.numberStyle, percent))
     text:Show()
 end
 
-textElement.GetOptions = function(self, displayID)
+---@param withPercent boolean? offer the Percent formats
+textElement.GetOptions = function(self, displayID, withPercent)
     local function showText()
         return RDCore:GetValueForDisplay(displayID, 'showText')
+    end
+    local formatField = {
+        type = 'dropdown',
+        label = 'Format',
+        name = 'textFormat',
+        getOptions = function() return POWER_FORMAT_OPTIONS end,
+        depends = function()
+            return RDCore:GetValueForDisplay(displayID, 'showText')
+        end,
+        currentValue = function()
+            local format = RDCore:GetValueForDisplay(displayID, 'textFormat') or 'current'
+            if format == 'current/max' or (withPercent and helpers:IsPercentFormat(format)) then
+                return format
+            end
+            return 'current'
+        end,
+        onChange = function(value)
+            RDCore:UpdateValueForDisplay(displayID, 'textFormat', value)
+            RDCore:RefreshDisplayByID(displayID)
+        end,
+        width = 50,
+    }
+    if not withPercent then
+        formatField.getOptions = function() return FORMAT_OPTIONS end
     end
     local fields = {
         {
@@ -88,28 +126,30 @@ textElement.GetOptions = function(self, displayID)
             end,
             width = 100,
         },
+        formatField,
         {
             type = 'dropdown',
-            label = 'Format',
-            name = 'textFormat',
+            label = 'Number Style',
+            name = 'numberStyle',
+            tooltip = {
+                text = 'Abbreviated shortens large values (1.2M). Full writes the whole value with separators (1,234,567), Full (Plain) without them.',
+            },
             getOptions = function()
                 return {
-                    current = 'Current',
-                    ['current/max'] = 'Current / Max',
+                    abbreviated = 'Abbreviated',
+                    full = 'Full',
+                    plain = 'Full (Plain)',
                 }
             end,
             depends = function()
                 return RDCore:GetValueForDisplay(displayID, 'showText')
+                    and not (withPercent and RDCore:GetValueForDisplay(displayID, 'textFormat') == 'percent')
             end,
             currentValue = function()
-                local format = RDCore:GetValueForDisplay(displayID, 'textFormat') or 'current'
-                if format ~= 'current/max' then
-                    return 'current'
-                end
-                return format
+                return RDCore:GetValueForDisplay(displayID, 'numberStyle') or 'abbreviated'
             end,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'textFormat', value)
+                RDCore:UpdateValueForDisplay(displayID, 'numberStyle', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
             width = 50,

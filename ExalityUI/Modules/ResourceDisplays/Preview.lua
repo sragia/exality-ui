@@ -259,7 +259,8 @@ function preview:ApplyBarPreview(frame, resourceType)
     end
     if frame.Text and frame.db and frame.db.showText then
         local helpers = EXUI:GetModule('resource-displays-helpers')
-        frame.Text:SetText(helpers:FormatPowerText(frame.db.textFormat, current, max))
+        local percent = max > 0 and current / max * 100 or 0
+        frame.Text:SetText(helpers:FormatPowerText(frame.db.textFormat, current, max, frame.db.numberStyle, percent))
         frame.Text:Show()
     end
     return true

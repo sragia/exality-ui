@@ -116,6 +116,8 @@ EXUI.GetChangelog = function()
                     title = 'Resource Displays',
                     changes = {
                         { 'New', 'Cost Prediction for power bars: while casting, the part the spell will spend shows in its own texture and color' },
+                        { 'New', 'Number Style for texts: Abbreviated, Full or Full without separators, e.g. to see your whole mana' },
+                        { 'New', 'Percent and Current (Percent) text formats for power bars' },
                         { 'Improved', 'Clearer option names and tooltips' },
                         { 'Fixed', 'Lua errors on the Stagger display in combat on 12.2' },
                         { 'Fixed', 'New displays on Elemental Shamans starting as the Enhancement Maelstrom bar' },

@@ -1268,4 +1268,10 @@ EXUI:RegisterLocale('zhTW', {
     ['Rename'] = '重新命名',
     ['Select at least one module to import.'] = '請至少選擇一個要匯入的模組。',
     ['The new profile is loaded right away. This reloads the UI.'] = '新設定檔會立即載入。這將重新載入介面。',
+    ['Number Style'] = '數字樣式',
+    ['Abbreviated'] = '縮寫',
+    ['Full'] = '完整',
+    ['Full (Plain)'] = '完整（無分隔符）',
+    ['Current (Percent)'] = '目前（百分比）',
+    ['Abbreviated shortens large values (1.2M). Full writes the whole value with separators (1,234,567), Full (Plain) without them.'] = '縮寫會縮短較大的數值（120萬）。完整顯示帶分隔符的完整數值（1,234,567），完整（無分隔符）則不帶分隔符。',
 })

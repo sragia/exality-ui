@@ -1262,4 +1262,10 @@ EXUI:RegisterLocale('lvLV', {
     ['Rename'] = 'Pārdēvēt',
     ['Select at least one module to import.'] = 'Izvēlies vismaz vienu moduli importēšanai.',
     ['The new profile is loaded right away. This reloads the UI.'] = 'Jaunais profils tiek ielādēts uzreiz. Saskarne tiks pārlādēta.',
+    ['Number Style'] = 'Skaitļu stils',
+    ['Abbreviated'] = 'Saīsināts',
+    ['Full'] = 'Pilns',
+    ['Full (Plain)'] = 'Pilns (bez atdalītājiem)',
+    ['Current (Percent)'] = 'Pašreizējais (procenti)',
+    ['Abbreviated shortens large values (1.2M). Full writes the whole value with separators (1,234,567), Full (Plain) without them.'] = 'Saīsināts saīsina lielas vērtības (1,2 M). Pilns rāda visu vērtību ar atdalītājiem (1 234 567), Pilns (bez atdalītājiem) bez tiem.',
 })

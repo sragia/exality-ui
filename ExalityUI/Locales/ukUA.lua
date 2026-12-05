@@ -1268,4 +1268,10 @@ EXUI:RegisterLocale('ukUA', {
     ['Rename'] = 'Перейменувати',
     ['Select at least one module to import.'] = 'Виберіть хоча б один модуль для імпорту.',
     ['The new profile is loaded right away. This reloads the UI.'] = 'Новий профіль завантажується одразу. Інтерфейс буде перезавантажено.',
+    ['Number Style'] = 'Формат чисел',
+    ['Abbreviated'] = 'Скорочений',
+    ['Full'] = 'Повний',
+    ['Full (Plain)'] = 'Повний (без роздільників)',
+    ['Current (Percent)'] = 'Поточне (відсоток)',
+    ['Abbreviated shortens large values (1.2M). Full writes the whole value with separators (1,234,567), Full (Plain) without them.'] = 'Скорочений скорочує великі значення (1,2 млн). Повний показує все значення з роздільниками (1 234 567), Повний (без роздільників) — без них.',
 })

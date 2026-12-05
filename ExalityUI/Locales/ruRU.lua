@@ -1268,4 +1268,10 @@ EXUI:RegisterLocale('ruRU', {
     ['Rename'] = 'Переименовать',
     ['Select at least one module to import.'] = 'Выберите хотя бы один модуль для импорта.',
     ['The new profile is loaded right away. This reloads the UI.'] = 'Новый профиль загружается сразу. Интерфейс будет перезагружен.',
+    ['Number Style'] = 'Формат чисел',
+    ['Abbreviated'] = 'Сокращённый',
+    ['Full'] = 'Полный',
+    ['Full (Plain)'] = 'Полный (без разделителей)',
+    ['Current (Percent)'] = 'Текущее (процент)',
+    ['Abbreviated shortens large values (1.2M). Full writes the whole value with separators (1,234,567), Full (Plain) without them.'] = 'Сокращённый сокращает большие значения (1,2 млн). Полный показывает всё значение с разделителями (1 234 567), Полный (без разделителей) — без них.',
 })

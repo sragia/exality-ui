@@ -1268,4 +1268,10 @@ EXUI:RegisterLocale('koKR', {
     ['Rename'] = '이름 변경',
     ['Select at least one module to import.'] = '가져올 모듈을 하나 이상 선택하세요.',
     ['The new profile is loaded right away. This reloads the UI.'] = '새 프로필이 바로 적용됩니다. UI를 다시 불러옵니다.',
+    ['Number Style'] = '숫자 표시 방식',
+    ['Abbreviated'] = '축약',
+    ['Full'] = '전체',
+    ['Full (Plain)'] = '전체 (구분 기호 없음)',
+    ['Current (Percent)'] = '현재 (백분율)',
+    ['Abbreviated shortens large values (1.2M). Full writes the whole value with separators (1,234,567), Full (Plain) without them.'] = '축약은 큰 값을 줄여서 표시합니다 (120만). 전체는 구분 기호와 함께 전체 값을 표시하고 (1,234,567), 전체 (구분 기호 없음)는 구분 기호 없이 표시합니다.',
 })
