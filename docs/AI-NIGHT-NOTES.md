@@ -166,3 +166,15 @@ Forever could not be smoke-tested (wowless crashes on Forever data), so Forever 
 - Nameplates co-tank / threat colouring skip role/threat comparisons when the values are secret (falls back to normal
   colours). Not changed: `AuraDisplays/UnitResolver.lua` role compare and `AuraDisplays/LoadConditions.lua`.
 - In-game test: `docs/exuitester/HealthThreatRoleSecrets.lua` (copy into EXUITester). Run in open world and in M+.
+
+## Morning follow-ups (after your feedback)
+- Spec profiles on Forever use dual spec (Primary / Secondary talent groups, `ACTIVE_TALENT_GROUP_CHANGED`).
+  Check: `/run print(DUAL_SPEC_PRIMARY, DUAL_SPEC_SECONDARY, GetNumSpecGroups())` and that the prompt appears on switch.
+- CDM options: no Overview row. List shows only groups/items; with nothing owned the right side shows an empty page
+  with Create / Create Group / From Cooldown Manager / From Blizzard Default. A top "General" tab would need a shared
+  options-framework change (top + inner tabs share `currTabID`), not done.
+- CDM + Resource Displays: CDM item Source "Resource Display" (also in the group "+" menu, and "Add to Cooldown
+  Manager Group" in the display's options). The display is re-parented into the group slot, keeps its own look/load/
+  visibility; Close Gaps closes the spot while it's hidden (not for Totem/Stagger "Hide When Inactive", which hide by
+  alpha). Two items on the same display: the oldest holds it. Edit Mode shows an empty gap for a hidden display.
+- Secret-value fixes for `[perhp:decimal]` and nameplate threat/co-tank (see section above).
