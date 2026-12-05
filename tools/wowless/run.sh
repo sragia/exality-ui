@@ -5,12 +5,13 @@ set -uo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 WOWLESS_DIR="${WOWLESS_DIR:-$ROOT/../wowless}"
+[[ -d "$WOWLESS_DIR" ]] || WOWLESS_DIR="$HOME/projects/WoW/wowless"
 PRODUCT="${1:-wow}"
 SV="${2:-}"
-STAGE="${TMPDIR:-/tmp}/exui-wowless-stage"
-LOG="${TMPDIR:-/tmp}/exui-wowless-$PRODUCT.log"
+STAGE="$(mktemp -d "${TMPDIR:-/tmp}/exui-wowless.XXXXXX")"
+LOG="$STAGE/wowless-$PRODUCT.log"
 
-rm -rf "$STAGE" && mkdir -p "$STAGE/ExalityUI"
+mkdir -p "$STAGE/ExalityUI"
 for entry in "$ROOT"/ExalityUI/*; do
     name="$(basename "$entry")"
     [[ "$name" == "ExalityUI.toc" ]] || ln -s "$entry" "$STAGE/ExalityUI/$name"
