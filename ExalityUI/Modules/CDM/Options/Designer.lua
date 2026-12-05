@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@class ExalityFrames
 local EXFrames = EXUI.EXFrames
 
+local L = EXUI.L
+
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
@@ -626,11 +628,24 @@ local function configure(frame)
     local addIcon = frame.AddButton:CreateTexture(nil, 'ARTWORK')
     addIcon:SetAllPoints()
     addIcon:SetTexture(TEX.addIcon)
-    frame.AddButton:SetScript('OnEnter', function() addBg:SetVertexColor(1, 1, 1, 1) end)
-    frame.AddButton:SetScript('OnLeave', function() addBg:SetVertexColor(0.85, 0.85, 0.85, 1) end)
+    frame.AddButton.Tooltip = EXFrames:GetFrame('tooltip'):Get({ text = L['Add to Group'] }, frame.AddButton)
+    frame.AddButton:SetScript('OnEnter', function(button)
+        addBg:SetVertexColor(1, 1, 1, 1)
+        button.Tooltip:ShowTooltip()
+    end)
+    frame.AddButton:SetScript('OnLeave', function(button)
+        addBg:SetVertexColor(0.85, 0.85, 0.85, 1)
+        button.Tooltip:HideTooltip()
+    end)
     frame.AddButton:SetScript('OnClick', function(button)
         showAddMenu(button, frame.groupID)
     end)
+
+    frame.EmptyText = frame:CreateFontString(nil, 'OVERLAY')
+    frame.EmptyText:SetFont(EXUI.const.fonts.DEFAULT, 11, 'OUTLINE')
+    frame.EmptyText:SetTextColor(1, 1, 1, 0.5)
+    frame.EmptyText:SetPoint('LEFT', frame.Canvas, 'LEFT')
+    frame.EmptyText:SetPoint('RIGHT', frame.Canvas, 'RIGHT')
 
     frame.Refresh = function(self)
         self.groupID = self.optionData and self.optionData.groupID
@@ -638,6 +653,9 @@ local function configure(frame)
         self.used = 0
         self.Placeholder:Hide()
         local group = data:GetNode(self.groupID)
+        local empty = group ~= nil and #data:GetChildren(self.groupID) == 0
+        self.EmptyText:SetText(empty and L['This group is empty. Click + to add items.'] or '')
+        self.EmptyText:SetShown(empty)
         if group and self.frameWidth then
             local width, height, rowSize, settings = renderChildren(self, self.Inner, self.groupID, 1)
             width, height = math.max(1, width), math.max(1, height)
