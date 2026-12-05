@@ -1178,8 +1178,6 @@ EXUI:RegisterLocale('itIT', {
     ['This spell is not in Blizzard\'s Cooldown Manager right now, so Effect Active has no effect.'] = 'Questo incantesimo al momento non è nella Gestione recuperi di Blizzard, quindi Effetto attivo non ha alcun effetto.',
     ['Whether an aura is up is hidden from addons in combat. With the buff in Blizzard\'s Cooldown Manager under Tracked Buffs the item also gives up its spot in groups; otherwise it keeps it.'] = 'In combattimento gli addon non possono sapere se un\'aura è attiva. Con il beneficio nella Gestione recuperi di Blizzard in Benefici monitorati l\'elemento cede anche il suo posto nei gruppi; altrimenti lo mantiene.',
     ['Items hidden here give up their spot in groups with Close Gaps. Set Alpha rules under Conditions only fade them.'] = 'Gli elementi nascosti qui cedono il loro posto nei gruppi con Chiudi spazi vuoti. Le regole Imposta trasparenza in Condizioni li sbiadiscono soltanto.',
-    ['any'] = 'qualsiasi',
-    ['always'] = 'sempre',
     ['Own Size'] = 'Dimensione propria',
     ['Own Look'] = 'Aspetto proprio',
     ['Own Fade'] = 'Dissolvenza propria',

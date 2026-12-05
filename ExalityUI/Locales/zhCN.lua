@@ -1143,6 +1143,4 @@ EXUI:RegisterLocale('zhCN', {
     ['Target Target'] = '目标的目标',
     ['Mouseover'] = '鼠标指向',
     ['Co-Tank'] = '副坦克',
-    ['any'] = '任意',
-    ['always'] = '总是',
 })

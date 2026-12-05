@@ -1143,6 +1143,4 @@ EXUI:RegisterLocale('zhTW', {
     ['Target Target'] = '目標的目標',
     ['Mouseover'] = '滑鼠指向',
     ['Co-Tank'] = '副坦',
-    ['any'] = '任意',
-    ['always'] = '總是',
 })

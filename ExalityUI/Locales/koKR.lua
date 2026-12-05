@@ -1143,6 +1143,4 @@ EXUI:RegisterLocale('koKR', {
     ['Target Target'] = '대상의 대상',
     ['Mouseover'] = '마우스오버',
     ['Co-Tank'] = '보조 방어 전담',
-    ['any'] = '모두',
-    ['always'] = '항상',
 })

@@ -1175,8 +1175,6 @@ You cannot revert during combat.
 Zone Text
 Zoom
 Zoom %
-always
-any
 none
 unknown
 |cffdb4900Note:|r %s

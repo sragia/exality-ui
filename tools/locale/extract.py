@@ -40,6 +40,7 @@ ENTRY_VALUE = re.compile(r'(?:\[\s*' + S + r'\s*\]|\[\s*-?\d+\s*\]|([A-Za-z_]\w*
 NON_LABEL_KEYS = {'type', 'name', 'icon', 'texture', 'file', 'path', 'id', 'ID', 'value', 'key', 'anchor', 'point'}
 FORMAT = re.compile(r'%[-+ #0]*\d*(?:\.\d+)?[sdifgxXcq%]')
 CONSTANT = re.compile(r'^[A-Z0-9_]+$')
+IDENTIFIER = re.compile(r'^[a-z][A-Za-z0-9]*$')
 
 ESCAPES = {'n': '\n', 't': '\t', '\\': '\\', "'": "'", '"': '"'}
 
@@ -56,7 +57,7 @@ def pick(match, offset=0):
 
 
 def is_text(value):
-    if value is None or CONSTANT.match(value):
+    if value is None or CONSTANT.match(value) or IDENTIFIER.match(value):
         return False
     return re.search(r'[^\W\d_]', FORMAT.sub('', value)) is not None
 

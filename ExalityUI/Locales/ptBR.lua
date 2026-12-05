@@ -1178,8 +1178,6 @@ EXUI:RegisterLocale('ptBR', {
     ['This spell is not in Blizzard\'s Cooldown Manager right now, so Effect Active has no effect.'] = 'Este feitiço não está no Gerenciador de recargas da Blizzard no momento, então Efeito ativo não tem efeito.',
     ['Whether an aura is up is hidden from addons in combat. With the buff in Blizzard\'s Cooldown Manager under Tracked Buffs the item also gives up its spot in groups; otherwise it keeps it.'] = 'Em combate, addons não podem saber se uma aura está ativa. Com o bônus no Gerenciador de recargas da Blizzard em Bônus rastreados, o item também cede o lugar nos grupos; caso contrário, o mantém.',
     ['Items hidden here give up their spot in groups with Close Gaps. Set Alpha rules under Conditions only fade them.'] = 'Itens ocultos aqui cedem o lugar em grupos com Fechar lacunas. Regras de Definir opacidade em Condições apenas os esmaecem.',
-    ['any'] = 'qualquer',
-    ['always'] = 'sempre',
     ['Own Size'] = 'Tamanho próprio',
     ['Own Look'] = 'Aparência própria',
     ['Own Fade'] = 'Esmaecimento próprio',

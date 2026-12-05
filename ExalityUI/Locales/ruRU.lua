@@ -1178,8 +1178,6 @@ EXUI:RegisterLocale('ruRU', {
     ['This spell is not in Blizzard\'s Cooldown Manager right now, so Effect Active has no effect.'] = 'Этого заклинания сейчас нет в менеджере восстановления Blizzard, поэтому «Эффект активен» ни на что не влияет.',
     ['Whether an aura is up is hidden from addons in combat. With the buff in Blizzard\'s Cooldown Manager under Tracked Buffs the item also gives up its spot in groups; otherwise it keeps it.'] = 'В бою модификации не знают, действует ли аура. Если бафф есть в менеджере восстановления Blizzard в отслеживаемых баффах, элемент также освобождает место в группах; иначе сохраняет его.',
     ['Items hidden here give up their spot in groups with Close Gaps. Set Alpha rules under Conditions only fade them.'] = 'Скрытые здесь элементы освобождают место в группах с «Убирать промежутки». Правила «Задать прозрачность» в «Условиях» только делают их прозрачнее.',
-    ['any'] = 'любое',
-    ['always'] = 'всегда',
     ['Own Size'] = 'Свой размер',
     ['Own Look'] = 'Свой вид',
     ['Own Fade'] = 'Своё затухание',
