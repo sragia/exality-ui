@@ -10,6 +10,7 @@
 24h  h:m
 24h  h:m:s
 32-bit `PNG` or `TGA` with an alpha channel.
+A check here does not apply to this source, so the rule is skipped.
 A full path like `Interface\\AddOns\\MyMedia\\mask.tga` works too.
 A style is a mask and a border image, plus margins that say how they stretch. Styles can be used on unit frames, nameplates, cast bars and aura icons.
 A style sets the shape and border of frames, bars and icons. Picking one here uses it everywhere at once. Single frames can still get their own style later.
@@ -25,11 +26,15 @@ Active Group
 Active Profile
 Activities
 Add
+Add And Check
 Add Bottom Vignette
 Add Breakpoint
 Add Custom Text
+Add Effect
 Add Group
+Add Linked Aura
 Add Tab
+Add Text
 Additive
 Additive brightens what is behind the texture. Alpha uses the texture transparency. Modulate darkens. Alpha Key cuts off faint pixels. Opaque ignores transparency.
 Addon Compartment
@@ -57,6 +62,7 @@ Also use previous key level (−1) when this level has no times
 Always
 Always (In Content)
 Always Show Myself
+An aura used here is not in Blizzard's Cooldown Manager right now, so this rule does nothing. Add it under Tracked Buffs.
 An outline of the same shape, on the same canvas size, usually `1px` wide.
 Anchor
 Anchor Point
@@ -279,6 +285,7 @@ Death Counter
 Death Penalty
 Death Recap
 Debuff
+Debuffs on yourself can't be matched by spell ID. This shows the debuff you cast on yourself while Blizzard's Cooldown Manager has the spell active, so it needs to be in its Tracked Buffs or Tracked Bars, with that bar's visibility set to Always in Edit Mode. If you have several self-cast debuffs up, another one can show.
 Decimal (1.5)
 Decimal (2.5)
 Decimals
@@ -320,6 +327,7 @@ Edit Box Side
 Edit Mode
 Edit Tab
 Effect Active
+Effect Active is true while the spell's buff or totem is up. It needs the spell in Blizzard's Cooldown Manager under Essential or Utility, with that bar's visibility set to Always in Edit Mode. It is turned on for you and kept hidden.
 Effect Not Active
 Elapsed Timer
 Elapsed Timer Color
@@ -377,6 +385,7 @@ Fade Messages After
 Fade On Show
 Fade Out (sec)
 Fade Out of Range
+Fade comes from the group. Turn on Own Fade to set it here.
 Fades the boss frame the same way party and raid frames fade when you are too far away.
 Fading
 Failed
@@ -432,6 +441,9 @@ Glow Frame Level
 Glow Frequency
 Glow Type
 Glow band around a cutout. The cutout must match the shape and start Glow Band pixels from the edge.
+Glow, border and what happens while it is missing are set under Conditions, in this aura's section.
+Glows and borders of an aura rule (Is Active or Can Be Refreshed, without And checks) are drawn by the aura itself, on top of the other rules while it is up.
+Glows, color changes and fading on cooldown, range, procs or auras are set under Conditions.
 Greed
 Grid (wrap)
 Group
@@ -521,6 +533,8 @@ In Combat Only
 In Drawer
 In Group
 In Range
+In an Aura Row only Aura rules with Glow, Border or Aura Time Text Color apply.
+In restricted content spell IDs only match buffs on friendly units and debuffs on enemy units, unless the spell is never secret.
 In the style, type just the file name, e.g. `my-mask.png`.
 Inactive
 Include SpellIDs
@@ -534,9 +548,13 @@ Invalid profile data.
 Is
 Is Active
 Is Missing
+Is Missing, Is Active And checks and effects other than Glow and Border know whether the aura is up from Blizzard's Cooldown Manager. The aura has to be under Tracked Buffs there, with Tracked Buffs visibility set to Always in Edit Mode. It is turned on for you and kept hidden.
 Item
 Item Enchants
 Items Per Line
+Items hidden here give up their spot in groups with Close Gaps. Set Alpha rules under Conditions only fade them.
+Items in a Free group are positioned one by one, under their General tab.
+Items inside use these settings unless they set their own.
 Justify
 Keep Icon
 Keep current
@@ -664,6 +682,7 @@ One combined bag and bank window.
 Only Load On Player
 Only Mine
 Only When Active
+Only auras with a refresh window have one, mostly your own damage and healing over time.
 Opaque
 Open Aura Editor
 Open Chat Channels
@@ -724,6 +743,7 @@ Player, target, party, raid and other unit frames.
 Position
 Position on Nameplate
 Position on Unit Frame
+Position, strata and level come from the parent group.
 Possess / Vehicle Pages
 Power
 Press Ctrl+C to copy.
@@ -816,6 +836,7 @@ Rounded (Small)
 Rounded (Small) - EXUI Style
 Rows
 Rules
+Rules are checked top to bottom. When two rules change the same thing, the higher one wins. Showing and hiding the item is under General.
 Rune Countdown Text
 Runes
 Runic Power
@@ -838,6 +859,7 @@ Select the link below and press Ctrl+C to copy.
 Selected Frame
 Session only. Stays enabled until you exit the game.
 Set Alpha
+Set Alpha only fades the item; it keeps its spot in groups. It is not applied while the item is previewed.
 Sets
 Sets the default style. Units and aura groups with their own style keep it.
 Sets the fill texture of every bar in the selected modules. Shared Media textures from other addons show up here too. Needs a reload.
@@ -893,6 +915,7 @@ Show Timestamp
 Show View Title
 Show Watched Reputation
 Show When
+Show a buff or debuff on this cooldown. Its icon, swipe and texts appear only while it is up; Remaining Time and Charges / Stacks texts read from the aura.
 Show a full bar while the cooldown is ready instead of an empty one.
 Show indicator for dispellable auras
 Show spell IDs in aura tooltips
@@ -902,6 +925,7 @@ Shown while you can exit a vehicle or request taxi landing.
 Shows
 Shows a bar with flight progress, intermediate stops and time left while on a flight path. Times get more accurate as you fly. Can be moved in the editor.
 Shows dispel-type border chrome around the aura. Use Border Style for Default (Blizzard atlas) or Minimal (tight colored frame).
+Shows only while the spell's buff or totem is up. Needs the spell in Blizzard's Cooldown Manager under Essential or Utility, with that bar's visibility set to Always in Edit Mode. It is turned on for you and kept hidden.
 Shows the Blizzard dispel-type icon. Can be combined with Border.
 Side
 Simple
@@ -909,6 +933,8 @@ Simple hides fine tuning like offsets, spacing and frame levels. Advanced shows 
 Single Line
 Size
 Size & Position
+Size and look come from the group. Turn on Own Look to set them here.
+Size and look come from the group. Turn on what this item should set itself.
 Skill-ups
 Skins
 Skip
@@ -1000,8 +1026,10 @@ Text Is
 Text Position
 Text Size
 Texts
+Texts come from the group. Turn on Own Texts to set them here.
 Texture
 Textures
+The aura is drawn over the cooldown. For auras on the player that are in Blizzard's Cooldown Manager under Tracked Buffs (visibility Always in Edit Mode) the cooldown's own texts and bar are also hidden while it is up; otherwise texts outside the icon and the bar can show past it.
 The desaturated icon shown while the aura is not up.
 The glow image must be `512x96`. It uses the style's margins plus the band.
 The nameplate target glow sits outside the plate, so it needs its own image.
@@ -1014,8 +1042,13 @@ These options only control how Notifications will look, or if they are enabled a
 Thickness
 Thickness of the edge and corner textures, in pixels.
 This Character
+This effect cannot react to this check, so it is skipped.
 This export is for a different list.
+This item already tracks an aura. Linked auras are for cooldowns.
 This overrides Custom Color.
+This spell is not in Blizzard's Cooldown Manager Tracked Buffs or Tracked Bars right now, so it won't show.
+This spell is not in Blizzard's Cooldown Manager right now, so Effect Active has no effect.
+This spell is not in Blizzard's Cooldown Manager right now, so Effect Active is never true.
 Time Format
 Time Left
 Time Left Below
@@ -1107,6 +1140,7 @@ Welcome to ExalityUI
 When
 Where files go
 Where the aura tooltip appears relative to the icon (or follow the cursor).
+Whether an aura is up is hidden from addons in combat. With the buff in Blizzard's Cooldown Manager under Tracked Buffs the item also gives up its spot in groups; otherwise it keeps it.
 Which characters load this. Everything inside follows its top-level group.
 While Shown
 While casting, show the part of the bar the spell will spend
@@ -1137,30 +1171,8 @@ You cannot revert during combat.
 Zone Text
 Zoom
 Zoom %
-addLinkedAura
 always
 any
-auraRowRules
-auraStateNotice
-barInherited
-conditionsHint
-conditionsInfo
-copyToCharacter
-effectNotice
-effectUntracked
-fadeInherited
-groupDefaults
-iconInherited
-inheritTexts
-linkedAuraInfo
-linkedAuraSource
-modeInfo
 none
-ownershipNotice
-positionByGroup
-positionFree
-slotOrder
-sourceAuraRow
 unknown
-visibilityInfo
 |cffdb4900Note:|r %s

@@ -28,7 +28,8 @@ OPTION_LITERALS = [
     re.compile(r'\b(?:label|description|buttonText)\s*=\s*' + S + END),
     re.compile(r'\btooltip\s*=\s*\{\s*text\s*=\s*' + S + END),
     re.compile(r'\bspec\(\s*' + S + r'\s*,\s*' + S + END),
-    re.compile(r'\bB:(?:Title|Description|Disclaimer|Info|Button)\(\s*' + S + END),
+    re.compile(r'\bB:(?:Title|Description)\(\s*' + S + END),
+    re.compile(r'\bB:(?:Disclaimer|Info|Button)\([^,()]*,\s*' + S + END),
 ]
 SPEC_LABEL = OPTION_LITERALS[2]
 DROPDOWN_BLOCK = re.compile(r'\b(?:options\s*=|getOptions\s*=\s*function\s*\([^)]*\)\s*return)\s*\{')
