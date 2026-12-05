@@ -19,29 +19,48 @@ local formatter = EXUI:GetModule('chat-format')
 local FontPath = util.FontPath
 local IsSecret = util.IsSecret
 
-local function HideEditChrome(box)
-    local function hide(region)
-        if not region then
-            return
-        end
-        if region.SetAlpha then
-            region:SetAlpha(0)
-        end
-        if region.Hide then
-            region:Hide()
+local SYNC_INTERVAL = 0.1
+local CHROME_KEYS = { 'NewcomerHint', 'prompt', 'focusLeft', 'focusRight', 'focusMid' }
+local CHROME_SUFFIXES = { 'Left', 'Right', 'Mid', 'Language' }
+local chromeRegions = setmetatable({}, { __mode = 'k' })
+
+local function HideRegion(region)
+    if region.SetAlpha then
+        region:SetAlpha(0)
+    end
+    if region.Hide then
+        region:Hide()
+    end
+end
+
+local function GetEditChrome(box)
+    local regions = chromeRegions[box]
+    if regions then
+        return regions
+    end
+    regions = {}
+    for _, key in ipairs(CHROME_KEYS) do
+        if box[key] then
+            regions[#regions + 1] = box[key]
         end
     end
-    hide(box.NewcomerHint)
-    hide(box.prompt)
-    hide(box.focusLeft)
-    hide(box.focusRight)
-    hide(box.focusMid)
     local name = box.GetName and box:GetName()
     if name then
-        hide(_G[name .. 'Left'])
-        hide(_G[name .. 'Right'])
-        hide(_G[name .. 'Mid'])
-        hide(_G[name .. 'Language'])
+        for _, suffix in ipairs(CHROME_SUFFIXES) do
+            local region = _G[name .. suffix]
+            if region then
+                regions[#regions + 1] = region
+            end
+        end
+    end
+    chromeRegions[box] = regions
+    return regions
+end
+
+local function HideEditChrome(box)
+    local regions = GetEditChrome(box)
+    for i = 1, #regions do
+        HideRegion(regions[i])
     end
 end
 
@@ -87,12 +106,14 @@ function composer:Create(editBg)
         editBox.exuiFocusHooked = true
         editBox:HookScript('OnEditFocusGained', function(box)
             composer.editFocused = true
+            composer.syncNow = true
             if box.exuiSavedAltArrows ~= nil then
                 box:SetAltArrowKeyMode(false)
             end
         end)
         editBox:HookScript('OnEditFocusLost', function()
             composer.editFocused = false
+            composer.syncNow = true
         end)
     end
     if editBox.SetIgnoreParentAlpha then
@@ -127,6 +148,7 @@ function composer:HookChatOpen()
     end
     local function AllowComposer()
         composer.allowed = true
+        composer.syncNow = true
     end
     hooksecurefunc(ChatFrameUtil, 'OpenChat', AllowComposer)
     if type(ChatFrame_OpenChat) == 'function' then
@@ -284,7 +306,7 @@ local function IsAnchoredTo(edit, point, relativeTo, x, y)
     return p and rel == relativeTo and relPoint == point and px == x and py == y
 end
 
--- Sync runs every frame; avoid re-anchoring (and the layout pass it triggers) when nothing moved.
+-- Sync runs often; avoid re-anchoring (and the layout pass it triggers) when nothing moved.
 local function IsDockedInBackground(edit, bg)
     if edit:GetNumPoints() ~= 2 then
         return false
@@ -353,6 +375,24 @@ function composer:Hide(force)
         self.editBox:SetAlpha(0)
         self.editBox:EnableMouse(false)
     end
+end
+
+-- Per frame while typing or a secret text set is pending; otherwise throttled, with focus changes forcing a pass.
+function composer:Tick(elapsed)
+    local edit = self.editBox
+    if self.editFocused or self.syncNow or (edit and edit.setText == 1) then
+        self.syncNow = nil
+        self.syncElapsed = 0
+        self:Sync()
+        return
+    end
+    local pending = (self.syncElapsed or 0) + elapsed
+    if pending < SYNC_INTERVAL then
+        self.syncElapsed = pending
+        return
+    end
+    self.syncElapsed = 0
+    self:Sync()
 end
 
 function composer:Sync()

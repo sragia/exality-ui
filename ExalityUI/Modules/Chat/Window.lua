@@ -152,12 +152,12 @@ function window:Create()
     frame:SetPoint('BOTTOMLEFT', UIParent, 'BOTTOMLEFT', 24, 24)
     frame:SetClampedToScreen(true)
     frame:EnableMouse(true)
-    frame:SetScript('OnUpdate', function()
-        local hideAfter = Chat():GetHideAfter()
-        if hideAfter > 0 then
+    frame:SetScript('OnUpdate', function(_, elapsed)
+        local hideAfter = window.hideAfter
+        if hideAfter and hideAfter > 0 then
             messages:RefreshFade(hideAfter)
         end
-        composer:Sync()
+        composer:Tick(elapsed)
     end)
     self.frame = frame
 
@@ -489,6 +489,7 @@ function window:Refresh()
     if not self.frame then
         return
     end
+    self.hideAfter = Chat():GetHideAfter()
     self.bg:SetAlpha(Chat():GetBackgroundAlpha())
     self:ApplySize()
     self:ApplyPosition()
