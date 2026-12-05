@@ -84,6 +84,7 @@ EXUI.GetChangelog = function()
                         { 'Improved', 'Edit Mode cannot be entered in combat and closes when combat starts. Escape exits it, its panel lists the keyboard controls, and turned off frames no longer show in it' },
                         { 'Improved', 'Escape closes the options and Profiles windows' },
                         { 'Improved', 'New groups use the ExalityUI logo as their icon instead of a question mark. Icon fields also accept a texture path' },
+                        { 'Fixed', 'Frames moved in Edit Mode shifting up or down after closing it' },
                     },
                 },
                 {

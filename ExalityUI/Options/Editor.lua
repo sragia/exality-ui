@@ -619,7 +619,30 @@ editor.FinalizeFrameMove = function(self, frame)
     end)
 end
 
+-- StopMovingOrSizing leaves the frame anchored to the screen, but positions are saved and re-applied relative to
+-- UIParent, which isn't always centered on the screen. Re-anchor in place so what is saved matches what is shown.
+editor.AnchorToUIParent = function(self, frame)
+    if InCombatLockdown() and frame:IsProtected() then
+        return
+    end
+    local point, relativeTo, relativePoint = frame:GetPoint(1)
+    if not point or relativeTo ~= nil then
+        return
+    end
+    local left, bottom, width, height = frame:GetRect()
+    if not left or not bottom or not width or not height then
+        return
+    end
+    relativePoint = relativePoint or point
+    local scale = frame:GetEffectiveScale() / UIParent:GetEffectiveScale()
+    local anchorX, anchorY = getAnchorCoord(left * scale, bottom * scale, width * scale, height * scale, point)
+    local relX, relY = getRelativeAnchorCoord(UIParent, relativePoint)
+    frame:ClearAllPoints()
+    frame:SetPoint(point, UIParent, relativePoint, (anchorX - relX) / scale, (anchorY - relY) / scale)
+end
+
 editor.OnFrameDragStop = function(self, frame)
+    self:AnchorToUIParent(frame)
     if self.snapEnabled then
         self:ApplyEdgeMagnetism(frame)
     end
@@ -1141,6 +1164,7 @@ editor.DisableEditor = function(self, skipReopen)
             end
             if f.frame.isMovable or f.frame:IsMovable() then
                 f.frame:StopMovingOrSizing()
+                self:AnchorToUIParent(f.frame)
             end
             f.frame.isMovable = false
             f.frame:SetMovable(false)
