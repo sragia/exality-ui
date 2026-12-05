@@ -118,6 +118,11 @@ local VISIBILITY_OPTIONS = {
     hidden = 'Hidden',
 }
 
+-- ExalityUI's own button starts outside the drawer, every other addon's starts in it.
+local function defaultPlacement(name)
+    return name == 'ExalityUI' and 'outside' or 'drawer'
+end
+
 local PLACEMENT_OPTIONS = {
     outside = 'Outside',
     drawer = 'In Drawer',
@@ -1003,7 +1008,7 @@ minimap.SyncLdbButtons = function(self)
         if (not ldbButtons[name]) then
             local btn = ldbi:GetMinimapButton(name)
             ldbButtons[name] = {
-                placement = 'drawer',
+                placement = defaultPlacement(name),
                 angle = GetButtonAngle(btn) or 180,
             }
             changed = true
@@ -1980,7 +1985,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     depends = function() return self.Data:GetValue('enable') end,
                     currentValue = function()
                         local ldbButtons = self.Data:GetValue('ldbButtons') or {}
-                        return ldbButtons[currItemID] and ldbButtons[currItemID].placement or 'drawer'
+                        return ldbButtons[currItemID] and ldbButtons[currItemID].placement or defaultPlacement(currItemID)
                     end,
                     onChange = function(value)
                         local ldbButtons = self.Data:GetValue('ldbButtons') or {}
@@ -2010,7 +2015,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     end,
                     onChange = function(value)
                         local ldbButtons = self.Data:GetValue('ldbButtons') or {}
-                        ldbButtons[currItemID] = ldbButtons[currItemID] or { placement = 'drawer' }
+                        ldbButtons[currItemID] = ldbButtons[currItemID] or { placement = defaultPlacement(currItemID) }
                         ldbButtons[currItemID].angle = value
                         self.Data:SetValue('ldbButtons', ldbButtons)
                         self:ConfigureIfEnabled()
@@ -3700,7 +3705,7 @@ minimap.ApplyLdbButton = function(self, name, cfg)
     if (not btn) then return end
 
     self.applyingLdbButton = true
-    local placement = cfg.placement or 'drawer'
+    local placement = cfg.placement or defaultPlacement(name)
     if (placement == 'hidden') then
         ldbi:Hide(name)
         ldbi:ShowOnEnter(name, false)
