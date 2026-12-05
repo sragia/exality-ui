@@ -18,7 +18,13 @@ local optionsController = EXUI:GetModule('options-controller')
 ---@class EXUIProfiles
 local profiles = EXUI:GetModule('profiles')
 
-local WINDOW_SIZE = { 980, EXUI.IsRetail() and 780 or 700 }
+local USE_TALENT_GROUPS = EXUI.IsForever() and C_SpecializationInfo ~= nil
+    and C_SpecializationInfo.GetActiveSpecGroup ~= nil
+local SUPPORTS_SPEC_PROFILES = EXUI.IsRetail() or USE_TALENT_GROUPS
+local SPEC_CHANGED_EVENT = USE_TALENT_GROUPS and 'ACTIVE_TALENT_GROUP_CHANGED' or 'PLAYER_SPECIALIZATION_CHANGED'
+local NUM_TALENT_GROUPS = 2
+
+local WINDOW_SIZE = { 980, SUPPORTS_SPEC_PROFILES and 780 or 700 }
 local COLUMN_GAP = 10
 local PANEL_INSET = 10
 local SPEC_DROPDOWN_HEIGHT = 40
@@ -48,10 +54,19 @@ profiles.Init = function(self)
 end
 
 profiles.SupportsSpecProfiles = function(self)
-    return EXUI.IsRetail()
+    return SUPPORTS_SPEC_PROFILES
+end
+
+profiles.GetTalentGroupName = function(self, group)
+    local name = group == 1 and DUAL_SPEC_PRIMARY or group == 2 and DUAL_SPEC_SECONDARY
+    return name or tostring(group)
 end
 
 profiles.GetActiveSpec = function(self)
+    if USE_TALENT_GROUPS then
+        local group = C_SpecializationInfo.GetActiveSpecGroup()
+        return group, self:GetTalentGroupName(group)
+    end
     local specIndex = C_SpecializationInfo.GetSpecialization()
     if not specIndex then
         return
@@ -65,6 +80,12 @@ end
 
 profiles.GetClassSpecs = function(self)
     local specs = {}
+    if USE_TALENT_GROUPS then
+        for group = 1, NUM_TALENT_GROUPS do
+            table.insert(specs, { id = group, name = self:GetTalentGroupName(group) })
+        end
+        return specs
+    end
     local classID = select(3, UnitClass('player'))
     for specIndex = 1, C_SpecializationInfo.GetNumSpecializationsForClassID(classID) do
         local specID, specName, _, icon = C_SpecializationInfo.GetSpecializationInfo(specIndex)
@@ -85,8 +106,8 @@ end
 profiles.RegisterSpecEvents = function(self, checkOnLogin)
     -- Also fires on talent changes, only act when the spec itself changed.
     self.lastSpecID = self:GetActiveSpec()
-    EXUI:RegisterEventHandler('PLAYER_SPECIALIZATION_CHANGED', SPEC_EVENT_ID, function(_, unit)
-        if unit ~= 'player' then
+    EXUI:RegisterEventHandler(SPEC_CHANGED_EVENT, SPEC_EVENT_ID, function(_, unit)
+        if not USE_TALENT_GROUPS and unit ~= 'player' then
             return
         end
         local specID = self:GetActiveSpec()
@@ -108,7 +129,7 @@ end
 
 profiles.UnregisterSpecEvents = function(self)
     EXUI:UnregisterEventHandler(
-        { 'PLAYER_SPECIALIZATION_CHANGED', 'PLAYER_ENTERING_WORLD', 'PLAYER_REGEN_ENABLED' },
+        { SPEC_CHANGED_EVENT, 'PLAYER_ENTERING_WORLD', 'PLAYER_REGEN_ENABLED' },
         SPEC_EVENT_ID
     )
     if self.specDialog then
