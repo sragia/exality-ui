@@ -45,6 +45,8 @@ EXUI.GetChangelog = function()
                 { { 'Unit Frames', 'Aura Displays' }, 'Pandemic Glow has a Style option: Border, Pandemic or Marching Ants' },
                 { 'Unit Frames',     'Added Orientation (Horizontal / Vertical) and Reverse Fill for health and power bars. Absorbs follow the health bar direction' },
                 { 'Unit Frames',     'Fix Lua error for disconnected units when using custom health color' },
+                { 'Cooldown Manager', 'List now shows this character\'s groups first and other characters\' groups in their own sections. It no longer opens on another character\'s group' },
+                { 'Cooldown Manager', 'Create and Create Group no longer add to another character\'s group. Added Overview page and Copy to This Character / Make Visible to All for other characters\' groups' },
             },
             sections = {
                 {

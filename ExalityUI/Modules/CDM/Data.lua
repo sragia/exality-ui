@@ -86,6 +86,19 @@ function data:GetRoot(id)
     return node
 end
 
+function data:GetRootID(id)
+    local seen = {}
+    while self:GetNode(id) and not seen[id] do
+        seen[id] = true
+        local parentID = self:GetParentID(self:GetNode(id))
+        if not parentID then
+            return id
+        end
+        id = parentID
+    end
+    return nil
+end
+
 function data:Contains(ancestorID, id)
     local seen = {}
     while id and not seen[id] do
@@ -146,6 +159,15 @@ end
 function data:GetScope(id)
     local root = self:GetRoot(id)
     return root and root.scope
+end
+
+function data:GetScopeLabel(scope)
+    if scope and scope.mode == 'class' then
+        return LOCALIZED_CLASS_NAMES_MALE[scope.class] or scope.class or '?'
+    elseif scope and scope.mode == 'character' then
+        return scope.owner or '?'
+    end
+    return 'All Characters'
 end
 
 function data:SetScopeMode(id, mode)
@@ -340,6 +362,32 @@ function data:Duplicate(id)
     copy.createdAt = time()
     copy.order = self:NextOrder(self:GetParentID(node))
     self:GetNodes()[newID] = copy
+    return newID
+end
+
+local function copyTree(nodes, id, parentID)
+    local newID = EXUI.utils.generateRandomString(10)
+    local copy = EXUI.utils.deepCloneTable(nodes[id])
+    copy.parentID = parentID
+    copy.createdAt = time()
+    for _, child in ipairs(data:GetChildren(id)) do
+        copyTree(nodes, child.id, newID)
+    end
+    nodes[newID] = copy
+    return newID, copy
+end
+
+-- Copies a top-level node and everything inside it as a new top-level node owned by this character.
+function data:CopyToCharacter(id)
+    local rootID = self:GetRootID(id)
+    if not rootID then
+        return nil
+    end
+    local order = self:NextOrder(nil)
+    local newID, copy = copyTree(self:GetNodes(), rootID, nil)
+    copy.scope = self:BuildScope('character')
+    copy.order = order
+    copy.line = nil
     return newID
 end
 

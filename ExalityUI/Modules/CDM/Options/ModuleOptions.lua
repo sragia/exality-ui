@@ -31,6 +31,8 @@ cdm.useInnerTabs = true
 cdm.splitViewItemStyle = 'advanced'
 
 local SOURCE_LABELS = { spell = 'Spell', item = 'Item' }
+local OVERVIEW_ID = '__overview'
+local OVERVIEW_ICON = 'Interface\\Icons\\INV_Misc_PocketWatch_01'
 
 local function sourceLabel(source)
     if source.type == 'equipment' then
@@ -41,12 +43,49 @@ local function sourceLabel(source)
     return SOURCE_LABELS[source.type]
 end
 
+-- New nodes only go inside the selection when it loads here; otherwise they start a top-level node of this character.
 local function selectedParentID()
     local current = optionsFields.currItemID
+    if not data:GetNode(current) or not data:IsOwnedHere(current) then
+        return nil
+    end
     if data:IsGroup(current) then
         return current
     end
     return data:GetParentID(data:GetNode(current))
+end
+
+-- Top-level nodes loaded here come first, then one section per other owner.
+local function rootSections()
+    local here = { roots = {} }
+    local others, byKey = {}, {}
+    for _, child in ipairs(data:GetChildren(nil)) do
+        local scope = child.node.scope
+        if data:ScopeMatches(scope) then
+            here.roots[#here.roots + 1] = child
+        else
+            local key = tostring(scope.mode) .. ':' .. tostring(scope.mode == 'class' and scope.class or scope.owner)
+            if not byKey[key] then
+                local label = data:GetScopeLabel(scope)
+                byKey[key] = { label = scope.mode == 'class' and ('Class: ' .. label) or label, roots = {} }
+                others[#others + 1] = byKey[key]
+            end
+            table.insert(byKey[key].roots, child)
+        end
+    end
+    table.sort(others, function(a, b) return a.label < b.label end)
+    return here, others
+end
+
+local function displayedRoots()
+    local here, others = rootSections()
+    local roots = {}
+    for _, section in ipairs({ here, unpack(others) }) do
+        for _, child in ipairs(section.roots) do
+            roots[#roots + 1] = child
+        end
+    end
+    return roots
 end
 
 
@@ -54,6 +93,14 @@ function cdm:CreateNode(kind, parentID)
     local id = data:Create(kind, parentID)
     self:SelectCreated(id)
     return id
+end
+
+function cdm:CopyToCharacter(id)
+    local newID = data:CopyToCharacter(id)
+    if newID then
+        self:SelectCreated(newID)
+    end
+    return newID
 end
 
 function cdm:SelectCreated(id)
@@ -121,8 +168,22 @@ cdm.splitViewExtraButton = {
     },
 }
 
+-- The list index of a top-level node counts every section, so it is applied to the displayed order.
+-- A node dropped among another section's rows stays in its own section.
 function cdm:Reorder(id, _, parentID, index)
     if data:Reorder(id, parentID, index) then
+        if not data:GetParentID(data:GetNode(id)) then
+            local roots = {}
+            for _, child in ipairs(displayedRoots()) do
+                if child.id ~= id then
+                    roots[#roots + 1] = child.node
+                end
+            end
+            table.insert(roots, math.max(1, math.min(index or (#roots + 1), #roots + 1)), data:GetNode(id))
+            for order, node in ipairs(roots) do
+                node.order = order
+            end
+        end
         self:Refresh()
     end
     optionsFields:RefreshItemList()
@@ -138,8 +199,36 @@ local function deleteNode(id)
     optionsFields:Refresh()
 end
 
+local function isRoot(id)
+    local node = data:GetNode(id)
+    return node ~= nil and not data:GetParentID(node)
+end
+
 function cdm:ContextMenu(kind)
     local menu = { share:ExportMenuItem('cdm', kind) }
+    menu[#menu + 1] = {
+        label = 'Copy to This Character',
+        color = { 2 / 255, 145 / 255, 227 / 255, 1 },
+        isVisible = function(id)
+            return isRoot(id) and not data:IsOwnedHere(id)
+        end,
+        onClick = function(id)
+            cdm:CopyToCharacter(id)
+        end,
+    }
+    menu[#menu + 1] = {
+        label = 'Make Visible to All',
+        isVisible = function(id)
+            local scope = isRoot(id) and data:GetScope(id)
+            return scope and scope.mode ~= 'all' or false
+        end,
+        onClick = function(id)
+            data:SetScopeMode(id, 'all')
+            cdm:Refresh()
+            optionsFields:RefreshItemList()
+            optionsFields:RefreshOptions()
+        end,
+    }
     if kind == 'item' then
         menu[#menu + 1] = {
             label = 'Duplicate',
@@ -170,43 +259,77 @@ local function listIcon(node)
 end
 
 function cdm:GetSplitViewItems()
-    local items = {}
+    local items = {
+        { ID = OVERVIEW_ID, label = 'Overview', icon = OVERVIEW_ICON, sublabel = 'Create and import' },
+    }
     local seen = {}
 
-    local function emit(parentID, depth)
-        for _, child in ipairs(data:GetChildren(parentID)) do
-            local id, node = child.id, child.node
-            if not seen[id] then
-                seen[id] = true
-                local row = {
-                    ID = id,
-                    label = node.name or id,
-                    icon = listIcon(node),
-                    depth = depth,
-                    parentID = parentID,
-                    contextMenuItems = self:ContextMenu(node.kind),
-                }
-                if node.kind == 'group' then
-                    row.type = 'group'
-                    row.selectable = true
-                else
-                    row.sublabel = sourceLabel(node.source)
-                end
-                if not data:IsEnabled(id) or not data:IsOwnedHere(id) then
-                    row.statusIcon = 'inactive'
-                elseif select(2, self:GetAuraRowIssue(id)) then
-                    row.statusIcon = 'warning'
-                end
-                items[#items + 1] = row
-                if node.kind == 'group' then
-                    emit(id, depth + 1)
-                end
-            end
+    local emit
+    local function emitChild(child, parentID, depth)
+        local id, node = child.id, child.node
+        if seen[id] then
+            return
+        end
+        seen[id] = true
+        local row = {
+            ID = id,
+            label = node.name or id,
+            icon = listIcon(node),
+            depth = depth,
+            parentID = parentID,
+            contextMenuItems = self:ContextMenu(node.kind),
+        }
+        if node.kind == 'group' then
+            row.type = 'group'
+            row.selectable = true
+        else
+            row.sublabel = sourceLabel(node.source)
+        end
+        if not data:IsEnabled(id) or not data:IsOwnedHere(id) then
+            row.statusIcon = 'inactive'
+        elseif select(2, self:GetAuraRowIssue(id)) then
+            row.statusIcon = 'warning'
+        end
+        items[#items + 1] = row
+        if node.kind == 'group' then
+            emit(id, depth + 1)
         end
     end
 
-    emit(nil, 0)
+    emit = function(parentID, depth)
+        for _, child in ipairs(data:GetChildren(parentID)) do
+            emitChild(child, parentID, depth)
+        end
+    end
+
+    local here, others = rootSections()
+    if #others > 0 and #here.roots > 0 then
+        items[#items + 1] = { type = 'category', label = 'This Character', spacingAbove = 4 }
+    end
+    for _, child in ipairs(here.roots) do
+        emitChild(child, nil, 0)
+    end
+    for _, section in ipairs(others) do
+        items[#items + 1] = { type = 'category', label = section.label, spacingAbove = 4 }
+        for _, child in ipairs(section.roots) do
+            emitChild(child, nil, 0)
+        end
+    end
     return items
+end
+
+-- Opens on the first node loaded here, never on another character's.
+function cdm:GetDefaultItemID(items)
+    local fallbackID
+    for _, item in ipairs(items) do
+        if item.ID ~= OVERVIEW_ID and item.type ~= 'category' and data:IsOwnedHere(item.ID) then
+            if item.type ~= 'group' then
+                return item.ID
+            end
+            fallbackID = fallbackID or item.ID
+        end
+    end
+    return fallbackID or OVERVIEW_ID
 end
 
 function cdm:GetSectionTabs(id)
@@ -236,11 +359,43 @@ function cdm:GetSectionTabs(id)
     return tabs
 end
 
-function cdm:GetOptions(tabID, id)
-    if not id then
-        return {
-            { type = 'description', label = 'Use Create to add a cooldown, or the folder button to add a group.', width = 100 },
+local function overviewButton(name, label, onClick)
+    return { type = 'button', name = name, label = label, width = 25, onClick = onClick }
+end
+
+local function overviewFields()
+    local fields = {
+        { type = 'title', label = 'Cooldown Manager', width = 100 },
+        {
+            type = 'description',
+            label = 'Track spell, item and equipment cooldowns, buffs and debuffs as icons or bars. '
+                .. 'Groups arrange the cooldowns inside them and share their look and load conditions.',
+            width = 100,
+        },
+        overviewButton('overviewCreate', 'Create Cooldown', function() cdm:CreateNode('item') end),
+        overviewButton('overviewGroup', 'Create Group', function() cdm:CreateNode('group') end),
+        overviewButton('overviewCurrent', 'From Cooldown Manager', function()
+            cdm:SelectCreated(prefill:CreateGroups(true))
+        end),
+        overviewButton('overviewDefault', 'From Blizzard Default', function()
+            cdm:SelectCreated(prefill:CreateGroups(false))
+        end),
+    }
+    local _, others = rootSections()
+    if #others > 0 then
+        fields[#fields + 1] = {
+            type = 'description',
+            label = 'Groups listed under another character or class are not loaded here. Set Visible To to All Characters '
+                .. 'to use one as is, or right-click it and choose Copy to This Character.',
+            width = 100,
         }
+    end
+    return fields
+end
+
+function cdm:GetOptions(tabID, id)
+    if not id or id == OVERVIEW_ID then
+        return overviewFields()
     end
     local node = data:GetNode(id)
     if not node then
@@ -248,7 +403,8 @@ function cdm:GetOptions(tabID, id)
     end
     local tab = tabID or 'general'
     if tab == 'general' then
-        local fields = node.kind == 'group' and nodeOptions:GetGroupGeneral(id) or nodeOptions:GetItemGeneral(id)
+        local fields = nodeOptions:GetOwnershipFields(id)
+        EXUI.utils.append(fields, node.kind == 'group' and nodeOptions:GetGroupGeneral(id) or nodeOptions:GetItemGeneral(id))
         EXUI.utils.append(fields, nodeOptions:GetVisibilityFields(id))
         if node.kind == 'item' then
             EXUI.utils.append(fields, nodeOptions:GetPositionFields(id))

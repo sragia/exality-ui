@@ -114,6 +114,25 @@ optionsFields.AttachSplitView = function(self)
     self.splitView:UpdateScroll()
 end
 
+-- Modules can pick their own initial list entry with module:GetDefaultItemID(items).
+local function defaultItemID(module, items)
+    if module.GetDefaultItemID then
+        return module:GetDefaultItemID(items)
+    end
+    local groupID
+    for _, item in ipairs(items) do
+        if item.ID and item.type ~= 'category' then
+            if item.type ~= 'group' then
+                return item.ID
+            end
+            if item.selectable then
+                groupID = groupID or item.ID
+            end
+        end
+    end
+    return groupID
+end
+
 optionsFields.AddSplitView = function(self, module)
     self.splitView = EXFrames:GetFrame('split-options-frame'):Create()
     self:AttachSplitView()
@@ -158,21 +177,7 @@ optionsFields.AddSplitView = function(self, module)
             end
         end
         if (not found) then
-            local fallbackID
-            for _, item in ipairs(items) do
-                if item.ID and item.type ~= 'category' and item.type ~= 'group' then
-                    fallbackID = item.ID
-                    break
-                end
-            end
-            if not fallbackID then
-                for _, item in ipairs(items) do
-                    if item.ID and item.type == 'group' and item.selectable then
-                        fallbackID = item.ID
-                        break
-                    end
-                end
-            end
+            local fallbackID = defaultItemID(module, items)
             if fallbackID then
                 self.splitView:onItemClick(fallbackID)
             end
@@ -472,17 +477,7 @@ optionsFields.ResolveOptionIDs = function(self, module)
     if not self.currItemID and module.GetSplitViewItems then
         local items = module:GetSplitViewItems()
         if items then
-            for _, item in ipairs(items) do
-                if item.ID and item.type ~= 'category' and (item.type ~= 'group' or item.selectable) then
-                    if item.type ~= 'group' then
-                        self.currItemID = item.ID
-                        break
-                    end
-                    if not self.currItemID then
-                        self.currItemID = item.ID
-                    end
-                end
-            end
+            self.currItemID = defaultItemID(module, items)
         end
     end
     if not self.currTabID and module.useInnerTabs and module.GetSectionTabs then

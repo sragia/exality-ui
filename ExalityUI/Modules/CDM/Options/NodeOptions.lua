@@ -203,6 +203,20 @@ function nodeOptions:GetScopeFields(id)
     })
 end
 
+function nodeOptions:GetOwnershipFields(id)
+    if data:IsOwnedHere(id) then
+        return {}
+    end
+    local scope = data:GetScope(id)
+    local label = data:GetScopeLabel(scope)
+    local owner = scope.mode == 'class' and ('Visible to ' .. label .. ' only') or ('Owned by ' .. label)
+    local fields = { B:Disclaimer('ownershipNotice', owner .. ', not loaded on this character.') }
+    append(fields, row({
+        B:Button('copyToCharacter', 'Copy to This Character', function() cdm():CopyToCharacter(id) end),
+    }))
+    return fields
+end
+
 function nodeOptions:GetGroupGeneral(id)
     local fields = {}
     append(fields, optionsFields:GetGroupFields({
