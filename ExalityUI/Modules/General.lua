@@ -176,7 +176,7 @@ generalModule.GetOptions = function(self)
                 onChange = function(value)
                     data:SetDataByKey('replaceFonts', value)
                     EXUI:GetModule('options-reload-dialog'):ShowDialog(
-                        'Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.'
+                        L['Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.']
                     )
                     optionsFields:RefreshOptions()
                 end,
@@ -207,7 +207,7 @@ generalModule.GetOptions = function(self)
                         onChange = function(value)
                             data:SetDataByKey('font', value)
                             EXUI:GetModule('options-reload-dialog'):ShowDialog(
-                                'Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.'
+                                L['Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.']
                             )
                         end,
                         currentValue = function()

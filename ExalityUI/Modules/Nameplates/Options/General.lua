@@ -27,7 +27,7 @@ function general:GetMenu()
                         end,
                         onChange = function(value)
                             EXUI:GetModule('np-core'):SetValue('enable', value)
-                            optionsReloadDialog:ShowDialog('Reload UI to apply nameplate enable changes.')
+                            optionsReloadDialog:ShowDialog()
                         end,
                         tooltip = {
                             text = 'Requires a UI reload. While disabled, nameplates do nothing at runtime.',

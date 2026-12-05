@@ -1,6 +1,8 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+local L = EXUI.L
+
 ---@class EXUIActionBarsDefinitions
 local definitions = EXUI:GetModule('action-bars-definitions')
 
@@ -426,7 +428,7 @@ end
 
 keybind.EnterQuickKeybindMode = function(self)
     if InCombatLockdown() then
-        EXUI.utils.printOut('You cannot enter keybind mode during combat.')
+        EXUI.utils.printOut(L['You cannot enter keybind mode during combat.'])
         return
     end
 
