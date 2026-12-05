@@ -185,6 +185,8 @@ function generalOptions:GetOptions(windowID)
             type = 'range',
             label = 'Update Interval',
             name = 'updateInterval',
+            advanced = true,
+            tooltip = { text = 'Seconds between meter updates. Lower values update faster but cost more performance.' },
             min = 0.1,
             max = 5,
             step = 0.1,

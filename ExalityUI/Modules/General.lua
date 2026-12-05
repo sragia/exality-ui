@@ -159,6 +159,7 @@ generalModule.GetOptions = function(self)
             {
                 label = 'Add Bottom Vignette',
                 name = 'bottomVignette',
+                tooltip = { text = 'Adds a dark gradient along the bottom of the screen, behind the interface.' },
                 type = 'toggle',
                 onChange = function(value)
                     data:SetDataByKey('bottomVignette', value)

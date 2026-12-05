@@ -600,7 +600,7 @@ chat.GetOptions = function(self, currTabID)
             },
             {
                 type = 'dropdown',
-                label = 'Place',
+                label = 'Position',
                 name = 'timestampPlace',
                 width = 50,
                 depends = showTimestamp,
