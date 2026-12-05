@@ -346,11 +346,41 @@ local function run()
         log('walked', #names, 'option modules in', data.GetOptionsMode and data:GetOptionsMode() or 'default', 'mode')
     end
 
-    step('editor on', function() EXUI:GetModule('editor'):EnableEditor() end)
+    step('editor on', function()
+        local editor = EXUI:GetModule('editor')
+        editor:EnableEditor()
+        local active, skipped = {}, {}
+        for _, entry in ipairs(editor:GetRegisteredFrameEntries()) do
+            table.insert(entry.editorActive and active or skipped, entry.label)
+        end
+        log('editor movers', #active, 'skipped', table.concat(skipped, ', '))
+    end)
     step('editor off', function() EXUI:GetModule('editor'):DisableEditor() end)
+    step('slash edit on', function() SlashCmdList.EXALITYUI('edit') end)
+    step('editor escape', function()
+        local editor = EXUI:GetModule('editor')
+        editor.keyboardCapture:GetScript('OnEscapePressed')(editor.keyboardCapture)
+        log('editor after escape', editor:IsEditorEnabled())
+    end)
+    step('slash help', function() SlashCmdList.EXALITYUI('help') end)
+    step('slash unknown', function() SlashCmdList.EXALITYUI('nope') end)
+    step('options escape', function()
+        main:Show()
+        local closed = 0
+        hooksecurefunc(main.window, 'HideWindow', function() closed = closed + 1 end)
+        ExalityUIOptionsEscape:Hide()
+        log('options escape closes', closed)
+    end)
 
     local profiles = EXUI:GetModule('profiles')
     step('profiles show', function() profiles:Show() end)
+    step('profiles create guards', function()
+        profiles.newProfileName = '  '
+        profiles:CreateProfile()
+        profiles.newProfileName = data:GetCurrentProfile()
+        profiles:CreateProfile()
+        profiles.newProfileName = ''
+    end)
     if profiles:SupportsSpecProfiles() then
         step('spec profiles enable', function() profiles:SetSpecProfilesEnabled(true) end)
         step('spec profiles map', function()
