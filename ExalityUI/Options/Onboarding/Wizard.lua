@@ -74,7 +74,7 @@ local function CreateButton(parent, label, onClick, color, minWidth)
     local button = EXFrames:GetFrame('simple-button'):Create(parent)
     button:SetOptionData({ label = label, onClick = onClick, color = color })
     button:SetHeight(NAV_HEIGHT)
-    FitButton(button, minWidth)
+    FitButton(button, minWidth or 0)
     return button
 end
 

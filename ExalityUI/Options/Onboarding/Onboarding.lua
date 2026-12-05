@@ -289,7 +289,7 @@ end
 
 -- Minimal turns most modules off, so an existing user's profile is copied first.
 onboarding.GetBackupProfileName = function(self, pending)
-    if pending.mode ~= 'minimal' or data.isNewInstall then
+    if pending.mode ~= 'minimal' or self:IsPending() then
         return nil
     end
     return data:GetDuplicateProfileName(string.format(L['%s (before setup)'], data:GetCurrentProfile()))
