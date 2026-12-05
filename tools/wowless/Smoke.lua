@@ -73,12 +73,17 @@ local function run()
         names[#names + 1] = name
     end
     table.sort(names)
-    local failed = 0
-    for _, name in ipairs(names) do
-        local ok = step(name, walkModule, name, controller:GetAllModules()[name])
-        if not ok then failed = failed + 1 end
+    local main = EXUI:GetModule('options-main')
+    local data = EXUI:GetModule('data')
+    for pass = 1, 2 do
+        if main.ToggleOptionsMode and pass == 2 then
+            step('toggle options mode', function() main:ToggleOptionsMode() end)
+        end
+        for _, name in ipairs(names) do
+            step(name, walkModule, name, controller:GetAllModules()[name])
+        end
+        log('walked', #names, 'option modules in', data.GetOptionsMode and data:GetOptionsMode() or 'default', 'mode')
     end
-    log('walked', #names, 'option modules')
 
     step('editor on', function() EXUI:GetModule('editor'):EnableEditor() end)
     step('editor off', function() EXUI:GetModule('editor'):DisableEditor() end)

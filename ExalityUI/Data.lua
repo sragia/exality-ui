@@ -25,9 +25,13 @@ data.Init = function(self)
         self.data = ExalityUIData
         -- nil when saved before versioning was added
         self.savedVersion = self.data.version
+        -- Existing users keep every option visible
+        self.data.optionsMode = self.data.optionsMode or 'advanced'
     else
+        self.isNewInstall = true
         self.savedVersion = EXUI.GetChangelog()[1].version
         self.data.version = self.savedVersion
+        self.data.optionsMode = 'simple'
     end
     if (ExalityUICharData) then
         self.currentProfile = ExalityUICharData.currentProfile
@@ -48,6 +52,14 @@ data.Init = function(self)
     if self.data.mythicPlusHistory == nil then
         self.data.mythicPlusHistory = {}
     end
+end
+
+data.GetOptionsMode = function(self)
+    return self.data.optionsMode or 'advanced'
+end
+
+data.SetOptionsMode = function(self, mode)
+    self.data.optionsMode = mode
 end
 
 local function ParseVersion(version)

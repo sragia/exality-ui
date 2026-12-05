@@ -759,6 +759,7 @@ local function titleFieldToOptionGroup(field)
     if field.depends then
         group.depends = field.depends
     end
+    group.advanced = field.advanced
     if field.accent then
         group.accent = field.accent
     end
@@ -946,6 +947,45 @@ optionsFields.AcquireField = function(self, node, cachedFields, parentLayout, mo
     return self:GetField(node)
 end
 
+-- Fine tuning fields, hidden in Simple mode unless the field sets `advanced = false`.
+local ADVANCED_NAME_PATTERNS = {
+    '[xy]off$', '[xy]offset$', 'offset[xy]?$', 'off[xy]$',
+    'strata', 'framelevel', 'padding', 'spacing[xy]$', 'gap[xy]?$', 'margin', 'inset',
+    'zoom', 'frequency', 'minalpha', 'maxalpha', 'shadow[xy]$',
+}
+
+local advancedNameCache = {}
+
+local function isAdvancedName(name)
+    if type(name) ~= 'string' then
+        return false
+    end
+    local cached = advancedNameCache[name]
+    if cached == nil then
+        cached = false
+        local lower = name:lower()
+        for _, pattern in ipairs(ADVANCED_NAME_PATTERNS) do
+            if lower:find(pattern) then
+                cached = true
+                break
+            end
+        end
+        advancedNameCache[name] = cached
+    end
+    return cached
+end
+
+optionsFields.IsAdvancedMode = function(self)
+    return EXUI:GetModule('data'):GetOptionsMode() == 'advanced'
+end
+
+optionsFields.IsAdvancedField = function(self, node)
+    if node.advanced ~= nil then
+        return node.advanced
+    end
+    return node.type ~= 'title' and isAdvancedName(node.name)
+end
+
 optionsFields.ShouldMountOptionNode = function(self, node)
     if not node or type(node) ~= 'table' then
         return false
@@ -953,17 +993,12 @@ optionsFields.ShouldMountOptionNode = function(self, node)
     if node.depends and not node.depends() then
         return false
     end
-    if node.type == 'optionGroup' or node.type == 'section' then
-        for _, child in ipairs(node.children or {}) do
-            if self:ShouldMountOptionNode(child) then
-                return true
-            end
-        end
+    if not self:IsAdvancedMode() and self:IsAdvancedField(node) then
         return false
     end
-    if self:IsLayoutNode(node) then
+    if node.type == 'optionGroup' or node.type == 'section' or self:IsLayoutNode(node) then
         for _, child in ipairs(node.children or {}) do
-            if self:ShouldMountOptionNode(child) then
+            if child.type ~= 'spacer' and self:ShouldMountOptionNode(child) then
                 return true
             end
         end

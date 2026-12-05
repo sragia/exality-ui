@@ -227,6 +227,7 @@ local function styleFields(id, style)
             type = 'range',
             label = side .. ' Margin',
             name = 'margin' .. side,
+            advanced = false,
             min = 0,
             max = 64,
             step = 1,

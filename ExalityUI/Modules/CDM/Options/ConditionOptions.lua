@@ -389,8 +389,8 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
             second = {
                 B:Spacer(34),
                 B:Anchor(id, spec('relativePoint', 'Relative Point', 22)),
-                B:Range(id, spec('XOff', 'X Offset', 22), -200, 200, 1),
-                B:Range(id, spec('YOff', 'Y Offset', 22), -200, 200, 1),
+                B:Range(id, spec('XOff', 'X Offset', 22, { advanced = false }), -200, 200, 1),
+                B:Range(id, spec('YOff', 'Y Offset', 22, { advanced = false }), -200, 200, 1),
             }
         end
     elseif kind == 'iconColor' or kind == 'barColor' or kind == 'auraTextColor' then

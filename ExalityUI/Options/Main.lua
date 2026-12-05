@@ -264,6 +264,19 @@ optionsMain.CreateSidebar = function(self, window)
     return sidebar
 end
 
+optionsMain.GetModeLabel = function(self)
+    return data:GetOptionsMode() == 'advanced' and 'Advanced Options: On' or 'Advanced Options: Off'
+end
+
+optionsMain.ToggleOptionsMode = function(self)
+    data:SetOptionsMode(data:GetOptionsMode() == 'advanced' and 'simple' or 'advanced')
+    if self.modeLink then
+        self.modeLink.text:SetText(self:GetModeLabel())
+        self.window:UpdateVersionFooterLayout()
+    end
+    optionsFields:Refresh()
+end
+
 optionsMain.CreateWindow = function(self)
     local isCompact = ExalityUICharData.optionsNavCompact or false
     local navWidth = isCompact and LAYOUT.compact.nav or LAYOUT.expanded.nav
@@ -323,6 +336,13 @@ optionsMain.CreateWindow = function(self)
             EXUI:GetModule('styles-options'):Open()
         end,
     })
+    window:AddFooterLink({
+        label = self:GetModeLabel(),
+        onClick = function()
+            self:ToggleOptionsMode()
+        end,
+    })
+    self.modeLink = window.versionFooter and window.versionFooter.links[#window.versionFooter.links]
 
     self:ApplyHeaderButtonChrome(window)
 

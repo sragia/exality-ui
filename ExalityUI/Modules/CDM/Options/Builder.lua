@@ -12,13 +12,14 @@ local data = EXUI:GetModule('cdm-data')
 ---@class EXUICDMOptionsBuilder
 local builder = EXUI:GetModule('cdm-options-builder')
 
--- spec: path, label, width, refresh (re-mount options), list (refresh split list), depends, name, tooltip
+-- spec: path, label, width, refresh (re-mount options), list (refresh split list), depends, name, tooltip, advanced
 local function bind(id, spec, field)
     field.name = spec.name or spec.path
     field.label = spec.label
     field.width = spec.width or 25
     field.depends = spec.depends
     field.tooltip = spec.tooltip
+    field.advanced = spec.advanced
     field.isTextureDropdown = spec.isTextureDropdown
     field.currentValue = function()
         return data:GetValue(id, spec.path)
