@@ -16,6 +16,7 @@ A bright line along the edge of the cooldown swipe.
 A check here does not apply to this source, so the rule is skipped.
 A copy of your current profile is saved as "%s".
 A full path like `Interface\\AddOns\\MyMedia\\mask.tga` works too.
+A profile named |cfff96109%s|r already exists.
 A short flash when the cooldown finishes.
 A style is a mask and a border image, plus margins that say how they stretch. Styles can be used on unit frames, nameplates, cast bars and aura icons.
 A style sets the shape and border of frames, bars and icons. Picking one here uses it everywhere at once. Single frames can still get their own style later.
@@ -83,6 +84,7 @@ Applies to: %s
 Apply
 Apply Preset
 Arena
+Arrow keys nudge (Shift: 10px), Tab selects the next frame, right-click for more, Escape exits.
 As Extension of Health
 At the End of the Health Bar
 At the Start of the Health Bar
@@ -239,6 +241,7 @@ Comma separated list of players to load the display on.
 Comma separated list of players to load the group on.
 Comma separated list of players to not load the display on.
 Comma separated list of players to not load the group on.
+Commands:
 Complete
 Completed Quest Bar Color
 Conditions
@@ -339,6 +342,7 @@ Edit
 Edit Box
 Edit Box Side
 Edit Mode
+Edit Mode closed because you entered combat.
 Edit Tab
 Effect Active
 Effect Active is true while the spell's buff or totem is up. It needs the spell in Blizzard's Cooldown Manager under Essential or Utility, with that bar's visibility set to Always in Edit Mode. It is turned on for you and kept hidden.
@@ -372,6 +376,7 @@ End
 Enemy
 Energy
 Enter Keybind Mode
+Enter a name for the new profile.
 Equipment
 Equipment Slot
 Essence
@@ -603,6 +608,7 @@ Line Direction
 Linked Auras
 Load
 Lock Position
+Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.
 Logic
 Logic Options WIP
 Loot
@@ -688,6 +694,8 @@ No aura displays yet. Aura displays show the buffs and debuffs you choose as ico
 No cooldowns are set up for this character yet.
 No custom texts added yet.
 No data brokers yet. A data broker shows information from LibDataBroker sources, such as gold, friends, the clock or other addons, as text anywhere on screen.
+No data yet. It fills in as you fight.
+No deaths
 No other profiles yet.
 No resource displays yet. A resource display shows your power, combo points, runes or another class resource as a bar or segments anywhere on screen. A new one starts with your current resource, which you can change under Resource Type.
 No settings found.
@@ -726,6 +734,7 @@ Open Resource Display
 Open Settings
 Open World
 Open in Cooldown Manager
+Open options
 Options Detail
 Options Window Scale
 Options: %s
@@ -879,6 +888,7 @@ Rounded (Small) - EXUI Style
 Rows
 Rules
 Rules are checked top to bottom. When two rules change the same thing, the higher one wins. Showing and hiding the item is under General.
+Run the first time setup
 Rune Countdown Text
 Runes
 Runic Power
@@ -965,6 +975,7 @@ Show a full bar while the cooldown is ready instead of an empty one.
 Show indicator for dispellable auras
 Show only the spell's own cooldown, not the global cooldown after every cast.
 Show spell IDs in aura tooltips
+Show this list
 Show this window's name in the header instead of the view category.
 Show vehicle, possess, override and skyriding abilities on this bar while they are active.
 Shown
@@ -1116,6 +1127,7 @@ Timestamp
 Tip of the Spear
 Titles
 To
+Toggle Edit Mode
 Toggle Preview
 Tooltip
 Tooltip Anchor
@@ -1149,6 +1161,7 @@ Unit Frame Debuff
 Unit Frames
 Unit frames: %s
 Units
+Unknown command: %s
 Up
 Update Every (sec)
 Update Interval
@@ -1226,6 +1239,8 @@ XP Bar
 XP Bar Color
 Y Offset
 Yell
+You cannot enter Edit Mode during combat.
+You cannot enter keybind mode during combat.
 You cannot finish the setup during combat.
 You cannot open options during combat.
 You cannot open the setup during combat.
@@ -1236,3 +1251,5 @@ Zoom %
 none
 unknown
 |cffdb4900Note:|r %s
+|cffffffffLeft-click:|r Open options
+|cffffffffRight-click:|r Toggle Edit Mode
