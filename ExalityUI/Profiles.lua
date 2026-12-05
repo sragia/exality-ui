@@ -515,11 +515,7 @@ profiles.SetupWindow = function(self)
     createButton:SetOptionData({
         label = L['Create'],
         onClick = function()
-            if (self.newProfileName and self.newProfileName ~= '') then
-                data:CreateProfile(self.newProfileName, self.copyFromCurrent)
-                data:SetCurrentProfile(self.newProfileName)
-                ReloadUI()
-            end
+            self:CreateProfile()
         end,
         color = { 0, 130 / 255, 9 / 255, 1 },
     })
@@ -624,6 +620,22 @@ profiles.SetupWindow = function(self)
 
     self.window = window
     self:RefreshProfileSelector()
+    EXUI:GetModule('options-main'):RegisterEscapeClose(window, 'ExalityUIProfilesEscape')
+end
+
+profiles.CreateProfile = function(self)
+    local name = strtrim(self.newProfileName or '')
+    if name == '' then
+        EXUI.utils.printOut(L['Enter a name for the new profile.'])
+        return
+    end
+    if data:HasProfile(name) then
+        EXUI.utils.printOut(L['A profile named |cfff96109%s|r already exists.']:format(name))
+        return
+    end
+    data:CreateProfile(name, self.copyFromCurrent)
+    data:SetCurrentProfile(name)
+    ReloadUI()
 end
 
 profiles.Show = function(self)
