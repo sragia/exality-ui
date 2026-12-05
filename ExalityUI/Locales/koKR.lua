@@ -1253,7 +1253,7 @@ EXUI:RegisterLocale('koKR', {
     ['Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.'] = '글꼴 변경(데미지 숫자 포함)을 적용하려면 캐릭터 선택 화면으로 로그아웃하세요. 떠다니는 전투 문자에는 /reload로 충분하지 않습니다.',
     ['You cannot enter keybind mode during combat.'] = '전투 중에는 단축키 설정 모드를 시작할 수 없습니다.',
     ['No deaths'] = '죽음 없음',
-    ['No data yet. It fills in as you fight.'] = '아직 데이터가 없습니다. 전투를 하면 채워집니다.',
+    ['No data'] = '데이터 없음',
     ['You cannot enter Edit Mode during combat.'] = '전투 중에는 편집 모드를 시작할 수 없습니다.',
     ['Edit Mode closed because you entered combat.'] = '전투에 들어가 편집 모드가 종료되었습니다.',
     ['Arrow keys nudge (Shift: 10px), Tab selects the next frame, right-click for more, Escape exits.'] = '방향키로 이동(Shift: 10px), Tab으로 다음 프레임 선택, 오른쪽 클릭으로 추가 메뉴, Esc로 종료.',

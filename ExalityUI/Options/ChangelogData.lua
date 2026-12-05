@@ -88,7 +88,6 @@ EXUI.GetChangelog = function()
                 { 'General',         '/exui edit toggles Edit Mode and /exui help lists the commands. Unknown commands show that list instead of opening options' },
                 { 'General',         'Minimap button tooltip lists its actions. Right-click now toggles Edit Mode, left-click still opens options' },
                 { 'Profiles',        'Creating a profile with the name of an existing one no longer overwrites it' },
-                { 'Damage Meters',   'Empty windows explain that they fill in as you fight' },
             },
             sections = {
                 {

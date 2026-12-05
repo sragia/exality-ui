@@ -1253,7 +1253,7 @@ EXUI:RegisterLocale('deDE', {
     ['Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.'] = 'Melde dich zur Charakterauswahl ab, um Schriftänderungen (auch Schadenszahlen) zu übernehmen. Ein /reload reicht für schwebenden Kampftext nicht aus.',
     ['You cannot enter keybind mode during combat.'] = 'Der Tastenbelegungsmodus kann im Kampf nicht gestartet werden.',
     ['No deaths'] = 'Keine Tode',
-    ['No data yet. It fills in as you fight.'] = 'Noch keine Daten. Sie erscheinen, sobald du kämpfst.',
+    ['No data'] = 'Keine Daten',
     ['You cannot enter Edit Mode during combat.'] = 'Der Bearbeitungsmodus kann im Kampf nicht gestartet werden.',
     ['Edit Mode closed because you entered combat.'] = 'Bearbeitungsmodus beendet, da du in einen Kampf geraten bist.',
     ['Arrow keys nudge (Shift: 10px), Tab selects the next frame, right-click for more, Escape exits.'] = 'Pfeiltasten verschieben (Umschalt: 10 px), Tab wählt den nächsten Rahmen, Rechtsklick für mehr, Escape beendet.',

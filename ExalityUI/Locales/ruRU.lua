@@ -1253,7 +1253,7 @@ EXUI:RegisterLocale('ruRU', {
     ['Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.'] = 'Выйдите на экран выбора персонажа, чтобы применить изменения шрифта (включая цифры урона). Для всплывающего текста боя /reload недостаточно.',
     ['You cannot enter keybind mode during combat.'] = 'Нельзя включить режим назначения клавиш во время боя.',
     ['No deaths'] = 'Смертей нет',
-    ['No data yet. It fills in as you fight.'] = 'Данных пока нет. Они появятся, когда вы начнёте сражаться.',
+    ['No data'] = 'Нет данных',
     ['You cannot enter Edit Mode during combat.'] = 'Нельзя включить режим редактирования во время боя.',
     ['Edit Mode closed because you entered combat.'] = 'Режим редактирования закрыт, так как вы вступили в бой.',
     ['Arrow keys nudge (Shift: 10px), Tab selects the next frame, right-click for more, Escape exits.'] = 'Стрелки сдвигают (Shift: 10 пикс.), Tab выбирает следующую рамку, правый клик — больше, Escape — выход.',

@@ -1247,7 +1247,7 @@ EXUI:RegisterLocale('trTR', {
     ['Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.'] = 'Yazı tipi değişikliklerini (hasar sayıları dahil) uygulamak için karakter seçim ekranına çıkış yap. Uçan savaş metni için /reload yeterli değildir.',
     ['You cannot enter keybind mode during combat.'] = 'Savaş sırasında tuş atama moduna girilemez.',
     ['No deaths'] = 'Ölüm yok',
-    ['No data yet. It fills in as you fight.'] = 'Henüz veri yok. Savaştıkça dolar.',
+    ['No data'] = 'Veri yok',
     ['You cannot enter Edit Mode during combat.'] = 'Savaş sırasında Düzenleme Moduna girilemez.',
     ['Edit Mode closed because you entered combat.'] = 'Savaşa girdiğin için Düzenleme Modu kapatıldı.',
     ['Arrow keys nudge (Shift: 10px), Tab selects the next frame, right-click for more, Escape exits.'] = 'Ok tuşları kaydırır (Shift: 10 px), Tab sonraki çerçeveyi seçer, sağ tık daha fazlası, Escape çıkar.',

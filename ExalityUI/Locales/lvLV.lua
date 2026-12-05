@@ -1247,7 +1247,7 @@ EXUI:RegisterLocale('lvLV', {
     ['Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.'] = 'Izraksties līdz tēlu izvēles ekrānam, lai piemērotu fontu izmaiņas (arī bojājumu skaitļiem). Ar /reload peldošajam kaujas tekstam nepietiek.',
     ['You cannot enter keybind mode during combat.'] = 'Kaujas laikā taustiņu piesaistes režīmu ieslēgt nevar.',
     ['No deaths'] = 'Nav nāvju',
-    ['No data yet. It fills in as you fight.'] = 'Vēl nav datu. Tie parādās, kad cīnies.',
+    ['No data'] = 'Nav datu',
     ['You cannot enter Edit Mode during combat.'] = 'Kaujas laikā rediģēšanas režīmu ieslēgt nevar.',
     ['Edit Mode closed because you entered combat.'] = 'Rediģēšanas režīms aizvērts, jo sāki kauju.',
     ['Arrow keys nudge (Shift: 10px), Tab selects the next frame, right-click for more, Escape exits.'] = 'Bultiņas pārvieto (Shift: 10 px), Tab izvēlas nākamo rāmi, labais klikšķis — vairāk, Escape — iziet.',

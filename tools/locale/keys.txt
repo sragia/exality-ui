@@ -693,8 +693,8 @@ No Proc
 No aura displays yet. Aura displays show the buffs and debuffs you choose as icons or bars anywhere on screen.
 No cooldowns are set up for this character yet.
 No custom texts added yet.
+No data
 No data brokers yet. A data broker shows information from LibDataBroker sources, such as gold, friends, the clock or other addons, as text anywhere on screen.
-No data yet. It fills in as you fight.
 No deaths
 No other profiles yet.
 No resource displays yet. A resource display shows your power, combo points, runes or another class resource as a bar or segments anywhere on screen. A new one starts with your current resource, which you can change under Resource Type.

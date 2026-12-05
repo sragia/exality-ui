@@ -855,7 +855,7 @@ function windowMod:Refresh(frame)
         elseif meterType == views.Type.AvoidableDamageTaken then
             frame.emptyText:SetText(_G.DAMAGE_METER_AVOIDABLE_DAMAGE_NOT_ACTIVE or 'Avoidable damage is not active')
         else
-            frame.emptyText:SetText(L['No data yet. It fills in as you fight.'])
+            frame.emptyText:SetText(L['No data'])
         end
         frame.emptyText:Show()
     else

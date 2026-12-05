@@ -1253,7 +1253,7 @@ EXUI:RegisterLocale('zhCN', {
     ['Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.'] = '请登出到角色选择界面以应用字体更改（包括伤害数字）。浮动战斗文字仅 /reload 不够。',
     ['You cannot enter keybind mode during combat.'] = '战斗中无法进入按键绑定模式。',
     ['No deaths'] = '无死亡',
-    ['No data yet. It fills in as you fight.'] = '暂无数据。战斗后会显示。',
+    ['No data'] = '无数据',
     ['You cannot enter Edit Mode during combat.'] = '战斗中无法进入编辑模式。',
     ['Edit Mode closed because you entered combat.'] = '因进入战斗，编辑模式已关闭。',
     ['Arrow keys nudge (Shift: 10px), Tab selects the next frame, right-click for more, Escape exits.'] = '方向键微调（Shift：10 像素），Tab 选择下一个框体，右键查看更多，Esc 退出。',
