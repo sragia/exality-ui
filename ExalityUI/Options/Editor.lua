@@ -1139,7 +1139,7 @@ editor.DisableEditor = function(self, skipReopen)
             if f.onHide then
                 f.onHide(f.frame)
             end
-            if f.frame.isMovable then
+            if f.frame.isMovable or f.frame:IsMovable() then
                 f.frame:StopMovingOrSizing()
             end
             f.frame.isMovable = false

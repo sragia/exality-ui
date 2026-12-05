@@ -306,7 +306,9 @@ optionsMain.RegisterEscapeClose = function(self, window, name)
         proxy:Show()
     end)
     window:HookScript('OnHide', function()
-        proxy:Hide()
+        if not window:IsShown() then
+            proxy:Hide()
+        end
     end)
     if window:IsShown() then
         proxy:Show()
