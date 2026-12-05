@@ -67,7 +67,7 @@ EXUI.GetChangelog = function()
                 { 'Styles',          'New "Fonts & Bar Textures" section on the Styles page: see which fonts and bar textures are in use and replace them everywhere or only in selected modules' },
                 { 'Unit Frames',     'Fix Lua error from the [perhp:decimal] tag when health values are restricted, e.g. in combat in instances' },
                 { 'Nameplates',      'Fix possible Lua errors from threat and co-tank coloring when threat or group roles are restricted. Threat coloring is skipped while they are hidden' },
-                { 'Options',         'Settings of a turned off element or feature are now hidden until it is turned on: unit frame and nameplate texts, cast bars and indicators, Action Bar paging, Micro Menu and Bag Bar, Raid Tools, Quest Log and Loot Roll Frames' },
+                { 'Options',         'Settings of a turned off element or feature are now hidden until it is turned on: unit frame and nameplate texts, cast bars and indicators, Action Bar paging, Micro Menu and Bag Bar, Raid Tools, Quest Log, Loot Roll Frames and XP Bar' },
                 { 'Options',         'Font Flag and Frame Strata dropdowns now read None, Outline, Thick Outline, Monochrome and Low, Medium, High and so on instead of internal names' },
                 { 'Options',         'Position labels are the same everywhere: Anchor Point, Relative Anchor Point, X Offset and Y Offset. Aura editors use Font Flag like the rest' },
                 { 'Options',         'Empty Aura Displays and Data Brokers pages now explain what they do and have a create button' },

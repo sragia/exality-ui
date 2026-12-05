@@ -901,7 +901,7 @@ optionsFields.ConvertTitleFieldsToGroups = function(self, fields)
             group.isSubTitle = subTitle or nil
             table.insert(stack, group)
             for _, info in ipairs(pendingInfo) do
-                table.insert(group.info, info)
+                table.insert(group.info, infoEntry(self, info))
             end
             wipe(pendingInfo)
         elseif type(field) == 'table' and field.type == 'info' then

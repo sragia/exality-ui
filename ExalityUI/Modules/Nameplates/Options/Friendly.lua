@@ -27,14 +27,9 @@ local function cvarToggle(label, key, refresh)
     return field
 end
 
+-- helpers.Toggle already refreshes the page.
 local function revealingToggle(label, key)
-    local field = helpers.Toggle(label, key)
-    local apply = field.onChange
-    field.onChange = function(value)
-        apply(value)
-        C_Timer.After(0, refreshView)
-    end
-    return field
+    return helpers.Toggle(label, key)
 end
 
 function friendly:GetMenu()
