@@ -7,6 +7,9 @@ local optionsController = EXUI:GetModule('options-controller')
 ---@class EXUIData
 local data = EXUI:GetModule('data')
 
+---@class EXUIOptionsFields
+local optionsFields = EXUI:GetModule('options-fields')
+
 ---@class EXUICharacterFrameWindow
 local characterFrame = EXUI:GetModule('character-frame-window')
 
@@ -113,6 +116,7 @@ local function EnableToggle(label, name, key, window, strict)
             else
                 window:Disable()
             end
+            optionsFields:RefreshOptions()
         end,
         currentValue = function()
             local value = customWindows.Data:GetValue(key)
@@ -125,7 +129,7 @@ local function EnableToggle(label, name, key, window, strict)
     }
 end
 
-local function Group(label, name, children)
+local function Group(label, name, children, depends)
     return {
         type = 'optionGroup',
         label = label,
@@ -134,7 +138,14 @@ local function Group(label, name, children)
         collapsible = true,
         expanded = true,
         children = children,
+        depends = depends,
     }
+end
+
+local function IsEnabled(key)
+    return function()
+        return customWindows.Data:GetValue(key) == true
+    end
 end
 
 local function GetQuestLogOptions()
@@ -194,7 +205,7 @@ local function GetQuestLogOptions()
                     questLogWindow:ApplyCoordinatesSetting()
                 end,
             },
-        }),
+        }, IsEnabled('QuestLogEnabled')),
     }
 end
 
@@ -225,6 +236,7 @@ local function GetLootOptions()
             EnableToggle('Enable Roll Frames', 'lootRollsEnabled', 'LootRollsEnabled', lootRolls, true),
             {
                 label = 'Grow Direction',
+                depends = IsEnabled('LootRollsEnabled'),
                 name = 'lootRollsGrowth',
                 type = 'dropdown',
                 width = 50,
@@ -244,6 +256,7 @@ local function GetLootOptions()
             },
             {
                 label = 'Result Duration',
+                depends = IsEnabled('LootRollsEnabled'),
                 name = 'lootRollsResultHold',
                 type = 'range',
                 width = 50,
@@ -259,6 +272,7 @@ local function GetLootOptions()
             },
             {
                 label = 'Toggle Preview',
+                depends = IsEnabled('LootRollsEnabled'),
                 name = 'lootRollsPreview',
                 type = 'button',
                 width = 50,
@@ -272,7 +286,7 @@ local function GetLootOptions()
             PositionOption('anchor-point', 'Relative Anchor Point', 'lootRollsRelativeAnchor', 'LootRollsRelativeAnchor'),
             PositionOption('range', 'X Offset', 'lootRollsXOff', 'LootRollsXOff'),
             PositionOption('range', 'Y Offset', 'lootRollsYOff', 'LootRollsYOff'),
-        }),
+        }, IsEnabled('LootRollsEnabled')),
         Group('Loot Window', 'lootWindowGroup', {
             EnableToggle('Enable Loot Window', 'lootWindowEnabled', 'LootWindowEnabled', lootWindow, true),
         }),
