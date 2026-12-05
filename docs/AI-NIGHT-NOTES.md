@@ -182,3 +182,18 @@ Forever could not be smoke-tested (wowless crashes on Forever data), so Forever 
   Hide When No Stagger go through curves; fade-in is skipped when the display alpha is secret.
   Test: `docs/exuitester/StaggerSecret.lua` in a dungeon. Pre-existing, not changed: a display refresh sets alpha
   back to 1, so Hide When No Stagger only re-applies on the next stagger event.
+
+## UX passes
+- Pass 1 (options, all modules except CDM/RD): see `docs/SIMPLE-ADVANCED.md` for Simple/Advanced per field and how to
+  mark fields (`advanced = true/false`); readable Font Flag/Strata dropdowns, consistent anchor/offset labels, settings
+  hidden while their toggle is off, empty states for Aura Displays / Data Brokers, tooltips.
+- Pass 2 (CDM + Resource Displays): labels/tooltips, Edit Mode placeholder for hosted hidden displays, RD empty state,
+  Elemental new display bug.
+- Pass 3 (outside options): profile create no longer overwrites an existing profile; disabled frames get no movers;
+  Edit Mode refuses/auto-exits in combat, Escape exits it; Escape closes options/Profiles; `/exui edit`, `/exui help`;
+  minimap tooltip, right-click = Edit Mode (one line in `Cmd.lua` to revert).
+- Your call: "Paper Doll Improvements" (General) does nothing (`paperDoll.Init` returns early via `or true`);
+  new Resource Displays start with the current power type, not the class resource (Ret → Mana, Evoker → Mana).
+- In-game: Alt+Z twice with options open (should stay open); Escape on options in combat (no ADDON_ACTION_BLOCKED);
+  drag Player frame in Edit Mode and press Escape mid-drag; `PLAYER_REGEN_DISABLED` fires before lockdown
+  (`/run local f=CreateFrame('Frame') f:RegisterEvent('PLAYER_REGEN_DISABLED') f:SetScript('OnEvent',function() print(InCombatLockdown()) end)`).
