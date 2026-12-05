@@ -1600,7 +1600,7 @@ optionsFields.GetField = function(self, field)
     })
 end
 
-local DEFAULT_GROUP_ICON = 134400
+local DEFAULT_GROUP_ICON = EXUI.const.textures.logo
 
 --- Shared option panel for a selectable list group.
 --- config.get(key) / config.set(key, value) read and write name, icon, enable.

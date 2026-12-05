@@ -518,7 +518,7 @@ local function styleGroupTile(self, tile, id, node, depth)
     tile.Outline:SetVertexColor(unpack(tile:IsMouseOver() and EXFrames.Theme.accent or OUTLINE_COLOR))
     tile.Background:SetVertexColor(1, 1, 1, 0.06)
     tile.Icon:Hide()
-    tile.Icon:SetTexture(node.icon or defaults.QUESTION_MARK_ICON)
+    tile.Icon:SetTexture(node.icon or defaults.GROUP_ICON)
     tile.Bar:Hide()
     if not tile.Inner then
         tile.Inner = CreateFrame('Frame', nil, tile)

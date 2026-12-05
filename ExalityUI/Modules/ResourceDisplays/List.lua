@@ -247,7 +247,7 @@ function core:CreateListGroup()
     local groupID = EXUI.utils.generateRandomString(10)
     db.__groups[groupID] = {
         name = 'New Group',
-        icon = QUESTION_MARK_ICON,
+        icon = EXUI.const.textures.logo,
         enable = true,
         createdAt = time(),
         parentID = nil,
@@ -451,7 +451,7 @@ function core:GetSplitViewItems()
                         selectable = true,
                         ID = node.id,
                         label = group.name or 'Group',
-                        icon = group.icon or QUESTION_MARK_ICON,
+                        icon = group.icon or EXUI.const.textures.logo,
                         depth = depth,
                         parentID = parentID,
                         contextMenuItems = self:ListGroupContextMenu(),

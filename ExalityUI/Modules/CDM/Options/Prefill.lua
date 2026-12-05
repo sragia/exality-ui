@@ -34,45 +34,11 @@ local function settingsOf(viewer)
     end
 end
 
-local GROUP_GAP = 10
+-- Top of the main group, below the middle of the screen so it stays clear of the character.
+local MAIN_GROUP_POSITION = { anchorPoint = 'TOP', relativePoint = 'CENTER', XOff = 0, YOff = -120 }
+local MAIN_GROUP_SPACING = 6
 
-local function lineLength(count, size, spacing)
-    return count * size + math.max(0, count - 1) * spacing
-end
-
--- Height of the group with every item shown.
-local function heightOf(group, viewer, count)
-    local layout = group.layout
-    if viewer.bar then
-        return lineLength(count, group.barAppearance.height, layout.spacingY)
-    end
-    local size = group.iconAppearance.height
-    local perLine = math.max(1, layout.mode == 'grid' and layout.perLine or count)
-    if layout.direction == 'vertical' then
-        return lineLength(math.min(count, perLine), size, layout.spacingY)
-    end
-    return lineLength(math.ceil(count / perLine), size, layout.spacingY)
-end
-
--- Stacks the groups top to bottom around the centre of the screen.
-local function centreGroups(created)
-    local total = -GROUP_GAP
-    for _, entry in ipairs(created) do
-        total = total + entry.height + GROUP_GAP
-    end
-    local top = total / 2
-    for _, entry in ipairs(created) do
-        entry.group.position = {
-            anchorPoint = 'CENTER',
-            relativePoint = 'CENTER',
-            XOff = 0,
-            YOff = math.floor(top - entry.height / 2 + 0.5),
-        }
-        top = top - entry.height - GROUP_GAP
-    end
-end
-
-local function currentSpecName()
+local function currentSpec()
     local getSpec, getSpecInfo = GetSpecialization, GetSpecializationInfo
     if not getSpec and C_SpecializationInfo then
         getSpec, getSpecInfo = C_SpecializationInfo.GetSpecialization, C_SpecializationInfo.GetSpecializationInfo
@@ -81,8 +47,8 @@ local function currentSpecName()
     if not index or not getSpecInfo then
         return nil
     end
-    local _, name = getSpecInfo(index)
-    return name
+    local _, name, _, icon = getSpecInfo(index)
+    return name, icon
 end
 
 local function applyGroupLook(node, viewer, setting)
@@ -157,7 +123,7 @@ local function addItem(groupID, viewer, info, hideInactive)
         node.source.type = 'aura'
         auraSource(node.source, entry)
         node.visibility.auraState = hideInactive and 'active' or 'always'
-        return true
+        return entry.icon or true
     end
     local entry = catalog.BuildCooldownEntry(info)
     if not entry then
@@ -172,45 +138,59 @@ local function addItem(groupID, viewer, info, hideInactive)
     if info.hasAura and not auraHidden and not info.equipSlot then
         addLinkedAura(node, info)
     end
-    return true
+    return entry.icon or true
 end
 
--- One group per Blizzard viewer that has entries, laid out like it and stacked in the centre of the screen.
--- current: the active Cooldown Manager layout, otherwise Blizzard's defaults. Returns the first group's id.
+local function createMainGroup(specName, specIcon)
+    local mainID, main = data:Create('group')
+    main.name = specName or 'Cooldown Manager'
+    main.icon = specIcon or defaults.GROUP_ICON
+    main.layout.mode = 'custom'
+    main.layout.direction = 'horizontal'
+    main.layout.growY = 'DOWN'
+    main.layout.align = 'center'
+    main.layout.collapse = true
+    main.layout.spacingX, main.layout.spacingY = MAIN_GROUP_SPACING, MAIN_GROUP_SPACING
+    main.position = CopyTable(MAIN_GROUP_POSITION)
+    if specName then
+        main.load.hasLoadConditions = true
+        main.load.loadSpecs = { specName }
+    end
+    return mainID
+end
+
+-- One main group named after the spec, with a group per Blizzard viewer that has entries, each on its own line and
+-- laid out like that viewer. current: the active Cooldown Manager layout, otherwise Blizzard's defaults.
+-- Returns the main group's id.
 function prefill:CreateGroups(current)
     local lists, reason = catalog:GetViewerLists(current)
     if not lists then
         EXUI.utils.printOut(reason and reason ~= '' and reason or 'Cooldown Manager is not available.')
         return nil
     end
-    local specName = currentSpecName()
-    local firstID
-    local created = {}
+    local mainID
+    local line = 0
     for _, viewer in ipairs(catalog.VIEWERS) do
         local list = lists[viewer.key]
         if #list > 0 then
-            local groupID, group = data:Create('group')
+            mainID = mainID or createMainGroup(currentSpec())
+            local groupID, group = data:Create('group', mainID)
+            line = line + 1
             group.name = viewer.label
+            group.line = line
             local setting = settingsOf(viewer)
             applyGroupLook(group, viewer, setting)
-            if specName then
-                group.load.hasLoadConditions = true
-                group.load.loadSpecs = { specName }
-            end
             local hideInactive = setting('HideWhenInactive', 0) == 1
-            local count = 0
             for _, info in ipairs(list) do
-                if addItem(groupID, viewer, info, hideInactive) then
-                    count = count + 1
+                local icon = addItem(groupID, viewer, info, hideInactive)
+                if group.icon == defaults.GROUP_ICON and icon and icon ~= true then
+                    group.icon = icon
                 end
             end
-            created[#created + 1] = { group = group, height = heightOf(group, viewer, count) }
-            firstID = firstID or groupID
         end
     end
-    centreGroups(created)
-    if not firstID then
+    if not mainID then
         EXUI.utils.printOut('Cooldown Manager has nothing to show for this spec.')
     end
-    return firstID
+    return mainID
 end

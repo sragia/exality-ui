@@ -20,7 +20,7 @@ EXUI.GetChangelog = function()
                         'Replaces Cooldowns. Track spells, items, equipment slots, buffs and debuffs as icons or bars, laid out in groups with their own look, texts and load conditions. Existing Cooldowns are moved over automatically and keep their positions.',
                     },
                     changes = {
-                        { 'New', "Fill groups from Blizzard's Cooldown Manager, its current setup or default, with the same order, size and layout. They are placed in the middle of the screen" },
+                        { 'New', "Fill groups from Blizzard's Cooldown Manager, its current setup or default, with the same order, size and layout. They go into one group named after your spec, one line per Blizzard bar, placed below your character" },
                         { 'New', "Pick spells and auras straight from Blizzard's Cooldown Manager list with search, or type any spell ID or name" },
                         { 'New', 'Link buffs or debuffs to a cooldown to show their icon, swipe and texts while active' },
                         { 'New', 'Conditions tab with "When ... then ..." rules for glow, border, alpha, desaturate, colors and texts, as far as Blizzard allows' },
@@ -79,6 +79,7 @@ EXUI.GetChangelog = function()
                         { 'Improved', 'Empty Aura Displays, Data Brokers and Resource Displays pages have a create button' },
                         { 'Improved', 'Edit Mode cannot be entered in combat and closes when combat starts. Escape exits it, its panel lists the keyboard controls, and turned off frames no longer show in it' },
                         { 'Improved', 'Escape closes the options and Profiles windows' },
+                        { 'Improved', 'New groups use the ExalityUI logo as their icon instead of a question mark. Icon fields also accept a texture path' },
                     },
                 },
                 {

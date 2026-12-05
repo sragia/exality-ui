@@ -452,6 +452,36 @@ local function run()
         meters:UpdateById(ID)
         log('dm styles cleared', frame.meterShape and not frame.meterShape.Border:IsShown())
     end)
+    step('cdm import', function()
+        local catalog = EXUI:GetModule('cdm-catalog')
+        local data = EXUI:GetModule('cdm-data')
+        local getLists, buildEntry, buildAura = catalog.GetViewerLists, catalog.BuildCooldownEntry, catalog.BuildAuraEntry
+        catalog.GetViewerLists = function()
+            local cooldown = { spellID = 1, flags = 0 }
+            return { essential = { cooldown, cooldown }, utility = { cooldown }, buffs = { { spellID = 2, linkedSpellIDs = {} } }, bars = {} }
+        end
+        catalog.BuildCooldownEntry = function()
+            return { name = 'Fake', icon = 135000, source = { type = 'spell', spellID = 1 } }
+        end
+        catalog.BuildAuraEntry = function()
+            return { name = 'Fake Aura', icon = 136000, spellIDs = { 2 }, unit = 'player', filter = 'HELPFUL' }
+        end
+        local ok, mainID = pcall(EXUI:GetModule('cdm-prefill').CreateGroups, EXUI:GetModule('cdm-prefill'), true)
+        catalog.GetViewerLists, catalog.BuildCooldownEntry, catalog.BuildAuraEntry = getLists, buildEntry, buildAura
+        if not ok then
+            error(mainID)
+        end
+        local main = data:GetNode(mainID)
+        local parts = {}
+        for _, child in ipairs(data:GetChildren(mainID)) do
+            parts[#parts + 1] = string.format('%s line %s icon %s items %d', child.node.name, tostring(child.node.line),
+                tostring(child.node.icon), #data:GetChildren(child.id))
+        end
+        log('cdm import main', main.name, main.layout.mode, main.position.anchorPoint, main.position.YOff,
+            'children:', table.concat(parts, '; '))
+        data:Delete(mainID)
+        EXUI:GetModule('cdm'):Refresh()
+    end)
     step('cdm', walkCDM)
     step('resource displays', walkResourceDisplays)
     step('onboarding', walkOnboarding)

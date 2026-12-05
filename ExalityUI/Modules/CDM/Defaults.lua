@@ -7,6 +7,7 @@ local defaults = EXUI:GetModule('cdm-defaults')
 defaults.SCHEMA_VERSION = 12
 
 defaults.QUESTION_MARK_ICON = 134400
+defaults.GROUP_ICON = EXUI.const.textures.logo
 
 defaults.POSITION = {
     anchorPoint = 'CENTER',
@@ -133,7 +134,7 @@ defaults.LAYOUT = {
 defaults.GROUP = {
     kind = 'group',
     name = 'New Group',
-    icon = defaults.QUESTION_MARK_ICON,
+    icon = defaults.GROUP_ICON,
     enable = true,
     layout = defaults.LAYOUT,
     position = defaults.POSITION,

@@ -259,7 +259,7 @@ end
 
 local function listIcon(node)
     if node.kind == 'group' then
-        return node.icon or defaults.QUESTION_MARK_ICON
+        return node.icon or defaults.GROUP_ICON
     end
     return (sources:GetTexture(node.source))
 end
