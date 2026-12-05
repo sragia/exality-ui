@@ -72,11 +72,13 @@ function behavior:GetMenu()
             id = 'scale',
             name = 'Scale',
             options = function()
+                local occludedAlpha = helpers.CVarRange('Occluded Alpha', 'occludedAlphaMult', 0, 1, 0.05, 50)
+                occludedAlpha.tooltip = { text = 'Opacity of nameplates for units out of line of sight, for example behind a wall.' }
                 return {
                     helpers.CVarRange('Target Scale', 'selectedScale', 0.5, 2, 0.05, 50),
                     helpers.CVarRange('Min Scale', 'minScale', 0.5, 2, 0.05, 50),
                     helpers.CVarRange('Max Scale', 'maxScale', 0.5, 2, 0.05, 50),
-                    helpers.CVarRange('Occluded Alpha', 'occludedAlphaMult', 0, 1, 0.05, 50),
+                    occludedAlpha,
                 }
             end,
         },

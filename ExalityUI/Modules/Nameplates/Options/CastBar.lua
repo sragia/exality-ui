@@ -14,7 +14,7 @@ function castBar:GetMenu()
             name = 'General',
             options = function()
                 return {
-                    helpers.Toggle('Enable', 'castbarEnable'),
+                    helpers.ElementToggle('castbarEnable'),
                     helpers.Dropdown('Cast Bar Style', 'castbarStyle', function()
                         return EXUI:GetModule('styles'):GetDropdownOptions()
                     end, 50),
@@ -122,13 +122,15 @@ function castBar:GetMenu()
             id = 'colors',
             name = 'Colors',
             options = function()
+                local sparkWidth = helpers.Range('Spark Width', 'castbarSparkWidth', 1, 8, 1, 25)
+                sparkWidth.advanced = true
                 return {
                     helpers.Color('Interruptible', 'castbarForegroundColor', 25),
                     helpers.Color('Uninterruptible', 'castbarUninterruptibleColor', 25),
                     helpers.Color('Interrupted', 'castbarInterruptBarColor', 25),
                     helpers.Color('Background', 'castbarBackgroundColor', 25),
                     helpers.Color('Spark', 'castbarSparkColor', 25),
-                    helpers.Range('Spark Width', 'castbarSparkWidth', 1, 8, 1, 25),
+                    sparkWidth,
                 }
             end,
         },

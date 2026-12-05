@@ -100,8 +100,16 @@ helpers.Toggle = function(label, key)
         end,
         onChange = function(value)
             helpers.Set(key, value)
+            EXUI:GetModule('np-options'):RefreshCurrentView()
         end,
     }
+end
+
+-- First field of an element page; the rest of the page only shows while it is on.
+helpers.ElementToggle = function(key)
+    local field = helpers.Toggle('Enable', key)
+    field.isElementToggle = true
+    return field
 end
 
 helpers.Range = function(label, key, min, max, step, width)
@@ -204,7 +212,7 @@ end
 
 helpers.TextOptions = function(prefix)
     local fields = {
-        helpers.Toggle('Enable', prefix .. 'Enable'),
+        helpers.ElementToggle(prefix .. 'Enable'),
         { type = 'title', label = 'Font Style', width = 100, size = 18 },
         helpers.FontDropdown('Font', prefix .. 'Font', 23),
         helpers.Dropdown('Font Flag', prefix .. 'FontFlag', function()

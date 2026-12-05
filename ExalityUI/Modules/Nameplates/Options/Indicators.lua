@@ -14,7 +14,7 @@ function indicators:GetMenu()
             name = 'Raid Target',
             options = function()
                 return {
-                    helpers.Toggle('Enable', 'raidTargetIndicatorEnable'),
+                    helpers.ElementToggle('raidTargetIndicatorEnable'),
                     helpers.Range('Scale', 'raidTargetIndicatorScale', 0.5, 3, 0.1, 25),
                     helpers.Anchor('Anchor Point', 'raidTargetIndicatorAnchorPoint', 25),
                     helpers.Anchor('Relative Anchor Point', 'raidTargetIndicatorRelativeAnchorPoint', 25),
@@ -40,7 +40,7 @@ function indicators:GetMenu()
                     return helpers.Get('mouseoverHighlightEnable') and helpers.Get('mouseoverLightenHealth')
                 end
                 return {
-                    helpers.Toggle('Enable', 'mouseoverHighlightEnable'),
+                    helpers.ElementToggle('mouseoverHighlightEnable'),
                     helpers.Color('Border Color', 'mouseoverHighlightColor', 50),
                     lightenToggle,
                     lightenAmount,
@@ -52,7 +52,7 @@ function indicators:GetMenu()
             name = 'Target',
             options = function()
                 return {
-                    helpers.Toggle('Enable', 'targetHighlightEnable'),
+                    helpers.ElementToggle('targetHighlightEnable'),
                     helpers.Dropdown('Style', 'targetHighlightStyle', function()
                         return {
                             border = 'Border',

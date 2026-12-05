@@ -109,10 +109,16 @@ function options:GetOptions(tabId, itemId)
     if not item then
         return {}
     end
-    if type(item.options) == 'function' then
-        return item.options() or {}
+    local fields = type(item.options) == 'function' and (item.options() or {}) or (item.options or {})
+    local toggle = fields[1]
+    if not toggle or not toggle.isElementToggle then
+        return fields
     end
-    return item.options or {}
+    local rest = {}
+    for i = 2, #fields do
+        rest[#rest + 1] = fields[i]
+    end
+    return EXUI.utils.append({ toggle }, EXUI:GetModule('options-fields'):DependOn(rest, toggle.currentValue))
 end
 
 function options:GetCurrentOptions()
