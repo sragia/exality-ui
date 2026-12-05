@@ -56,7 +56,7 @@ end
 
 local function isPlayer(unit)
     local result = UnitIsUnit(unit, 'player')
-    return not issecretvalue(result) and result
+    return issecretvalue(result) or result
 end
 
 core.ScanCoTank = function(self)

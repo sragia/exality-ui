@@ -272,7 +272,7 @@ health.PostUpdateColor = function(self, unit)
 
     if not applied and db.colorThreat and not UnitPlayerControlled(unit) then
         local playerStatus = UnitThreatSituation('player', unit)
-        if playerStatus ~= nil and not issecretvalue(playerStatus) then
+        if not issecretvalue(playerStatus) and playerStatus ~= nil then
             local tankAggro
             if db.colorCoTank then
                 tankAggro = EXUI:GetModule('np-core'):OtherTankHasAggro(unit)
