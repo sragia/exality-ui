@@ -14,13 +14,13 @@ local function caller()
     return '?'
 end
 
-local function report(fontString)
+local function report(message)
     local where = caller()
     if reported[where] then
         return
     end
     reported[where] = true
-    geterrorhandler()('FontString:SetText(): Font not set at ' .. where)
+    geterrorhandler()(message .. ' at ' .. where)
 end
 
 local function wrapFontString(meta)
@@ -28,7 +28,9 @@ local function wrapFontString(meta)
     local SetText, SetFormattedText = index.SetText, index.SetFormattedText
     local SetFont, SetFontObject = index.SetFont, index.SetFontObject
     index.SetFont = function(self, path, ...)
-        if path then
+        if type(path) ~= 'string' or path == '' then
+            report('FontString:SetFont(): invalid font path ' .. tostring(path))
+        else
             fontSet[self] = true
         end
         return SetFont(self, path, ...)
@@ -41,14 +43,14 @@ local function wrapFontString(meta)
     end
     index.SetText = function(self, ...)
         if fontSet[self] == false then
-            report(self)
+            report('FontString:SetText(): Font not set')
         end
         return SetText(self, ...)
     end
     if SetFormattedText then
         index.SetFormattedText = function(self, ...)
             if fontSet[self] == false then
-                report(self)
+                report('FontString:SetText(): Font not set')
             end
             return SetFormattedText(self, ...)
         end
