@@ -100,6 +100,16 @@ optionsMain.ApplyHeaderButtonChrome = function(self, window)
     end)
 end
 
+local function AddHeaderButtonTooltip(button, text)
+    local tooltip = EXFrames:GetFrame('tooltip'):Get({ text = text }, button)
+    button:HookScript('OnEnter', function()
+        tooltip:ShowTooltip()
+    end)
+    button:HookScript('OnLeave', function()
+        tooltip:HideTooltip()
+    end)
+end
+
 optionsMain.ApplySidebarLayout = function(self, navWidth)
     if not self.sidebar or not self.window then
         return
@@ -279,6 +289,42 @@ optionsMain.ToggleOptionsMode = function(self)
     optionsFields:Refresh()
 end
 
+---Close an ExalityFrames window with Escape. UISpecialFrames hides frames directly, so a named proxy
+---stands in for the window and closes it through HideWindow (keeps onClose cleanup).
+optionsMain.RegisterEscapeClose = function(self, window, name)
+    local proxy = CreateFrame('Frame', name, UIParent)
+    proxy:Hide()
+    proxy:SetScript('OnHide', function()
+        if window:IsShown() and not window.fadeOut:IsPlaying() then
+            window:HideWindow()
+        end
+    end)
+    window:HookScript('OnShow', function()
+        proxy:Show()
+    end)
+    window:HookScript('OnHide', function()
+        proxy:Hide()
+    end)
+    if window:IsShown() then
+        proxy:Show()
+    end
+    tinsert(UISpecialFrames, name)
+end
+
+optionsMain.ToggleEditMode = function(self)
+    if editor:IsEditorEnabled() then
+        editor:DisableEditor()
+        return
+    end
+    self.reopenAfterEditMode = self.window and self.window:IsShown() or false
+    if not editor:EnableEditor() then
+        return
+    end
+    if self.reopenAfterEditMode then
+        self.window:HideWindow()
+    end
+end
+
 optionsMain.CreateWindow = function(self)
     local isCompact = ExalityUICharData.optionsNavCompact or false
     local navWidth = isCompact and LAYOUT.compact.nav or LAYOUT.expanded.nav
@@ -314,7 +360,7 @@ optionsMain.CreateWindow = function(self)
     self.window = window
     window:SetClipsChildren(false)
 
-    window:AddHeaderButton({
+    local profilesButton = window:AddHeaderButton({
         onClick = function()
             profiles:Show()
         end,
@@ -322,15 +368,16 @@ optionsMain.CreateWindow = function(self)
         color = HEADER_BUTTON.profiles.color,
         hoverColor = HEADER_BUTTON.profiles.hover,
     })
-    window:AddHeaderButton({
+    AddHeaderButtonTooltip(profilesButton, L['Profiles'])
+    local editModeButton = window:AddHeaderButton({
         onClick = function()
-            editor:EnableEditor()
-            self.window:HideWindow()
+            self:ToggleEditMode()
         end,
         icon = { texture = ASSETS.iconEditMode, width = HEADER_ICON_SIZE, height = HEADER_ICON_SIZE },
         color = HEADER_BUTTON.editMode.color,
         hoverColor = HEADER_BUTTON.editMode.hover,
     })
+    AddHeaderButtonTooltip(editModeButton, L['Edit Mode'])
 
     window:AddFooterLink({
         label = L['Setup'],
@@ -367,9 +414,15 @@ optionsMain.CreateWindow = function(self)
     optionsFields:Create(window.container)
 
     editor.onExitEditMode = function()
+        if not optionsMain.reopenAfterEditMode then
+            return
+        end
+        optionsMain.reopenAfterEditMode = false
         optionsMain:Show()
         optionsController:SetSelectedModule(optionsController:GetSelectedModuleName())
     end
+
+    self:RegisterEscapeClose(window, 'ExalityUIOptionsEscape')
 
     optionsController:Observe('selectedModule', function(value)
         optionsMain:SetPageTitle(value)

@@ -14,9 +14,19 @@ local cmd = EXUI:GetModule('cmd')
 local libDB = LibStub("LibDBIcon-1.0")
 local libDataBroker = LibStub("LibDataBroker-1.1")
 
+local L = EXUI.L
+
+local function PrintHelp()
+    EXUI.utils.printOut(L['Commands:'])
+    EXUI.utils.printOut('/exui - ' .. L['Open options'])
+    EXUI.utils.printOut('/exui edit - ' .. L['Toggle Edit Mode'])
+    EXUI.utils.printOut('/exui setup - ' .. L['Run the first time setup'])
+    EXUI.utils.printOut('/exui help - ' .. L['Show this list'])
+end
+
 SLASH_EXALITYUI1 = '/exui'
 function SlashCmdList.EXALITYUI(msg)
-    msg = strtrim(msg or '')
+    msg = strlower(strtrim(msg or ''))
     if msg == 'test' then
         EXUI.utils.printOut('Test')
     elseif msg == 'abcd' or msg == 'abcd on' then
@@ -28,8 +38,15 @@ function SlashCmdList.EXALITYUI(msg)
         end
     elseif msg == 'setup' then
         EXUI:GetModule('onboarding'):Show()
-    else
+    elseif msg == 'edit' then
+        optionsMain:ToggleEditMode()
+    elseif msg == 'help' then
+        PrintHelp()
+    elseif msg == '' then
         optionsMain:Show()
+    else
+        EXUI.utils.printOut(L['Unknown command: %s']:format(msg))
+        PrintHelp()
     end
 end
 
@@ -38,12 +55,17 @@ local dataBroker = libDataBroker:NewDataObject('ExalityUI', {
     text = 'ExalityUI',
     icon = [[Interface\AddOns\ExalityUI\Assets\Images\logo_icon.png]],
     OnClick = function(self, button)
-        if (button == 'LeftButton') then
-            optionsMain:Show()
-        elseif (button == 'RightButton') then
+        if (button == 'RightButton') then
+            optionsMain:ToggleEditMode()
+        else
             optionsMain:Show()
         end
-    end
+    end,
+    OnTooltipShow = function(tooltip)
+        tooltip:AddLine('ExalityUI')
+        tooltip:AddLine(L['|cffffffffLeft-click:|r Open options'], 0.7, 0.7, 0.7)
+        tooltip:AddLine(L['|cffffffffRight-click:|r Toggle Edit Mode'], 0.7, 0.7, 0.7)
+    end,
 })
 
 cmd.Init = function(self)
