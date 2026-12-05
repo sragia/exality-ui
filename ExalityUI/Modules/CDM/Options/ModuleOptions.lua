@@ -226,6 +226,11 @@ function cdm:ContextMenu(kind)
         onClick = function(id)
             data:SetScopeMode(id, 'all')
             cdm:Refresh()
+            if not data:GetNode(optionsFields.currItemID) then
+                optionsFields.currItemID = nil
+                optionsFields:Refresh()
+                return
+            end
             optionsFields:RefreshItemList()
             optionsFields:RefreshOptions()
         end,

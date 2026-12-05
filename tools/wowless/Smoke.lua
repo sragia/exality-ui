@@ -245,22 +245,24 @@ local function walkCDM()
     local name = cdm:GetName()
     local applyItem = cdm.ApplyItem
     cdm.ApplyItem = function() end
-    controller:SetSelectedModule(name)
-    fields:Refresh()
-    fields:_RefreshFields()
-    local emptyID = fields.currItemID
-    local groupID = cdm:CreateNode('group')
-    local itemID = cdm:CreateNode('item', groupID)
-    fields.currItemID = nil
-    fields:Refresh()
-    fields:_RefreshFields()
-    log('cdm empty', tostring(emptyID), 'default is item', fields.currItemID == itemID)
-    walkModule(name .. ' (with items)', controller:GetAllModules()[name])
-    data:Delete(groupID)
-    cdm:Refresh()
-    fields.currItemID = nil
-    fields:Refresh()
-    fields:_RefreshFields()
+    step('cdm walk', function()
+        controller:SetSelectedModule(name)
+        fields:Refresh()
+        fields:_RefreshFields()
+        local emptyID = fields.currItemID
+        local groupID = cdm:CreateNode('group')
+        local itemID = cdm:CreateNode('item', groupID)
+        fields.currItemID = nil
+        fields:Refresh()
+        fields:_RefreshFields()
+        log('cdm empty', emptyID == nil, 'default is item', fields.currItemID == itemID)
+        walkModule(name .. ' (with items)', controller:GetAllModules()[name])
+        data:Delete(groupID)
+        cdm:Refresh()
+        fields.currItemID = nil
+        fields:Refresh()
+        fields:_RefreshFields()
+    end)
     cdm.ApplyItem = applyItem
 end
 
