@@ -33,13 +33,16 @@ local DEFAULT_ANCHOR = {
 local EVENTS = {
     'UPDATE_BONUS_ACTIONBAR',
     'UPDATE_MULTI_CAST_ACTIONBAR',
-    'UNIT_ENTERED_VEHICLE',
-    'UNIT_EXITED_VEHICLE',
     'VEHICLE_UPDATE',
     'PLAYER_ENTERING_WORLD',
     'PLAYER_CONTROL_LOST',
     'PLAYER_CONTROL_GAINED',
     'UPDATE_BINDINGS',
+}
+
+local PLAYER_UNIT_EVENTS = {
+    'UNIT_ENTERED_VEHICLE',
+    'UNIT_EXITED_VEHICLE',
 }
 
 leaveVehicle.frame = nil
@@ -370,12 +373,8 @@ leaveVehicle.Apply = function(self, db)
     self:UpdateShownState()
 end
 
-leaveVehicle.OnEvent = function(self, event, unit)
+leaveVehicle.OnEvent = function(self, event)
     if not manager.enabled then
-        return
-    end
-
-    if (event == 'UNIT_ENTERED_VEHICLE' or event == 'UNIT_EXITED_VEHICLE') and unit ~= 'player' then
         return
     end
 
@@ -393,17 +392,25 @@ leaveVehicle.InitEvents = function(self)
     end
     self.eventsInitialized = true
 
-    local eventFrame = CreateFrame('Frame')
-    for _, event in ipairs(EVENTS) do
-        eventFrame:RegisterEvent(event)
+    if not self.eventFrame then
+        self.eventFrame = CreateFrame('Frame')
+        self.eventFrame:SetScript('OnEvent', function(_, event, ...)
+            leaveVehicle:OnEvent(event, ...)
+        end)
     end
-    eventFrame:SetScript('OnEvent', function(_, event, ...)
-        leaveVehicle:OnEvent(event, ...)
-    end)
-    self.eventFrame = eventFrame
+    for _, event in ipairs(EVENTS) do
+        self.eventFrame:RegisterEvent(event)
+    end
+    for _, event in ipairs(PLAYER_UNIT_EVENTS) do
+        self.eventFrame:RegisterUnitEvent(event, 'player')
+    end
 end
 
 leaveVehicle.Disable = function(self)
+    if self.eventFrame then
+        self.eventFrame:UnregisterAllEvents()
+    end
+    self.eventsInitialized = false
     if self.frame then
         self.frame:Hide()
     end

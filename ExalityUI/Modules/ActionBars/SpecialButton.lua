@@ -47,8 +47,6 @@ special.BAR_EVENTS = {
         'PLAYER_CONTROL_LOST',
         'PLAYER_CONTROL_GAINED',
         'PLAYER_FARSIGHT_FOCUS_CHANGED',
-        'UNIT_PET',
-        'UNIT_FLAGS',
         'PET_BAR_UPDATE',
         'PET_BAR_UPDATE_COOLDOWN',
         'PET_BAR_UPDATE_USABLE',
@@ -57,6 +55,13 @@ special.BAR_EVENTS = {
         'UPDATE_VEHICLE_ACTIONBAR',
         'PLAYER_MOUNT_DISPLAY_CHANGED',
         'PLAYER_REGEN_ENABLED',
+    },
+}
+
+special.BAR_UNIT_EVENTS = {
+    pet = {
+        UNIT_PET = 'player',
+        UNIT_FLAGS = 'pet',
     },
 }
 
@@ -400,10 +405,6 @@ special.OnBarEvent = function(self, frame, event, ...)
         return
     end
 
-    if event == 'UNIT_PET' and ... ~= 'player' then
-        return
-    end
-
     if event == 'PLAYER_REGEN_ENABLED' then
         frame.exuiUpdateStateOnCombatLeave = nil
         self:UpdateAll(frame)
@@ -443,6 +444,9 @@ special.InitBarEvents = function(self, frame, barType)
 
     for _, event in ipairs(events) do
         frame:RegisterEvent(event)
+    end
+    for event, unit in pairs(self.BAR_UNIT_EVENTS[barType] or {}) do
+        frame:RegisterUnitEvent(event, unit)
     end
 
     frame:SetScript('OnEvent', function(f, event, ...)

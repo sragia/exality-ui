@@ -272,37 +272,40 @@ end
 debugMod.Toggle = function(self)
     self.enabled = not self.enabled
     print('|cff00ff00ExalityUI|r action bar cooldown debug:', self.enabled and 'ON' or 'OFF')
+    self:UpdateEvents()
     if self.enabled then
         print('|cff00ff00[EXUI CD Debug]|r Cast an ability; debug tracks your last cast slot (non-GCD preferred)')
         self:DumpOnce()
     end
 end
 
-debugMod.Init = function(self)
-    if self.eventFrame then
+debugMod.UpdateEvents = function(self)
+    if not self.enabled then
+        if self.eventFrame then
+            self.eventFrame:UnregisterAllEvents()
+        end
+        self.lastCastSlot = nil
         return
     end
 
-    local f = CreateFrame('Frame')
-    f:RegisterEvent('ACTIONBAR_UPDATE_COOLDOWN')
-    f:RegisterEvent('SPELL_UPDATE_COOLDOWN')
-    f:RegisterUnitEvent('UNIT_SPELLCAST_SUCCEEDED', 'player')
-    f:SetScript('OnEvent', function(_, event, unit, _, spellID)
-        if event == 'UNIT_SPELLCAST_SUCCEEDED' then
-            debugMod:RememberCastSlot(spellID)
-            return
-        end
-        if not debugMod.enabled then
-            return
-        end
-        local now = GetTime()
-        if now - debugMod.lastPrint < debugMod.throttle then
-            return
-        end
-        debugMod.lastPrint = now
-        debugMod:DumpOnce()
-    end)
-    self.eventFrame = f
-end
+    if not self.eventFrame then
+        local f = CreateFrame('Frame')
+        f:SetScript('OnEvent', function(_, event, unit, _, spellID)
+            if event == 'UNIT_SPELLCAST_SUCCEEDED' then
+                debugMod:RememberCastSlot(spellID)
+                return
+            end
+            local now = GetTime()
+            if now - debugMod.lastPrint < debugMod.throttle then
+                return
+            end
+            debugMod.lastPrint = now
+            debugMod:DumpOnce()
+        end)
+        self.eventFrame = f
+    end
 
-debugMod:Init()
+    self.eventFrame:RegisterEvent('ACTIONBAR_UPDATE_COOLDOWN')
+    self.eventFrame:RegisterEvent('SPELL_UPDATE_COOLDOWN')
+    self.eventFrame:RegisterUnitEvent('UNIT_SPELLCAST_SUCCEEDED', 'player')
+end

@@ -342,6 +342,11 @@ barMod.Destroy = function(self, barId)
             UnregisterStateDriver(frame, 'visibility')
             frame.exuiHasVisibilityDriver = nil
         end
+        if frame.eventHooked then
+            frame:UnregisterAllEvents()
+            frame:SetScript('OnEvent', nil)
+            frame.eventHooked = nil
+        end
         frame:Hide()
         frame:SetParent(nil)
         self.instances[barId] = nil

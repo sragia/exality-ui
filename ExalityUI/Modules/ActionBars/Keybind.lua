@@ -227,8 +227,6 @@ keybind.HookBindingEvents = function(self)
 
     if not self.eventFrame then
         self.eventFrame = CreateFrame('Frame')
-        self.eventFrame:RegisterEvent('UPDATE_BINDINGS')
-        self.eventFrame:RegisterEvent('PLAYER_REGEN_ENABLED')
         self.eventFrame:SetScript('OnEvent', function(_, event)
             if event == 'UPDATE_BINDINGS' then
                 keybind:ScheduleReassignBindings()
@@ -237,6 +235,8 @@ keybind.HookBindingEvents = function(self)
             end
         end)
     end
+    self.eventFrame:RegisterEvent('UPDATE_BINDINGS')
+    self.eventFrame:RegisterEvent('PLAYER_REGEN_ENABLED')
 
     if EventRegistry then
         EventRegistry:RegisterCallback('KeybindListener.RebindSuccess', function()
@@ -475,6 +475,9 @@ keybind.Clear = function(self)
     if EventRegistry and self.bindingEventsHooked then
         EventRegistry:UnregisterCallback('KeybindListener.RebindSuccess', keybind)
         EventRegistry:UnregisterCallback('HouseEditor.StateUpdated', keybind)
+    end
+    if self.eventFrame then
+        self.eventFrame:UnregisterAllEvents()
     end
     self.bindingEventsHooked = false
     self:RestoreProtectedBarUpdates()
