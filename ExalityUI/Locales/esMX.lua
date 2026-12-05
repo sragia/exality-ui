@@ -275,6 +275,8 @@ EXUI:RegisterLocale('esMX', {
     ['You cannot finish the setup during combat.'] = 'No puedes finalizar la configuración en combate.',
     ['Setup skipped. Type /exui setup to run it any time.'] = 'Configuración omitida. Escribe /exui setup para ejecutarla cuando quieras.',
     ['Setup closed. Type /exui setup to run it any time.'] = 'Configuración cerrada. Escribe /exui setup para ejecutarla cuando quieras.',
+    ['%s (before setup)'] = '%s (antes de la configuración)',
+    ['A copy of your current profile is saved as "%s".'] = 'Se guarda una copia de tu perfil actual como "%s".',
     ['You cannot open the setup during combat.'] = 'No puedes abrir la configuración en combate.',
     ['You cannot revert during combat.'] = 'No puedes revertir en combate.',
     ['Revert & Reload'] = 'Revertir y recargar',

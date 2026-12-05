@@ -275,6 +275,8 @@ EXUI:RegisterLocale('zhTW', {
     ['You cannot finish the setup during combat.'] = '戰鬥中無法完成設定。',
     ['Setup skipped. Type /exui setup to run it any time.'] = '已略過設定。隨時輸入 /exui setup 執行。',
     ['Setup closed. Type /exui setup to run it any time.'] = '已關閉設定。隨時輸入 /exui setup 執行。',
+    ['%s (before setup)'] = '%s（設定前）',
+    ['A copy of your current profile is saved as "%s".'] = '目前設定檔的副本將儲存為「%s」。',
     ['You cannot open the setup during combat.'] = '戰鬥中無法開啟設定。',
     ['You cannot revert during combat.'] = '戰鬥中無法恢復。',
     ['Revert & Reload'] = '恢復並重新載入',

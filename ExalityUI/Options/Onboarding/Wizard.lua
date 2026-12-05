@@ -35,6 +35,8 @@ local GAP = 10
 local NAV_HEIGHT = 30
 local CARD_HEIGHT = 66
 local CARD_BUTTON_WIDTH = 150
+local CARD_INSET = GAP + 2
+local BUTTON_TEXT_PAD = 12
 local ROW_HEIGHT = 42
 local DOT_SIZE = 8
 local KEEP = '__keep'
@@ -57,15 +59,28 @@ local function CreateText(parent, size, color)
     text:SetFont(EXFrames.assets.font.default(), size, 'OUTLINE')
     text:SetJustifyH('LEFT')
     text:SetJustifyV('TOP')
+    text:SetWordWrap(true)
     text:SetTextColor(unpack(color or EXFrames.Theme.text))
     return text
 end
 
-local function CreateButton(parent, label, onClick, color)
+-- Grows the button to fit its label, never below minWidth.
+local function FitButton(button, minWidth)
+    button.minWidth = minWidth or button.minWidth or 0
+    button:SetWidth(math.max(button.minWidth, math.ceil(button.text:GetStringWidth()) + BUTTON_TEXT_PAD * 2))
+end
+
+local function CreateButton(parent, label, onClick, color, minWidth)
     local button = EXFrames:GetFrame('simple-button'):Create(parent)
     button:SetOptionData({ label = label, onClick = onClick, color = color })
     button:SetHeight(NAV_HEIGHT)
+    FitButton(button, minWidth)
     return button
+end
+
+local function SetButtonText(button, label)
+    button:SetText(label)
+    FitButton(button)
 end
 
 local function SetButtonEnabled(button, enabled)
@@ -77,6 +92,45 @@ local function CreatePanel(parent)
     local panel = EXFrames:GetFrame('panel-frame'):Create()
     panel:SetParent(parent)
     panel:SetSubtleChrome()
+    return panel
+end
+
+-- Title and wrapped description on the left, button on the right. Height follows the description.
+local function CreateCard(parent, title, description, buttonLabel, onClick, color, buttonWidth)
+    local panel = CreatePanel(parent)
+    panel:SetHeight(CARD_HEIGHT)
+    local button = CreateButton(panel, buttonLabel, onClick, color, buttonWidth or CARD_BUTTON_WIDTH)
+    button:SetPoint('RIGHT', -GAP, 0)
+    local name = CreateText(panel, 14, EXFrames.Theme.white)
+    name:SetPoint('TOPLEFT', CARD_INSET, -CARD_INSET)
+    name:SetPoint('RIGHT', button, 'LEFT', -GAP, 0)
+    name:SetWordWrap(false)
+    name:SetText(title)
+    local text = CreateText(panel, 10, EXFrames.Theme.textMuted)
+    text:SetPoint('TOPLEFT', name, 'BOTTOMLEFT', 0, -6)
+    text:SetText(description)
+    panel.button = button
+    panel.text = text
+
+    panel.Layout = function(self)
+        local width = self:GetWidth()
+        if width <= 0 then
+            return
+        end
+        local reserved = CARD_INSET + self.button:GetWidth() + GAP * 2
+        if self.extra and self.extra:IsShown() then
+            reserved = reserved + self.extra:GetWidth() + GAP
+        end
+        self.text:SetWidth(math.max(1, width - reserved))
+        local height = CARD_INSET * 2 + name:GetStringHeight() + 6 + self.text:GetStringHeight()
+        height = math.max(CARD_HEIGHT, math.ceil(height))
+        if math.abs(self:GetHeight() - height) > 0.5 then
+            self:SetHeight(height)
+        end
+    end
+    panel:HookScript('OnSizeChanged', function(self)
+        self:Layout()
+    end)
     return panel
 end
 
@@ -205,21 +259,8 @@ PAGES.welcome = {
         local intro = PageHeader(frame, L['Pick how you want to start. Everything can be changed later from /exui, and this setup can be opened again with /exui setup.'])
 
         local cards = {}
-        local function card(title, description, buttonLabel, onClick, color)
-            local panel = CreatePanel(frame)
-            panel:SetHeight(CARD_HEIGHT)
-            local button = CreateButton(panel, buttonLabel, onClick, color)
-            button:SetWidth(CARD_BUTTON_WIDTH)
-            button:SetPoint('RIGHT', -GAP, 0)
-            local name = CreateText(panel, 14, EXFrames.Theme.white)
-            name:SetPoint('TOPLEFT', GAP + 2, -GAP - 2)
-            name:SetText(title)
-            local text = CreateText(panel, 10, EXFrames.Theme.textMuted)
-            text:SetPoint('TOPLEFT', name, 'BOTTOMLEFT', 0, -6)
-            text:SetPoint('RIGHT', button, 'LEFT', -GAP, 0)
-            text:SetText(description)
-            panel.button = button
-            panel.text = text
+        local function card(...)
+            local panel = CreateCard(frame, ...)
             table.insert(cards, panel)
             return panel
         end
@@ -240,7 +281,7 @@ PAGES.welcome = {
         dropdown:SetHeight(28)
         dropdown:SetWidth(180)
         dropdown:SetPoint('RIGHT', frame.profileCard.button, 'LEFT', -GAP, 6)
-        frame.profileCard.text:SetPoint('RIGHT', dropdown, 'LEFT', -GAP, 0)
+        frame.profileCard.extra = dropdown
         frame.profileDropdown = dropdown
 
         local previous = intro
@@ -253,7 +294,8 @@ PAGES.welcome = {
     refresh = function(frame)
         local hasPreset = preset:IsAvailable()
         SetButtonEnabled(frame.presetCard.button, hasPreset)
-        frame.presetCard.button:SetText(hasPreset and L['Apply Preset'] or L['Coming soon'])
+        SetButtonText(frame.presetCard.button, hasPreset and L['Apply Preset'] or L['Coming soon'])
+        frame.presetCard:Layout()
 
         local others = onboarding:GetOtherProfiles()
         local first = next(others)
@@ -262,6 +304,7 @@ PAGES.welcome = {
         SetButtonEnabled(frame.profileCard.button, first ~= nil)
         frame.profileCard.text:SetText(first and L['Switch to a profile you already have.']
             or L['No other profiles yet.'])
+        frame.profileCard:Layout()
     end,
 }
 
@@ -385,7 +428,7 @@ PAGES.features = {
         for id, toggle in pairs(frame.toggles) do
             SetToggle(toggle, wizard.pending.features[id])
         end
-        frame.scroll:UpdateScrollChild(frame:GetWidth(), frame.contentHeight)
+        frame.scroll:UpdateScrollChild(nil, frame.contentHeight)
     end,
     reset = function()
         wizard.pending.features = features:GetStates()
@@ -460,6 +503,7 @@ PAGES.media = {
 
         local fontInfo = CreateText(frame, 10, EXFrames.Theme.textMuted)
         fontInfo:SetPoint('TOPLEFT', fontDropdown, 'BOTTOMLEFT', 0, -6)
+        fontInfo:SetPoint('RIGHT', fontDropdown, 'RIGHT')
         frame.fontInfo = fontInfo
 
         local textureDropdown = CreateDropdown(frame, L['Bar Texture'], function(value)
@@ -472,6 +516,7 @@ PAGES.media = {
 
         local textureInfo = CreateText(frame, 10, EXFrames.Theme.textMuted)
         textureInfo:SetPoint('TOPLEFT', textureDropdown, 'BOTTOMLEFT', 0, -6)
+        textureInfo:SetPoint('RIGHT', textureDropdown, 'RIGHT')
         frame.textureInfo = textureInfo
 
         local previewPanel = CreatePanel(frame)
@@ -542,6 +587,9 @@ PAGES.unitFrames = {
         for _, entry in ipairs(features:GetUnits()) do
             wizard.pending.units[entry.unit] = features:IsUnitEnabled(entry.unit)
         end
+        if wizard.pending.features.unitFrames then
+            onboarding:EnsureUnitSelection(wizard.pending)
+        end
     end,
 }
 
@@ -569,32 +617,21 @@ PAGES.finish = {
     build = function(frame)
         local intro = PageHeader(frame, L['These changes are saved when you press Finish, then the UI reloads.'])
 
+        local revertPanel = CreateCard(frame, L['Changed your mind?'],
+            L['Turn every module off and restore the game settings from before ExalityUI. Also available in General options.'],
+            L['Revert to Blizzard UI'], function() onboarding:ConfirmRevert() end, EXFrames.Theme.danger,
+            CARD_BUTTON_WIDTH + 20)
+        revertPanel:SetPoint('BOTTOMLEFT')
+        revertPanel:SetPoint('BOTTOMRIGHT')
+
         local summaryPanel = CreatePanel(frame)
         summaryPanel:SetPoint('TOPLEFT', intro, 'BOTTOMLEFT', 0, -GAP)
-        summaryPanel:SetPoint('RIGHT', frame, 'RIGHT')
-        summaryPanel:SetHeight(250)
+        summaryPanel:SetPoint('BOTTOMRIGHT', revertPanel, 'TOPRIGHT', 0, GAP)
         local summary = CreateText(summaryPanel, 11)
         summary:SetPoint('TOPLEFT', GAP + 2, -GAP - 2)
         summary:SetPoint('BOTTOMRIGHT', -GAP - 2, GAP + 2)
         summary:SetSpacing(6)
         frame.summary = summary
-
-        local revertPanel = CreatePanel(frame)
-        revertPanel:SetPoint('TOPLEFT', summaryPanel, 'BOTTOMLEFT', 0, -GAP)
-        revertPanel:SetPoint('RIGHT', frame, 'RIGHT')
-        revertPanel:SetHeight(CARD_HEIGHT)
-        local revertButton = CreateButton(revertPanel, L['Revert to Blizzard UI'], function()
-            onboarding:ConfirmRevert()
-        end, EXFrames.Theme.danger)
-        revertButton:SetWidth(CARD_BUTTON_WIDTH + 20)
-        revertButton:SetPoint('RIGHT', -GAP, 0)
-        local revertTitle = CreateText(revertPanel, 14, EXFrames.Theme.white)
-        revertTitle:SetPoint('TOPLEFT', GAP + 2, -GAP - 2)
-        revertTitle:SetText(L['Changed your mind?'])
-        local revertText = CreateText(revertPanel, 10, EXFrames.Theme.textMuted)
-        revertText:SetPoint('TOPLEFT', revertTitle, 'BOTTOMLEFT', 0, -6)
-        revertText:SetPoint('RIGHT', revertButton, 'LEFT', -GAP, 0)
-        revertText:SetText(L['Turn every module off and restore the game settings from before ExalityUI. Also available in General options.'])
     end,
     refresh = function(frame)
         local lines = onboarding:DescribePending(wizard.pending)
@@ -651,14 +688,11 @@ wizard.Create = function(self)
     nav:SetPoint('BOTTOMRIGHT', -PAD, PAD)
     nav:SetHeight(NAV_HEIGHT)
     self.nav = nav
-    self.backButton = CreateButton(nav, L['Back'], function() wizard:Back() end)
-    self.backButton:SetWidth(110)
+    self.backButton = CreateButton(nav, L['Back'], function() wizard:Back() end, nil, 110)
     self.backButton:SetPoint('LEFT')
-    self.nextButton = CreateButton(nav, L['Next'], function() wizard:Next() end, EXFrames.Theme.accentDark)
-    self.nextButton:SetWidth(150)
+    self.nextButton = CreateButton(nav, L['Next'], function() wizard:Next() end, EXFrames.Theme.accentDark, 150)
     self.nextButton:SetPoint('RIGHT')
-    self.skipButton = CreateButton(nav, L['Skip Step'], function() wizard:SkipStep() end)
-    self.skipButton:SetWidth(110)
+    self.skipButton = CreateButton(nav, L['Skip Step'], function() wizard:SkipStep() end, nil, 110)
     self.skipButton:SetPoint('RIGHT', self.nextButton, 'LEFT', -GAP, 0)
 
     local body = CreateFrame('Frame', nil, container)
@@ -666,6 +700,7 @@ wizard.Create = function(self)
     body:SetPoint('TOPRIGHT', header, 'BOTTOMRIGHT', 0, -PAD)
     body:SetPoint('BOTTOM', nav, 'TOP', 0, PAD)
     self.body = body
+    self.container = container
 end
 
 wizard.GetPage = function(self, id)
@@ -727,16 +762,18 @@ wizard.UpdateHeader = function(self)
     self.title:SetText(PAGES[self.pageID].title())
     self.nav:SetShown(not onWelcome)
     if onWelcome then
+        self.body:SetPoint('BOTTOM', self.container, 'BOTTOM', 0, PAD)
         self.stepLabel:SetText(L['FIRST TIME SETUP'])
         self:UpdateDots(0, 0)
         return
     end
+    self.body:SetPoint('BOTTOM', self.nav, 'TOP', 0, PAD)
     local count = #self.steps
     local isFinish = self.pageID == 'finish'
     self.stepLabel:SetText(string.format(L['STEP %d OF %d'], self.stepIndex, count))
     self:UpdateDots(count, self.stepIndex)
     self.skipButton:SetShown(not isFinish)
-    self.nextButton:SetText(isFinish and L['Finish & Reload'] or L['Next'])
+    SetButtonText(self.nextButton, isFinish and L['Finish & Reload'] or L['Next'])
 end
 
 wizard.ShowPage = function(self, id)
@@ -815,6 +852,10 @@ wizard.OnClose = function(self)
     end
     self.finished = true
     self.pending = nil
+end
+
+wizard.IsShown = function(self)
+    return self.window ~= nil and self.window:IsShown()
 end
 
 wizard.Show = function(self)

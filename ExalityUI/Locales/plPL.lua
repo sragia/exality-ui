@@ -275,6 +275,8 @@ EXUI:RegisterLocale('plPL', {
     ['You cannot finish the setup during combat.'] = 'Nie można zakończyć konfiguracji w trakcie walki.',
     ['Setup skipped. Type /exui setup to run it any time.'] = 'Konfiguracja pominięta. Wpisz /exui setup, aby uruchomić ją w dowolnej chwili.',
     ['Setup closed. Type /exui setup to run it any time.'] = 'Konfiguracja zamknięta. Wpisz /exui setup, aby uruchomić ją w dowolnej chwili.',
+    ['%s (before setup)'] = '%s (przed konfiguracją)',
+    ['A copy of your current profile is saved as "%s".'] = 'Kopia twojego obecnego profilu zostanie zapisana jako "%s".',
     ['You cannot open the setup during combat.'] = 'Nie można otworzyć konfiguracji w trakcie walki.',
     ['You cannot revert during combat.'] = 'Nie można przywrócić w trakcie walki.',
     ['Revert & Reload'] = 'Przywróć i przeładuj',

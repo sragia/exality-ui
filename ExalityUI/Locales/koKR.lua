@@ -275,6 +275,8 @@ EXUI:RegisterLocale('koKR', {
     ['You cannot finish the setup during combat.'] = '전투 중에는 설정을 완료할 수 없습니다.',
     ['Setup skipped. Type /exui setup to run it any time.'] = '설정을 건너뛰었습니다. 언제든 /exui setup을 입력해 실행하세요.',
     ['Setup closed. Type /exui setup to run it any time.'] = '설정을 닫았습니다. 언제든 /exui setup을 입력해 실행하세요.',
+    ['%s (before setup)'] = '%s (설정 전)',
+    ['A copy of your current profile is saved as "%s".'] = '현재 프로필의 사본이 "%s"(으)로 저장됩니다.',
     ['You cannot open the setup during combat.'] = '전투 중에는 설정을 열 수 없습니다.',
     ['You cannot revert during combat.'] = '전투 중에는 되돌릴 수 없습니다.',
     ['Revert & Reload'] = '되돌리고 다시 불러오기',

@@ -275,6 +275,8 @@ EXUI:RegisterLocale('trTR', {
     ['You cannot finish the setup during combat.'] = 'Savaş sırasında kurulum bitirilemez.',
     ['Setup skipped. Type /exui setup to run it any time.'] = 'Kurulum atlandı. İstediğin zaman çalıştırmak için /exui setup yaz.',
     ['Setup closed. Type /exui setup to run it any time.'] = 'Kurulum kapatıldı. İstediğin zaman çalıştırmak için /exui setup yaz.',
+    ['%s (before setup)'] = '%s (kurulumdan önce)',
+    ['A copy of your current profile is saved as "%s".'] = 'Mevcut profilinin bir kopyası "%s" olarak kaydedilir.',
     ['You cannot open the setup during combat.'] = 'Savaş sırasında kurulum açılamaz.',
     ['You cannot revert during combat.'] = 'Savaş sırasında geri alınamaz.',
     ['Revert & Reload'] = 'Geri al ve yeniden yükle',

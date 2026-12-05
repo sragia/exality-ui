@@ -120,7 +120,8 @@ onboarding.ScheduleAutoShow = function(self)
 end
 
 onboarding.ShowWhenOutOfCombat = function(self)
-    if not self:IsPending() then
+    local wizard = EXUI:GetModule('onboarding-wizard')
+    if not self:IsPending() or wizard:IsShown() then
         return
     end
     if InCombatLockdown() then
@@ -286,7 +287,19 @@ local function applyFeatures(pending)
     end
 end
 
+-- Minimal turns most modules off, so an existing user's profile is copied first.
+onboarding.GetBackupProfileName = function(self, pending)
+    if pending.mode ~= 'minimal' or data.isNewInstall then
+        return nil
+    end
+    return data:GetDuplicateProfileName(string.format(L['%s (before setup)'], data:GetCurrentProfile()))
+end
+
 onboarding.ApplyPending = function(self, pending)
+    local backupName = self:GetBackupProfileName(pending)
+    if backupName then
+        data:CreateProfile(backupName, true)
+    end
     applyFeatures(pending)
     if pending.uiScale then
         data:SetDataByKey('uiScale', pending.uiScale)
@@ -355,6 +368,10 @@ onboarding.DescribePending = function(self, pending)
     end
     if pending.cdmImport then
         table.insert(lines, L['Cooldown Manager groups from your Blizzard Cooldown Manager layout'])
+    end
+    local backupName = self:GetBackupProfileName(pending)
+    if backupName then
+        table.insert(lines, 1, string.format(L['A copy of your current profile is saved as "%s".'], backupName))
     end
     return lines
 end

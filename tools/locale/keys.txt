@@ -1,6 +1,7 @@
 %d bar texture settings, mostly %s
 %d font settings, mostly %s
 %d settings changed. Reload UI to apply changes.
+%s (before setup)
 %s: %d settings
 0 keeps the default frame level.
 12h  h:m
@@ -11,6 +12,7 @@
 24h  h:m:s
 32-bit `PNG` or `TGA` with an alpha channel.
 A check here does not apply to this source, so the rule is skipped.
+A copy of your current profile is saved as "%s".
 A full path like `Interface\\AddOns\\MyMedia\\mask.tga` works too.
 A style is a mask and a border image, plus margins that say how they stretch. Styles can be used on unit frames, nameplates, cast bars and aura icons.
 A style sets the shape and border of frames, bars and icons. Picking one here uses it everywhere at once. Single frames can still get their own style later.

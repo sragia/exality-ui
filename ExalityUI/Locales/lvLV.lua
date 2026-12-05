@@ -275,6 +275,8 @@ EXUI:RegisterLocale('lvLV', {
     ['You cannot finish the setup during combat.'] = 'Iestatīšanu nevar pabeigt kaujas laikā.',
     ['Setup skipped. Type /exui setup to run it any time.'] = 'Iestatīšana izlaista. Ieraksti /exui setup, lai to palaistu jebkurā laikā.',
     ['Setup closed. Type /exui setup to run it any time.'] = 'Iestatīšana aizvērta. Ieraksti /exui setup, lai to palaistu jebkurā laikā.',
+    ['%s (before setup)'] = '%s (pirms iestatīšanas)',
+    ['A copy of your current profile is saved as "%s".'] = 'Pašreizējā profila kopija tiek saglabāta kā "%s".',
     ['You cannot open the setup during combat.'] = 'Iestatīšanu nevar atvērt kaujas laikā.',
     ['You cannot revert during combat.'] = 'Kaujas laikā nevar atgriezt.',
     ['Revert & Reload'] = 'Atgriezt un pārlādēt',
