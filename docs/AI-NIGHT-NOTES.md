@@ -178,3 +178,7 @@ Forever could not be smoke-tested (wowless crashes on Forever data), so Forever 
   visibility; Close Gaps closes the spot while it's hidden (not for Totem/Stagger "Hide When Inactive", which hide by
   alpha). Two items on the same display: the oldest holds it. Edit Mode shows an empty gap for a hidden display.
 - Secret-value fixes for `[perhp:decimal]` and nameplate threat/co-tank (see section above).
+- Stagger (Brewmaster) display: no maths on secret `UnitStagger` on 12.2 – colour thresholds, percent text and
+  Hide When No Stagger go through curves; fade-in is skipped when the display alpha is secret.
+  Test: `docs/exuitester/StaggerSecret.lua` in a dungeon. Pre-existing, not changed: a display refresh sets alpha
+  back to 1, so Hide When No Stagger only re-applies on the next stagger event.
