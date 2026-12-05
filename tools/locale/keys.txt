@@ -42,6 +42,7 @@ Add to Cooldown Manager Group
 Additive
 Additive brightens what is behind the texture. Alpha uses the texture transparency. Modulate darkens. Alpha Key cuts off faint pixels. Opaque ignores transparency.
 Addon Compartment
+Adds a dark gradient along the bottom of the screen, behind the interface.
 Adds new groups next to any you already have.
 Advanced
 Advanced Options: Off
@@ -256,6 +257,7 @@ Cost Color
 Cost Prediction
 Cost Texture
 Create
+Create Aura Display
 Create Cooldown
 Create Group
 Create New Profile
@@ -406,6 +408,7 @@ Finish & Reload
 Flash
 Flight Timer
 Focus
+Follow Blizzard page switching (Shift + mouse wheel or the Next/Previous Action Bar keybinds) for pages 2 to 6.
 Font
 Font Color
 Font Flag
@@ -665,14 +668,17 @@ Names
 Neck
 Need
 Neutral
+New Data Broker
 New files need a full game restart. Changes to existing files only need a `/reload`.
 Next
 Next Overlapping Frame
 No Cooldown Manager groups on this character
 No Icon
 No Proc
+No aura displays yet. Aura displays show the buffs and debuffs you choose as icons or bars anywhere on screen.
 No cooldowns are set up for this character yet.
 No custom texts added yet.
+No data brokers yet. A data broker shows information from LibDataBroker sources, such as gold, friends, the clock or other addons, as text anywhere on screen.
 No other profiles yet.
 No settings found.
 None
@@ -700,6 +706,7 @@ Only Load On Player
 Only Mine
 Only When Active
 Only auras with a refresh window have one, mostly your own damage and healing over time.
+Opacity of nameplates for units out of line of sight, for example behind a wall.
 Opaque
 Open Aura Editor
 Open Chat Channels
@@ -758,7 +765,6 @@ Pixel Border
 Pixel Length
 Pixel Lines
 Pixel Thickness
-Place
 Placed in Cooldown Manager group %s, which is not loaded on this character, so the position here is used.
 Placement
 Play Sound On Whisper
@@ -875,6 +881,7 @@ Screen Position
 Secondary
 Seconds
 Seconds (2)
+Seconds between meter updates. Lower values update faster but cost more performance.
 Select All
 Select None
 Select all
@@ -945,6 +952,7 @@ Show a full bar while the cooldown is ready instead of an empty one.
 Show indicator for dispellable auras
 Show spell IDs in aura tooltips
 Show this window's name in the header instead of the view category.
+Show vehicle, possess, override and skyriding abilities on this bar while they are active.
 Shown
 Shown and hidden by the Resource Display's own Visibility and Load settings, and with its group. In groups with Close Gaps its spot closes while it is hidden.
 Shown while you can exit a vehicle or request taxi landing.
