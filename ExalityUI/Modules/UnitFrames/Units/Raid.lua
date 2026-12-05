@@ -40,6 +40,8 @@ raid.Init = function(self)
         -- Header Specific
         ['sizeWidth'] = 120,
         ['sizeHeight'] = 45,
+        ['barOrientation'] = 'HORIZONTAL',
+        ['barReverseFill'] = false,
         ['positionAnchorPoint'] = 'LEFT',
         ['positionRelativePoint'] = 'LEFT',
         ['positionXOff'] = 87.40,
@@ -136,6 +138,8 @@ raid.Init = function(self)
         -- Power
         ['powerEnable'] = false,
         ['powerHeight'] = 3,
+        ['powerOrientation'] = 'HORIZONTAL',
+        ['powerReverseFill'] = false,
         -- Group Role Indicator
         ['groupRoleIndicatorEnable'] = true,
         ['groupRoleIndicatorAnchorPoint'] = 'TOPLEFT',

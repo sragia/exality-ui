@@ -164,7 +164,7 @@ core:AddOption({
                 {
                     type = 'range',
                     name = 'powerHeight',
-                    label = 'Height',
+                    label = 'Size',
                     currentValue = function()
                         return ufCore:GetValueForUnit('raid', 'powerHeight')
                     end,
@@ -173,7 +173,11 @@ core:AddOption({
                         ufCore:UpdateFrameForUnit('raid')
                     end,
                     width = 25
-                }
+                },
+                function()
+                    return EXUI:GetModule('uf-options-bar-orientation'):GetOptions('raid', 'powerOrientation',
+                        'powerReverseFill')
+                end
             }
         },
         {

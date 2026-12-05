@@ -38,6 +38,8 @@ focus.Init = function(self)
         -- Size & Position
         ['sizeWidth'] = 130,
         ['sizeHeight'] = 30,
+        ['barOrientation'] = 'HORIZONTAL',
+        ['barReverseFill'] = false,
         ['positionAnchorPoint'] = 'BOTTOM',
         ['positionRelativePoint'] = 'BOTTOM',
         ['positionXOff'] = -582,
@@ -79,6 +81,8 @@ focus.Init = function(self)
         -- Power
         ['powerEnable'] = false,
         ['powerHeight'] = 5,
+        ['powerOrientation'] = 'HORIZONTAL',
+        ['powerReverseFill'] = false,
         -- Raid Target Indicator
         ['raidTargetIndicatorEnable'] = true,
         ['raidTargetIndicatorAnchorPoint'] = 'CENTER',

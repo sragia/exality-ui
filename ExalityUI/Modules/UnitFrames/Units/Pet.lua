@@ -38,6 +38,8 @@ pet.Init = function(self)
         -- Size & Position
         ['sizeWidth'] = 120,
         ['sizeHeight'] = 30,
+        ['barOrientation'] = 'HORIZONTAL',
+        ['barReverseFill'] = false,
         ['positionAnchorPoint'] = 'BOTTOMLEFT',
         ['positionRelativePoint'] = 'BOTTOMLEFT',
         ['positionXOff'] = 509,
@@ -79,6 +81,8 @@ pet.Init = function(self)
         -- Power
         ['powerEnable'] = false,
         ['powerHeight'] = 5,
+        ['powerOrientation'] = 'HORIZONTAL',
+        ['powerReverseFill'] = false,
         -- Raid Target Indicator
         ['raidTargetIndicatorEnable'] = true,
         ['raidTargetIndicatorAnchorPoint'] = 'CENTER',

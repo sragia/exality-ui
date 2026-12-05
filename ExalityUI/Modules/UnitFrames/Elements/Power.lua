@@ -37,9 +37,16 @@ power.Update = function(self, frame)
     core:EnableElementForFrame(frame, 'Power')
     local insetLeft, insetRight = EXUI:GetModule('uf-element-portrait'):GetBarInsets(frame)
     powerBar:ClearAllPoints()
-    powerBar:SetPoint('BOTTOMLEFT', frame, 'BOTTOMLEFT', insetLeft, 0)
-    powerBar:SetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', -insetRight, 0)
-    powerBar:SetHeight(db.powerHeight)
+    if db.powerOrientation == 'VERTICAL' then
+        powerBar:SetPoint('TOPRIGHT', frame, 'TOPRIGHT', -insetRight, 0)
+        powerBar:SetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', -insetRight, 0)
+        powerBar:SetWidth(db.powerHeight)
+    else
+        powerBar:SetPoint('BOTTOMLEFT', frame, 'BOTTOMLEFT', insetLeft, 0)
+        powerBar:SetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', -insetRight, 0)
+        powerBar:SetHeight(db.powerHeight)
+    end
+    EXUI:GetModule('uf-element-health'):ApplyOrientation(powerBar, db.powerOrientation, db.powerReverseFill)
     local statusBarTexture = db.overrideStatusBarTexture ~= '' and db.overrideStatusBarTexture or
         generalDB.statusBarTexture
     powerBar:SetStatusBarTexture(LSM:Fetch('statusbar', statusBarTexture))

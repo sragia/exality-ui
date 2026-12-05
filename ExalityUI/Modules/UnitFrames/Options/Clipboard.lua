@@ -41,6 +41,7 @@ local ELEMENTS = {
         keys = ToSet({
             'sizeWidth', 'sizeHeight', 'positionAnchorPoint', 'positionRelativePoint', 'positionXOff',
             'positionYOff', 'spacing', 'spacingX', 'spacingY', 'groupDirection',
+            'barOrientation', 'barReverseFill',
         }),
     },
     absorbs = {

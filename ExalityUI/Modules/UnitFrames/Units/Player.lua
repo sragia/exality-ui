@@ -38,6 +38,8 @@ player.Init = function(self)
         -- Size & Position
         ['sizeWidth'] = 200,
         ['sizeHeight'] = 40,
+        ['barOrientation'] = 'HORIZONTAL',
+        ['barReverseFill'] = false,
         ['positionAnchorPoint'] = 'CENTER',
         ['positionRelativePoint'] = 'CENTER',
         ['positionXOff'] = -201,
@@ -133,6 +135,8 @@ player.Init = function(self)
         -- Power
         ['powerEnable'] = false,
         ['powerHeight'] = 5,
+        ['powerOrientation'] = 'HORIZONTAL',
+        ['powerReverseFill'] = false,
         -- Dispel Overlay
         ['dispelOverlayEnable'] = false,
         ['dispelOverlayFilter'] = 'RAID',

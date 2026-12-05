@@ -8,7 +8,7 @@ local core = EXUI:GetModule('uf-core')
 local sizeAndPosition = EXUI:GetModule('uf-options-size-and-position')
 
 sizeAndPosition.GetOptions = function(self, unit)
-    return {
+    local options = {
         {
             type = 'title',
             width = 100,
@@ -114,6 +114,18 @@ sizeAndPosition.GetOptions = function(self, unit)
                 core:UpdateFrameForUnit(unit)
             end,
             width = 23
-        }
+        },
+        {
+            type = 'title',
+            width = 100,
+            label = 'Health Bar',
+            size = 18
+        },
     }
+    local orientationOptions = EXUI:GetModule('uf-options-bar-orientation'):GetOptions(unit, 'barOrientation',
+        'barReverseFill')
+    for _, option in ipairs(orientationOptions) do
+        table.insert(options, option)
+    end
+    return options
 end

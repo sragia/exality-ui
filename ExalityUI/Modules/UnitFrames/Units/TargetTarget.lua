@@ -38,6 +38,8 @@ targettarget.Init = function(self)
         -- Size & Position
         ['sizeWidth'] = 200,
         ['sizeHeight'] = 20,
+        ['barOrientation'] = 'HORIZONTAL',
+        ['barReverseFill'] = false,
         ['positionAnchorPoint'] = 'CENTER',
         ['positionRelativePoint'] = 'CENTER',
         ['positionXOff'] = 201,
@@ -84,6 +86,8 @@ targettarget.Init = function(self)
         -- Power
         ['powerEnable'] = false,
         ['powerHeight'] = 5,
+        ['powerOrientation'] = 'HORIZONTAL',
+        ['powerReverseFill'] = false,
         -- Raid Target Indicator
         ['raidTargetIndicatorEnable'] = false,
         ['raidTargetIndicatorScale'] = 1,

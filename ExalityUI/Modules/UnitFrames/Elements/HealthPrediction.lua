@@ -54,6 +54,17 @@ healthPrediction.Create = function(self, frame)
     }
 end
 
+local INDICATOR_SIZE = 10
+local INDICATOR_OVERLAP = { LEFT = -4, RIGHT = 4, BOTTOM = -4, TOP = 4 }
+
+local function SetLength(region, isVertical, length)
+    if isVertical then
+        region:SetHeight(length)
+    else
+        region:SetWidth(length)
+    end
+end
+
 local function setWidget(health, key, original, enabled)
     if enabled then
         if not health[key] then
@@ -93,20 +104,27 @@ healthPrediction.Update = function(self, frame)
         healAbsorbEnable and healAbsorbShowOverIndicator
     )
 
+    local startSide, endSide, crossA, crossB, isVertical = EXUI:GetModule('uf-element-health'):GetFillSides(frame)
+    local reverseFill = db.barReverseFill and true or false
+    local fillTexture = health:GetStatusBarTexture()
+    local barLength = isVertical and db.sizeHeight or db.sizeWidth
+
     if dmgAbsorbEnable and health.DamageAbsorb then
+        local damageAbsorb = health.DamageAbsorb
         local damageAbsorbTexture = db.overrideDamageAbsorbTexture ~= '' and db.overrideDamageAbsorbTexture
             or generalDB.damageAbsorbTexture
-        health.DamageAbsorb:SetStatusBarTexture(LSM:Fetch('statusbar', damageAbsorbTexture))
-        health.DamageAbsorb:SetWidth(db.sizeWidth)
+        damageAbsorb:SetStatusBarTexture(LSM:Fetch('statusbar', damageAbsorbTexture))
+        EXUI:GetModule('uf-element-health'):ApplyOrientation(damageAbsorb, db.barOrientation, reverseFill)
+        SetLength(damageAbsorb, isVertical, barLength)
         if db.useCustomHealthAbsorbsColor then
-            health.DamageAbsorb:SetStatusBarColor(
+            damageAbsorb:SetStatusBarColor(
                 db.damageAbsorbColor.r,
                 db.damageAbsorbColor.g,
                 db.damageAbsorbColor.b,
                 db.damageAbsorbColor.a
             )
         else
-            health.DamageAbsorb:SetStatusBarColor(
+            damageAbsorb:SetStatusBarColor(
                 generalDB.damageAbsorbColor.r,
                 generalDB.damageAbsorbColor.g,
                 generalDB.damageAbsorbColor.b,
@@ -114,19 +132,18 @@ healthPrediction.Update = function(self, frame)
             )
         end
 
-        health.DamageAbsorb:ClearAllPoints()
-        health.DamageAbsorb:SetPoint('TOP')
-        health.DamageAbsorb:SetPoint('BOTTOM')
-        health.DamageAbsorb:SetFillStyle(Enum.StatusBarFillStyle.Standard)
+        damageAbsorb:ClearAllPoints()
+        damageAbsorb:SetPoint(crossA)
+        damageAbsorb:SetPoint(crossB)
         if dmgAbsorbShowAt == 'AS_EXTENSION' then
-            health.DamageAbsorb:SetPoint('LEFT', health:GetStatusBarTexture(), 'RIGHT')
+            damageAbsorb:SetPoint(startSide, fillTexture, endSide)
             health.damageAbsorbClampMode = Enum.UnitDamageAbsorbClampMode.MissingHealth
         elseif dmgAbsorbShowAt == 'AT_END' then
-            health.DamageAbsorb:SetPoint('RIGHT', health:GetStatusBarTexture(), 'RIGHT')
+            damageAbsorb:SetPoint(endSide, fillTexture, endSide)
             health.damageAbsorbClampMode = Enum.UnitDamageAbsorbClampMode.MaximumHealth
-            health.DamageAbsorb:SetFillStyle(Enum.StatusBarFillStyle.Reverse)
+            damageAbsorb:SetReverseFill(not reverseFill)
         elseif dmgAbsorbShowAt == 'AT_START' then
-            health.DamageAbsorb:SetPoint('LEFT', health:GetStatusBarTexture(), 'LEFT')
+            damageAbsorb:SetPoint(startSide, fillTexture, startSide)
             health.damageAbsorbClampMode = Enum.UnitDamageAbsorbClampMode.MaximumHealth
         end
 
@@ -135,26 +152,51 @@ healthPrediction.Update = function(self, frame)
         end
     end
 
+    if health.OverDamageAbsorbIndicator then
+        local indicator = health.OverDamageAbsorbIndicator
+        local offset = INDICATOR_OVERLAP[startSide]
+        indicator:ClearAllPoints()
+        indicator:SetPoint(crossA)
+        indicator:SetPoint(crossB)
+        indicator:SetPoint(startSide, health, endSide, isVertical and 0 or offset, isVertical and offset or 0)
+        SetLength(indicator, isVertical, INDICATOR_SIZE)
+    end
+
     if healAbsorbEnable and health.HealAbsorb then
+        local healAbsorb = health.HealAbsorb
         local healAbsorbTexture = db.overrideHealAbsorbTexture ~= '' and db.overrideHealAbsorbTexture
             or generalDB.healAbsorbTexture
-        health.HealAbsorb:SetStatusBarTexture(LSM:Fetch('statusbar', healAbsorbTexture))
-        health.HealAbsorb:SetWidth(db.sizeWidth)
+        healAbsorb:SetStatusBarTexture(LSM:Fetch('statusbar', healAbsorbTexture))
+        EXUI:GetModule('uf-element-health'):ApplyOrientation(healAbsorb, db.barOrientation, not reverseFill)
+        SetLength(healAbsorb, isVertical, barLength)
+        healAbsorb:ClearAllPoints()
+        healAbsorb:SetPoint(crossA)
+        healAbsorb:SetPoint(crossB)
+        healAbsorb:SetPoint(endSide, fillTexture, endSide)
         if db.useCustomHealthAbsorbsColor then
-            health.HealAbsorb:SetStatusBarColor(
+            healAbsorb:SetStatusBarColor(
                 db.healAbsorbColor.r,
                 db.healAbsorbColor.g,
                 db.healAbsorbColor.b,
                 db.healAbsorbColor.a
             )
         else
-            health.HealAbsorb:SetStatusBarColor(
+            healAbsorb:SetStatusBarColor(
                 generalDB.healAbsorbColor.r,
                 generalDB.healAbsorbColor.g,
                 generalDB.healAbsorbColor.b,
                 generalDB.healAbsorbColor.a
             )
         end
+    end
+
+    if health.OverHealAbsorbIndicator then
+        local indicator = health.OverHealAbsorbIndicator
+        indicator:ClearAllPoints()
+        indicator:SetPoint(crossA)
+        indicator:SetPoint(crossB)
+        indicator:SetPoint(endSide, health, startSide)
+        SetLength(indicator, isVertical, INDICATOR_SIZE)
     end
 
     if health.ForceUpdate then

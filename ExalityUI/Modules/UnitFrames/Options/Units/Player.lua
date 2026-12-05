@@ -108,7 +108,7 @@ core:AddOption({
                 {
                     type = 'range',
                     name = 'powerHeight',
-                    label = 'Height',
+                    label = 'Size',
                     currentValue = function()
                         return ufCore:GetValueForUnit('player', 'powerHeight')
                     end,
@@ -117,7 +117,11 @@ core:AddOption({
                         ufCore:UpdateFrameForUnit('player')
                     end,
                     width = 25
-                }
+                },
+                function()
+                    return EXUI:GetModule('uf-options-bar-orientation'):GetOptions('player', 'powerOrientation',
+                        'powerReverseFill')
+                end
             }
         },
         {

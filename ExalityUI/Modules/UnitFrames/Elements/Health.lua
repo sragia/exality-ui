@@ -63,7 +63,7 @@ health.PostUpdateColor = function(self, unit, color)
         local customColor = cache.customColor
         if (UnitIsConnected(unit)) then
             self:SetStatusBarColor(customColor.r, customColor.g, customColor.b)
-        else
+        elseif (color) then
             self:SetStatusBarColor(color:GetRGB())
         end
     end
@@ -84,6 +84,28 @@ health.PostUpdateColor = function(self, unit, color)
     end
 
     EXUI:GetModule('uf-element-shape'):RefreshBorderColor(baseFrame)
+end
+
+health.ApplyOrientation = function(self, bar, orientation, reverseFill)
+    local isVertical = orientation == 'VERTICAL'
+    bar:SetOrientation(isVertical and 'VERTICAL' or 'HORIZONTAL')
+    bar:SetRotatesTexture(isVertical)
+    bar:SetReverseFill(reverseFill and true or false)
+end
+
+-- Sides along the fill direction: where the fill starts, where it grows towards and the two cross sides
+health.GetFillSides = function(self, frame)
+    local db = frame.db
+    if db.barOrientation == 'VERTICAL' then
+        if db.barReverseFill then
+            return 'TOP', 'BOTTOM', 'LEFT', 'RIGHT', true
+        end
+        return 'BOTTOM', 'TOP', 'LEFT', 'RIGHT', true
+    end
+    if db.barReverseFill then
+        return 'RIGHT', 'LEFT', 'TOP', 'BOTTOM', false
+    end
+    return 'LEFT', 'RIGHT', 'TOP', 'BOTTOM', false
 end
 
 health.Update = function(self, frame)
@@ -116,6 +138,7 @@ health.Update = function(self, frame)
     health:ClearAllPoints()
     health:SetPoint('TOPLEFT', frame, 'TOPLEFT', insetLeft, 0)
     health:SetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', -insetRight, 0)
+    self:ApplyOrientation(health, db.barOrientation, db.barReverseFill)
 
     health.bg.multiplier = generalDB.useClassColoredBackdrop and 1 or 0.2
     local statusBarTexture = db.overrideStatusBarTexture ~= '' and db.overrideStatusBarTexture or

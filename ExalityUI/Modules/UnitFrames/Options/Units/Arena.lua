@@ -125,7 +125,7 @@ core:AddOption({
                 {
                     type = 'range',
                     name = 'powerHeight',
-                    label = 'Height',
+                    label = 'Size',
                     currentValue = function()
                         return ufCore:GetValueForUnit('arena', 'powerHeight')
                     end,
@@ -134,7 +134,11 @@ core:AddOption({
                         ufCore:UpdateFrameForUnit('arena')
                     end,
                     width = 25
-                }
+                },
+                function()
+                    return EXUI:GetModule('uf-options-bar-orientation'):GetOptions('arena', 'powerOrientation',
+                        'powerReverseFill')
+                end
             }
         },
         {

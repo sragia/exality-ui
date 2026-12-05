@@ -143,7 +143,7 @@ core:AddOption({
                 {
                     type = 'range',
                     name = 'powerHeight',
-                    label = 'Height',
+                    label = 'Size',
                     currentValue = function()
                         return ufCore:GetValueForUnit('boss', 'powerHeight')
                     end,
@@ -152,7 +152,11 @@ core:AddOption({
                         ufCore:UpdateFrameForUnit('boss')
                     end,
                     width = 25
-                }
+                },
+                function()
+                    return EXUI:GetModule('uf-options-bar-orientation'):GetOptions('boss', 'powerOrientation',
+                        'powerReverseFill')
+                end
             }
         },
         {

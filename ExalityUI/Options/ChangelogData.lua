@@ -43,6 +43,8 @@ EXUI.GetChangelog = function()
                 { 'Action Bars',     'Added Marching Ants and Pandemic glow types, same as the ones Blizzard uses' },
                 { 'Unit Frames',     'Aura glows can now use Marching Ants and Pandemic glow types' },
                 { { 'Unit Frames', 'Aura Displays' }, 'Pandemic Glow has a Style option: Border, Pandemic or Marching Ants' },
+                { 'Unit Frames',     'Added Orientation (Horizontal / Vertical) and Reverse Fill for health and power bars. Absorbs follow the health bar direction' },
+                { 'Unit Frames',     'Fix Lua error for disconnected units when using custom health color' },
             },
             sections = {
                 {

@@ -52,6 +52,8 @@ boss.Init = function(self)
         -- Individual Unit
         ['sizeWidth'] = 200,
         ['sizeHeight'] = 40,
+        ['barOrientation'] = 'HORIZONTAL',
+        ['barReverseFill'] = false,
         -- Name
         ['nameEnable'] = true,
         ['nameFont'] = 'DMSans',
@@ -89,6 +91,8 @@ boss.Init = function(self)
         -- Power
         ['powerEnable'] = true,
         ['powerHeight'] = 5,
+        ['powerOrientation'] = 'HORIZONTAL',
+        ['powerReverseFill'] = false,
         -- Raid Target Indicator
         ['raidTargetIndicatorEnable'] = true,
         ['raidTargetIndicatorScale'] = 1,

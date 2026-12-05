@@ -25,6 +25,7 @@
 	<Script file="Elements/CustomTexts.lua"/>
 	<Script file="Elements/DisplelOverlay.lua"/>
 	<Script file="Elements/Portrait.lua"/>
+	<Script file="Elements/BarOrientation.lua"/>
 
 	<Script file="GeneralOptions.lua"/>
 	<Script file="Units/Player.lua"/>

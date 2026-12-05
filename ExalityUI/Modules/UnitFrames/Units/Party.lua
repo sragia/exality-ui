@@ -40,6 +40,8 @@ party.Init = function(self)
         -- Header Specific
         ['sizeWidth'] = 160,
         ['sizeHeight'] = 50,
+        ['barOrientation'] = 'HORIZONTAL',
+        ['barReverseFill'] = false,
         ['positionAnchorPoint'] = 'CENTER',
         ['positionRelativePoint'] = 'CENTER',
         ['positionXOff'] = -391,
@@ -82,6 +84,8 @@ party.Init = function(self)
         -- Power
         ['powerEnable'] = true,
         ['powerHeight'] = 3,
+        ['powerOrientation'] = 'HORIZONTAL',
+        ['powerReverseFill'] = false,
         -- Raid Roles
         ['raidRolesEnable'] = true,
         ['raidRolesAnchorPoint'] = 'LEFT',

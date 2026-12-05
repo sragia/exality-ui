@@ -94,7 +94,7 @@ core:AddOption({
                 {
                     type = 'range',
                     name = 'powerHeight',
-                    label = 'Height',
+                    label = 'Size',
                     currentValue = function()
                         return ufCore:GetValueForUnit('targettarget', 'powerHeight')
                     end,
@@ -103,7 +103,11 @@ core:AddOption({
                         ufCore:UpdateFrameForUnit('targettarget')
                     end,
                     width = 25
-                }
+                },
+                function()
+                    return EXUI:GetModule('uf-options-bar-orientation'):GetOptions('targettarget', 'powerOrientation',
+                        'powerReverseFill')
+                end
             }
         },
         {
