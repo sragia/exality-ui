@@ -159,3 +159,10 @@ Forever could not be smoke-tested (wowless crashes on Forever data), so Forever 
 - Styles > Fonts / Bar Textures: replace for selected modules, reload, verify.
 - Druid shapeshift with Resource Displays; Evoker Essence text; Damage Meters while others fight; chat `im` style.
 - Forever: load, open options, no Lua errors (Forever could not be smoke-tested).
+
+## Secret-value fixes (pre-existing bugs)
+- `[perhp:decimal]`: on 12.2 a secret health % is formatted with a numeric rule formatter (no gsub on secrets);
+  non-secret output unchanged. Relies on `%g` in formatter breakpoints – unverified.
+- Nameplates co-tank / threat colouring skip role/threat comparisons when the values are secret (falls back to normal
+  colours). Not changed: `AuraDisplays/UnitResolver.lua` role compare and `AuraDisplays/LoadConditions.lua`.
+- In-game test: `docs/exuitester/HealthThreatRoleSecrets.lua` (copy into EXUITester). Run in open world and in M+.
