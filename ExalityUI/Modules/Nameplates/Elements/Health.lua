@@ -51,7 +51,7 @@ local function refreshEnv()
     envTank = false
     if IsInGroup() then
         local role = UnitGroupRolesAssigned('player')
-        if role ~= 'NONE' then
+        if not issecretvalue(role) and role ~= 'NONE' then
             envTank = role == 'TANK'
             return
         end
@@ -272,7 +272,7 @@ health.PostUpdateColor = function(self, unit)
 
     if not applied and db.colorThreat and not UnitPlayerControlled(unit) then
         local playerStatus = UnitThreatSituation('player', unit)
-        if playerStatus ~= nil then
+        if playerStatus ~= nil and not issecretvalue(playerStatus) then
             local tankAggro
             if db.colorCoTank then
                 tankAggro = EXUI:GetModule('np-core'):OtherTankHasAggro(unit)

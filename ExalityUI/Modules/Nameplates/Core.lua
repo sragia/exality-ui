@@ -46,6 +46,19 @@ core.EnsureDB = function(self)
     return db
 end
 
+local function isTank(unit)
+    if not UnitExists(unit) then
+        return false
+    end
+    local role = UnitGroupRolesAssigned(unit)
+    return not issecretvalue(role) and role == 'TANK'
+end
+
+local function isPlayer(unit)
+    local result = UnitIsUnit(unit, 'player')
+    return not issecretvalue(result) and result
+end
+
 core.ScanCoTank = function(self)
     self.rosterDirty = false
     self.cachedCoTank = nil
@@ -53,7 +66,7 @@ core.ScanCoTank = function(self)
     if IsInRaid() then
         for i = 1, GetNumGroupMembers() do
             local unit = 'raid' .. i
-            if UnitExists(unit) and not UnitIsUnit(unit, 'player') and UnitGroupRolesAssigned(unit) == 'TANK' then
+            if isTank(unit) and not isPlayer(unit) then
                 self.cachedTanks[#self.cachedTanks + 1] = unit
                 self.cachedCoTank = self.cachedCoTank or unit
             end
@@ -63,7 +76,7 @@ core.ScanCoTank = function(self)
     if IsInGroup() then
         for i = 1, GetNumSubgroupMembers() do
             local unit = 'party' .. i
-            if UnitExists(unit) and UnitGroupRolesAssigned(unit) == 'TANK' then
+            if isTank(unit) then
                 self.cachedTanks[#self.cachedTanks + 1] = unit
                 self.cachedCoTank = self.cachedCoTank or unit
             end
@@ -88,8 +101,11 @@ core.OtherTankHasAggro = function(self, mob)
     local tanks = self.cachedTanks
     for i = 1, #tanks do
         local tank = tanks[i]
-        if UnitExists(tank) and UnitThreatSituation(tank, mob) == 3 then
-            return true
+        if UnitExists(tank) then
+            local status = UnitThreatSituation(tank, mob)
+            if not issecretvalue(status) and status == 3 then
+                return true
+            end
         end
     end
     return false
