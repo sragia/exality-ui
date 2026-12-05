@@ -42,6 +42,11 @@ data.Init = function(self)
             optionsWindowScale = 1,
         }
     end
+    -- The profile may have been deleted or renamed on another character
+    if not self.data.profiles[self.currentProfile] then
+        self.data.profiles.Base = self.data.profiles.Base or { showMinimap = true }
+        self.currentProfile = 'Base'
+    end
     if (ExalityUICharData.optionsNavCompact == nil) then
         ExalityUICharData.optionsNavCompact = false
     end
@@ -121,6 +126,41 @@ data.GetCurrentProfile = function(self)
     return self.currentProfile
 end
 
+data.GetProfileData = function(self, name)
+    return self.data.profiles[name]
+end
+
+local function RemapSpecProfiles(specProfiles, oldName, newName)
+    for key, name in pairs(specProfiles) do
+        if key ~= 'enabled' and name == oldName then
+            specProfiles[key] = newName
+        end
+    end
+end
+
+data.DeleteProfile = function(self, name)
+    if name == self.currentProfile or not self:HasProfile(name) then
+        return false
+    end
+    self.data.profiles[name] = nil
+    RemapSpecProfiles(self:GetSpecProfiles(), name, nil)
+    return true
+end
+
+data.RenameProfile = function(self, oldName, newName)
+    if not self:HasProfile(oldName) or self:HasProfile(newName) then
+        return false
+    end
+    self.data.profiles[newName] = self.data.profiles[oldName]
+    self.data.profiles[oldName] = nil
+    if self.currentProfile == oldName then
+        self.currentProfile = newName
+        ExalityUICharData.currentProfile = newName
+    end
+    RemapSpecProfiles(self:GetSpecProfiles(), oldName, newName)
+    return true
+end
+
 ---@return { enabled: boolean, [number]: string }
 data.GetSpecProfiles = function(self)
     if type(ExalityUICharData.specProfiles) ~= 'table' then
@@ -163,8 +203,9 @@ local function CopyProfileValue(value)
     return value
 end
 
-data.ExtractProfileKeys = function(self, keys)
-    local source = self:GetData()
+---@param source? table profile data, defaults to the current profile
+data.ExtractProfileKeys = function(self, keys, source)
+    source = source or self:GetData()
     local result = {}
     for _, key in ipairs(keys) do
         if source[key] ~= nil then

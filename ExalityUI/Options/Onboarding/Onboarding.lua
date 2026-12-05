@@ -387,7 +387,7 @@ onboarding.ApplyPreset = function(self)
     end
     local profiles = EXUI:GetModule('profiles')
     local profileData = profiles:DecodeImportString(preset:GetString())
-    if not profileData or not profiles:Validate(profileData) then
+    if not profileData then
         EXUI.utils.printOut(L['The preset could not be read.'])
         return false
     end

@@ -3,6 +3,7 @@
 %d settings changed. Reload UI to apply changes.
 %s (before setup)
 %s already places this Resource Display, so this spot stays empty.
+%s uses this profile. Click to clear.
 %s: %d settings
 0 keeps the default frame level.
 12h  h:m
@@ -29,7 +30,6 @@ Action Proc Glow
 Actions
 Active
 Active Group
-Active Profile
 Activities
 Add
 Add And Check
@@ -214,6 +214,8 @@ Charges / Stacks
 Chat
 Chest
 Chi
+Choose what to export from |cfff96109%s|r.
+Choose what to import from |cfff96109%s|r.
 Circle
 Class
 Class Color
@@ -222,6 +224,8 @@ Class Colored Names
 Class Colors
 Class Icon
 Click Through
+Click a specialization icon on a profile to use that profile for the specialization.
+Click to use this profile for %s.
 Clock
 Close
 Close Gaps
@@ -253,6 +257,7 @@ Cooldown Swipe
 Cooldown Text
 Cooldown Time Left
 Coordinates
+Copies |cfff96109%s|r to a new profile.
 Copy Chat
 Copy Position
 Copy link
@@ -313,6 +318,8 @@ Default Visibility
 Default for New Items
 Delete
 Delete Group
+Delete Profile
+Delete the |cfff96109%s|r profile? Other characters using it switch to Base. This can not be undone.
 Deplete (Remaining)
 Desaturate Icon
 Dialog
@@ -333,6 +340,7 @@ Drawer Position
 Dungeon
 Duplicate
 Duplicate Group
+Duplicate Profile
 Duplicate a built-in style to start from working values.
 Duplicate from current profile
 Duration
@@ -555,8 +563,8 @@ Ignore Global Cooldown
 Images are cut into 9 parts: corners keep their size, the middle stretches.
 Import
 Import Profile
+Import into current profile (%s)
 Important Only
-Imported partial profile data (%s) into |cfff96109%s|r.
 In Combat
 In Combat Only
 In Drawer
@@ -685,6 +693,7 @@ Neck
 Need
 Neutral
 New Data Broker
+New Profile
 New Resource Displays, Aura Displays, Cooldown Manager groups and items and Damage Meter windows start with this style.
 New files need a full game restart. Changes to existing files only need a `/reload`.
 New items
@@ -702,7 +711,6 @@ No other profiles yet.
 No resource displays yet.
 No settings found.
 None
-None (keep current)
 Normal
 Normal Text
 Not Usable
@@ -808,7 +816,6 @@ Proc Active
 Proc Duration
 Proc Start Animation
 Professions Book
-Profile
 Profile Name
 Profile already exists. Overwrite?
 Profile exports include your styles, but not the image files. Share those separately.
@@ -847,6 +854,8 @@ Remaining Time
 Remove
 Remove Group
 Remove Text
+Rename
+Rename Profile
 Repair Notification (<20%)
 Replace
 Replace All Fonts
@@ -912,7 +921,7 @@ Select All
 Select None
 Select all
 Select at least one module to export.
-Select modules to include:
+Select at least one module to import.
 Select the link below and press Ctrl+C to copy.
 Selected Frame
 Session only. Stays enabled until you exit the game.
@@ -1024,7 +1033,6 @@ Spark Color
 Spark Width
 Spec
 Specialization Changed
-Specialization Profiles
 Spell
 Spell ID filters always apply to non-secret auras on any unit. For other auras they only apply to HELPFUL on friendly units and HARMFUL on enemy units.
 Spell ID or Name
@@ -1100,6 +1108,7 @@ The aura is drawn over the cooldown. For auras on the player that are in Blizzar
 The desaturated icon shown while the aura is not up.
 The glow image must be `512x96`. It uses the style's margins plus the band.
 The nameplate target glow sits outside the plate, so it needs its own image.
+The new profile is loaded right away. This reloads the UI.
 The preset could not be read.
 The quick brown fox jumps over the lazy dog
 The setup Exality plays with, added as a new profile.
@@ -1252,7 +1261,6 @@ Zone Text
 Zoom
 Zoom %
 none
-unknown
 |cffdb4900Note:|r %s
 |cffffffffLeft-click:|r Open options
 |cffffffffRight-click:|r Toggle Edit Mode

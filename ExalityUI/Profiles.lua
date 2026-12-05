@@ -23,27 +23,26 @@ local USE_TALENT_GROUPS = EXUI.IsForever() and C_SpecializationInfo ~= nil
 local SUPPORTS_SPEC_PROFILES = EXUI.IsRetail() or USE_TALENT_GROUPS
 local SPEC_CHANGED_EVENT = USE_TALENT_GROUPS and 'ACTIVE_TALENT_GROUP_CHANGED' or 'PLAYER_SPECIALIZATION_CHANGED'
 local NUM_TALENT_GROUPS = 2
-
-local WINDOW_SIZE = { 980, SUPPORTS_SPEC_PROFILES and 780 or 700 }
-local COLUMN_GAP = 10
-local PANEL_INSET = 10
-local SPEC_DROPDOWN_HEIGHT = 40
-local SPEC_ROW_GAP = 10
-local NO_SPEC_PROFILE = ''
 local SPEC_EVENT_ID = 'profiles-spec'
 
+local WINDOW_SIZE = { 680, 540 }
+local PAD = 12
+local ROW_HEIGHT = 40
+local ROW_GAP = 4
+local ICON_BUTTON = 24
+local SPEC_BUTTON = 22
+local CHECK_ROW = 24
+local NAME_INPUT_HEIGHT = 40
+local DIALOG_WIDTH = 460
+local DEFAULT_PROFILE_DATA = { showMinimap = true }
+
+local COLOR_CREATE = { 0, 130 / 255, 9 / 255, 1 }
+local COLOR_EXPORT = { 237 / 255, 138 / 255, 0, 1 }
+local COLOR_DANGER = { 158 / 255, 0, 32 / 255, 1 }
+
 profiles.window = nil
-profiles.copyFromCurrent = false
-profiles.newProfileName = ''
-profiles.importInput = nil
-profiles.exportInput = nil
-profiles.profileSelector = nil
 profiles.profileLabel = nil
-profiles.exportModules = {}
-profiles.moduleCheckboxes = {}
-profiles.selectAllCheckbox = nil
-profiles.cachedExportModules = nil
-profiles.specDropdowns = {}
+profiles.rows = {}
 profiles.specDialog = nil
 profiles.pendingSpecProfile = nil
 
@@ -175,6 +174,8 @@ end
 profiles.ShowSpecDialog = function(self, specName, profileName)
     if not self.specDialog then
         local dialog = EXFrames:GetFrame('dialog-frame'):Create()
+        dialog:SetFrameStrata('FULLSCREEN_DIALOG')
+        dialog:SetFrameLevel(160)
         dialog:SetTitle(L['Specialization Changed'])
         dialog:SetButtons({
             {
@@ -224,114 +225,549 @@ profiles.UpdateProfileLabel = function(self)
     self.profileLabel:SetText(text)
 end
 
-profiles.GetSpecProfileOptions = function(self)
-    local options = {
-        [NO_SPEC_PROFILE] = { label = L['None (keep current)'], order = 0 }
-    }
+local ICON_COLOR = { 0.78, 0.78, 0.78, 1 }
+
+local function setFont(fontString, size, color)
+    fontString:SetFont(EXFrames.assets.font.default(), size, 'OUTLINE')
+    fontString:SetTextColor(unpack(color or EXFrames.Theme.text))
+end
+
+local function showTooltip(owner, text)
+    GameTooltip:SetOwner(owner, 'ANCHOR_TOP')
+    GameTooltip:SetText(text, 1, 1, 1, 1, true)
+    GameTooltip:Show()
+end
+
+local function hideTooltip()
+    GameTooltip:Hide()
+end
+
+local function sortedProfileNames()
+    local current = data:GetCurrentProfile()
+    local names = {}
     for name in pairs(data:GetAllProfiles()) do
-        options[name] = { label = name }
+        table.insert(names, name)
     end
-    return options
-end
-
-profiles.RefreshSpecDropdowns = function(self)
-    local options = self:GetSpecProfileOptions()
-    for specID, dropdown in pairs(self.specDropdowns) do
-        dropdown:SetOptions(options)
-        dropdown:SetValue('value', self:GetSpecProfile(specID) or NO_SPEC_PROFILE)
-    end
-end
-
-profiles.SetupSpecPanel = function(self, parent)
-    local specs = self:GetClassSpecs()
-    local rows = math.ceil(#specs / 2)
-
-    local specPanel = panel:Create()
-    specPanel:SetSubtleChrome()
-    specPanel:SetParent(parent)
-    specPanel:SetHeight(36 + 23 + 12 + rows * (SPEC_DROPDOWN_HEIGHT + SPEC_ROW_GAP) + PANEL_INSET)
-
-    self:CreateSectionTitle(specPanel, L['Specialization Profiles'])
-
-    local enableToggle = EXFrames:GetFrame('toggle'):Create({
-        text = L['Switch profile when changing specialization'],
-        value = data:GetSpecProfiles().enabled and true or false
-    })
-    enableToggle:Observe('value', function(value)
-        self:SetSpecProfilesEnabled(value and true or false)
+    table.sort(names, function(a, b)
+        if (a == current) ~= (b == current) then
+            return a == current
+        end
+        return a:lower() < b:lower()
     end)
-    enableToggle:SetParent(specPanel)
-    enableToggle:SetPoint('TOPLEFT', specPanel, 'TOPLEFT', PANEL_INSET, -36)
-    enableToggle:SetPoint('TOPRIGHT', specPanel, 'TOPRIGHT', -PANEL_INSET, -36)
-
-    local dropdownFactory = EXFrames:GetFrame('dropdown')
-    local options = self:GetSpecProfileOptions()
-    self.specDropdowns = {}
-    for index, spec in ipairs(specs) do
-        local specID = spec.id
-        local label = spec.name or ''
-        if spec.icon then
-            label = ('|T%s:12:12|t %s'):format(spec.icon, label)
-        end
-        local dropdown = dropdownFactory:Create({
-            initial = self:GetSpecProfile(specID) or NO_SPEC_PROFILE,
-            onChange = function(value)
-                data:GetSpecProfiles()[specID] = value ~= NO_SPEC_PROFILE and value or nil
-                self:UpdateProfileLabel()
-            end,
-            options = options,
-            label = label,
-            height = SPEC_DROPDOWN_HEIGHT,
-        }, specPanel)
-
-        local row = math.ceil(index / 2) - 1
-        local offsetY = -(36 + 23 + 12 + row * (SPEC_DROPDOWN_HEIGHT + SPEC_ROW_GAP))
-        if index % 2 == 1 then
-            dropdown:SetPoint('TOPLEFT', specPanel, 'TOPLEFT', PANEL_INSET, offsetY)
-            dropdown:SetPoint('RIGHT', specPanel, 'CENTER', -COLUMN_GAP / 2, 0)
-        else
-            dropdown:SetPoint('TOPRIGHT', specPanel, 'TOPRIGHT', -PANEL_INSET, offsetY)
-            dropdown:SetPoint('LEFT', specPanel, 'CENTER', COLUMN_GAP / 2, 0)
-        end
-        self.specDropdowns[specID] = dropdown
-    end
-
-    return specPanel
+    return names
 end
 
-profiles.SetCheckboxValue = function(self, cb, value)
-    if not cb or not cb.SetValue then
+local function createIconButton(row, tooltip, onClick, hoverColor)
+    local button = CreateFrame('Button', nil, row)
+    button:SetSize(ICON_BUTTON, ICON_BUTTON)
+    local icon = button:CreateTexture(nil, 'ARTWORK')
+    icon:SetPoint('CENTER')
+    icon:SetDesaturated(true)
+    icon:SetVertexColor(unpack(ICON_COLOR))
+    button.icon = icon
+    button:SetScript('OnEnter', function(self)
+        icon:SetVertexColor(unpack(hoverColor or EXFrames.Theme.accentLight))
+        showTooltip(self, tooltip)
+    end)
+    button:SetScript('OnLeave', function()
+        icon:SetVertexColor(unpack(ICON_COLOR))
+        hideTooltip()
+    end)
+    button:SetScript('OnClick', function()
+        onClick(row.profileName)
+    end)
+    return button
+end
+
+local function getAtlasIcon(key, flip)
+    local texture, coords = EXFrames:GetFrame('split-options-frame'):GetAtlasIcon(key)
+    if flip then
+        coords = { coords[1], coords[2], coords[4], coords[3] }
+    end
+    return texture, coords
+end
+
+local function createSpecButton(row, spec)
+    local button = CreateFrame('Button', nil, row)
+    button:SetSize(SPEC_BUTTON, SPEC_BUTTON)
+
+    local edge = button:CreateTexture(nil, 'BACKGROUND')
+    edge:SetTexture(EXFrames.assets.textures.solidWhite)
+    edge:SetPoint('TOPLEFT', -1, 1)
+    edge:SetPoint('BOTTOMRIGHT', 1, -1)
+    button.edge = edge
+
+    local icon = button:CreateTexture(nil, 'ARTWORK')
+    icon:SetAllPoints()
+    if spec.icon then
+        icon:SetTexture(spec.icon)
+        icon:SetTexCoord(0.08, 0.92, 0.08, 0.92)
+    else
+        icon:SetTexture(EXFrames.assets.textures.solidWhite)
+        icon:SetVertexColor(unpack(EXFrames.Theme.backgroundLight))
+        local label = button:CreateFontString(nil, 'OVERLAY')
+        setFont(label, 11)
+        label:SetPoint('CENTER')
+        label:SetText(tostring(spec.id))
+        button.label = label
+    end
+    button.icon = icon
+
+    button:SetScript('OnEnter', function(self)
+        local text = self.assigned
+            and L['%s uses this profile. Click to clear.']:format(spec.name)
+            or L['Click to use this profile for %s.']:format(spec.name)
+        showTooltip(self, text)
+    end)
+    button:SetScript('OnLeave', hideTooltip)
+    button:SetScript('OnClick', function()
+        profiles:ToggleSpecProfile(spec.id, row.profileName)
+    end)
+    return button
+end
+
+local function applySpecButtonState(button, assigned)
+    button.assigned = assigned
+    button.icon:SetDesaturated(not assigned)
+    button.icon:SetAlpha(assigned and 1 or 0.35)
+    if button.label then
+        button.label:SetAlpha(assigned and 1 or 0.5)
+    end
+    button.edge:SetVertexColor(unpack(assigned and EXFrames.Theme.accent or EXFrames.Theme.border))
+end
+
+profiles.ToggleSpecProfile = function(self, specID, name)
+    local specProfiles = data:GetSpecProfiles()
+    specProfiles[specID] = specProfiles[specID] ~= name and name or nil
+    self:Refresh()
+end
+
+profiles.CreateRow = function(self, parent)
+    local row = CreateFrame('Frame', nil, parent)
+    row:SetHeight(ROW_HEIGHT)
+
+    local bg = row:CreateTexture(nil, 'BACKGROUND')
+    bg:SetAllPoints()
+    bg:SetTexture(EXFrames.assets.textures.solidWhite)
+    row.bg = bg
+
+    local bar = row:CreateTexture(nil, 'ARTWORK')
+    bar:SetTexture(EXFrames.assets.textures.solidWhite)
+    bar:SetWidth(3)
+    bar:SetPoint('TOPLEFT')
+    bar:SetPoint('BOTTOMLEFT')
+    row.bar = bar
+
+    local name = row:CreateFontString(nil, 'OVERLAY')
+    setFont(name, 12)
+    name:SetJustifyH('LEFT')
+    name:SetWordWrap(false)
+    name:SetPoint('LEFT', 14, 0)
+    row.name = name
+
+    local status = row:CreateFontString(nil, 'OVERLAY')
+    setFont(status, 10, EXFrames.Theme.textMuted)
+    status:SetPoint('LEFT', name, 'RIGHT', 8, 0)
+    status:SetText(L['Active'])
+    row.status = status
+
+    local delete = createIconButton(row, L['Delete'], function(profileName)
+        self:ConfirmDelete(profileName)
+    end, EXFrames.Theme.dangerHover)
+    delete.icon:SetTexture(EXUI.const.textures.frame.icons.delete)
+    delete.icon:SetSize(14, 14)
+    delete:SetPoint('RIGHT', -8, 0)
+    row.delete = delete
+
+    local export = createIconButton(row, L['Export'], function(profileName)
+        self:OpenExport(profileName)
+    end)
+    local exportTexture, exportCoords = getAtlasIcon('import', true)
+    export.icon:SetTexture(exportTexture)
+    export.icon:SetTexCoord(unpack(exportCoords))
+    export.icon:SetSize(16, 13)
+    export:SetPoint('RIGHT', delete, 'LEFT', -2, 0)
+
+    local duplicate = createIconButton(row, L['Duplicate'], function(profileName)
+        self:OpenDuplicate(profileName)
+    end)
+    duplicate.icon:SetTexture(EXUI.const.textures.frame.icons.duplicate)
+    duplicate.icon:SetSize(14, 14)
+    duplicate:SetPoint('RIGHT', export, 'LEFT', -2, 0)
+
+    local rename = createIconButton(row, L['Rename'], function(profileName)
+        self:OpenRename(profileName)
+    end)
+    rename.icon:SetAtlas('Pencil-Icon')
+    rename.icon:SetSize(14, 14)
+    rename:SetPoint('RIGHT', duplicate, 'LEFT', -2, 0)
+
+    local load = createIconButton(row, L['Load'], function(profileName)
+        self:LoadProfile(profileName)
+    end, EXFrames.Theme.success)
+    load.icon:SetTexture(EXUI.const.textures.characterFrame.check)
+    load.icon:SetSize(14, 14)
+    load:SetPoint('RIGHT', rename, 'LEFT', -2, 0)
+    row.load = load
+
+    row.specButtons = {}
+    local anchor = load
+    local specs = SUPPORTS_SPEC_PROFILES and self:GetClassSpecs() or {}
+    for index = #specs, 1, -1 do
+        local button = createSpecButton(row, specs[index])
+        button:SetPoint('RIGHT', anchor, 'LEFT', anchor == load and -16 or -4, 0)
+        button.specID = specs[index].id
+        anchor = button
+        table.insert(row.specButtons, button)
+    end
+    row.rightReserved = 8 + 5 * (ICON_BUTTON + 2) + (#specs > 0 and (12 + #specs * (SPEC_BUTTON + 4)) or 0)
+
+    return row
+end
+
+profiles.UpdateRow = function(self, row, profileName)
+    local isCurrent = profileName == data:GetCurrentProfile()
+    row.profileName = profileName
+
+    local theme = EXFrames.Theme
+    row.bg:SetVertexColor(unpack(isCurrent and theme.backgroundLight or theme.backgroundDeep))
+    row.bg:SetAlpha(isCurrent and 1 or 0.6)
+    row.bar:SetVertexColor(unpack(theme.accent))
+    row.bar:SetShown(isCurrent)
+    row.status:SetShown(isCurrent)
+    row.load:SetShown(not isCurrent)
+    row.delete:SetShown(not isCurrent)
+
+    row.name:SetText(profileName)
+    local maxWidth = row:GetWidth() - 14 - row.rightReserved - (isCurrent and row.status:GetStringWidth() + 16 or 8)
+    row.name:SetWidth(math.max(40, math.min(row.name:GetUnboundedStringWidth(), maxWidth)))
+
+    for _, button in ipairs(row.specButtons) do
+        applySpecButtonState(button, self:GetSpecProfile(button.specID) == profileName)
+    end
+end
+
+profiles.Refresh = function(self)
+    if not self.window then
         return
     end
-    local onChange = cb.onChange
-    cb.onChange = nil
-    cb:SetValue('value', value and true or false)
-    cb.onChange = onChange
+    self:UpdateProfileLabel()
+    if self.specToggle then
+        self.specToggle:SetValue('value', data:GetSpecProfiles().enabled and true or false)
+    end
+
+    local child = self.scroll.child
+    local names = sortedProfileNames()
+    self.scroll:UpdateScrollChild(nil, math.max(1, #names * (ROW_HEIGHT + ROW_GAP) - ROW_GAP))
+    local y = 0
+    for index, profileName in ipairs(names) do
+        local row = self.rows[index]
+        if not row then
+            row = self:CreateRow(child)
+            self.rows[index] = row
+        end
+        row:ClearAllPoints()
+        row:SetPoint('TOPLEFT', child, 'TOPLEFT', 0, -y)
+        row:SetPoint('TOPRIGHT', child, 'TOPRIGHT', 0, -y)
+        row:Show()
+        self:UpdateRow(row, profileName)
+        y = y + ROW_HEIGHT + ROW_GAP
+    end
+    for index = #names + 1, #self.rows do
+        self.rows[index]:Hide()
+    end
 end
 
-profiles.CreateImportInput = function(self, container)
-    local input = CreateFrame('EditBox', nil, container, 'BackdropTemplate')
-    input:SetMultiLine(true)
-    input:SetClipsChildren(true)
-    input:SetAutoFocus(false)
-    input:SetBackdrop(EXUI.const.backdrop.DEFAULT)
-    input:SetBackdropColor(0.1, 0.1, 0.1, 0.8)
-    input:SetBackdropBorderColor(0.2, 0.2, 0.2, 1)
-    input:SetFont(EXUI.const.fonts.DEFAULT, 8, 'OUTLINE')
-    input:SetTextInsets(10, 10, 10, 10)
-    input:SetScript('OnEscapePressed', function(editBox) editBox:ClearFocus() end)
-
-    return input
+local function createBarButton(parent, label, color, icon, onClick)
+    local button = EXFrames:GetFrame('simple-button'):Create(parent)
+    button:SetOptionData({
+        label = label,
+        color = color,
+        icon = icon,
+        onClick = onClick,
+    })
+    button:SetSize(button.text:GetStringWidth() + (icon and 44 or 32), 28)
+    return button
 end
 
-profiles.CreateSectionTitle = function(self, parent, text)
-    local title = parent:CreateFontString(nil, 'OVERLAY')
-    title:SetFont(EXUI.const.fonts.DEFAULT, 16, 'OUTLINE')
-    title:SetTextColor(1, 1, 1, 1)
-    title:SetText(text)
-    title:SetPoint('TOPLEFT', parent, 'TOPLEFT', PANEL_INSET, -PANEL_INSET)
-    return title
+profiles.SetupWindow = function(self)
+    local window = EXFrames:GetFrame('window-frame'):Create({
+        size = WINDOW_SIZE,
+        title = L['Profiles']
+    })
+    local container = window.container
+
+    local profileLabel = container:CreateFontString(nil, 'OVERLAY')
+    setFont(profileLabel, 11)
+    profileLabel:SetJustifyH('LEFT')
+    profileLabel:SetWordWrap(false)
+    profileLabel:SetPoint('TOPLEFT', PAD, -PAD)
+    profileLabel:SetPoint('TOPRIGHT', -PAD, -PAD)
+    self.profileLabel = profileLabel
+
+    local listTop = profileLabel
+    if SUPPORTS_SPEC_PROFILES then
+        local specToggle = EXFrames:GetFrame('toggle'):Create({
+            text = L['Switch profile when changing specialization'],
+            value = data:GetSpecProfiles().enabled and true or false
+        }, container)
+        specToggle:Observe('value', function(value)
+            self:SetSpecProfilesEnabled(value and true or false)
+        end)
+        specToggle:SetPoint('TOPLEFT', profileLabel, 'BOTTOMLEFT', 0, -12)
+        specToggle:SetPoint('TOPRIGHT', profileLabel, 'BOTTOMRIGHT', 0, -12)
+        self.specToggle = specToggle
+
+        local hint = container:CreateFontString(nil, 'OVERLAY')
+        setFont(hint, 10, EXFrames.Theme.textMuted)
+        hint:SetJustifyH('LEFT')
+        hint:SetPoint('TOPLEFT', specToggle, 'BOTTOMLEFT', 0, -6)
+        hint:SetPoint('TOPRIGHT', specToggle, 'BOTTOMRIGHT', 0, -6)
+        hint:SetText(L['Click a specialization icon on a profile to use that profile for the specialization.'])
+        listTop = hint
+    end
+
+    local newButton = createBarButton(container, L['New Profile'], COLOR_CREATE,
+        { file = EXUI.const.textures.frame.icons.plus, width = 12, height = 12 },
+        function()
+            self:OpenCreate()
+        end)
+    newButton:SetPoint('BOTTOMLEFT', PAD, PAD)
+
+    local importTexture, importCoords = getAtlasIcon('import')
+    local exportTexture, exportCoords = getAtlasIcon('import', true)
+    local exportButton = createBarButton(container, L['Export'], COLOR_EXPORT,
+        { file = exportTexture, texCoord = exportCoords, width = 16, height = 13 },
+        function()
+            self:OpenExport(data:GetCurrentProfile())
+        end)
+    exportButton:SetPoint('BOTTOMRIGHT', -PAD, PAD)
+
+    local importButton = createBarButton(container, L['Import'], nil,
+        { file = importTexture, texCoord = importCoords, width = 16, height = 13 },
+        function()
+            self:OpenImport()
+        end)
+    importButton:SetPoint('RIGHT', exportButton, 'LEFT', -8, 0)
+
+    local listPanel = panel:Create()
+    listPanel:SetSubtleChrome()
+    listPanel:SetParent(container)
+    listPanel:SetPoint('TOPLEFT', listTop, 'BOTTOMLEFT', 0, -12)
+    listPanel:SetPoint('RIGHT', container, 'RIGHT', -PAD, 0)
+    listPanel:SetPoint('BOTTOM', newButton, 'TOP', 0, 12)
+
+    local scroll = EXFrames:GetFrame('smooth-scroll-frame'):Create(listPanel)
+    scroll:SetPoint('TOPLEFT', 6, -6)
+    scroll:SetPoint('BOTTOMRIGHT', -6, 6)
+    scroll.child:HookScript('OnSizeChanged', function()
+        for _, row in ipairs(self.rows) do
+            if row:IsShown() then
+                self:UpdateRow(row, row.profileName)
+            end
+        end
+    end)
+    self.scroll = scroll
+
+    window:HookScript('OnHide', function()
+        for _, key in ipairs({ 'nameDialog', 'moduleDialog', 'confirmDialog' }) do
+            if self[key] then
+                self[key]:HideDialog()
+            end
+        end
+        if self.textDialog then
+            self.textDialog:Close()
+        end
+    end)
+
+    self.window = window
+    EXUI:GetModule('options-main'):RegisterEscapeClose(window, 'ExalityUIProfilesEscape')
 end
+
+profiles.Show = function(self)
+    if not self.window then
+        self:SetupWindow()
+    end
+    self:Refresh()
+    self.window:ShowWindow()
+end
+
+-- Dialogs
+
+local function createDialog(level)
+    local dialog = EXFrames:GetFrame('dialog-frame'):Create()
+    dialog:SetFrameStrata('FULLSCREEN_DIALOG')
+    dialog:SetFrameLevel(level)
+    dialog.content:SetFrameLevel(level + 1)
+    dialog:SetWidth(DIALOG_WIDTH)
+    dialog:ShowClose(function()
+        dialog:HideDialog()
+    end)
+    return dialog
+end
+
+local function cancelButton(dialog)
+    return {
+        text = L['Cancel'],
+        onClick = function()
+            dialog:HideDialog()
+        end,
+    }
+end
+
+profiles.Confirm = function(self, title, text, confirmText, onConfirm)
+    if not self.confirmDialog then
+        self.confirmDialog = createDialog(160)
+    end
+    local dialog = self.confirmDialog
+    dialog:SetTitle(title)
+    dialog:SetText(text)
+    dialog:SetButtons({
+        {
+            text = confirmText,
+            color = COLOR_DANGER,
+            onClick = function()
+                dialog:HideDialog()
+                onConfirm()
+            end,
+        },
+        cancelButton(dialog),
+    })
+    dialog:ShowDialog()
+end
+
+profiles.ValidateNewName = function(self, name, currentName)
+    if name == '' then
+        EXUI.utils.printOut(L['Enter a name for the new profile.'])
+        return false
+    end
+    if name ~= currentName and data:HasProfile(name) then
+        EXUI.utils.printOut(L['A profile named |cfff96109%s|r already exists.']:format(name))
+        return false
+    end
+    return true
+end
+
+profiles.GetNameDialog = function(self)
+    if self.nameDialog then
+        return self.nameDialog
+    end
+    local dialog = createDialog(120)
+
+    local input = EXFrames:GetFrame('edit-box-input'):Create({ label = L['Profile Name'] }, dialog.content)
+    input:SetHeight(NAME_INPUT_HEIGHT)
+    input:SetPoint('TOPLEFT')
+    input:SetPoint('TOPRIGHT')
+    input.editBox:SetScript('OnEnterPressed', function()
+        if dialog.submit then
+            dialog.submit()
+        end
+    end)
+    dialog.input = input
+
+    local copyToggle = EXFrames:GetFrame('toggle'):Create({
+        text = L['Duplicate from current profile'],
+        value = false
+    }, dialog.content)
+    copyToggle:SetPoint('TOPLEFT', input, 'BOTTOMLEFT', 0, -12)
+    copyToggle:SetPoint('TOPRIGHT', input, 'BOTTOMRIGHT', 0, -12)
+    dialog.copyToggle = copyToggle
+
+    self.nameDialog = dialog
+    return dialog
+end
+
+---@param options { title: string, text?: string, confirm: string, initial?: string, currentName?: string, showCopy?: boolean, onConfirm: fun(name: string, copy: boolean) }
+profiles.OpenNameDialog = function(self, options)
+    local dialog = self:GetNameDialog()
+    dialog.input:SetEditorValue(options.initial or '')
+    dialog.copyToggle:SetValue('value', false)
+    dialog.copyToggle:SetShown(options.showCopy and true or false)
+
+    dialog.submit = function()
+        local name = strtrim(dialog.input:GetEditorValue() or '')
+        if not self:ValidateNewName(name, options.currentName) then
+            return
+        end
+        dialog:HideDialog()
+        options.onConfirm(name, dialog.copyToggle.value and true or false)
+    end
+
+    dialog:SetTitle(options.title)
+    dialog:SetText(options.text or '')
+    dialog:SetContentHeight(NAME_INPUT_HEIGHT + (options.showCopy and 35 or 0))
+    dialog:SetButtons({
+        { text = options.confirm, color = COLOR_CREATE, onClick = dialog.submit },
+        cancelButton(dialog),
+    })
+    dialog:ShowDialog()
+    dialog.input.editBox:SetFocus()
+    dialog.input.editBox:HighlightText()
+end
+
+profiles.OpenCreate = function(self)
+    self:OpenNameDialog({
+        title = L['Create New Profile'],
+        text = L['The new profile is loaded right away. This reloads the UI.'],
+        confirm = L['Create'],
+        showCopy = true,
+        onConfirm = function(name, copy)
+            data:CreateProfile(name, copy)
+            data:SetCurrentProfile(name)
+            ReloadUI()
+        end,
+    })
+end
+
+profiles.OpenRename = function(self, profileName)
+    self:OpenNameDialog({
+        title = L['Rename Profile'],
+        confirm = L['Rename'],
+        initial = profileName,
+        currentName = profileName,
+        onConfirm = function(name)
+            if name ~= profileName then
+                data:RenameProfile(profileName, name)
+                self:Refresh()
+            end
+        end,
+    })
+end
+
+profiles.OpenDuplicate = function(self, profileName)
+    self:OpenNameDialog({
+        title = L['Duplicate Profile'],
+        text = L['Copies |cfff96109%s|r to a new profile.']:format(profileName),
+        confirm = L['Duplicate'],
+        initial = data:GetDuplicateProfileName(profileName),
+        onConfirm = function(name)
+            data:CreateProfileFromData(name, CopyTable(data:GetProfileData(profileName)))
+            self:Refresh()
+        end,
+    })
+end
+
+profiles.LoadProfile = function(self, profileName)
+    if not data:HasProfile(profileName) then
+        return
+    end
+    data:SetCurrentProfile(profileName)
+    ReloadUI()
+end
+
+profiles.ConfirmDelete = function(self, profileName)
+    self:Confirm(
+        L['Delete Profile'],
+        L['Delete the |cfff96109%s|r profile? Other characters using it switch to Base. This can not be undone.']:format(profileName),
+        L['Delete'],
+        function()
+            data:DeleteProfile(profileName)
+            self:Refresh()
+        end
+    )
+end
+
+-- Module selection (export and import)
 
 profiles.GetExportModuleList = function(self)
     if not self.cachedExportModules then
@@ -340,334 +776,198 @@ profiles.GetExportModuleList = function(self)
     return self.cachedExportModules
 end
 
-profiles.InitExportModuleState = function(self)
-    self.exportModules = {}
-    for _, mod in ipairs(self:GetExportModuleList()) do
-        self.exportModules[mod.id] = true
-    end
+local function setCheckboxValue(checkbox, value)
+    local onChange = checkbox.onChange
+    checkbox.onChange = nil
+    checkbox:SetValue('value', value and true or false)
+    checkbox.onChange = onChange
 end
 
-profiles.IsAllModulesSelected = function(self)
-    for _, mod in ipairs(self:GetExportModuleList()) do
-        if not self.exportModules[mod.id] then
-            return false
-        end
-    end
-    return true
-end
-
-profiles.GetSelectedExportModules = function(self)
+profiles.GetSelectedModules = function(self)
+    local dialog = self.moduleDialog
     local selected = {}
     for _, mod in ipairs(self:GetExportModuleList()) do
-        if self.exportModules[mod.id] then
+        if dialog.visible[mod.id] and dialog.selected[mod.id] then
             table.insert(selected, mod)
         end
     end
     return selected
 end
 
-profiles.SyncModuleCheckboxStates = function(self)
-    for _, mod in ipairs(self:GetExportModuleList()) do
-        self:SetCheckboxValue(self.moduleCheckboxes[mod.id], self.exportModules[mod.id])
+profiles.AreAllModulesSelected = function(self)
+    local dialog = self.moduleDialog
+    for id in pairs(dialog.visible) do
+        if not dialog.selected[id] then
+            return false
+        end
     end
-    self:SetCheckboxValue(self.selectAllCheckbox, self:IsAllModulesSelected())
+    return true
 end
 
-profiles.SetAllModulesChecked = function(self, checked)
-    for _, mod in ipairs(self:GetExportModuleList()) do
-        self.exportModules[mod.id] = checked
+profiles.SyncModuleChecks = function(self)
+    local dialog = self.moduleDialog
+    for id, checkbox in pairs(dialog.checks) do
+        setCheckboxValue(checkbox, dialog.selected[id])
     end
-    self:SyncModuleCheckboxStates()
+    setCheckboxValue(dialog.selectAll, self:AreAllModulesSelected())
 end
 
-profiles.RefreshProfileSelector = function(self)
-    if not self.profileSelectorContainer then
-        return
+profiles.GetModuleDialog = function(self)
+    if self.moduleDialog then
+        return self.moduleDialog
     end
+    local dialog = createDialog(120)
+    self.moduleDialog = dialog
+    dialog.selected = {}
+    dialog.visible = {}
+    dialog.checks = {}
+    local content = dialog.content
 
-    if self.profileSelector then
-        self.profileSelector:Hide()
-        self.profileSelector = nil
-    end
+    local intoCurrent = EXFrames:GetFrame('toggle'):Create({ text = '', value = false }, content)
+    intoCurrent:Observe('value', function()
+        if dialog.mode then
+            self:LayoutModuleDialog()
+        end
+    end)
+    dialog.intoCurrent = intoCurrent
 
-    local dropdown = EXFrames:GetFrame('dropdown')
-    self.profileSelector = dropdown:Create({
-        initial = data:GetCurrentProfile(),
-        onChange = function(value)
-            data:SetCurrentProfile(value)
-            ReloadUI()
-        end,
-        options = data:GetAllProfiles(),
-        label = L['Profile'],
-        height = 40,
-    }, self.profileSelectorContainer)
-    self.profileSelector:SetPoint('TOPLEFT')
-    self.profileSelector:SetPoint('TOPRIGHT')
-end
-
-profiles.SetupExportCheckboxes = function(self, container)
-    self.moduleCheckboxes = {}
+    local nameInput = EXFrames:GetFrame('edit-box-input'):Create({ label = L['Profile Name'] }, content)
+    nameInput:SetHeight(NAME_INPUT_HEIGHT)
+    dialog.nameInput = nameInput
 
     local selectAll = EXFrames:GetFrame('checkbox'):Create()
-    selectAll:SetParent(container)
+    selectAll:SetParent(content)
     selectAll:SetOptionData({
         label = L['Select all'],
-        name = 'select-all',
-        width = 100,
-        currentValue = function()
-            return self:IsAllModulesSelected()
-        end,
         onChange = function(value)
-            self:SetAllModulesChecked(value)
+            for id in pairs(dialog.visible) do
+                dialog.selected[id] = value
+            end
+            self:SyncModuleChecks()
         end,
     })
-    self.selectAllCheckbox = selectAll
-    selectAll:SetPoint('TOPLEFT', container, 'TOPLEFT', 0, 0)
-    selectAll:SetPoint('TOPRIGHT', container, 'TOPRIGHT', 0, 0)
+    dialog.selectAll = selectAll
 
-    local gridItems = {}
     for _, mod in ipairs(self:GetExportModuleList()) do
-        local cb = EXFrames:GetFrame('checkbox'):Create()
-        cb:SetParent(container)
-        cb:SetOptionData({
+        local checkbox = EXFrames:GetFrame('checkbox'):Create()
+        checkbox:SetParent(content)
+        checkbox:SetOptionData({
             label = L[mod.name],
-            name = mod.id,
-            width = 50,
-            currentValue = function()
-                return self.exportModules[mod.id]
-            end,
             onChange = function(value)
-                self.exportModules[mod.id] = value
-                self:SetCheckboxValue(self.selectAllCheckbox, self:IsAllModulesSelected())
+                dialog.selected[mod.id] = value
+                setCheckboxValue(selectAll, self:AreAllModulesSelected())
             end,
         })
-        self.moduleCheckboxes[mod.id] = cb
-        table.insert(gridItems, cb)
+        dialog.checks[mod.id] = checkbox
     end
 
-    local gridContainer = CreateFrame('Frame', nil, container)
-    gridContainer:SetPoint('TOPLEFT', selectAll, 'BOTTOMLEFT', 0, -8)
-    gridContainer:SetPoint('TOPRIGHT', selectAll, 'BOTTOMRIGHT', 0, -8)
-    gridContainer:SetPoint('BOTTOMRIGHT', container, 'BOTTOMRIGHT')
-
-    EXUI.utils.organizeFramesInGrid('profiles-export-modules', gridItems, 6, gridContainer, 0, 0)
+    return dialog
 end
 
-profiles.SetupWindow = function(self)
-    local window = EXFrames:GetFrame('window-frame'):Create({
-        size = WINDOW_SIZE,
-        title = L['Profiles']
-    })
+profiles.LayoutModuleDialog = function(self)
+    local dialog = self.moduleDialog
+    local width = dialog:GetContentWidth()
+    local y = 0
 
-    local leftColumn = CreateFrame('Frame', nil, window.container)
-    leftColumn:SetPoint('TOPLEFT', window.container, 'TOPLEFT', COLUMN_GAP, -COLUMN_GAP)
-    leftColumn:SetPoint('BOTTOMLEFT', window.container, 'BOTTOMLEFT', COLUMN_GAP, COLUMN_GAP)
-    leftColumn:SetPoint('RIGHT', window.container, 'CENTER', -COLUMN_GAP / 2, 0)
+    local isImport = dialog.mode == 'import'
+    dialog.intoCurrent:SetShown(isImport)
+    local showName = isImport and not dialog.intoCurrent.value
+    dialog.nameInput:SetShown(showName)
+    if isImport then
+        dialog.intoCurrent:ClearAllPoints()
+        dialog.intoCurrent:SetPoint('TOPLEFT', 0, -y)
+        dialog.intoCurrent:SetPoint('TOPRIGHT', 0, -y)
+        y = y + 23 + 12
+    end
+    if showName then
+        dialog.nameInput:ClearAllPoints()
+        dialog.nameInput:SetPoint('TOPLEFT', 0, -y)
+        dialog.nameInput:SetPoint('TOPRIGHT', 0, -y)
+        y = y + NAME_INPUT_HEIGHT + 14
+    end
 
-    local rightColumn = CreateFrame('Frame', nil, window.container)
-    rightColumn:SetPoint('TOPRIGHT', window.container, 'TOPRIGHT', -COLUMN_GAP, -COLUMN_GAP)
-    rightColumn:SetPoint('BOTTOMRIGHT', window.container, 'BOTTOMRIGHT', -COLUMN_GAP, COLUMN_GAP)
-    rightColumn:SetPoint('LEFT', window.container, 'CENTER', COLUMN_GAP / 2, 0)
+    dialog.selectAll:ClearAllPoints()
+    dialog.selectAll:SetPoint('TOPLEFT', 0, -y)
+    dialog.selectAll:SetWidth(width)
+    y = y + CHECK_ROW + 6
 
-    -- Left column: profile + create
-    local profilePanel = panel:Create()
-    profilePanel:SetSubtleChrome()
-    profilePanel:SetParent(leftColumn)
-    profilePanel:SetPoint('TOPLEFT')
-    profilePanel:SetPoint('TOPRIGHT')
-    profilePanel:SetHeight(225)
-
-    self:CreateSectionTitle(profilePanel, L['Active Profile'])
-
-    local profileLabel = profilePanel:CreateFontString(nil, 'OVERLAY')
-    profileLabel:SetFont(EXUI.const.fonts.DEFAULT, 10, 'OUTLINE')
-    profileLabel:SetTextColor(0.85, 0.85, 0.85, 1)
-    profileLabel:SetWordWrap(false)
-    profileLabel:SetPoint('TOPLEFT', profilePanel, 'TOPLEFT', PANEL_INSET, -36)
-    profileLabel:SetPoint('TOPRIGHT', profilePanel, 'TOPRIGHT', -PANEL_INSET, -36)
-    self.profileLabel = profileLabel
-
-    local profileSelectorContainer = CreateFrame('Frame', nil, profilePanel)
-    profileSelectorContainer:SetHeight(40)
-    profileSelectorContainer:SetPoint('TOPLEFT', profileLabel, 'BOTTOMLEFT', 0, -8)
-    profileSelectorContainer:SetPoint('TOPRIGHT', profileLabel, 'BOTTOMRIGHT', 0, -8)
-    self.profileSelectorContainer = profileSelectorContainer
-
-    local createTitle = profilePanel:CreateFontString(nil, 'OVERLAY')
-    createTitle:SetFont(EXUI.const.fonts.DEFAULT, 16, 'OUTLINE')
-    createTitle:SetTextColor(1, 1, 1, 1)
-    createTitle:SetText(L['Create New Profile'])
-    createTitle:SetPoint('TOPLEFT', profileSelectorContainer, 'BOTTOMLEFT', 0, -16)
-    createTitle:SetPoint('TOPRIGHT', profileSelectorContainer, 'BOTTOMRIGHT', 0, -16)
-
-    local createInput = EXFrames:GetFrame('edit-box-input'):Create({
-        label = L['Profile Name'],
-        onChange = function(value)
-            self.newProfileName = value
+    local column = 0
+    local columnWidth = width / 2
+    for _, mod in ipairs(self:GetExportModuleList()) do
+        local checkbox = dialog.checks[mod.id]
+        if dialog.visible[mod.id] then
+            checkbox:ClearAllPoints()
+            checkbox:SetPoint('TOPLEFT', column * columnWidth, -y)
+            checkbox:SetWidth(columnWidth - 8)
+            checkbox:Show()
+            column = column + 1
+            if column == 2 then
+                column = 0
+                y = y + CHECK_ROW
+            end
+        else
+            checkbox:Hide()
         end
-    })
-    createInput:SetHeight(40)
-    createInput:SetParent(profilePanel)
-    createInput:SetPoint('TOPLEFT', createTitle, 'BOTTOMLEFT', 0, -8)
-    createInput:SetPoint('TOPRIGHT', createTitle, 'BOTTOMRIGHT', 0, -8)
-
-    local createButton = EXFrames:GetFrame('simple-button'):Create(profilePanel)
-    createButton:SetOptionData({
-        label = L['Create'],
-        onClick = function()
-            self:CreateProfile()
-        end,
-        color = { 0, 130 / 255, 9 / 255, 1 },
-    })
-    createButton:SetSize(80, 27)
-    createButton:SetPoint('TOPLEFT', createInput, 'BOTTOMLEFT', 0, -10)
-
-    local shouldCopyToggle = EXFrames:GetFrame('toggle'):Create({
-        text = L['Duplicate from current profile'],
-        value = false
-    })
-    shouldCopyToggle:Observe('value', function(value)
-        self.copyFromCurrent = value
-    end)
-    shouldCopyToggle:SetParent(profilePanel)
-    shouldCopyToggle:SetPoint('LEFT', createButton, 'RIGHT', 15, 0)
-    shouldCopyToggle:SetPoint('TOP', createButton, 'TOP', 0, 0)
-    shouldCopyToggle:SetPoint('RIGHT', createInput, 'RIGHT', 0, 0)
-
-    local importAnchor = profilePanel
-    if self:SupportsSpecProfiles() then
-        local specPanel = self:SetupSpecPanel(leftColumn)
-        specPanel:SetPoint('TOPLEFT', profilePanel, 'BOTTOMLEFT', 0, -COLUMN_GAP)
-        specPanel:SetPoint('TOPRIGHT', profilePanel, 'BOTTOMRIGHT', 0, -COLUMN_GAP)
-        importAnchor = specPanel
+    end
+    if column == 1 then
+        y = y + CHECK_ROW
     end
 
-    -- Left column: import
-    local importPanel = panel:Create()
-    importPanel:SetSubtleChrome()
-    importPanel:SetParent(leftColumn)
-    importPanel:SetPoint('TOPLEFT', importAnchor, 'BOTTOMLEFT', 0, -COLUMN_GAP)
-    importPanel:SetPoint('BOTTOMRIGHT')
-
-    self:CreateSectionTitle(importPanel, L['Import Profile'])
-
-    local importButton = EXFrames:GetFrame('simple-button'):Create(importPanel)
-    importButton:SetOptionData({
-        label = L['Import'],
-        onClick = function()
-            self:OnImport()
-        end,
-        color = { 0, 130 / 255, 9 / 255, 1 },
-    })
-    importButton:SetHeight(27)
-    importButton:SetPoint('BOTTOMLEFT', importPanel, 'BOTTOMLEFT', PANEL_INSET, PANEL_INSET)
-    importButton:SetPoint('BOTTOMRIGHT', importPanel, 'BOTTOMRIGHT', -PANEL_INSET, PANEL_INSET)
-
-    local importInput = self:CreateImportInput(importPanel)
-    importInput:SetPoint('TOPLEFT', importPanel, 'TOPLEFT', PANEL_INSET, -40)
-    importInput:SetPoint('TOPRIGHT', importPanel, 'TOPRIGHT', -PANEL_INSET, -40)
-    importInput:SetPoint('BOTTOMLEFT', importButton, 'TOPLEFT', 0, 8)
-    importInput:SetPoint('BOTTOMRIGHT', importButton, 'TOPRIGHT', 0, 8)
-    self.importInput = importInput
-
-    -- Right column: export
-    local exportPanel = panel:Create()
-    exportPanel:SetSubtleChrome()
-    exportPanel:SetParent(rightColumn)
-    exportPanel:SetAllPoints()
-
-    self:CreateSectionTitle(exportPanel, L['Export Profile'])
-
-    local exportModulesLabel = exportPanel:CreateFontString(nil, 'OVERLAY')
-    exportModulesLabel:SetFont(EXUI.const.fonts.DEFAULT, 10, 'OUTLINE')
-    exportModulesLabel:SetTextColor(0.75, 0.75, 0.75, 1)
-    exportModulesLabel:SetText(L['Select modules to include:'])
-    exportModulesLabel:SetPoint('TOPLEFT', exportPanel, 'TOPLEFT', PANEL_INSET, -36)
-    exportModulesLabel:SetPoint('TOPRIGHT', exportPanel, 'TOPRIGHT', -PANEL_INSET, -36)
-
-    local exportBottom = CreateFrame('Frame', nil, exportPanel)
-    exportBottom:SetPoint('BOTTOMLEFT', exportPanel, 'BOTTOMLEFT', PANEL_INSET, PANEL_INSET)
-    exportBottom:SetPoint('BOTTOMRIGHT', exportPanel, 'BOTTOMRIGHT', -PANEL_INSET, PANEL_INSET)
-    exportBottom:SetHeight(280)
-
-    local exportButton = EXFrames:GetFrame('simple-button'):Create(exportBottom)
-    exportButton:SetOptionData({
-        label = L['Export'],
-        onClick = function()
-            self:GenerateExportString()
-        end,
-        color = { 237 / 255, 138 / 255, 0, 1 },
-    })
-    exportButton:SetHeight(27)
-    exportButton:SetPoint('BOTTOMLEFT', exportBottom, 'BOTTOMLEFT', 0, 0)
-    exportButton:SetPoint('BOTTOMRIGHT', exportBottom, 'BOTTOMRIGHT', 0, 0)
-
-    local exportInput = self:CreateImportInput(exportBottom)
-    exportInput:SetPoint('TOPLEFT', exportBottom, 'TOPLEFT', 0, 0)
-    exportInput:SetPoint('TOPRIGHT', exportBottom, 'TOPRIGHT', 0, 0)
-    exportInput:SetPoint('BOTTOMLEFT', exportButton, 'TOPLEFT', 0, 8)
-    exportInput:SetPoint('BOTTOMRIGHT', exportButton, 'TOPRIGHT', 0, 8)
-    self.exportInput = exportInput
-
-    local checkboxContainer = CreateFrame('Frame', nil, exportPanel)
-    checkboxContainer:SetPoint('TOPLEFT', exportModulesLabel, 'BOTTOMLEFT', 0, -8)
-    checkboxContainer:SetPoint('TOPRIGHT', exportModulesLabel, 'BOTTOMRIGHT', 0, -8)
-    checkboxContainer:SetPoint('BOTTOMLEFT', exportBottom, 'TOPLEFT', 0, -8)
-    checkboxContainer:SetPoint('BOTTOMRIGHT', exportBottom, 'TOPRIGHT', 0, -8)
-
-    self:InitExportModuleState()
-    self:SetupExportCheckboxes(checkboxContainer)
-
-    self.window = window
-    self:RefreshProfileSelector()
-    EXUI:GetModule('options-main'):RegisterEscapeClose(window, 'ExalityUIProfilesEscape')
+    dialog:SetContentHeight(y)
 end
 
-profiles.CreateProfile = function(self)
-    local name = strtrim(self.newProfileName or '')
-    if name == '' then
-        EXUI.utils.printOut(L['Enter a name for the new profile.'])
-        return
+profiles.OpenModuleDialog = function(self, mode, visible, title, text, confirm)
+    local dialog = self:GetModuleDialog()
+    dialog.mode = nil
+    dialog.visible = visible
+    dialog.selected = {}
+    for id in pairs(visible) do
+        dialog.selected[id] = true
     end
-    if data:HasProfile(name) then
-        EXUI.utils.printOut(L['A profile named |cfff96109%s|r already exists.']:format(name))
-        return
-    end
-    data:CreateProfile(name, self.copyFromCurrent)
-    data:SetCurrentProfile(name)
-    ReloadUI()
+    self:SyncModuleChecks()
+    dialog:SetTitle(title)
+    dialog:SetText(text)
+    dialog:SetButtons({ confirm, cancelButton(dialog) })
+    dialog.mode = mode
+    self:LayoutModuleDialog()
+    dialog:ShowDialog()
+    return dialog
 end
 
-profiles.Show = function(self)
-    if (not self.window) then
-        self:SetupWindow()
+-- Export
+
+profiles.OpenExport = function(self, profileName)
+    local visible = {}
+    for _, mod in ipairs(self:GetExportModuleList()) do
+        visible[mod.id] = true
     end
-
-    self:InitExportModuleState()
-    self:SyncModuleCheckboxStates()
-
-    self:UpdateProfileLabel()
-    self:RefreshSpecDropdowns()
-    self:RefreshProfileSelector()
-    self.window:ShowWindow()
+    self:OpenModuleDialog('export', visible, L['Export Profile'],
+        L['Choose what to export from |cfff96109%s|r.']:format(profileName), {
+            text = L['Export'],
+            color = COLOR_EXPORT,
+            onClick = function()
+                local exportString = self:BuildExportString(profileName, self:GetSelectedModules())
+                if exportString then
+                    self.moduleDialog:HideDialog()
+                    self:ShowExportString(exportString)
+                end
+            end,
+        })
 end
 
-profiles.GenerateExportString = function(self)
-    local selectedModules = self:GetSelectedExportModules()
+profiles.BuildExportString = function(self, profileName, selectedModules)
     if #selectedModules == 0 then
         EXUI.utils.printOut(L['Select at least one module to export.'])
         return
     end
-
-    local allModules = self:GetExportModuleList()
-    local isFullExport = #selectedModules == #allModules
+    local source = data:GetProfileData(profileName)
+    if not source then
+        return
+    end
 
     local exportData
-    if isFullExport then
-        exportData = {
-            name = data:GetCurrentProfile(),
-            data = data:GetData()
-        }
+    if #selectedModules == #self:GetExportModuleList() then
+        exportData = { name = profileName, data = source }
     else
         local keys = {}
         local moduleIds = {}
@@ -677,119 +977,197 @@ profiles.GenerateExportString = function(self)
                 keys[key] = true
             end
         end
-
         local keyList = {}
         for key in pairs(keys) do
             table.insert(keyList, key)
         end
-
         exportData = {
-            name = data:GetCurrentProfile(),
+            name = profileName,
             partial = true,
             modules = moduleIds,
-            data = data:ExtractProfileKeys(keyList)
+            data = data:ExtractProfileKeys(keyList, source)
         }
     end
 
     local serialized = C_EncodingUtil.SerializeCBOR(exportData)
     local compressed = C_EncodingUtil.CompressString(serialized)
-    local exportString = C_EncodingUtil.EncodeBase64(compressed)
-
-    self.exportInput:SetText(exportString)
+    return C_EncodingUtil.EncodeBase64(compressed)
 end
 
-profiles.OnImport = function(self)
-    local importString = self.importInput:GetText()
-    if not importString or importString:match('^%s*$') then
-        EXUI.utils.printOut(L['Paste a profile export string to import.'])
-        return
+profiles.GetTextDialog = function(self)
+    if not self.textDialog then
+        self.textDialog = EXFrames:GetFrame('text-dialog-frame'):Create()
     end
+    return self.textDialog
+end
 
-    local profileData = self:DecodeImportString(importString)
-    if not profileData then
-        EXUI.utils.printOut(L['Invalid profile data.'])
-        return
-    end
+profiles.ShowExportString = function(self, exportString)
+    local dialog = self:GetTextDialog()
+    dialog:Open({
+        title = L['Export Profile'],
+        hint = L['Press Ctrl+C to copy.'],
+        text = dialog:WrapText(exportString),
+        highlight = true,
+        buttons = {
+            { text = L['Close'], onClick = function() dialog:Close() end },
+        },
+        onReady = function()
+            dialog:SetText(dialog:WrapText(exportString))
+        end,
+    })
+end
 
-    local valid = self:Validate(profileData)
-    if not valid then
-        return
-    end
+-- Import
 
-    if profileData.partial then
-        data:MergeProfileData(profileData.data)
-        local moduleList = profileData.modules and table.concat(profileData.modules, ', ') or L['unknown']
-        EXUI.utils.printOut(string.format(
-            L['Imported partial profile data (%s) into |cfff96109%s|r.'],
-            moduleList,
-            data:GetCurrentProfile()
-        ))
-        ReloadUI()
-        return
-    end
-
-    if (data:HasProfile(profileData.name)) then
-        local dialog = EXFrames:GetFrame('dialog-frame'):Create()
-        dialog:SetText(L['Profile already exists. Overwrite?'])
-        dialog:SetButtons({
-            {
-                text = L['Overwrite'],
-                onClick = function()
-                    data:CreateProfileFromData(profileData.name, profileData.data)
-                    data:SetCurrentProfile(profileData.name)
-                    ReloadUI()
-                end,
-                color = { 235 / 255, 162 / 255, 52 / 255, 1 }
-            },
-            {
-                text = L['Duplicate'],
-                onClick = function()
-                    local newName = data:GetDuplicateProfileName(profileData.name)
-                    data:CreateProfileFromData(newName, profileData.data)
-                    data:SetCurrentProfile(newName)
-                    ReloadUI()
-                end,
-                color = { 235 / 255, 162 / 255, 52 / 255, 1 }
-            },
-            {
-                text = L['Cancel'],
-                onClick = function()
-                    dialog:HideDialog()
-                    return
-                end,
-                color = { 235 / 255, 52 / 255, 52 / 255, 1 }
-            }
-        })
-
-        dialog:ShowDialog()
-        return
-    end
-
-    data:CreateProfileFromData(profileData.name, profileData.data)
-    data:SetCurrentProfile(profileData.name)
-    ReloadUI()
+profiles.OpenImport = function(self)
+    local dialog = self:GetTextDialog()
+    dialog:Open({
+        title = L['Import Profile'],
+        hint = L['Paste a profile export string to import.'],
+        text = '',
+        buttons = {
+            { text = L['Next'], onClick = function() self:ReadImport() end },
+            { text = L['Cancel'], onClick = function() dialog:Close() end },
+        },
+    })
 end
 
 profiles.DecodeImportString = function(self, importString)
+    importString = (importString or ''):gsub('%s', '')
+    if importString == '' then
+        return
+    end
     local ok, profileData = pcall(function()
         local decoded = C_EncodingUtil.DecodeBase64(importString)
         local decompressed = C_EncodingUtil.DecompressString(decoded)
         return C_EncodingUtil.DeserializeCBOR(decompressed)
     end)
-    if ok and type(profileData) == 'table' then
+    if ok and type(profileData) == 'table' and type(profileData.name) == 'string'
+        and type(profileData.data) == 'table' then
         return profileData
     end
 end
 
-profiles.Validate = function(self, importData)
-    if (not importData) then
-        EXUI.utils.printOut(L['Invalid profile data.'])
-        return false
+profiles.GetImportModules = function(self, importData)
+    local listed
+    if importData.partial and type(importData.modules) == 'table' then
+        listed = {}
+        for _, id in ipairs(importData.modules) do
+            listed[id] = true
+        end
     end
-    if (not importData.name or not importData.data) then
-        EXUI.utils.printOut(L['Invalid profile data.'])
+    local present = {}
+    for _, mod in ipairs(self:GetExportModuleList()) do
+        if listed then
+            present[mod.id] = listed[mod.id]
+        else
+            for _, key in ipairs(mod.keys) do
+                if importData.data[key] ~= nil then
+                    present[mod.id] = true
+                    break
+                end
+            end
+        end
+    end
+    return present
+end
+
+profiles.ReadImport = function(self)
+    local textDialog = self:GetTextDialog()
+    local importData = self:DecodeImportString(textDialog:GetText())
+    if not importData or not self:OpenImportOptions(importData) then
+        textDialog:SetHint(L['Invalid profile data.'], EXFrames.Theme.dangerHover)
+        return
+    end
+    textDialog:Close()
+end
+
+profiles.OpenImportOptions = function(self, importData)
+    local visible = self:GetImportModules(importData)
+    if not next(visible) then
         return false
     end
 
+    local dialog = self:GetModuleDialog()
+    dialog.mode = nil
+    dialog.importData = importData
+    dialog.intoCurrent.label:SetText(L['Import into current profile (%s)']:format(data:GetCurrentProfile()))
+    dialog.intoCurrent:SetValue('value', importData.partial and true or false)
+    dialog.nameInput:SetEditorValue(importData.name)
+
+    self:OpenModuleDialog('import', visible, L['Import Profile'],
+        L['Choose what to import from |cfff96109%s|r.']:format(importData.name), {
+            text = L['Import'],
+            color = COLOR_CREATE,
+            onClick = function()
+                self:ConfirmImport()
+            end,
+        })
     return true
+end
+
+profiles.ConfirmImport = function(self)
+    local dialog = self.moduleDialog
+    local selected = self:GetSelectedModules()
+    if #selected == 0 then
+        EXUI.utils.printOut(L['Select at least one module to import.'])
+        return
+    end
+    if dialog.intoCurrent.value then
+        dialog:HideDialog()
+        self:ApplyImport(nil, selected)
+        return
+    end
+
+    local name = strtrim(dialog.nameInput:GetEditorValue() or '')
+    if name == '' then
+        EXUI.utils.printOut(L['Enter a name for the new profile.'])
+        return
+    end
+    if data:HasProfile(name) then
+        self:Confirm(L['Import Profile'], L['Profile already exists. Overwrite?'], L['Overwrite'], function()
+            dialog:HideDialog()
+            self:ApplyImport(name, selected)
+        end)
+        return
+    end
+    dialog:HideDialog()
+    self:ApplyImport(name, selected)
+end
+
+---@param profileName string? nil imports into the current profile
+profiles.ApplyImport = function(self, profileName, selected)
+    local dialog = self.moduleDialog
+    local importData = dialog.importData
+
+    local keys = {}
+    for _, mod in ipairs(selected) do
+        for _, key in ipairs(mod.keys) do
+            table.insert(keys, key)
+        end
+    end
+    local extracted = data:ExtractProfileKeys(keys, importData.data)
+
+    if not profileName then
+        data:MergeProfileData(extracted)
+        ReloadUI()
+        return
+    end
+
+    local visibleCount = 0
+    for _ in pairs(dialog.visible) do
+        visibleCount = visibleCount + 1
+    end
+    local profileData
+    if not importData.partial and #selected == visibleCount then
+        profileData = importData.data
+    else
+        profileData = CopyTable(DEFAULT_PROFILE_DATA)
+        for key, value in pairs(extracted) do
+            profileData[key] = value
+        end
+    end
+    data:CreateProfileFromData(profileName, profileData)
+    data:SetCurrentProfile(profileName)
+    ReloadUI()
 end

@@ -392,23 +392,68 @@ local function run()
 
     local profiles = EXUI:GetModule('profiles')
     step('profiles show', function() profiles:Show() end)
-    step('profiles create guards', function()
-        profiles.newProfileName = '  '
-        profiles:CreateProfile()
-        profiles.newProfileName = data:GetCurrentProfile()
-        profiles:CreateProfile()
-        profiles.newProfileName = ''
+    step('profiles name guards', function()
+        profiles:OpenCreate()
+        local dialog = profiles.nameDialog
+        dialog.input:SetEditorValue('  ')
+        dialog.submit()
+        dialog.input:SetEditorValue(data:GetCurrentProfile())
+        dialog.submit()
+        dialog:HideDialog()
+    end)
+    step('profiles duplicate rename delete', function()
+        local current = data:GetCurrentProfile()
+        profiles:OpenDuplicate(current)
+        profiles.nameDialog.input:SetEditorValue('SmokeCopy')
+        profiles.nameDialog.submit()
+        profiles:OpenRename('SmokeCopy')
+        profiles.nameDialog.input:SetEditorValue('SmokeRenamed')
+        profiles.nameDialog.submit()
+        log('profiles renamed', data:HasProfile('SmokeRenamed'), not data:HasProfile('SmokeCopy'))
+        if profiles:SupportsSpecProfiles() then
+            local specID = profiles:GetClassSpecs()[1].id
+            profiles:ToggleSpecProfile(specID, 'SmokeRenamed')
+            log('profiles spec mapped', profiles:GetSpecProfile(specID))
+        end
+        local shown = 0
+        for _, row in ipairs(profiles.rows) do
+            if row:IsShown() then shown = shown + 1 end
+        end
+        log('profiles rows', shown)
+        profiles:ConfirmDelete('SmokeRenamed')
+        click(profiles.confirmDialog.buttons[1])
+        log('profiles deleted', not data:HasProfile('SmokeRenamed'), current == data:GetCurrentProfile())
+    end)
+    step('profiles export import', function()
+        local current = data:GetCurrentProfile()
+        local modules = profiles:GetExportModuleList()
+        log('profiles export strings', type(profiles:BuildExportString(current, modules)),
+            type(profiles:BuildExportString(current, { modules[1], modules[2] })))
+        profiles:OpenExport(current)
+        click(profiles.moduleDialog.selectAll, 'OnMouseDown')
+        log('profiles export none', #profiles:GetSelectedModules())
+        profiles.moduleDialog:HideDialog()
+        local imports = {
+            full = { name = current, data = data:GetProfileData(current) },
+            partial = { name = current, partial = true, modules = { modules[1].id, modules[2].id }, data = {} },
+        }
+        for label, importData in pairs(imports) do
+            local opened = profiles:OpenImportOptions(importData)
+            local count = 0
+            for _ in pairs(profiles.moduleDialog.visible) do count = count + 1 end
+            profiles.moduleDialog.intoCurrent:SetValue('value', not profiles.moduleDialog.intoCurrent.value)
+            log('profiles import ' .. label, opened, count, profiles.moduleDialog.nameInput:IsShown(),
+                #profiles:GetSelectedModules())
+            profiles.moduleDialog:HideDialog()
+        end
+        profiles:OpenImport()
+        profiles.textDialog:SetText('garbage')
+        profiles:ReadImport()
+        log('profiles import invalid', profiles.textDialog.hint:GetText())
+        profiles.textDialog:Close()
     end)
     if profiles:SupportsSpecProfiles() then
         step('spec profiles enable', function() profiles:SetSpecProfilesEnabled(true) end)
-        step('spec profiles map', function()
-            local count = 0
-            for _, dropdown in pairs(profiles.specDropdowns) do
-                dropdown:SetInputValue(data:GetCurrentProfile())
-                count = count + 1
-            end
-            log('spec dropdowns', count)
-        end)
         step('spec profiles check', function() profiles:CheckSpecProfile() end)
         log('spec profile label', profiles.profileLabel and profiles.profileLabel:GetText())
         step('spec profiles dialog', function() profiles:ShowSpecDialog('Spec', data:GetCurrentProfile()) end)

@@ -52,7 +52,10 @@ EXUI.GetChangelog = function()
                 {
                     title = 'Profiles',
                     changes = {
-                        { 'New', 'Specialization Profiles: pick a profile per specialization and ExalityUI offers to switch to it when you change spec. On Forever this works with dual spec' },
+                        { 'New', 'Specialization Profiles: click a specialization icon on a profile to use it for that spec, and ExalityUI offers to switch to it when you change spec. On Forever this works with dual spec' },
+                        { 'New', 'Profiles can be renamed, duplicated and deleted' },
+                        { 'New', 'Import shows what the string contains, so you can pick which modules to take and whether they go into a new profile or the current one' },
+                        { 'Improved', 'Redesigned Profiles window: every profile in one list with buttons to load, rename, duplicate, export or delete it. Import and Export open in their own windows' },
                         { 'Fixed', 'Creating a profile with the name of an existing one no longer overwrites it' },
                     },
                 },
