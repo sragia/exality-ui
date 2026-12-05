@@ -269,7 +269,7 @@ onboarding.EnsureUnitSelection = function(self, pending)
 end
 
 onboarding.CanImportCooldownManager = function(self)
-    return EXUI.IsRetail() and C_CooldownViewer ~= nil
+    return C_CooldownViewer ~= nil and C_CooldownViewer.IsCooldownViewerAvailable() == true
 end
 
 local function applyFeatures(pending)
