@@ -7,6 +7,9 @@ local optionsController = EXUI:GetModule('options-controller')
 ---@class EXUIData
 local data = EXUI:GetModule('data')
 
+---@class EXUIOptionsFields
+local optionsFields = EXUI:GetModule('options-fields')
+
 ---@class EXUIOptionsEditor
 local editor = EXUI:GetModule('editor')
 
@@ -197,7 +200,7 @@ raidToolsModule.GetTabs = function(self)
 end
 
 
-raidToolsModule.GetOptions = function(self, currTabID)
+raidToolsModule.GetTabOptions = function(self, currTabID)
     if (currTabID == 'brezz') then
         local strataFields = GetStrataFields('brezz', function()
             self:CreateOrRefreshBrezz()
@@ -210,6 +213,7 @@ raidToolsModule.GetOptions = function(self, currTabID)
                 onChange = function(value)
                     data:SetDataByKey('brezzEnabled', value)
                     self:CreateOrRefreshBrezz()
+                    optionsFields:RefreshOptions()
                 end,
                 currentValue = function()
                     return data:GetDataByKey('brezzEnabled')
@@ -374,6 +378,7 @@ raidToolsModule.GetOptions = function(self, currTabID)
                 onChange = function(value)
                     data:SetDataByKey('readyCheckEnabled', value)
                     self:CreateOrRefreshReadyCheck()
+                    optionsFields:RefreshOptions()
                 end,
                 currentValue = function()
                     return data:GetDataByKey('readyCheckEnabled')
@@ -523,6 +528,7 @@ raidToolsModule.GetOptions = function(self, currTabID)
                 onChange = function(value)
                     data:SetDataByKey('pullTimerEnabled', value)
                     self:CreateOrRefreshPullTimer()
+                    optionsFields:RefreshOptions()
                 end,
                 currentValue = function()
                     return data:GetDataByKey('pullTimerEnabled')
@@ -688,6 +694,7 @@ raidToolsModule.GetOptions = function(self, currTabID)
                 onChange = function(value)
                     data:SetDataByKey('encounterTimerEnabled', value)
                     self:CreateOrRefreshEncounterTimer()
+                    optionsFields:RefreshOptions()
                 end,
                 currentValue = function()
                     return data:GetDataByKey('encounterTimerEnabled')
@@ -920,6 +927,28 @@ raidToolsModule.GetOptions = function(self, currTabID)
 
     return {
     }
+end
+
+local ENABLE_KEYS = {
+    brezz = 'brezzEnabled',
+    readyCheck = 'readyCheckEnabled',
+    pullTimer = 'pullTimerEnabled',
+    encounterTimer = 'encounterTimerEnabled',
+}
+
+raidToolsModule.GetOptions = function(self, currTabID)
+    local fields = self:GetTabOptions(currTabID)
+    local enableKey = ENABLE_KEYS[currTabID]
+    if (not enableKey or not fields[1] or fields[1].name ~= enableKey) then
+        return fields
+    end
+    local rest = {}
+    for i = 2, #fields do
+        rest[#rest + 1] = fields[i]
+    end
+    return EXUI.utils.append({ fields[1] }, optionsFields:DependOn(rest, function()
+        return data:GetDataByKey(enableKey)
+    end))
 end
 
 raidToolsModule.HandleChecks = function(self, recheck)
