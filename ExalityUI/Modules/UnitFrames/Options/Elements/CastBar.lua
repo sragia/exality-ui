@@ -200,6 +200,7 @@ castBar.GetOptions = function(self, unit)
             type = 'range',
             label = 'X Offset',
             name = 'castbarXOffUIParent',
+            advanced = true,
             min = -1000,
             max = 1000,
             step = 1,
@@ -219,6 +220,7 @@ castBar.GetOptions = function(self, unit)
             type = 'range',
             label = 'Y Offset',
             name = 'castbarYOffUIParent',
+            advanced = true,
             min = -1000,
             max = 1000,
             step = 1,
@@ -374,7 +376,7 @@ castBar.GetOptions = function(self, unit)
                 core:UpdateValueForUnit(unit, 'castbarBackgroundColor', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 25
+            width = 33
         },
         {
             type = 'color-picker',
@@ -387,7 +389,7 @@ castBar.GetOptions = function(self, unit)
                 core:UpdateValueForUnit(unit, 'castbarBackgroundBorderColor', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 25
+            width = 33
         },
         {
             type = 'color-picker',
@@ -400,25 +402,13 @@ castBar.GetOptions = function(self, unit)
                 core:UpdateValueForUnit(unit, 'castbarForegroundColor', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 25
-        },
-        {
-            type = 'color-picker',
-            label = 'Spark Color',
-            name = 'castbarSparkColor',
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarSparkColor')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarSparkColor', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 25
+            width = 33
         },
         {
             type = 'range',
             label = 'Empowered Stage Width',
             name = 'castbarEmpoweredStageWidth',
+            advanced = true,
             min = 1,
             max = 20,
             step = 1,
@@ -452,6 +442,7 @@ castBar.GetOptions = function(self, unit)
             type = 'range',
             label = 'Spark Width',
             name = 'castbarSparkWidth',
+            advanced = true,
             min = 1,
             max = 20,
             step = 1,

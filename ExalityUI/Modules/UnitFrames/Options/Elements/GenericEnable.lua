@@ -13,9 +13,11 @@ genericEnable.GetOptions = function(self, unit, prefix)
             type = 'toggle',
             label = 'Enable',
             name = prefix .. 'Enable',
+            isElementToggle = true,
             onChange = function(value)
                 core:UpdateValueForUnit(unit, prefix .. 'Enable', value)
                 core:UpdateFrameForUnit(unit)
+                EXUI:GetModule('options-fields'):RefreshOptions()
             end,
             currentValue = function()
                 return core:GetValueForUnit(unit, prefix .. 'Enable')

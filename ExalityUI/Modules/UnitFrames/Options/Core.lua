@@ -13,6 +13,9 @@ local core = EXUI:GetModule('uf-options-core')
 ---@class EXUIOptionsController
 local optionsController = EXUI:GetModule('options-controller')
 
+---@class EXUIOptionsFields
+local optionsFields = EXUI:GetModule('options-fields')
+
 ---@class EXUIUnitFramesOptionsClipboard
 local clipboard = EXUI:GetModule('uf-options-clipboard')
 
@@ -146,6 +149,20 @@ core.GetSplitViewItems = function(self)
     return items
 end
 
+-- Element pages start with their Enable toggle; the rest of the page only shows while it is on.
+local function dependOnElementToggle(options)
+    local fields = optionsFields:ExpandOptions(options)
+    local toggle = fields[1]
+    if not toggle or not toggle.isElementToggle then
+        return fields
+    end
+    local rest = {}
+    for i = 2, #fields do
+        rest[#rest + 1] = fields[i]
+    end
+    return EXUI.utils.append({ toggle }, optionsFields:DependOn(rest, toggle.currentValue))
+end
+
 core.GetOptions = function(self, tabId, itemId)
     local _, tab = FindInTableIf(self.options, function(option) return option.id == tabId end)
     tab = tab or self.options[1]
@@ -160,7 +177,7 @@ core.GetOptions = function(self, tabId, itemId)
     self.currTabId = tabId
     self.currItemId = itemId
     self.currItem = item
-    return item.options or {}
+    return dependOnElementToggle(item.options or {})
 end
 
 core.UpdateOptionsChrome = function(self, fields)
