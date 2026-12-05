@@ -10,6 +10,8 @@ Forever could not be smoke-tested (wowless crashes on Forever data), so Forever 
 - `tools/wowless/run.sh [product] [savedvars.lua] [-v]` – wowless built natively at `../wowless`
   (`/Users/aigars/projects/WoW/wowless`). ~2 min per run. See `tools/wowless/README.md`.
 - WoW on this Mac was not used (needs login).
+- Smoke also loads `tools/wowless/FontCheck.lua` first: reports `SetText` on a FontString with no font and `SetFont`
+  with a missing path (client errors wowless doesn't model).
 
 ## Features
 
@@ -76,8 +78,9 @@ Forever could not be smoke-tested (wowless crashes on Forever data), so Forever 
   switches to a "Blizzard UI" profile with every module off (reused if it exists) and reloads.
 - Fonts/bar textures apply via `Styles/Typography.lua` (scan profile for LSM font/statusbar keys and replace). This
   overwrites per-unit texture overrides too – "everywhere" means everywhere.
-- Notes from review: Minimal run by an existing user switches off modules in the current profile without a backup copy;
-  closing the wizard with Escape doesn't mark it done (shows again next login).
+- Minimal by an existing user first copies the profile to "<name> (before setup)". Closing the wizard marks it done;
+  /reload or logout while it's open doesn't (it shows again next login).
+- Buttons/cards grow to fit translated text (German is longest); Features page width fixed on first open.
 - In-game checks: snapshot values match your real CVars (`/run for k,v in pairs(ExalityUIData.preExuiSnapshot.cvars) do print(k,v) end`);
   Revert brings back Blizzard frames and CVars; Revert in combat only prints a message; Features page toggles visible on
   first open; CDM prefill with Blizzard CDM disabled gives groups or a message, no error; Forever: no CDM step.
@@ -87,8 +90,9 @@ Forever could not be smoke-tested (wowless crashes on Forever data), so Forever 
   and replace "All" or one specific font/texture with another, for all or selected modules, then offer a reload.
 - Uses the same scan as the setup wizard (`Styles/Typography.lua`): keys containing "font", or "texture" that aren't
   background/border/mask/icon/absorb. Anything it doesn't recognise isn't listed or changed.
-- `globalFont` / `globalBarTexture` are stored on a full apply but nothing reads them yet – new displays still start
-  with the built-in defaults. Wiring defaults to them felt out of scope; your call.
+- A full apply stores `globalFont` / `globalBarTexture`; newly created CDM items/texts, aura displays, resource displays,
+  damage meter windows, custom texts and data brokers start with them (`typography:ApplyGlobalTo`). Existing data and
+  merge defaults are untouched.
 
 ### Per-specialization profiles (multi-spec ease of use)
 - Profiles window > "Specialization Profiles" (Retail only; Forever has no specs): toggle + one dropdown per spec.
@@ -142,10 +146,7 @@ Forever could not be smoke-tested (wowless crashes on Forever data), so Forever 
    instance in combat.
 3. Nameplate co-tank/threat code compares `UnitGroupRolesAssigned` / `UnitThreatSituation` results that may be secret on
    12.x in restricted content (pre-existing).
-4. Should `globalFont` / `globalBarTexture` (set by the wizard / Styles page) become the defaults for newly created
-   displays?
-5. Should Minimal mode in the wizard copy the current profile first, like Revert does?
-6. Translations are AI written. Native speakers should skim them, especially lvLV.
+4. Translations are AI written. Native speakers should skim them, especially lvLV.
 
 ## In-game checklist (short)
 - Login on a fresh SavedVariables: wizard appears after ~2s, each mode works, Revert restores Blizzard UI.
