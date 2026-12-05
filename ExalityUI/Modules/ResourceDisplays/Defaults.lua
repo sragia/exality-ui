@@ -422,7 +422,7 @@ function defaults:BuildNewDisplay(resourceType)
 
     display.createdAt = time()
 
-    display.resourceType = resourceType or self:GetPrimaryResourceForPlayer() or 'Energy'
+    display.resourceType = resourceType or self:GetPrimaryResourceForPlayer() or 'Mana'
 
     display.name = display.resourceType .. ' Display'
 

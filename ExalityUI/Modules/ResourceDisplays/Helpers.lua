@@ -144,7 +144,6 @@ function helpers:GetPrimaryResourceTypeName()
         [Enum.PowerType.LunarPower] = 'Astral Power',
         [Enum.PowerType.Fury] = 'Fury',
         [Enum.PowerType.Insanity] = 'Insanity',
-        [Enum.PowerType.Maelstrom] = 'Maelstrom',
         [Enum.PowerType.Essence] = 'Essence',
     }
     return map[powerType]

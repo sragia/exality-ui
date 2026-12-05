@@ -30,18 +30,20 @@ local core = EXUI:GetModule('resource-displays-core')
 
 local QUESTION_MARK_ICON = 134400
 
+local function createAndSelectDisplay()
+    local displayID = core:CreateNewDisplay()
+    core:InitFrames()
+    optionsFields:Refresh()
+    optionsFields:SetItemID(displayID)
+end
+
 core.splitViewItemStyle = 'advanced'
 core.splitViewExtraButton = {
     actions = {
         {
             icon = 'plus',
             text = 'Create',
-            onClick = function()
-                local displayID = core:CreateNewDisplay()
-                core:InitFrames()
-                optionsFields:Refresh()
-                optionsFields:SetItemID(displayID)
-            end,
+            onClick = createAndSelectDisplay,
         },
         share:ImportAction('resource-displays'),
         {
@@ -522,7 +524,20 @@ function core:GetOptions(currTabID, currItemID)
         currItemID = currItemID or groupID
     end
     if not currItemID then
-        return {}
+        return {
+            {
+                type = 'description',
+                label = 'No resource displays yet. A resource display shows your power, combo points, runes or another class resource as a bar or segments anywhere on screen. A new one starts with your current resource, which you can change under Resource Type.',
+                width = 100,
+            },
+            {
+                type = 'button',
+                label = 'Create Resource Display',
+                name = 'emptyCreate',
+                width = 50,
+                onClick = createAndSelectDisplay,
+            },
+        }
     end
     if self:GetListGroup(currItemID) then
         return self:GetListGroupOptions(currItemID)
