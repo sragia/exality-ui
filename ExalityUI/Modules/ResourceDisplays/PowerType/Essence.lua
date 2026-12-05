@@ -437,7 +437,7 @@ essence.GetOptions = function(self, displayID)
         },
         {
             type = 'color-picker',
-            label = 'On CD Color',
+            label = 'On Cooldown Color',
             name = 'essenceOnCDColor',
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'essenceOnCDColor')

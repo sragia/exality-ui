@@ -139,6 +139,7 @@ comboPoints.GetOptions = function(self, displayID)
         type = 'toggle',
         label = 'Show Segment Text',
         name = 'showSegmentText',
+        tooltip = { text = 'Shows current / max combo points below the display.' },
         currentValue = function()
             return RDCore:GetValueForDisplay(displayID, 'showSegmentText')
         end,

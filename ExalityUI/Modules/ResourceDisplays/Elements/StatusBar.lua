@@ -255,6 +255,7 @@ statusBar.GetOptions = function(self, displayID)
             type = 'toggle',
             label = 'Resource Color Curve',
             name = 'resourceColorCurveEnabled',
+            tooltip = { text = 'Change the bar color with how full the resource is, using the color points below.' },
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'resourceColorCurveEnabled')
             end,

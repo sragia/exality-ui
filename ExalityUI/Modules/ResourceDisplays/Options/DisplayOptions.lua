@@ -152,13 +152,7 @@ function displayOptions:GetOptions(displayID)
                 label = 'Frame Strata',
                 name = 'frameStrata',
                 getOptions = function()
-                    return {
-                        BACKGROUND = { label = 'Background', order = 1 },
-                        LOW = { label = 'Low', order = 2 },
-                        MEDIUM = { label = 'Medium', order = 3 },
-                        HIGH = { label = 'High', order = 4 },
-                        DIALOG = { label = 'Dialog', order = 5 },
-                    }
+                    return EXUI.const.frameStrata
                 end,
                 currentValue = function()
                     return core:GetValueForDisplay(displayID, 'frameStrata') or 'MEDIUM'
@@ -288,6 +282,7 @@ function displayOptions:GetOptions(displayID)
             type = 'toggle',
             label = 'Fade On Show',
             name = 'fadeOnHide',
+            tooltip = { text = 'Fade in briefly when the display appears.' },
             currentValue = function()
                 return core:GetValueForDisplay(displayID, 'fadeOnHide')
             end,

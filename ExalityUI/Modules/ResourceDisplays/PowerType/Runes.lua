@@ -429,7 +429,7 @@ runes.GetOptions = function(self, displayID)
         },
         {
             type = 'color-picker',
-            label = 'On CD Color',
+            label = 'On Cooldown Color',
             name = 'runeOnCDColor',
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'runeOnCDColor')
@@ -501,7 +501,7 @@ runes.GetOptions = function(self, displayID)
         },
         {
             type = 'dropdown',
-            label = 'CD Text Format',
+            label = 'Countdown Format',
             name = 'runeCDTextFormat',
             getOptions = function()
                 return {
@@ -523,8 +523,11 @@ runes.GetOptions = function(self, displayID)
         },
         {
             type = 'range',
-            label = 'CD Text Threshold',
+            label = 'Countdown Threshold',
             name = 'runeCDTextThreshold',
+            tooltip = {
+                text = 'Only show the countdown once this many seconds or fewer are left. 0 always shows it.',
+            },
             min = 0,
             max = 60,
             step = 1,

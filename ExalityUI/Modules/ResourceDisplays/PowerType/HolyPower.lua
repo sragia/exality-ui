@@ -83,6 +83,7 @@ holyPower.GetOptions = function(self, displayID)
         type = 'color-picker',
         label = 'Cap Color',
         name = 'hpCapColor',
+        tooltip = { text = 'Segment color while Holy Power is full.' },
         currentValue = function()
             return RDCore:GetValueForDisplay(displayID, 'hpCapColor')
         end,

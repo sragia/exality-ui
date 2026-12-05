@@ -104,6 +104,7 @@ maelstrom.GetOptions = function(self, displayID)
             type = 'color-picker',
             label = 'Cap Highlight Color',
             name = 'capHighlightColor',
+            tooltip = { text = 'Bar color at maximum stacks.' },
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'capHighlightColor')
             end,
@@ -130,6 +131,7 @@ maelstrom.GetOptions = function(self, displayID)
             type = 'range',
             label = 'Stack Threshold',
             name = 'stackThreshold',
+            tooltip = { text = 'From this many stacks the bar uses Stack Threshold Color. 0 turns it off.' },
             min = 0,
             max = 10,
             step = 1,

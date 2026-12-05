@@ -188,9 +188,11 @@ function generalOptions:GetOptions(displayID)
 
             type = 'toggle',
 
-            label = 'Show Always when Available',
+            label = 'Show Always When Available',
 
             name = 'showOverride',
+
+            tooltip = { text = 'Also show it while this is not your active resource, for example Mana while in Cat Form or Shadowform.' },
 
             onChange = function(value)
 
