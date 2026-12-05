@@ -162,6 +162,9 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
             if not bar.states then
                 bar.states = EXUI.utils.deepCloneTable(EXUI:GetModule('action-bars-defaults').BAR1_STATES)
             end
+            local function pagingEnabled()
+                return bar.states.enabled ~= false
+            end
             appendFields(fields, {
                 { type = 'title', label = 'Paging', width = 100 },
                 {
@@ -174,12 +177,15 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
                         bar.states.enabled = v
                         mod.Data:SetDB(db)
                         mod:RefreshBar(barId)
+                        optionsFields:RefreshOptions()
                     end,
                 },
                 {
                     type = 'toggle',
                     label = 'Possess / Vehicle Pages',
                     name = 'statesPossess',
+                    depends = pagingEnabled,
+                    tooltip = { text = 'Show vehicle, possess, override and skyriding abilities on this bar while they are active.' },
                     width = 100,
                     currentValue = function() return bar.states.possess ~= false end,
                     onChange = function(v)
@@ -192,6 +198,8 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
                     type = 'toggle',
                     label = 'Blizzard Bar Paging',
                     name = 'statesActionbar',
+                    depends = pagingEnabled,
+                    tooltip = { text = 'Follow Blizzard page switching (Shift + mouse wheel or the Next/Previous Action Bar keybinds) for pages 2 to 6.' },
                     width = 100,
                     currentValue = function() return bar.states.actionbar == true end,
                     onChange = function(v)
@@ -204,6 +212,7 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
                     type = 'dropdown',
                     label = 'Default Page',
                     name = 'statesDefault',
+                    depends = pagingEnabled,
                     width = 100,
                     getOptions = function() return barOptions:GetPageOptions() end,
                     currentValue = function() return bar.states.default or 0 end,
@@ -217,7 +226,14 @@ barOptions.GetBarOptions = function(self, mod, barId, section)
             local playerClass = select(2, UnitClass('player'))
             local classStances = bar.states.stance and bar.states.stance[playerClass]
             if classStances then
-                appendFields(fields, { { type = 'title', label = 'Stance Pages (' .. playerClass .. ')', width = 100 } })
+                appendFields(fields, {
+                    {
+                        type = 'title',
+                        label = 'Stance Pages (' .. playerClass .. ')',
+                        width = 100,
+                        depends = pagingEnabled,
+                    },
+                })
                 for stanceId in pairs(classStances) do
                     local capturedStanceId = stanceId
                     appendFields(fields, {

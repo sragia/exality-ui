@@ -7,13 +7,16 @@ local globalOptions = EXUI:GetModule('action-bars-global-options')
 ---@class EXUIActionBarsBarOptions
 local barOptions = EXUI:GetModule('action-bars-bar-options')
 
+---@class EXUIOptionsFields
+local optionsFields = EXUI:GetModule('options-fields')
+
 ---@class EXUIActionBarsBagsOptions
 local bagsOptions = EXUI:GetModule('action-bars-bags-options')
 
 bagsOptions.GetOptions = function(self, mod)
     local db = mod.Data:GetDB()
 
-    local fields = {
+    local header = {
         { type = 'title', label = 'Bag Bar', width = 100 },
         {
             type = 'toggle',
@@ -21,9 +24,16 @@ bagsOptions.GetOptions = function(self, mod)
             name = 'bags_enable',
             width = 100,
             currentValue = function() return db.bags.enable end,
-            onChange = function(v) db.bags.enable = v; mod.Data:SetDB(db); mod:RefreshMicroMenu() end,
+            onChange = function(v)
+                db.bags.enable = v
+                mod.Data:SetDB(db)
+                mod:RefreshMicroMenu()
+                optionsFields:RefreshOptions()
+            end,
         },
     }
+
+    local fields = {}
 
     for _, field in ipairs(barOptions:GetPositionFields(mod, db, db.bags, function()
         mod:RefreshMicroMenu()
@@ -52,5 +62,7 @@ bagsOptions.GetOptions = function(self, mod)
         onChange = function(v) db.bags.scale = v; mod.Data:SetDB(db); mod:RefreshMicroMenu() end,
     })
 
-    return fields
+    return EXUI.utils.append(header, optionsFields:DependOn(fields, function()
+        return db.bags.enable
+    end))
 end

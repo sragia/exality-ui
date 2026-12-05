@@ -7,6 +7,9 @@ local globalOptions = EXUI:GetModule('action-bars-global-options')
 ---@class EXUIActionBarsBarOptions
 local barOptions = EXUI:GetModule('action-bars-bar-options')
 
+---@class EXUIOptionsFields
+local optionsFields = EXUI:GetModule('options-fields')
+
 ---@class EXUIActionBarsMicroMenuOptions
 local microMenuOptions = EXUI:GetModule('action-bars-micro-menu-options')
 
@@ -22,7 +25,7 @@ end
 microMenuOptions.GetOptions = function(self, mod)
     local db = mod.Data:GetDB()
 
-    local fields = {
+    local header = {
         { type = 'title', label = 'Micro Menu', width = 100 },
         {
             type = 'toggle',
@@ -30,9 +33,16 @@ microMenuOptions.GetOptions = function(self, mod)
             name = 'micro_enable',
             width = 100,
             currentValue = function() return db.microMenu.enable end,
-            onChange = function(v) db.microMenu.enable = v; mod.Data:SetDB(db); mod:RefreshMicroMenu() end,
+            onChange = function(v)
+                db.microMenu.enable = v
+                mod.Data:SetDB(db)
+                mod:RefreshMicroMenu()
+                optionsFields:RefreshOptions()
+            end,
         },
     }
+
+    local fields = {}
 
     for _, field in ipairs(barOptions:GetPositionFields(mod, db, db.microMenu, function()
         mod:RefreshMicroMenu()
@@ -79,5 +89,7 @@ microMenuOptions.GetOptions = function(self, mod)
         onChange = function(v) db.microMenu.scale = v; mod.Data:SetDB(db); mod:RefreshMicroMenu() end,
     })
 
-    return fields
+    return EXUI.utils.append(header, optionsFields:DependOn(fields, function()
+        return db.microMenu.enable
+    end))
 end
