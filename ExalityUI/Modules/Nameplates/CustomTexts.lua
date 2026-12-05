@@ -24,7 +24,7 @@ local DEFAULTS = {
 customTexts.Create = function(self)
     local id = EXUI.utils.generateRandomString(10)
     local db = npCore:GetValue('customTexts') or {}
-    db[id] = EXUI.utils.deepCloneTable(DEFAULTS)
+    db[id] = EXUI:GetModule('styles-typography'):ApplyGlobalTo(EXUI.utils.deepCloneTable(DEFAULTS))
     npCore:SetValue('customTexts', db)
     return id
 end

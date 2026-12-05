@@ -87,7 +87,7 @@ local function applyGroupLook(node, viewer, setting)
             { kind = 'cooldown', anchorPoint = 'RIGHT', relativePoint = 'RIGHT', XOff = -4, justify = 'RIGHT' },
         }
         for _, text in ipairs(node.texts) do
-            defaults:MergeText(text)
+            defaults:BuildText(text)
         end
         return
     end
@@ -123,7 +123,7 @@ local function addLinkedAura(node, info)
     end
     local linked = { takeover = true, icon = 'aura', swipe = true }
     auraSource(linked, entry)
-    defaults:MergeLinkedAura(linked)
+    defaults:BuildLinkedAura(linked)
     node.linkedAuras[#node.linkedAuras + 1] = linked
 end
 

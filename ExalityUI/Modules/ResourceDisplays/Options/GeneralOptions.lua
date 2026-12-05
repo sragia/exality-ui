@@ -160,6 +160,12 @@ function generalOptions:GetOptions(displayID)
 
                 core:UpdateValueForDisplay(displayID, 'resourceType', value)
 
+                if oldType ~= value then
+
+                    core:FillNewDefaults(displayID, value)
+
+                end
+
                 core:RecreateFrame(displayID)
 
                 optionsFields:RefreshItemList()

@@ -302,12 +302,12 @@ function defaults:CopyTable(source)
 end
 
 function defaults:BuildNewGroup()
-    return {
+    return EXUI:GetModule('styles-typography'):ApplyGlobalTo({
         enable = true,
         visual = self:CopyTable(self.GROUP_VISUAL),
         conditions = self:CopyTable(self.GROUP_CONDITIONS),
         load = self:CopyTable(self.GROUP_LOAD),
-    }
+    })
 end
 
 function defaults:BuildNewDisplay()
@@ -320,7 +320,7 @@ function defaults:BuildNewDisplay()
         [groupID] = self:BuildNewGroup(),
     }
     display.createdAt = time()
-    return displayID, display
+    return displayID, EXUI:GetModule('styles-typography'):ApplyGlobalTo(display)
 end
 
 local function conditionTextHasContent(text)

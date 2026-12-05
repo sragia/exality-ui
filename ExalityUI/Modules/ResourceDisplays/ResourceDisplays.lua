@@ -1336,6 +1336,45 @@ end
 
 
 
+-- For a new display or resource type: fills its defaults, using the global font and bar texture for the keys it adds.
+core.FillNewDefaults = function(self, displayID, powerTypeName)
+
+    local display = self:GetDBByDisplayID(displayID)
+
+    local existing = {}
+
+    for key in pairs(display) do
+
+        existing[key] = true
+
+    end
+
+    self:UpdateDefaultByPowerType(displayID, powerTypeName)
+
+    local added = {}
+
+    for key, value in pairs(display) do
+
+        if not existing[key] then
+
+            added[key] = value
+
+        end
+
+    end
+
+    EXUI:GetModule('styles-typography'):ApplyGlobalTo(added)
+
+    for key, value in pairs(added) do
+
+        display[key] = value
+
+    end
+
+end
+
+
+
 core.GetPowerTypeControl = function(self, powerTypeName)
 
     for _, powerType in ipairs(self.powerTypes) do

@@ -285,5 +285,15 @@ function defaults:BuildNode(kind)
     local node = self:CopyTable(kind == 'group' and self.GROUP or self.ITEM)
     node.createdAt = time()
     self:MergeNode(node)
-    return node
+    return EXUI:GetModule('styles-typography'):ApplyGlobalTo(node)
+end
+
+function defaults:BuildText(text)
+    self:MergeText(text)
+    return EXUI:GetModule('styles-typography'):ApplyGlobalTo(text)
+end
+
+function defaults:BuildLinkedAura(aura)
+    self:MergeLinkedAura(aura)
+    return EXUI:GetModule('styles-typography'):ApplyGlobalTo(aura)
 end

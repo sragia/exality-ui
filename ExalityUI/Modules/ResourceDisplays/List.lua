@@ -551,6 +551,7 @@ function core:CreateNewDisplay(resourceType)
     display.listGroupID = nil
     display.order = self:NextListOrder(nil)
     self:SetDisplayToDB(display)
+    self:FillNewDefaults(display.ID, display.resourceType)
     return display.ID
 end
 

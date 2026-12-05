@@ -30,7 +30,7 @@ local DEFAULTS = {
 customTexts.Create = function(self, unit)
     local id = EXUI.utils.generateRandomString(10)
     local db = UFCore:GetValueForUnit(unit, 'customTexts') or {}
-    db[id] = EXUI.utils.deepCloneTable(DEFAULTS)
+    db[id] = EXUI:GetModule('styles-typography'):ApplyGlobalTo(EXUI.utils.deepCloneTable(DEFAULTS))
     UFCore:UpdateValueForUnit(unit, 'customTexts', db)
 
     return id

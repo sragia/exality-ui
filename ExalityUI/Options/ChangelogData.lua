@@ -31,6 +31,7 @@ EXUI.GetChangelog = function()
                 { 'Action Bars',     'Spell picker (Ctrl + Right Click) now lists spells that are not on any bar at the top' },
                 { 'Minimap',         'Fix mail button showing at the top left of the minimap until hovered',                                                                         forever = true },
                 { 'Styles',          'Fix icon masks squeezing icons into a corner on 12.2' },
+                { 'Styles',          'New CDM items, aura displays, resource displays, damage meter windows, custom texts and data brokers now start with the font and bar texture picked in Setup or on the Styles page' },
                 { 'Objective Tracker', 'Fix Lua error when a quest popup (Quest Discovered!) is shown' },
                 { 'Skins',           'Fix Lua error and missing skin in the Professions Book on 12.2' },
                 { 'Action Bars',     'Fix Lua errors on buttons with charges during combat on 12.2' },

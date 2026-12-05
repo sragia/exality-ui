@@ -435,7 +435,8 @@ dataBrokers.Displays = {
     end,
     CreateNew = function(self)
         local id = EXUI.utils.generateRandomString(10)
-        dataBrokers.Data:UpdateDefaults(id, self.DEFAULTS)
+        local typography = EXUI:GetModule('styles-typography')
+        dataBrokers.Data:UpdateDefaults(id, typography:ApplyGlobalTo(EXUI.utils.deepCloneTable(self.DEFAULTS)))
         self:Create(id)
         self:UpdateById(id)
 

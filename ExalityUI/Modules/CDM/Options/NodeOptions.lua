@@ -808,7 +808,7 @@ end
 local function addTextButton(id, name, listPath, kind)
     return B:Button(name, 'Add Text', function()
         local text = { kind = kind }
-        defaults:MergeText(text)
+        defaults:BuildText(text)
         table.insert(data:GetValue(id, listPath), text)
         refreshAll()
     end, 100)
@@ -852,7 +852,7 @@ local function linkedAuraFields(id, index, linked)
         B:Spacer(50),
         B:Button(prefix .. 'addText', 'Add Text', function()
             local text = { kind = 'cooldown' }
-            defaults:MergeText(text)
+            defaults:BuildText(text)
             table.insert(data:GetValue(id, path .. '.texts'), text)
             refreshAll()
         end, 25),
@@ -930,7 +930,7 @@ function nodeOptions:GetLinkedAuraFields(id)
         B:Disclaimer('linkedAuraInfo', 'Show a buff or debuff on this cooldown. Its icon, swipe and texts appear only while it is up; Remaining Time and Charges / Stacks texts read from the aura.'),
         B:Button('addLinkedAura', 'Add Linked Aura', function()
             local linked = {}
-            defaults:MergeLinkedAura(linked)
+            defaults:BuildLinkedAura(linked)
             table.insert(node.linkedAuras, linked)
             refreshAll()
         end, 100),

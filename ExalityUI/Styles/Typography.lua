@@ -140,3 +140,19 @@ typography.GetGlobal = function(self, kind)
     local spec = KINDS[kind]
     return spec and styles.Data:GetValue(spec.storeKey)
 end
+
+-- For newly created objects only: sets their font and bar texture settings to the stored global choice.
+typography.ApplyGlobalTo = function(self, tbl)
+    if type(tbl) ~= 'table' then
+        return tbl
+    end
+    for kind, spec in pairs(KINDS) do
+        local global = styles.Data:GetValue(spec.storeKey)
+        if type(global) == 'string' and LSM:IsValid(kind, global) then
+            walk(tbl, kind, function(target, key)
+                target[key] = global
+            end, {})
+        end
+    end
+    return tbl
+end

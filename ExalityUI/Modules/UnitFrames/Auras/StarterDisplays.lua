@@ -1739,7 +1739,7 @@ function defaults:SeedStarterDisplays(db)
                     adDefaults:MigrateBoolConditionFlags(group.conditions)
                 end
             end
-            db.displays[displayID] = copy
+            db.displays[displayID] = EXUI:GetModule('styles-typography'):ApplyGlobalTo(copy)
         end
     end
     db.__exuiStarterDisplaysSeeded = true

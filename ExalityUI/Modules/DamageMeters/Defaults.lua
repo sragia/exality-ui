@@ -280,5 +280,5 @@ function defaults:BuildNewWindow(db)
     else
         window.name = 'Meter ' .. (index + 1)
     end
-    return window
+    return EXUI:GetModule('styles-typography'):ApplyGlobalTo(window)
 end
