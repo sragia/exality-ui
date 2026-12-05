@@ -76,6 +76,10 @@ EXUI.GetChangelog = function()
                 { 'Tweaks',          'Tweaks are listed in a fixed order and can be translated. Flight Timer layering options show right after turning it on' },
                 { 'Unit Frames',     'Removed a duplicate Spark Color option from cast bar options' },
                 { 'Options',         'Cast bar Spark Width, Empowered Stage Width, detached cast bar offsets and Damage Meter Update Interval are now under Advanced Options' },
+                { 'Resource Displays', 'With no displays yet, the page explains what they do and has a create button' },
+                { 'Resource Displays', 'Fix new displays on Elemental Shamans starting as the Enhancement Maelstrom bar' },
+                { 'Resource Displays', 'Added tooltips to Show Always When Available, Fade On Show, Resource Color Curve, stack, cap and Stagger thresholds and the rune countdown. Rune and Essence On CD Color and CD Text options are now On Cooldown Color and Countdown' },
+                { 'Resource Displays', 'Frame Strata lists every strata, the same as other modules' },
             },
             sections = {
                 {
