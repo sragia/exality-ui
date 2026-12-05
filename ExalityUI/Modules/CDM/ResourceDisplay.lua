@@ -99,15 +99,22 @@ function resourceDisplay:IsShown(displayID)
     return frame ~= nil and frame:IsShown()
 end
 
--- One slot per display: among loaded items naming the same display, the lowest node ID holds it.
+-- One slot per display: among loaded items naming the same display, the oldest holds it.
 function resourceDisplay:ClaimOwners(wanted)
     local ids = {}
     for id in pairs(wanted) do
-        if self:IsLinked(data:GetNode(id)) then
+        local node = data:GetNode(id)
+        if self:IsLinked(node) and self:GetDisplay(node.source.displayID) then
             ids[#ids + 1] = id
         end
     end
-    table.sort(ids)
+    table.sort(ids, function(a, b)
+        local aTime, bTime = data:GetNode(a).createdAt or 0, data:GetNode(b).createdAt or 0
+        if aTime ~= bTime then
+            return aTime < bTime
+        end
+        return a < b
+    end)
     local owners = {}
     for _, id in ipairs(ids) do
         local displayID = data:GetNode(id).source.displayID
