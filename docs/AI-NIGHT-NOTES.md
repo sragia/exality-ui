@@ -133,7 +133,7 @@ Forever could not be smoke-tested (wowless crashes on Forever data), so Forever 
 - #19 Borders – closed, skipped.
 - Shape styles were not extended with border width (you noted they don't go together).
 - Preset: `PRESET_STRING` placeholder only.
-- ExalityFrames: no changes were needed in the end, nothing committed there.
+- ExalityFrames: none of the features needed changes there. Its latest local commit (2046466 "changes", 01:43) isn't part of this work list – check whether it's yours.
 - Health background texture not rotated for vertical health bars.
 
 ## Open questions for you
