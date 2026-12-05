@@ -140,6 +140,41 @@ local function OnBossRangeUpdate(container, elapsed)
     end
 end
 
+local HOSTILE_SPELL_EVENTS = {
+    'SPELLS_CHANGED',
+    'PLAYER_SPECIALIZATION_CHANGED',
+    'PLAYER_ENTERING_WORLD',
+}
+local hostileSpellEventsRegistered = false
+local hostileSpellRefreshPending = false
+
+local function RunPendingHostileSpellRefresh()
+    hostileSpellRefreshPending = false
+    if (hostileSpellEventsRegistered) then
+        range:RefreshHostileSpell()
+    end
+end
+
+local function QueueHostileSpellRefresh()
+    if (hostileSpellRefreshPending) then
+        return
+    end
+    hostileSpellRefreshPending = true
+    C_Timer.After(UPDATE_INTERVAL, RunPendingHostileSpellRefresh)
+end
+
+local function SetHostileSpellEvents(enabled)
+    if (enabled == hostileSpellEventsRegistered) then
+        return
+    end
+    hostileSpellEventsRegistered = enabled
+    if (enabled) then
+        EXUI:RegisterEventHandler(HOSTILE_SPELL_EVENTS, 'uf-element-range', QueueHostileSpellRefresh)
+    else
+        EXUI:UnregisterEventHandler(HOSTILE_SPELL_EVENTS, 'uf-element-range')
+    end
+end
+
 range.UpdateBoss = function(self, bossUnit)
     local container = bossUnit.container
     if (not container) then
@@ -155,6 +190,7 @@ range.UpdateBoss = function(self, bossUnit)
     end
 
     if (not enabled or not CanQuerySpells()) then
+        SetHostileSpellEvents(false)
         container:SetScript('OnUpdate', nil)
         container.rangeElapsed = 0
         for _, frame in pairs(bossUnit.frames) do
@@ -163,16 +199,7 @@ range.UpdateBoss = function(self, bossUnit)
         return
     end
 
+    SetHostileSpellEvents(true)
     self:RefreshHostileSpell()
     container:SetScript('OnUpdate', OnBossRangeUpdate)
-end
-
-range.Init = function(self)
-    EXUI:RegisterEventHandler({
-        'SPELLS_CHANGED',
-        'PLAYER_SPECIALIZATION_CHANGED',
-        'PLAYER_ENTERING_WORLD',
-    }, 'uf-element-range', function()
-        range:RefreshHostileSpell()
-    end)
 end

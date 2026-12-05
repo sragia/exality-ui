@@ -10,7 +10,7 @@ local selectionHighlight = EXUI:GetModule('uf-element-selection-highlight')
 ---@class EXUIUnitFramesElementsShape
 local shape = EXUI:GetModule('uf-element-shape')
 
-local eventsRegistered = false
+local GROUP_UNITS = { 'party', 'raid' }
 
 local function ApplyBorderColor(frame, color)
     local border = frame.ElementFrame and frame.ElementFrame.PPBorder
@@ -25,7 +25,7 @@ local function GetUnitToken(frame)
     return frame.displayedUnit or frame.__unit
 end
 
-selectionHighlight.Update = function(self, frame)
+local function ApplyHighlight(frame)
     local db = frame.db
     local border = frame.ElementFrame and frame.ElementFrame.PPBorder
     if not border or not db then
@@ -54,7 +54,7 @@ end
 local function UpdateFrameList(frames)
     for _, frame in ipairs(frames) do
         if frame and frame.SelectionHighlight then
-            selectionHighlight:Update(frame)
+            ApplyHighlight(frame)
         end
     end
 end
@@ -77,10 +77,12 @@ local function FindFrameForUnit(frames, unit)
     return nil
 end
 
-local function Touch(seen, frame)
+local seen = {}
+
+local function Touch(frame)
     if frame and not seen[frame] then
         seen[frame] = true
-        selectionHighlight:Update(frame)
+        ApplyHighlight(frame)
     end
 end
 
@@ -91,11 +93,11 @@ local function UpdateAll()
         or FindFrameForUnit(core.raidFrames, 'mouseover')
 
     if (prevTargetFrame or prevHoverFrame or targetFrame or hoverFrame) then
-        local seen = {}
-        Touch(seen, prevTargetFrame)
-        Touch(seen, prevHoverFrame)
-        Touch(seen, targetFrame)
-        Touch(seen, hoverFrame)
+        Touch(prevTargetFrame)
+        Touch(prevHoverFrame)
+        Touch(targetFrame)
+        Touch(hoverFrame)
+        wipe(seen)
         prevTargetFrame = targetFrame
         prevHoverFrame = hoverFrame
         return
@@ -105,19 +107,50 @@ local function UpdateAll()
     UpdateFrameList(core.raidFrames)
 end
 
-local function EnsureEvents()
-    if eventsRegistered then
+local function IsMouseoverInGroup()
+    return UnitPlayerOrPetInParty('mouseover') or UnitPlayerOrPetInRaid('mouseover')
+        or UnitIsUnit('mouseover', 'player')
+end
+
+local watcher = CreateFrame('Frame')
+watcher:SetScript('OnEvent', function(_, event)
+    if (event == 'UPDATE_MOUSEOVER_UNIT' and not prevHoverFrame and not IsMouseoverInGroup()) then
         return
     end
-    eventsRegistered = true
+    UpdateAll()
+end)
 
-    local watcher = CreateFrame('Frame')
-    watcher:RegisterEvent('PLAYER_TARGET_CHANGED')
-    watcher:RegisterEvent('UPDATE_MOUSEOVER_UNIT')
-    watcher:SetScript('OnEvent', UpdateAll)
+local function IsOptionEnabled(key)
+    for _, unit in ipairs(GROUP_UNITS) do
+        local db = core:GetDBForUnit(unit)
+        if (db.enable and db[key]) then
+            return true
+        end
+    end
+    return false
+end
+
+local function SetEventRegistered(event, enabled)
+    if (enabled) then
+        if (not watcher:IsEventRegistered(event)) then
+            watcher:RegisterEvent(event)
+        end
+    elseif (watcher:IsEventRegistered(event)) then
+        watcher:UnregisterEvent(event)
+    end
+end
+
+local function RefreshEvents()
+    SetEventRegistered('PLAYER_TARGET_CHANGED', IsOptionEnabled('targetBorderEnable'))
+    SetEventRegistered('UPDATE_MOUSEOVER_UNIT', IsOptionEnabled('mouseoverBorderEnable'))
+end
+
+selectionHighlight.Update = function(self, frame)
+    RefreshEvents()
+    ApplyHighlight(frame)
 end
 
 selectionHighlight.Create = function(self, frame)
-    EnsureEvents()
+    RefreshEvents()
     return {}
 end

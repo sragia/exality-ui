@@ -54,6 +54,7 @@ EXUI.GetChangelog = function()
                 { 'Action Bars',     'Performance: pet bar, vehicle leave button and cooldown debug no longer react to events from other units or while disabled' },
                 { 'Profiles',        'Added Specialization Profiles: pick a profile per specialization and ExalityUI offers to switch to it (with a reload) when you change spec' },
                 { 'Nameplates',      'Performance: group roster changes and leaving combat no longer restyle every nameplate. Quest updates are throttled and skipped when Color Quest is off, classification changes recolor only that nameplate' },
+                { 'Unit Frames',     'Performance: cast, boss range and selection highlight events are only registered when those features are used' },
             },
             sections = {
                 {

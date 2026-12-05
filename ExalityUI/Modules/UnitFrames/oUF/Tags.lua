@@ -82,9 +82,11 @@ local function getReactionMarkup(unit)
     return markup
 end
 
+local PERHP_FORMATS = { [0] = '%.0f', '%.1f', '%.2f' }
+
 local function formatPerhp(unit, decimals)
     local pct = UnitHealthPercent(unit, true, CurveConstants.ScaleTo100)
-    local text = string.format('%.' .. decimals .. 'f', pct)
+    local text = string.format(PERHP_FORMATS[decimals], pct)
     if decimals > 0 then
         text = text:gsub('0+$', ''):gsub('%.$', '')
     end

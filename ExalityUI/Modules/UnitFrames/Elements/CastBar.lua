@@ -56,9 +56,7 @@ local core = EXUI:GetModule('uf-core')
 local editor = EXUI:GetModule('editor')
 
 -- Possess spellcast events fire on pet/vehicle; still display player cast info.
-local playerCastWatch = CreateFrame('Frame')
-playerCastWatch:RegisterEvent('UNIT_PET')
-for _, event in ipairs({
+local PLAYER_CAST_WATCH_EVENTS = {
     'UNIT_SPELLCAST_START',
     'UNIT_SPELLCAST_CHANNEL_START',
     'UNIT_SPELLCAST_EMPOWER_START',
@@ -67,9 +65,26 @@ for _, event in ipairs({
     'UNIT_SPELLCAST_EMPOWER_STOP',
     'UNIT_SPELLCAST_FAILED',
     'UNIT_SPELLCAST_INTERRUPTED',
-}) do
-    playerCastWatch:RegisterEvent(event)
+}
+local playerCastWatch = CreateFrame('Frame')
+local playerCastWatchActive = false
+
+castBar.SetPlayerCastWatch = function(self, enabled)
+    enabled = enabled and true or false
+    if (enabled == playerCastWatchActive) then
+        return
+    end
+    playerCastWatchActive = enabled
+    if (enabled) then
+        playerCastWatch:RegisterUnitEvent('UNIT_PET', 'player')
+        for _, event in ipairs(PLAYER_CAST_WATCH_EVENTS) do
+            playerCastWatch:RegisterUnitEvent(event, 'pet', 'vehicle')
+        end
+    else
+        playerCastWatch:UnregisterAllEvents()
+    end
 end
+
 playerCastWatch:SetScript('OnEvent', function(_, event, unit)
     local frame = core.frames.player
     if not frame or frame.isFake or not frame.Castbar then
@@ -200,12 +215,16 @@ castBar.Update = function(self, frame)
         if frame.Castbar then
             frame.Castbar.ShouldShow = nil
         end
+        if frame == core.frames.player then
+            self:SetPlayerCastWatch(false)
+        end
         frame:DisableElement('Castbar')
         return
     end
 
     frame:EnableElement('Castbar')
     if frame == core.frames.player then
+        self:SetPlayerCastWatch(true)
         Castbar.ShouldShow = function(element, unit)
             return unit == 'player' or unit == element.__owner.__unit
         end

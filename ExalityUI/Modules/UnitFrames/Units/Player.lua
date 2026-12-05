@@ -201,6 +201,7 @@ player.Update = function(self, frame)
     local db = core:GetDBForUnit('player')
     if (not db.enable) then
         frame:Disable()
+        EXUI:GetModule('uf-element-cast-bar'):SetPlayerCastWatch(false)
         return
     end
     if (not frame.isFake) then
