@@ -130,6 +130,7 @@ EXUI.GetChangelog = function()
                         { 'New', 'Background with color option. Loot pickups can color it by item quality' },
                         { 'New', 'Icons can be zoomed and use Styles, with border and shadow options' },
                         { 'New', 'Loot pickups show looted gold, including your share when it is split. Quest items show in quest yellow' },
+                        { 'New', 'Loot roll frames: Keep While Rolling option, on by default, keeps the frame after you pick until everyone has rolled. Turned off, it hides as soon as you pick. Hide After Finished sets how long the result stays' },
                         { 'Improved', 'Notifications slide in and out and stay while hovered. Loot pickups show the item or currency tooltip' },
                         { 'Fixed', 'Loot pickups not showing while loot roll frames or the loot window were enabled' },
                     },
@@ -172,6 +173,7 @@ EXUI.GetChangelog = function()
                     forever = true,
                     changes = {
                         { 'Improved', 'Character Frame: off-hand enchant shows below the item' },
+                        { 'Improved', 'Bags: Keys section shows an empty keyring slot to move a key into' },
                         { 'Fixed', 'Character Frame: Lua error when holding Alt over the ammo slot' },
                         { 'Fixed', 'Minimap: mail button showing at the top left until hovered' },
                     },

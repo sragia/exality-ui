@@ -986,10 +986,16 @@ slots.GetKeyringSlots = function(self)
     if not EXUI.IsForever() or not C_ActionBar.ShouldShowKeyring() then
         return result
     end
+    local firstEmpty
     for slot = 1, C_Container.GetContainerNumSlots(KEYRING_BAG) or 0 do
         if C_Container.GetContainerItemID(KEYRING_BAG, slot) then
             result[#result + 1] = slot
+        elseif not firstEmpty then
+            firstEmpty = slot
         end
+    end
+    if #result > 0 and firstEmpty then
+        result[#result + 1] = firstEmpty
     end
     return result
 end

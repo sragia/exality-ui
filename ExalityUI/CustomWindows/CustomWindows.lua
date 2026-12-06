@@ -69,6 +69,7 @@ customWindows.GetDefaults = function(self)
         MerchantEnabled = false,
         LootRollsEnabled = false,
         LootRollsGrowth = 'up',
+        LootRollsKeepWhileRolling = true,
         LootRollsResultHold = 2,
         LootRollsAnchor = 'TOP',
         LootRollsRelativeAnchor = 'CENTER',
@@ -255,8 +256,29 @@ local function GetLootOptions()
                 end,
             },
             {
-                label = 'Result Duration',
+                label = 'Keep While Rolling',
                 depends = IsEnabled('LootRollsEnabled'),
+                name = 'lootRollsKeepWhileRolling',
+                type = 'toggle',
+                width = 50,
+                tooltip = {
+                    text = 'Keep the roll frame shown after you pick until everyone has rolled. When off it hides as soon as you pick',
+                },
+                currentValue = function()
+                    return customWindows.Data:GetValue('LootRollsKeepWhileRolling') ~= false
+                end,
+                onChange = function(value)
+                    customWindows.Data:SetValue('LootRollsKeepWhileRolling', value)
+                    lootRolls:Layout()
+                    optionsFields:RefreshOptions()
+                end,
+            },
+            {
+                label = 'Hide After Finished (sec)',
+                depends = function()
+                    return customWindows.Data:GetValue('LootRollsEnabled') == true
+                        and customWindows.Data:GetValue('LootRollsKeepWhileRolling') ~= false
+                end,
                 name = 'lootRollsResultHold',
                 type = 'range',
                 width = 50,

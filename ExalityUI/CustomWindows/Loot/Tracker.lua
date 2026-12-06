@@ -119,6 +119,7 @@ local function ApplyDrop(roll, dropInfo)
     local myState = STATE_BY_ENUM[dropInfo.playerRollState]
     if (myState and myState ~= 'waiting') then
         roll.myState = myState
+        roll.myChoiceAt = roll.myChoiceAt or GetTime()
     end
 
     if (dropInfo.winner) then
@@ -346,6 +347,9 @@ tracker.SetMyChoice = function(self, rollID, state)
     local roll = self.rolls[rollID]
     if (not roll) then return end
     roll.myState = state
+    if (not roll.bindOnPickUp or state == 'pass') then
+        roll.myChoiceAt = roll.myChoiceAt or GetTime()
+    end
     self:Notify('roll', roll)
 end
 

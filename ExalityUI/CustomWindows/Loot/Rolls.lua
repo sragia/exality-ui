@@ -223,8 +223,16 @@ end
 ------------------------------------------------------------------
 -- Layout
 
+local function GetHideStart(roll)
+    if (GetSetting('LootRollsKeepWhileRolling', true)) then
+        return roll.finishedAt, GetSetting('LootRollsResultHold', 2)
+    end
+    return roll.myChoiceAt or roll.finishedAt, 0
+end
+
 local function IsVisible(roll, now)
-    return not roll.finishedAt or now - roll.finishedAt < GetSetting('LootRollsResultHold', 2) + FADE_DURATION
+    local start, hold = GetHideStart(roll)
+    return not start or now - start < hold + FADE_DURATION
 end
 
 lootRolls.GetPreviewRolls = function(self)
@@ -353,7 +361,8 @@ lootRolls.OnUpdate = function(self)
                 self:Layout()
                 return
             end
-            if (roll.finishedAt and not entry.fadingOut and now - roll.finishedAt >= GetSetting('LootRollsResultHold', 2)) then
+            local start, hold = GetHideStart(roll)
+            if (start and not entry.fadingOut and now - start >= hold) then
                 entry.fadingOut = true
                 entry.fadeIn:Stop()
                 entry.fadeOut:Play()
