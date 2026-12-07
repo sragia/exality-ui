@@ -4,6 +4,9 @@ local EXUI = select(2, ...)
 local LSM = LibStub('LibSharedMedia-3.0')
 
 
+---@class EXUIUnitFramesCore
+local core = EXUI:GetModule('uf-core')
+
 local health = EXUI:GetModule('uf-element-health')
 
 health.Create = function(self, frame)
@@ -33,6 +36,9 @@ local function resolveHealthColorSettings(baseFrame)
     end
 
     local isOverriden = db.overrideHealthColor
+    local colorDB = isOverriden and db or generalDB
+    local customEnd = colorDB.customHealthColorGradientEnd or EXUI.barGradient:DefaultEnd(colorDB.customHealthColor)
+    cache.customEnd = CreateColor(customEnd.r, customEnd.g, customEnd.b, customEnd.a or 1)
     if isOverriden then
         cache.useCustomColor = db.useCustomHealthColor
         cache.useSmoothHealthColor = db.useSmoothHealthColor
@@ -59,10 +65,12 @@ health.PostUpdateColor = function(self, unit, color)
         cache = resolveHealthColorSettings(baseFrame)
     end
 
+    local barColor, gradientEnd = color, nil
     if (cache.useCustomColor and not cache.useSmoothHealthColor) then
         local customColor = cache.customColor
         if (UnitIsConnected(unit)) then
             self:SetStatusBarColor(customColor.r, customColor.g, customColor.b)
+            gradientEnd = cache.customEnd
         elseif (color) then
             self:SetStatusBarColor(color:GetRGB())
         end
@@ -81,6 +89,14 @@ health.PostUpdateColor = function(self, unit, color)
             end
         end
         self.bg:SetVertexColor(color:GetRGB())
+    end
+
+    if EXUI.barGradient:IsActive(self) then
+        gradientEnd = gradientEnd or core:GetGradientEnd(barColor)
+        if not gradientEnd and self.colorSmooth and core.healthEndCurve then
+            gradientEnd = self.values:EvaluateCurrentHealthPercent(core.healthEndCurve)
+        end
+        EXUI.barGradient:SetEndColor(self, gradientEnd)
     end
 
     EXUI:GetModule('uf-element-shape'):RefreshBorderColor(baseFrame)
@@ -145,5 +161,7 @@ health.Update = function(self, frame)
         generalDB.statusBarTexture
 
     health:SetStatusBarTexture(LSM:Fetch('statusbar', statusBarTexture))
+    local fillDB = db.overrideBarGradient and db or generalDB
+    EXUI.barGradient:ApplyRamp(health, fillDB.healthGradientMode == 'gradient', fillDB.healthGradientDirection)
     health.bg:SetTexture(LSM:Fetch('statusbar', EXUI:GetModule('uf-core'):GetBackgroundTexture(frame, statusBarTexture)))
 end

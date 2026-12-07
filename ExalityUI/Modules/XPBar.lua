@@ -572,6 +572,17 @@ xpBar.GetOptions = function(self)
             width = 20
         },
     }
+    EXUI.utils.spreadTable(fields, EXUI.barGradient:Fields('xpBar',
+        function(key) return self.Data:GetValue(key) end,
+        function(key, value) self.Data:SetValue(key, value) end,
+        {
+            label = 'XP Bar Fill',
+            texture = function() return self.Data:GetValue('barTexture') end,
+            previewColor = function() return self.Data:GetValue('xpBarColor') end,
+            depends = function() return self.Data:GetValue('enable') end,
+            onChange = function() self:Configure() end,
+            refreshOptions = function() optionsFields:RefreshOptions() end,
+        }))
     return EXUI.utils.insertAfterField(fields, 'barTexture', EXUI.utils.fontShadowFields(
         'font',
         function(key)
@@ -776,6 +787,7 @@ xpBar.Configure = function(self)
         db.restedBarColor.a)
     self.frame.CompletedQuestBar:SetStatusBarColor(db.completedQuestBarColor.r, db.completedQuestBarColor.g,
         db.completedQuestBarColor.b, db.completedQuestBarColor.a)
+    EXUI.barGradient:Apply(self.frame.XPBar, 'xpBar', function(key) return db[key] end)
     self:UpdateSparkColors()
     self:ApplyShape()
 end

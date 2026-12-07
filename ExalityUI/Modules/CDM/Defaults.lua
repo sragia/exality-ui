@@ -50,6 +50,8 @@ defaults.BAR = {
     dispelBorder = false,
     showSwipe = false,
     swipeColor = { r = 0, g = 0, b = 0, a = 0.7 },
+    barGradientMode = 'none',
+    barGradientDirection = 'HORIZONTAL',
 }
 
 defaults.TEXT = {

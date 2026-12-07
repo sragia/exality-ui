@@ -9,7 +9,114 @@ local LSM = LibStub:GetLibrary("LibSharedMedia-3.0", true)
 ---@class EXUIUnitFramesOptionsCore
 local core = EXUI:GetModule('uf-options-core')
 
-core:AddOption({
+local function generalGet(key)
+    return ufCore:GetValueForUnit('general', key)
+end
+
+local function generalSet(key, value)
+    ufCore:UpdateValueForUnit('general', key, value)
+end
+
+local function updateFrames()
+    ufCore:UpdateAllFrames()
+    ufCore:UpdateFrameForUnit('arena')
+end
+
+local function statusBarTexture()
+    return generalGet('statusBarTexture')
+end
+
+local function isGradient(prefix)
+    return function() return generalGet(prefix .. 'GradientMode') == 'gradient' end
+end
+
+local function fillFields(prefix)
+    local fields = EXUI.barGradient:FillFields(prefix, generalGet, generalSet, {
+        onChange = updateFrames,
+        refreshOptions = function() core:RefreshCurrentView() end,
+    })
+    table.insert(fields, { type = 'spacer', width = 34 })
+    return fields
+end
+
+-- Color with its own gradient end, stored as <key> and <key>GradientEnd
+local function colorFields(prefix, key, label, applyColors, width)
+    return EXUI.barGradient:ColorFields({
+        label = label,
+        name = key,
+        width = width,
+        isGradient = isGradient(prefix),
+        texture = statusBarTexture,
+        getColor = function() return generalGet(key) end,
+        setColor = function(value)
+            generalSet(key, value)
+            applyColors()
+            updateFrames()
+        end,
+        getEnd = function() return generalGet(key .. 'GradientEnd') end,
+        setEnd = function(value) generalSet(key .. 'GradientEnd', value) end,
+    })
+end
+
+local function healthCurveFields()
+    local fields = {}
+    for _, point in ipairs({ 0, 0.25, 0.5, 0.75, 1 }) do
+        local function getPoint(key)
+            local curve = generalGet(key)
+            return curve and curve[point]
+        end
+        local function setPoint(key, value)
+            local curve = generalGet(key) or {}
+            curve[point] = value
+            generalSet(key, curve)
+        end
+        EXUI.utils.spreadTable(fields, EXUI.barGradient:ColorFields({
+            label = (point * 100) .. '%',
+            name = 'healthCurve' .. tostring(point):gsub('%.', ''),
+            isGradient = isGradient('health'),
+            texture = statusBarTexture,
+            getColor = function() return getPoint('healthCurve') or { r = 1, g = 1, b = 1, a = 1 } end,
+            setColor = function(value)
+                setPoint('healthCurve', value)
+                ufCore:UpdateHealthColor()
+                updateFrames()
+            end,
+            getEnd = function() return getPoint('healthCurveGradientEnd') end,
+            setEnd = function(value) setPoint('healthCurveGradientEnd', value) end,
+        }))
+    end
+    return fields
+end
+
+local function healthColorGroup(group, label)
+    local children = {}
+    for _, slot in ipairs(ufCore.HEALTH_COLORS) do
+        if slot.group == group then
+            EXUI.utils.spreadTable(children, colorFields('health', slot.key, slot.label,
+                function() ufCore:UpdateHealthColor() end, 25))
+        end
+    end
+    return {
+        type = 'optionGroup',
+        label = label,
+        accent = EXUI.const.colors.accentSecondary,
+        titleSize = 14,
+        collapsible = true,
+        expanded = false,
+        children = children,
+    }
+end
+
+local function powerColorFields()
+    local fields = {}
+    for _, powerType in ipairs(ufCore.POWER_COLORS) do
+        EXUI.utils.spreadTable(fields, colorFields('power', 'powerColor' .. powerType, ufCore.POWER_LABELS[powerType],
+            function() ufCore:UpdatePowerColors() end, 25))
+    end
+    return fields
+end
+
+local generalOption = {
     name = 'General',
     id = 'general',
     prefix = 'general',
@@ -149,6 +256,7 @@ core:AddOption({
                 {
                     type = 'title',
                     label = 'Health',
+                    name = 'healthTitle',
                     width = 100
                 },
                 {
@@ -163,19 +271,6 @@ core:AddOption({
                         ufCore:UpdateAllFrames()
                     end,
                     width = 100
-                },
-                {
-                    type = 'color-picker',
-                    label = 'Custom Color',
-                    name = 'customHealthColor',
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('general', 'customHealthColor')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('general', 'customHealthColor', value)
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
                 },
                 {
                     type = 'toggle',
@@ -235,117 +330,8 @@ core:AddOption({
                 {
                     type = 'description',
                     label = 'Health Colors (for Smooth Health Color)',
+                    name = 'healthCurveDescription',
                     width = 100
-                },
-                {
-                    type = 'color-picker',
-                    label = '0%',
-                    name = 'healthCurve0',
-                    currentValue = function()
-                        local curve = ufCore:GetValueForUnit('general', 'healthCurve')
-                        if (curve) then
-                            return curve[0]
-                        end
-                        return { r = 1, g = 1, b = 1, a = 1 }
-                    end,
-                    onChange = function(value)
-                        local curve = ufCore:GetValueForUnit('general', 'healthCurve')
-                        if (curve) then
-                            curve[0] = value
-                        end
-                        ufCore:UpdateValueForUnit('general', 'healthCurve', curve)
-                        ufCore:UpdateHealthColor()
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
-                },
-                {
-                    type = 'color-picker',
-                    label = '25%',
-                    name = 'healthCurve025',
-                    currentValue = function()
-                        local curve = ufCore:GetValueForUnit('general', 'healthCurve')
-                        if (curve) then
-                            return curve[0.25]
-                        end
-                        return { r = 1, g = 1, b = 1, a = 1 }
-                    end,
-                    onChange = function(value)
-                        local curve = ufCore:GetValueForUnit('general', 'healthCurve')
-                        if (curve) then
-                            curve[0.25] = value
-                        end
-                        ufCore:UpdateValueForUnit('general', 'healthCurve', curve)
-                        ufCore:UpdateHealthColor()
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
-                },
-                {
-                    type = 'color-picker',
-                    label = '50%',
-                    name = 'healthCurve05',
-                    currentValue = function()
-                        local curve = ufCore:GetValueForUnit('general', 'healthCurve')
-                        if (curve) then
-                            return curve[0.5]
-                        end
-                        return { r = 1, g = 1, b = 1, a = 1 }
-                    end,
-                    onChange = function(value)
-                        local curve = ufCore:GetValueForUnit('general', 'healthCurve')
-                        if (curve) then
-                            curve[0.5] = value
-                        end
-                        ufCore:UpdateValueForUnit('general', 'healthCurve', curve)
-                        ufCore:UpdateHealthColor()
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
-                },
-                {
-                    type = 'color-picker',
-                    label = '75%',
-                    name = 'healthCurve075',
-                    currentValue = function()
-                        local curve = ufCore:GetValueForUnit('general', 'healthCurve')
-                        if (curve) then
-                            return curve[0.75]
-                        end
-                        return { r = 1, g = 1, b = 1, a = 1 }
-                    end,
-                    onChange = function(value)
-                        local curve = ufCore:GetValueForUnit('general', 'healthCurve')
-                        if (curve) then
-                            curve[0.75] = value
-                        end
-                        ufCore:UpdateValueForUnit('general', 'healthCurve', curve)
-                        ufCore:UpdateHealthColor()
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
-                },
-                {
-                    type = 'color-picker',
-                    label = '100%',
-                    name = 'healthCurve1',
-                    currentValue = function()
-                        local curve = ufCore:GetValueForUnit('general', 'healthCurve')
-                        if (curve) then
-                            return curve[1]
-                        end
-                        return { r = 1, g = 1, b = 1, a = 1 }
-                    end,
-                    onChange = function(value)
-                        local curve = ufCore:GetValueForUnit('general', 'healthCurve')
-                        if (curve) then
-                            curve[1] = value
-                        end
-                        ufCore:UpdateValueForUnit('general', 'healthCurve', curve)
-                        ufCore:UpdateHealthColor()
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
                 },
                 {
                     type = 'title',
@@ -381,92 +367,9 @@ core:AddOption({
                 {
                     type = 'title',
                     label = 'Power',
+                    name = 'powerTitle',
                     width = 100
                 },
-                {
-                    type = 'color-picker',
-                    label = 'Mana',
-                    name = 'powerColorMana',
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('general', 'powerColor' .. Enum.PowerType.Mana)
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('general', 'powerColor' .. Enum.PowerType.Mana, value)
-                        ufCore:UpdatePowerColors()
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
-                },
-                {
-                    type = 'color-picker',
-                    label = 'Rage',
-                    name = 'powerColorRage',
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('general', 'powerColor' .. Enum.PowerType.Rage)
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('general', 'powerColor' .. Enum.PowerType.Rage, value)
-                        ufCore:UpdatePowerColors()
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
-                },
-                {
-                    type = 'color-picker',
-                    label = 'Focus',
-                    name = 'powerColorFocus',
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('general', 'powerColor' .. Enum.PowerType.Focus)
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('general', 'powerColor' .. Enum.PowerType.Focus, value)
-                        ufCore:UpdatePowerColors()
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
-                },
-                {
-                    type = 'color-picker',
-                    label = 'Energy',
-                    name = 'powerColorEnergy',
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('general', 'powerColor' .. Enum.PowerType.Energy)
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('general', 'powerColor' .. Enum.PowerType.Energy, value)
-                        ufCore:UpdatePowerColors()
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
-                },
-                {
-                    type = 'color-picker',
-                    label = 'Fury',
-                    name = 'powerColorFury',
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('general', 'powerColor' .. Enum.PowerType.Fury)
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('general', 'powerColor' .. Enum.PowerType.Fury, value)
-                        ufCore:UpdatePowerColors()
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
-                },
-                {
-                    type = 'color-picker',
-                    label = 'Runic Power',
-                    name = 'powerColorRunicPower',
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('general', 'powerColor' .. Enum.PowerType.RunicPower)
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('general', 'powerColor' .. Enum.PowerType.RunicPower, value)
-                        ufCore:UpdatePowerColors()
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
-                }
             }
         },
         {
@@ -564,4 +467,29 @@ core:AddOption({
             }
         }
     }
-})
+}
+
+for _, menu in ipairs(generalOption.menu) do
+    if menu.id == 'colors' then
+        local options = menu.options
+        EXUI.utils.insertAfterField(options, 'healthTitle', fillFields('health'))
+        EXUI.utils.insertAfterField(options, 'useCustomHealthColor',
+            colorFields('health', 'customHealthColor', 'Custom Color', function() end))
+        local healthColors = healthCurveFields()
+        table.insert(healthColors, healthColorGroup('class', 'Class Colors'))
+        table.insert(healthColors, healthColorGroup('reaction', 'Reaction Colors'))
+        table.insert(healthColors, healthColorGroup('other', 'Other Colors'))
+        EXUI.utils.insertAfterField(options, 'healthCurveDescription', healthColors)
+        EXUI.utils.insertAfterField(options, 'powerTitle', fillFields('power'))
+        EXUI.utils.spreadTable(options, powerColorFields())
+        table.insert(options, { type = 'title', label = 'Cast Bar', width = 100 })
+        EXUI.utils.spreadTable(options, EXUI.barGradient:Fields('castbar', generalGet, generalSet, {
+            texture = statusBarTexture,
+            previewColor = function() return ufCore:GetValueForUnit('player', 'castbarForegroundColor') end,
+            onChange = updateFrames,
+            refreshOptions = function() core:RefreshCurrentView() end,
+        }))
+    end
+end
+
+core:AddOption(generalOption)

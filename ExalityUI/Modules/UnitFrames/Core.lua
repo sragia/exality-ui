@@ -30,16 +30,6 @@ core.forcedHeaders = {}
 core.playerGroupUnits = {}
 core.framesToUpdate = {}
 
-core.POWER_COLORS = {
-    Enum.PowerType.Mana,
-    Enum.PowerType.Rage,
-    Enum.PowerType.Focus,
-    Enum.PowerType.Energy,
-    Enum.PowerType.Fury,
-    Enum.PowerType.Pain,
-    Enum.PowerType.RunicPower,
-}
-
 local MAX_GROUPS = 8
 local RAID_MEMBERS_PER_GROUP = 5
 local PARTY_MEMBERS = 5
@@ -98,6 +88,7 @@ core.RegisterPlayerGroupUnit = function(self, unit, visibility, attributes)
 end
 
 core.SharedStyle = function(frame, unit)
+    frame.colors = core.colors
     local frameFactory = nil
     if (not core.groupUnitMap[unit]) then
         frameFactory = EXUI:GetModule('uf-unit-' .. unit)
@@ -821,14 +812,22 @@ core.CheckRaidDificulty = function(self)
     end
 end
 
+local function gradientEnd(stored, color)
+    local value = stored or EXUI.barGradient:DefaultEnd(color)
+    return CreateColor(value.r, value.g, value.b, value.a or 1)
+end
+
 core.UpdatePowerColors = function(self)
     local generalDB = self:GetDBForUnit('general')
     if (not generalDB) then return end
     for _, powerType in ipairs(core.POWER_COLORS) do
-        local powerColor = generalDB[string.format('powerColor%s', powerType)]
+        local key = string.format('powerColor%s', powerType)
+        local powerColor = generalDB[key]
+        local color = EXUI.oUF.colors.power[powerType]
         if (powerColor) then
-            EXUI.oUF.colors.power[powerType]:SetRGBA(powerColor.r, powerColor.g, powerColor.b, powerColor.a)
+            color:SetRGBA(powerColor.r, powerColor.g, powerColor.b, powerColor.a)
         end
+        self.gradientEnds[color] = gradientEnd(generalDB[key .. 'GradientEnd'], color)
     end
 end
 
@@ -839,10 +838,26 @@ core.UpdateHealthColor = function(self)
     if (healthCurve) then
         local color = EXUI.oUF.colors.health
         local curveValues = {}
+        local ends = generalDB.healthCurveGradientEnd or {}
+        self.healthEndCurve = self.healthEndCurve or C_CurveUtil.CreateColorCurve()
+        self.healthEndCurve:ClearPoints()
         for breakpoint, color in pairs(healthCurve) do
             curveValues[breakpoint] = CreateColor(color.r, color.g, color.b, color.a)
+            self.healthEndCurve:AddPoint(breakpoint, gradientEnd(ends[breakpoint], color))
         end
         color:SetCurve(curveValues)
+    end
+    for _, slot in ipairs(self.HEALTH_COLORS) do
+        local color = generalDB[slot.key] or slot.default
+        slot.color:SetRGBA(color.r, color.g, color.b, color.a or 1)
+        self.gradientEnds[slot.color] = gradientEnd(generalDB[slot.key .. 'GradientEnd'], color)
+    end
+end
+
+-- Gradient end for the color oUF picked for a bar
+core.GetGradientEnd = function(self, color)
+    if color and not issecretvalue(color) then
+        return self.gradientEnds[color]
     end
 end
 

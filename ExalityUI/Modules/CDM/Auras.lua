@@ -210,6 +210,7 @@ local function applyDurationBar(button, content)
     bar:SetOrientation(spec.orientation == 'horizontal' and 'HORIZONTAL' or 'VERTICAL')
     bar:SetReverseFill(spec.reverseFill)
     bar:SetStatusBarColor(spec.color.r, spec.color.g, spec.color.b, spec.color.a)
+    EXUI.barGradient:Apply(bar, 'bar', function(key) return spec.look[key] end)
     local shape = { Mask = button:CreateMaskTexture(), masked = {} }
     shape.Mask:SetAllPoints()
     ufShape:SetBarMasked(shape, bar, ufShape:SelectStyle(shape, content.style))

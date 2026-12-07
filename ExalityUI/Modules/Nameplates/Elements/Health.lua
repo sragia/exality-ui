@@ -394,5 +394,6 @@ health.Update = function(self, frame)
 
     local texture = LSM:Fetch('statusbar', db.statusBarTexture or 'ExalityUI Status Bar')
     bar:SetStatusBarTexture(texture)
+    EXUI.barGradient:Apply(bar, 'health', function(key) return db[key] end)
     bar.bg:SetTexture(texture)
 end

@@ -260,6 +260,7 @@ runes.Update = function(frame)
         EXUI:SetSize(runeFrame, db.runeWidth, db.runeHeight)
         runeFrame.StatusBar:SetStatusBarTexture(LSM:Fetch('statusbar', db.runeBarTexture))
         runeFrame.StatusBar:SetStatusBarColor(db.runeColor.r, db.runeColor.g, db.runeColor.b, db.runeColor.a)
+        EXUI.barGradient:Apply(runeFrame.StatusBar, 'segment', function(key) return db[key] end)
         core:ApplySegmentChrome(runeFrame, db.runeBackgroundColor, db.runeBorderColor, db.style)
         runeFrame.Text:SetFont(LSM:Fetch('font', db.runeFont), db.runeFontSize, db.runeFontFlag)
         EXUI.utils.applyFontShadowFrom(runeFrame.Text, db, 'runeFont')
@@ -704,7 +705,10 @@ runes.GetOptions = function(self, displayID)
         return RDCore:GetValueForDisplay(displayID, 'runeShowText')
     end))
 
-    return options
+    return EXUI.utils.insertAfterField(options, 'runeBorderColor',
+        helpers:GradientFields(displayID, 'segment', 'runeBarTexture', function()
+            return RDCore:GetValueForDisplay(displayID, 'runeColor')
+        end))
 end
 
 runes.UpdateDefault = function(self, displayID)

@@ -22,8 +22,15 @@ power.Create = function(self, frame)
 
     -- Options
     power.colorPower = true
+    power.PostUpdateColor = self.PostUpdateColor
 
     return power
+end
+
+power.PostUpdateColor = function(self, unit, color)
+    if EXUI.barGradient:IsActive(self) then
+        EXUI.barGradient:SetEndColor(self, core:GetGradientEnd(color))
+    end
 end
 
 power.Update = function(self, frame)
@@ -50,6 +57,8 @@ power.Update = function(self, frame)
     local statusBarTexture = db.overrideStatusBarTexture ~= '' and db.overrideStatusBarTexture or
         generalDB.statusBarTexture
     powerBar:SetStatusBarTexture(LSM:Fetch('statusbar', statusBarTexture))
+    local fillDB = db.overrideBarGradient and db or generalDB
+    EXUI.barGradient:ApplyRamp(powerBar, fillDB.powerGradientMode == 'gradient', fillDB.powerGradientDirection)
     powerBar.bg:SetTexture(LSM:Fetch('statusbar', core:GetBackgroundTexture(frame, statusBarTexture)))
 
     powerBar:SetFrameLevel(frame.Health:GetFrameLevel() + 5)

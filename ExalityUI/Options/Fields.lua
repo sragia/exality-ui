@@ -45,6 +45,7 @@ local BOTTOM_ALIGN_FIELD_TYPES = {
     ['tri-state-checkbox'] = true,
     toggle = true,
     ['color-picker'] = true,
+    ['gradient-picker'] = true,
     button = true,
     ['edit-box'] = true,
     ['icon-input'] = true,
@@ -1540,6 +1541,9 @@ optionsFields.GetField = function(self, field)
         ['color-picker'] = function()
             local f = EXFrames:GetFrame('color-picker'):Create()
             return f
+        end,
+        ['gradient-picker'] = function()
+            return EXFrames:GetFrame('gradient-picker'):Create()
         end,
         ['optionGroup'] = function()
             return EXFrames:GetFrame('option-group'):Create()

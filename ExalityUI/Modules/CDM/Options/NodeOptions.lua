@@ -752,6 +752,15 @@ local function barAppearanceFields(id, node, inherits, expanded)
             tooltip = { text = 'Show a full bar while the cooldown is ready instead of an empty one.' },
         })),
     }))
+    append(fields, EXUI.barGradient:Fields('bar',
+        function(key) return data:GetValue(id, 'barAppearance.' .. key) end,
+        function(key, value) data:SetValue(id, 'barAppearance.' .. key, value) end,
+        {
+            texture = function() return data:GetValue(id, 'barAppearance.texture') end,
+            previewColor = function() return data:GetValue(id, 'barAppearance.color') end,
+            onChange = function() EXUI:GetModule('cdm'):Refresh() end,
+            refreshOptions = function() optionsFields:RefreshOptions() end,
+        }))
     append(fields, { subSection('Border') })
     append(fields, row({
         B:Range(id, spec('borderSize', 'Size', 50, {

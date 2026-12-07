@@ -25,6 +25,23 @@ local function enabled()
     return mythicPlusTimer.Data:GetValue('enable')
 end
 
+local function gradientFields(prefix, label)
+    return EXUI.barGradient:Fields(prefix,
+        function(key) return mythicPlusTimer.Data:GetValue(key) end,
+        function(key, value) mythicPlusTimer.Data:SetValue(key, value) end,
+        {
+            label = label .. ' Fill',
+            texture = function() return mythicPlusTimer.Data:GetValue('barTexture') end,
+            previewColor = function()
+                local bar = mythicPlusTimer.Data:GetValue(prefix)
+                return bar and bar.fill
+            end,
+            depends = enabled,
+            onChange = function() mythicPlusTimer:Configure() end,
+            refreshOptions = function() EXUI:GetModule('options-fields'):RefreshOptions() end,
+        })
+end
+
 local function fontFields(prefix, label)
     local fields = {
         {
@@ -366,6 +383,7 @@ function styleOptions:GetOptions()
     for _, field in ipairs(barColorFields('timerBar', 'Timer Bar')) do
         options[#options + 1] = field
     end
+    EXUI.utils.spreadTable(options, gradientFields('timerBar', 'Timer Bar'))
 
     options[#options + 1] = {
         type = 'title',
@@ -395,6 +413,7 @@ function styleOptions:GetOptions()
     for _, field in ipairs(barColorFields('forcesBar', 'Forces Bar')) do
         options[#options + 1] = field
     end
+    EXUI.utils.spreadTable(options, gradientFields('forcesBar', 'Forces Bar'))
 
     return options
 end

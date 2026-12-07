@@ -23,6 +23,7 @@ local function SetBarMasked(state, bar, enabled)
     if bar then
         SetMasked(state, bar:GetStatusBarTexture(), enabled)
         SetMasked(state, bar.bg, enabled)
+        EXUI.barGradient:SyncMasks(bar)
     end
 end
 

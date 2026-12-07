@@ -279,6 +279,8 @@ castBar.Update = function(self, frame)
 
     Castbar:SetStatusBarTexture(LSM:Fetch('statusbar', statusBarTexture))
     applyCastBarDrawLayers(Castbar)
+    local gradientDB = db.overrideBarGradient and db or generalDB
+    EXUI.barGradient:Apply(Castbar, 'castbar', function(key) return gradientDB[key] end)
     shape:UpdateCastbar(frame)
 
     container:ClearAllPoints()

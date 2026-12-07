@@ -164,7 +164,7 @@ function display:ApplyBarContentInsets(barFrame, borderThickness)
     barFrame.bar:SetPoint('BOTTOMRIGHT', border, 'BOTTOMRIGHT', -contentInset, 0)
 end
 
-function display:ApplyBarStyle(barFrame, settings, db, barHeight)
+function display:ApplyBarStyle(barFrame, settings, db, barHeight, gradientPrefix)
     local borderThickness = math.max(0, db.barBorderThickness or 1)
     local barWidth = db.barWidth or 220
     local totalHeight = self:GetBarOuterHeight(db, barHeight)
@@ -205,6 +205,7 @@ function display:ApplyBarStyle(barFrame, settings, db, barHeight)
     local fill = settings.fill
     barFrame.bar:SetStatusBarColor(fill.r, fill.g, fill.b, fill.a or 1)
     barFrame.bar:SetStatusBarTexture(self:GetBarTexture(db))
+    EXUI.barGradient:Apply(barFrame.bar, gradientPrefix, function(key) return db[key] end)
 end
 
 function display:PositionSparks(barFrame, db, elapsedPercent, forceLayout)
@@ -515,8 +516,8 @@ function display:ApplyStyles(db)
     end
     self:ApplyFontString(frame.forcesRaw, 'forcesRawFont', 'forcesRawFontSize', 'forcesRawFontFlag', db, db.elapsedColor)
 
-    self:ApplyBarStyle(frame.timerBar, db.timerBar, db, self:GetTimerBarHeight(db))
-    self:ApplyBarStyle(frame.forcesBar, db.forcesBar, db, self:GetForcesBarHeight(db))
+    self:ApplyBarStyle(frame.timerBar, db.timerBar, db, self:GetTimerBarHeight(db), 'timerBar')
+    self:ApplyBarStyle(frame.forcesBar, db.forcesBar, db, self:GetForcesBarHeight(db), 'forcesBar')
     self:PositionSparks(frame.timerBar, db)
 end
 

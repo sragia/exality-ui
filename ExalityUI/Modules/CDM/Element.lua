@@ -79,7 +79,7 @@ function element:Create(parent)
     frame.BarBackground:SetTexture(EXUI.const.textures.frame.solidBg)
     frame.Bar = CreateFrame('StatusBar', nil, frame)
     frame.Bar:SetMinMaxValues(0, 1)
-    frame.BarReady = frame.Bar:CreateTexture(nil, 'ARTWORK', nil, 1)
+    frame.BarReady = frame.Bar:CreateTexture(nil, 'ARTWORK', nil, 2)
     frame.BarReady:SetAllPoints()
 
     frame.Texture = frame:CreateTexture(nil, 'ARTWORK')
@@ -137,6 +137,7 @@ local function applyFrame(frame, look)
     ufShape:SetMasked(frame.Shape, frame.Background, shaped)
     ufShape:SetMasked(frame.Shape, frame.BarBackground, shaped)
     ufShape:SetMasked(frame.Shape, frame.BarReady, shaped)
+    EXUI.barGradient:SyncMasks(frame.BarReady)
     ufShape:SetBarMasked(frame.Shape, frame.Bar, shaped)
 
     local border = look.borderColor
@@ -278,6 +279,7 @@ function element:BuildFlowContent(node, region)
             orientation = look.orientation,
             reverseFill = look.reverseFill,
             backgroundColor = look.backgroundColor,
+            look = look,
         } or nil,
         swipe = look.showSwipe,
         swipeColor = look.swipeColor,
@@ -321,6 +323,9 @@ function element:ApplyBar(frame, look)
     local color = look.color
     frame.Bar:SetStatusBarColor(color.r, color.g, color.b, color.a)
     frame.BarReady:SetTexture(texture)
+    local function gradientValue(key) return look[key] end
+    EXUI.barGradient:Apply(frame.Bar, 'bar', gradientValue)
+    EXUI.barGradient:ApplyToTexture(frame.BarReady, 'bar', gradientValue)
     local bg = look.backgroundColor
     frame.BarBackground:SetVertexColor(bg.r, bg.g, bg.b, bg.a)
     frame.Background:SetVertexColor(0, 0, 0, 0)
@@ -415,6 +420,7 @@ local function durationBar(frame, look)
         orientation = look.orientation,
         reverseFill = look.reverseFill,
         backgroundColor = look.backgroundColor,
+        look = look,
     } or nil
 end
 
@@ -1058,6 +1064,7 @@ function element:Refresh(frame, trustGCD)
         frame.BarBackground:SetShown(not covered)
         frame.BarReady:SetShown(not covered and frame.look.fillWhenReady and not state.onCooldown
             and not state.recharging and frame.source.type ~= 'aura')
+        EXUI.barGradient:SetShown(frame.BarReady, frame.BarReady:IsShown())
     end
     self:ApplyResolved(frame, state)
 

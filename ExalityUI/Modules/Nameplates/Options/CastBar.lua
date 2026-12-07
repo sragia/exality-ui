@@ -131,6 +131,7 @@ function castBar:GetMenu()
                     helpers.Color('Background', 'castbarBackgroundColor', 25),
                     helpers.Color('Spark', 'castbarSparkColor', 25),
                     sparkWidth,
+                    unpack(helpers.GradientFields('castbar', 'Cast Bar', 'castbarForegroundColor')),
                 }
             end,
         },

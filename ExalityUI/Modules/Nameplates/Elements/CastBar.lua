@@ -519,6 +519,7 @@ castBar.Update = function(self, frame)
     local texture = LSM:Fetch('statusbar', db.statusBarTexture or 'ExalityUI Status Bar')
     bar:SetStatusBarTexture(texture)
     applyDrawLayers(bar)
+    EXUI.barGradient:Apply(bar, 'castbar', function(key) return db[key] end)
     bar.Uninterruptible:SetTexture(texture)
     applyBarOverlayColor(bar, db)
 

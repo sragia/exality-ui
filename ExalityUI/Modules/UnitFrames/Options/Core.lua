@@ -85,6 +85,9 @@ core.Init = function(self)
         local r, g, b, a = EXUI.oUF.colors.power[powerType]:GetRGBA()
         defaults[string.format('powerColor%s', powerType)] = { r = r, g = g, b = b, a = a }
     end
+    for _, slot in ipairs(ufCore.HEALTH_COLORS) do
+        defaults[slot.key] = CopyTable(slot.default)
+    end
 
     ufCore:SetDefaultsForUnit('general', defaults)
 

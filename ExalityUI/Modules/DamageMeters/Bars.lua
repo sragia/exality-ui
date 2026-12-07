@@ -38,6 +38,7 @@ local function applyBarShape(row, styleID)
     local enabled = ufShape:SelectStyle(state, styleID)
     ufShape:SetMasked(state, row.bg, enabled)
     ufShape:SetMasked(state, row.bar:GetStatusBarTexture(), enabled)
+    EXUI.barGradient:SyncMasks(row.bar)
     state.Border:SetShown(enabled)
 end
 
@@ -344,6 +345,11 @@ function bars:BuildStyleKey(db)
         tostring(db and db.barStyle),
         styles:GetVersion(),
     }
+    local gradientColors = db and db.barGradientColors
+    chunks[#chunks + 1] = stylePart(db and db.barGradientMode)
+    chunks[#chunks + 1] = stylePart(db and db.barGradientDirection)
+    chunks[#chunks + 1] = stylePart(gradientColors and gradientColors.from)
+    chunks[#chunks + 1] = stylePart(gradientColors and gradientColors.to)
     for _, textKey in ipairs({ 'name', 'value', 'secondary', 'percent' }) do
         local settings = self:GetTextSettings(db, textKey)
         chunks[#chunks + 1] = textKey
@@ -383,6 +389,7 @@ function bars:ApplyStyle(row, db)
 
     EXUI:SetHeight(row, barHeight)
     row.bar:SetStatusBarTexture(self:GetBarTexture(db))
+    EXUI.barGradient:Apply(row.bar, 'bar', function(key) return db[key] end)
     if row.overlay then
         row.overlay:SetFrameLevel(row.bar:GetFrameLevel() + 1)
     end

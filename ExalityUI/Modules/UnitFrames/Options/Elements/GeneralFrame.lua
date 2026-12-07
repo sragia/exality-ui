@@ -15,6 +15,81 @@ local LSM = LibStub:GetLibrary("LibSharedMedia-3.0", true)
 ---@class EXUIUnitFramesOptionsGeneralFrame
 local generalFrame = EXUI:GetModule('uf-options-general-frame')
 
+local function unitTexture(unit)
+    return function()
+        local override = core:GetValueForUnit(unit, 'overrideStatusBarTexture')
+        return override ~= '' and override or core:GetValueForUnit('general', 'statusBarTexture')
+    end
+end
+
+local function withCustomHealthColor(unit, children)
+    local function get(key) return core:GetValueForUnit(unit, key) end
+    return EXUI.utils.insertAfterField(children, 'useCustomHealthColor', EXUI.barGradient:ColorFields({
+        label = 'Custom Color',
+        name = 'customHealthColor',
+        depends = function() return get('overrideHealthColor') end,
+        isGradient = function()
+            local fillUnit = get('overrideBarGradient') and unit or 'general'
+            return core:GetValueForUnit(fillUnit, 'healthGradientMode') == 'gradient'
+        end,
+        texture = unitTexture(unit),
+        getColor = function() return get('customHealthColor') end,
+        setColor = function(value)
+            core:UpdateValueForUnit(unit, 'customHealthColor', value)
+            core:UpdateFrameForUnit(unit)
+        end,
+        getEnd = function() return get('customHealthColorGradientEnd') end,
+        setEnd = function(value) core:UpdateValueForUnit(unit, 'customHealthColorGradientEnd', value) end,
+    }))
+end
+
+local function barFillGroup(unit)
+    local function overridden()
+        return core:GetValueForUnit(unit, 'overrideBarGradient')
+    end
+    local children = {
+        {
+            type = 'toggle',
+            name = 'overrideBarGradient',
+            label = 'Use Own Bar Fill',
+            tooltip = { text = 'Use these fills instead of the ones in General > Colors. Gradient colors for Health and Power stay in General > Colors.' },
+            currentValue = overridden,
+            onChange = function(value)
+                core:UpdateValueForUnit(unit, 'overrideBarGradient', value)
+                core:UpdateFrameForUnit(unit)
+                optionsCore:RefreshCurrentView()
+            end,
+            width = 100
+        },
+    }
+    local function get(key) return core:GetValueForUnit(unit, key) end
+    local function set(key, value) core:UpdateValueForUnit(unit, key, value) end
+    local opts = {
+        width = 33,
+        depends = overridden,
+        onChange = function() core:UpdateFrameForUnit(unit) end,
+        refreshOptions = function() optionsCore:RefreshCurrentView() end,
+    }
+    for _, bar in ipairs({ { 'health', 'Health' }, { 'power', 'Power' } }) do
+        opts.label = bar[2] .. ' Fill'
+        EXUI.utils.spreadTable(children, EXUI.barGradient:FillFields(bar[1], get, set, opts))
+        table.insert(children, { type = 'spacer', width = 34, depends = overridden })
+    end
+    opts.label = 'Cast Bar Fill'
+    opts.texture = unitTexture(unit)
+    opts.previewColor = function() return core:GetValueForUnit(unit, 'castbarForegroundColor') end
+    EXUI.utils.spreadTable(children, EXUI.barGradient:Fields('castbar', get, set, opts))
+    return {
+        type = 'optionGroup',
+        label = 'Bar Fill',
+        accent = EXUI.const.colors.accentSecondary,
+        titleSize = 14,
+        collapsible = true,
+        expanded = false,
+        children = children,
+    }
+end
+
 local function getTextureDisplayValue(globalKey)
     return function(value)
         if value ~= '' then
@@ -329,7 +404,7 @@ generalFrame.GetOptions = function(self, unit)
                     titleSize = 14,
                     collapsible = true,
                     expanded = false,
-                    children = {
+                    children = withCustomHealthColor(unit, {
         {
             type = 'toggle',
             name = 'overrideHealthColor',
@@ -359,22 +434,6 @@ generalFrame.GetOptions = function(self, unit)
                 core:UpdateFrameForUnit(unit)
             end,
             width = 50
-        },
-        {
-            type = 'color-picker',
-            label = 'Custom Color',
-            name = 'customHealthColor',
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'customHealthColor')
-            end,
-            depends = function()
-                return core:GetValueForUnit(unit, 'overrideHealthColor')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'customHealthColor', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 20
         },
         {
             type = 'toggle',
@@ -440,8 +499,9 @@ generalFrame.GetOptions = function(self, unit)
             end,
             width = 20
         },
-                    },
+                    }),
                 },
+                barFillGroup(unit),
                 {
                     type = 'optionGroup',
                     label = 'Health Absorbs',

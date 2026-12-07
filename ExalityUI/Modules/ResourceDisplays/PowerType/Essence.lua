@@ -277,6 +277,7 @@ essence.Update = function(frame)
             essenceFrame.StatusBar:SetStatusBarColor(color.r, color.g, color.b, color.a)
         end
         essenceFrame.StatusBar:SetStatusBarTexture(LSM:Fetch('statusbar', db.essenceBarTexture))
+        EXUI.barGradient:Apply(essenceFrame.StatusBar, 'segment', function(key) return db[key] end)
         core:ApplySegmentChrome(essenceFrame, db.essenceBackgroundColor, db.essenceBorderColor, db.style)
         essenceFrame.Text:SetFont(LSM:Fetch('font', db.essenceFont), db.essenceFontSize, db.essenceFontFlag)
         EXUI.utils.applyFontShadowFrom(essenceFrame.Text, db, 'essenceFont')
@@ -670,7 +671,10 @@ essence.GetOptions = function(self, displayID)
         table.insert(options, field)
     end
 
-    return options
+    return EXUI.utils.insertAfterField(options, 'essenceBorderColor',
+        helpers:GradientFields(displayID, 'segment', 'essenceBarTexture', function()
+            return RDCore:GetValueForDisplay(displayID, 'essenceColor')
+        end))
 end
 
 essence.UpdateDefault = function(self, displayID)

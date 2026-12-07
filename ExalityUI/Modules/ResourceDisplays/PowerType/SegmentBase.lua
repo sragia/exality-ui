@@ -48,6 +48,7 @@ function segmentBase:ApplySegmentVisuals(segment, db, config, index, isCharged)
     if textureKey and db[textureKey] then
         segment.StatusBar:SetStatusBarTexture(LSM:Fetch('statusbar', db[textureKey]))
     end
+    EXUI.barGradient:Apply(segment.StatusBar, 'segment', function(key) return db[key] end)
     core:ApplySegmentChrome(segment, db[bgKey], db[borderKey], db.style)
     segment.FillAnimation = db.fillAnimation or db.smoothFill
 end
@@ -319,7 +320,10 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
         end
     end
 
-    return options
+    return EXUI.utils.insertAfterField(options, config.borderKey,
+        helpers:GradientFields(displayID, 'segment', config.textureKey, function()
+            return RDCore:GetValueForDisplay(displayID, config.colorKey)
+        end))
 end
 
 function segmentBase:SetSegmentValues(activeFrames, count, chargedPoints, db, config)

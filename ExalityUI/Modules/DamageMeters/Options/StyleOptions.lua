@@ -38,7 +38,7 @@ end
 function styleOptions:GetOptions(windowID)
     local enabled = windowEnabled(windowID)
 
-    return {
+    return EXUI.utils.spreadTable({
         {
             type = 'title',
             label = 'Window',
@@ -217,5 +217,20 @@ function styleOptions:GetOptions(windowID)
                 meters:UpdateById(windowID)
             end,
         },
-    }
+    }, EXUI.barGradient:Fields('bar',
+        function(key) return meters:GetValue(windowID, key) end,
+        function(key, value) meters:UpdateValue(windowID, key, value) end,
+        {
+            label = 'Bar Fill',
+            texture = function() return meters:GetValue(windowID, 'barTexture') end,
+            previewColor = function()
+                if meters:GetValue(windowID, 'useClassColor') then
+                    return EXUI.barGradient:PlayerClassColor()
+                end
+                return meters:GetValue(windowID, 'customBarColor')
+            end,
+            depends = enabled,
+            onChange = function() meters:UpdateById(windowID) end,
+            refreshOptions = function() EXUI:GetModule('options-fields'):RefreshOptions() end,
+        }))
 end

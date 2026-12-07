@@ -53,6 +53,7 @@ function health:GetMenu()
                     curveColor('50%', 'healthCurve05', 0.5),
                     curveColor('75%', 'healthCurve075', 0.75),
                     curveColor('100%', 'healthCurve1', 1),
+                    unpack(helpers.GradientFields('health', 'Health', 'customHealthColor')),
                 }
             end,
         },

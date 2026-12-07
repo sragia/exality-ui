@@ -146,6 +146,7 @@ statusBar.Update = function(self, frame)
     helpers:ClearResourceBarColorCurve(bar)
 
     self:ApplyBaseColor(frame)
+    EXUI.barGradient:Apply(bar, 'bar', function(key) return db[key] end)
 
     self:UpdateTickMarks(frame)
 end
@@ -192,7 +193,7 @@ statusBar.ApplyPowerValue = function(self, frame, current, max)
 end
 
 statusBar.GetOptions = function(self, displayID)
-    return {
+    local options = {
         {
             type = 'title',
             label = 'Bar Style',
@@ -314,4 +315,10 @@ statusBar.GetOptions = function(self, displayID)
             width = 50,
         },
     }
+    return EXUI.utils.insertAfterField(options, 'barColor', helpers:GradientFields(displayID, 'bar', 'barTexture', function()
+        if RDCore:GetValueForDisplay(displayID, 'useClassColor') then
+            return EXUI.barGradient:PlayerClassColor()
+        end
+        return RDCore:GetValueForDisplay(displayID, 'barColor')
+    end))
 end

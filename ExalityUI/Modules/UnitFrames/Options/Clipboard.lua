@@ -32,9 +32,10 @@ local ELEMENTS = {
             'overrideStatusBarTexture', 'overrideBackgroundTexture', 'overrideDamageAbsorbTexture',
             'overrideHealAbsorbTexture',
             'overrideHealthColor', 'useCustomHealthColor', 'useSmoothHealthColor', 'customHealthColor',
-            'useClassColoredBackdrop', 'useCustomBackdropColor', 'customBackdropColor',
+            'customHealthColorGradientEnd', 'useClassColoredBackdrop', 'useCustomBackdropColor', 'customBackdropColor',
             'useCustomHealthAbsorbsColor', 'damageAbsorbColor', 'healAbsorbColor',
             'targetBorderEnable', 'targetBorderColor', 'mouseoverBorderEnable', 'mouseoverBorderColor',
+            'overrideBarGradient',
         }),
     },
     sizeposition = {
@@ -73,6 +74,12 @@ local EXCLUDED_FROM_ALL = ToSet({
     'enable', 'showBlizzardFrame', 'positionAnchorPoint', 'positionRelativePoint', 'positionXOff', 'positionYOff',
     'castbarAnchorPointUIParent', 'castbarRelativeAnchorPointUIParent', 'castbarXOffUIParent', 'castbarYOffUIParent',
 })
+
+for _, prefix in ipairs({ 'health', 'power', 'castbar' }) do
+    for _, key in ipairs(EXUI.barGradient.KEYS) do
+        ELEMENTS.general.keys[prefix .. key] = true
+    end
+end
 
 local function ShouldCopy(elementID, key)
     if elementID == ALL then

@@ -24,7 +24,8 @@ Libs/LibActionButton-1.0/LibActionButton-1.0.lua
 ExalityFrames/ExalityFrames.xml
 
 # Core Functionality
-Util.lua 
+Util.lua
+BarGradient.lua
 Init.lua
 Locales/Locales.xml
 Core.lua
@@ -76,6 +77,8 @@ Modules/DamageMeters/DamageMeters.xml
 Modules/ActionBars/ActionBars.xml
 Modules/TweaksAndBugfixes.lua
 Modules/FlightTimer/FlightTimer.xml
+
+Modules/UnitFrames/Colors.lua
 
 # UF Options
 Modules/UnitFrames/Options/UFOptions.xml

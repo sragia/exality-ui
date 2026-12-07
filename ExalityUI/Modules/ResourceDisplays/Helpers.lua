@@ -467,6 +467,22 @@ function helpers:FontShadowFields(displayID, prefix, depends)
     )
 end
 
+-- previewColor: color getter for the gradient's start when it keeps the bar color
+function helpers:GradientFields(displayID, prefix, textureKey, previewColor)
+    local RDCore = EXUI:GetModule('resource-displays-core')
+    local fields = EXUI.barGradient:Fields(prefix,
+        function(key) return RDCore:GetValueForDisplay(displayID, key) end,
+        function(key, value) RDCore:UpdateValueForDisplay(displayID, key, value) end,
+        {
+            label = 'Fill',
+            texture = function() return RDCore:GetValueForDisplay(displayID, textureKey) end,
+            previewColor = previewColor,
+            onChange = function() RDCore:RefreshDisplayByID(displayID) end,
+            refreshOptions = function() optionsFields:RefreshOptionsDelayed() end,
+        })
+    return fields
+end
+
 function helpers:BuildIndividualColorOptions(displayID, prefix, count, sharedColorKey, colorsKey, RDCore)
     local fields = {
         {
