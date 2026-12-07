@@ -130,15 +130,6 @@ helpers.Range = function(label, key, min, max, step, width)
     }
 end
 
-helpers.GradientFields = function(prefix, label, colorKey)
-    return EXUI.barGradient:Fields(prefix, helpers.Get, helpers.Set, {
-        previewColor = function() return helpers.Get(colorKey) end,
-        label = label .. ' Fill',
-        texture = function() return helpers.Get('statusBarTexture') end,
-        refreshOptions = function() EXUI:GetModule('np-options'):RefreshCurrentView() end,
-    })
-end
-
 helpers.Color = function(label, key, width)
     return {
         type = 'color-picker',

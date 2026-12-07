@@ -856,7 +856,7 @@ end
 
 -- Gradient end for the color oUF picked for a bar
 core.GetGradientEnd = function(self, color)
-    if color and not issecretvalue(color) then
+    if color then
         return self.gradientEnds[color]
     end
 end

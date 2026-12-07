@@ -32,6 +32,7 @@ EXUI.const = {
         textMuted      = { 138 / 255, 128 / 255, 118 / 255, 1 },   -- #8A8076
         danger         = { 232 / 255, 48 / 255, 80 / 255, 1 },     -- #E83050  close / destructive
         dangerHover    = { 245 / 255, 64 / 255, 96 / 255, 1 },     -- #F54060  close hover
+        dangerDark     = { 168 / 255, 30 / 255, 54 / 255, 1 },     -- #A81E36  danger dark
         success        = { 107 / 255, 168 / 255, 50 / 255, 1 },    -- #6BA832  success
         successDark    = { 82 / 255, 130 / 255, 38 / 255, 1 },     -- #528226  success dark
         inProgress     = { 245 / 255, 160 / 255, 32 / 255, 1 },    -- #F5A020  amber progress

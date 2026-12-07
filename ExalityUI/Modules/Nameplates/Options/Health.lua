@@ -10,26 +10,89 @@ local npCore = EXUI:GetModule('np-core')
 ---@class EXUINameplatesOptionsHealth
 local health = EXUI:GetModule('np-options-health')
 
-local function curveColor(label, name, breakpoint)
+local function isGradient()
+    return helpers.Get('healthGradientMode') == 'gradient'
+end
+
+-- Color that turns into a gradient input while the health bar uses a gradient fill
+local function healthColor(label, key, width, depends)
+    return EXUI.barGradient:ColorFields({
+        label = label,
+        name = key,
+        width = width,
+        depends = depends,
+        isGradient = isGradient,
+        getColor = function() return helpers.Get(key) end,
+        setColor = function(value) helpers.Set(key, value) end,
+        getEnd = function() return helpers.Get(key .. 'GradientEnd') end,
+        setEnd = function(value) npCore:SetValue(key .. 'GradientEnd', value) end,
+        texture = function() return helpers.Get('statusBarTexture') end,
+    })
+end
+
+-- End color drawn over colors that can't be changed here (reaction, class)
+local function gradientEnd(label, key, width, depends)
     return {
         type = 'color-picker',
+        label = label,
+        name = key,
+        width = width,
+        depends = function()
+            return isGradient() and depends()
+        end,
+        currentValue = function()
+            return helpers.Get(key) or { r = 0, g = 0, b = 0, a = 0.6 }
+        end,
+        onChange = function(value)
+            helpers.Set(key, value)
+        end,
+    }
+end
+
+local function curveColor(label, name, breakpoint)
+    return EXUI.barGradient:ColorFields({
         label = label,
         name = name,
         width = 20,
         depends = function()
             return npCore:GetValue('healthColorMode') == 'curve'
         end,
-        currentValue = function()
+        isGradient = isGradient,
+        getColor = function()
             local curve = npCore:GetValue('healthCurve')
             return curve and curve[breakpoint]
         end,
-        onChange = function(value)
+        setColor = function(value)
             local curve = npCore:GetValue('healthCurve') or {}
             curve[breakpoint] = value
             helpers.Set('healthCurve', curve)
             npCore:UpdateHealthCurve()
         end,
-    }
+        getEnd = function()
+            local ends = npCore:GetValue('healthCurveGradientEnd')
+            return ends and ends[breakpoint]
+        end,
+        setEnd = function(value)
+            local ends = npCore:GetValue('healthCurveGradientEnd') or {}
+            ends[breakpoint] = value
+            npCore:SetValue('healthCurveGradientEnd', ends)
+        end,
+        texture = function() return helpers.Get('statusBarTexture') end,
+    })
+end
+
+-- Accepts single fields and lists of fields
+local function collect(...)
+    local fields = {}
+    for i = 1, select('#', ...) do
+        local item = select(i, ...)
+        if item.type then
+            fields[#fields + 1] = item
+        else
+            EXUI.utils.append(fields, item)
+        end
+    end
+    return fields
 end
 
 function health:GetMenu()
@@ -38,7 +101,7 @@ function health:GetMenu()
             id = 'base',
             name = 'Base Color',
             options = function()
-                return {
+                return collect(
                     helpers.Dropdown('Color Mode', 'healthColorMode', function()
                         return {
                             custom = 'Custom',
@@ -46,15 +109,22 @@ function health:GetMenu()
                             curve = 'Health Curve',
                         }
                     end, 33),
-                    helpers.Color('Custom Color', 'customHealthColor', 33),
+                    EXUI.barGradient:FillFields('health', helpers.Get, helpers.Set, {
+                        label = 'Health Fill',
+                        width = 33,
+                        refreshOptions = function() EXUI:GetModule('np-options'):RefreshCurrentView() end,
+                    }),
+                    healthColor('Custom Color', 'customHealthColor', 33),
                     helpers.Color('Backdrop', 'healthBackdropColor', 33),
+                    gradientEnd('Reaction Gradient End', 'reactionGradientEnd', 33, function()
+                        return helpers.Get('healthColorMode') == 'reaction'
+                    end),
                     curveColor('0%', 'healthCurve0', 0),
                     curveColor('25%', 'healthCurve025', 0.25),
                     curveColor('50%', 'healthCurve05', 0.5),
                     curveColor('75%', 'healthCurve075', 0.75),
-                    curveColor('100%', 'healthCurve1', 1),
-                    unpack(helpers.GradientFields('health', 'Health', 'customHealthColor')),
-                }
+                    curveColor('100%', 'healthCurve1', 1)
+                )
             end,
         },
         {
@@ -62,16 +132,16 @@ function health:GetMenu()
             name = 'Colors',
             options = function()
                 local function colorWhen(label, key, width, dependsKey)
-                    local field = helpers.Color(label, key, width)
-                    field.depends = function()
+                    return healthColor(label, key, width, function()
                         return helpers.Get(dependsKey)
-                    end
-                    return field
+                    end)
                 end
-                local playerColor = helpers.Color('Enemy Player Color', 'enemyPlayerColor', 50)
-                playerColor.depends = function()
+                local playerColor = healthColor('Enemy Player Color', 'enemyPlayerColor', 50, function()
                     return helpers.Get('colorEnemyPlayer') and not helpers.Get('enemyPlayerUseClassColor')
-                end
+                end)
+                local classEnd = gradientEnd('Class Color Gradient End', 'enemyPlayerClassGradientEnd', 50, function()
+                    return helpers.Get('colorEnemyPlayer') and helpers.Get('enemyPlayerUseClassColor')
+                end)
                 local classColorToggle = helpers.Toggle('Use Class Color', 'enemyPlayerUseClassColor')
                 classColorToggle.depends = function()
                     return helpers.Get('colorEnemyPlayer')
@@ -79,19 +149,13 @@ function health:GetMenu()
                 local classificationDepends = function()
                     return helpers.Get('colorClassification')
                 end
-                local elite = helpers.Color('Elite', 'classificationElite', 25)
-                elite.depends = classificationDepends
-                local rare = helpers.Color('Rare', 'classificationRare', 25)
-                rare.depends = classificationDepends
-                local rareElite = helpers.Color('Rare Elite', 'classificationRareElite', 25)
-                rareElite.depends = classificationDepends
-                local worldBoss = helpers.Color('World Boss', 'classificationWorldBoss', 25)
-                worldBoss.depends = classificationDepends
-                local minus = helpers.Color('Minus', 'classificationMinus', 25)
-                minus.depends = classificationDepends
-                local trivial = helpers.Color('Trivial', 'classificationTrivial', 25)
-                trivial.depends = classificationDepends
-                return {
+                local elite = healthColor('Elite', 'classificationElite', 25, classificationDepends)
+                local rare = healthColor('Rare', 'classificationRare', 25, classificationDepends)
+                local rareElite = healthColor('Rare Elite', 'classificationRareElite', 25, classificationDepends)
+                local worldBoss = healthColor('World Boss', 'classificationWorldBoss', 25, classificationDepends)
+                local minus = healthColor('Minus', 'classificationMinus', 25, classificationDepends)
+                local trivial = healthColor('Trivial', 'classificationTrivial', 25, classificationDepends)
+                return collect(
                     { type = 'title', label = 'State',  width = 100 },
                     helpers.Toggle('Color Tapped', 'colorTapped'),
                     colorWhen('Tapped Color', 'tappedColor', 50, 'colorTapped'),
@@ -114,6 +178,7 @@ function health:GetMenu()
                     helpers.Toggle('Color Enemy Players', 'colorEnemyPlayer'),
                     classColorToggle,
                     playerColor,
+                    classEnd,
                     helpers.Toggle('Color Pets', 'colorPet'),
                     colorWhen('Pet Color', 'petColor', 50, 'colorPet'),
                     helpers.Toggle('Color Neutral', 'colorNeutral'),
@@ -135,8 +200,8 @@ function health:GetMenu()
                     rareElite,
                     worldBoss,
                     minus,
-                    trivial,
-                }
+                    trivial
+                )
             end,
         },
         {

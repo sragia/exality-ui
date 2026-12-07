@@ -66,8 +66,10 @@ EXUI.GetChangelog = function()
                     changes = {
                         { 'New',      'Fonts & Bar Textures: see which fonts and bar textures are in use and replace them everywhere or only in selected modules' },
                         { 'New',      "Bar gradients for Unit Frame health, power and cast bars, Nameplate health and cast bars, Resource Displays, Cooldown Manager bars, Damage Meters, XP Bar and Mythic+ Timer bars. Set Fill to Gradient and pick the colors in the new gradient input: click either end of the bar to change its color, keep the bar's own color at the start, or start from Darken, Lighten or premade gradients like Sunset, Ocean and Aurora, previewed with the bar's texture" },
-                        { 'New',      'Unit Frames: every health color has its own gradient, including Custom Color, each Smooth Health % color, every class, every reaction and Tapped / Disconnected. Class, reaction, Tapped and Disconnected colors can now be changed in General > Colors and only affect Unit Frames' },
+                        { 'New',      'Unit Frames: every health color has its own gradient, including Custom Color, Custom Backdrop Color, each Smooth Health % color, every class, every reaction and Tapped / Disconnected. Class, reaction, Tapped and Disconnected colors can now be changed in General > Colors and only affect Unit Frames' },
                         { 'New',      'Unit Frames: color and gradient for every power type, like Astral Power, Maelstrom, Insanity and Pain, and per unit Bar Fill overrides' },
+                        { 'New',      'Nameplates: every health color has its own gradient, including Custom Color, each Health Curve color, threat, quest, tapped, classification and the other conditional colors. Reaction and enemy class colors get their own gradient end color' },
+                        { 'New',      'Nameplates: Interruptible and Interrupted cast bar colors each have their own gradient' },
                         { 'New',      'Default for New Items in a style\'s Usage tab, also set by the style picked in Setup. New Resource Displays, aura groups, Cooldown Manager groups and items and Damage Meter windows start with that style' },
                         { 'Improved', 'New displays, windows and texts start with the font and bar texture picked in Setup or on the Styles page' },
                         { 'Fixed',    'Icon masks squeezing icons into a corner on 12.2' },
@@ -76,6 +78,7 @@ EXUI.GetChangelog = function()
                 {
                     title = 'Options & Edit Mode',
                     changes = {
+                        { 'Improved', 'Redesigned color picker: rounded hue and alpha bars, larger current and previous colors with copy / paste on hover, recent colors next to them, and Cancel / Accept buttons' },
                         { 'New',      'Advanced Options toggle at the bottom of the options window. When off, fine tuning settings like offsets, spacing and strata are hidden. New installs start with it off' },
                         { 'New',      'Frame Strata and Frame Level options for unit frames, action bars, XP bar, notifications, data brokers, objective tracker, damage meters, raid tools, flight timer, bags and aura displays' },
                         { 'New',      'Text Shadow options everywhere a font outline can be picked' },

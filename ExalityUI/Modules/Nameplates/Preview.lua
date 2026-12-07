@@ -282,11 +282,10 @@ preview.Refresh = function(self)
     end
     frame.Health:SetMinMaxValues(0, 100)
     frame.Health:SetValue(65)
-    local c = db.customHealthColor or { r = 0.82, g = 0.2, b = 0.2 }
-    if db.colorThreat then
-        c = db.threatHaveAggro or c
-    end
+    local colorKey = (db.colorThreat and db.threatHaveAggro) and 'threatHaveAggro' or 'customHealthColor'
+    local c = db[colorKey] or { r = 0.82, g = 0.2, b = 0.2 }
     frame.Health:SetStatusBarColor(c.r, c.g, c.b, c.a or 1)
+    EXUI.barGradient:SetEndColor(frame.Health, EXUI:GetModule('np-element-health'):GetGradientEnd(db, colorKey))
     local backdrop = db.healthBackdropColor or { r = 0.12, g = 0.12, b = 0.12 }
     if frame.Health.bg then
         frame.Health.bg:SetVertexColor(backdrop.r, backdrop.g, backdrop.b, backdrop.a or 1)

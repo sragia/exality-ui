@@ -81,23 +81,37 @@ local function setTimeBindingEnabled(element, enabled)
     end
 end
 
+local function gradientEnd(db, key)
+    return db[key .. 'GradientEnd'] or EXUI.barGradient:DefaultEnd(db[key])
+end
+
 local function applyBarOverlayColor(element, db)
     local overlay = element.Uninterruptible
     if not overlay then
         return
     end
     db = db or plateDB(element)
-    local color
-    if element.interruptHold then
-        color = db and db.castbarInterruptBarColor
+    if not db then
+        return
     end
-    if not color then
-        color = db and db.castbarUninterruptibleColor
+    local key = 'castbarUninterruptibleColor'
+    if element.interruptHold and db.castbarInterruptBarColor then
+        key = 'castbarInterruptBarColor'
     end
+    local color = db[key]
     if not color then
         return
     end
-    overlay:SetVertexColor(color.r, color.g, color.b, color.a or 1)
+    overlay:SetVertexColor(1, 1, 1, 1)
+    if key == 'castbarInterruptBarColor' and db.castbarGradientMode == 'gradient' then
+        overlay:SetGradient(EXUI.barGradient:GetTextureGradient(db.castbarGradientDirection, color, gradientEnd(db, key)))
+    else
+        -- Flat gradient so a previous Interrupted gradient can't stay behind
+        local flat = element.overlayFlatColor or CreateColor()
+        element.overlayFlatColor = flat
+        flat:SetRGBA(color.r, color.g, color.b, color.a or 1)
+        overlay:SetGradient('HORIZONTAL', flat, flat)
+    end
 end
 
 local function setUninterruptibleShown(element, shown)
@@ -519,7 +533,13 @@ castBar.Update = function(self, frame)
     local texture = LSM:Fetch('statusbar', db.statusBarTexture or 'ExalityUI Status Bar')
     bar:SetStatusBarTexture(texture)
     applyDrawLayers(bar)
-    EXUI.barGradient:Apply(bar, 'castbar', function(key) return db[key] end)
+    local gradientColors = { from = db.castbarForegroundColor, to = gradientEnd(db, 'castbarForegroundColor') }
+    EXUI.barGradient:Apply(bar, 'castbar', function(key)
+        if key == 'castbarGradientColors' then
+            return gradientColors
+        end
+        return db[key]
+    end)
     bar.Uninterruptible:SetTexture(texture)
     applyBarOverlayColor(bar, db)
 

@@ -33,6 +33,7 @@ local ELEMENTS = {
             'overrideHealAbsorbTexture',
             'overrideHealthColor', 'useCustomHealthColor', 'useSmoothHealthColor', 'customHealthColor',
             'customHealthColorGradientEnd', 'useClassColoredBackdrop', 'useCustomBackdropColor', 'customBackdropColor',
+            'customBackdropColorGradientEnd',
             'useCustomHealthAbsorbsColor', 'damageAbsorbColor', 'healAbsorbColor',
             'targetBorderEnable', 'targetBorderColor', 'mouseoverBorderEnable', 'mouseoverBorderColor',
             'overrideBarGradient',

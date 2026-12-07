@@ -130,17 +130,59 @@ local function unitHasMana(unit)
     return UnitPowerType(unit) == Enum.PowerType.Mana
 end
 
+local curveEndValues
+local DEFAULT_END = CreateColor(0, 0, 0, 0.6)
+
+local function toColor(color)
+    return CreateColor(color.r, color.g, color.b, color.a or 1)
+end
+
 local function getCurveValues(db)
     local gen = EXUI:GetModule('np-core').styleGen
     if curveValues and curveGen == gen then
-        return curveValues
+        return curveValues, curveEndValues
     end
     curveGen = gen
-    curveValues = {}
+    curveValues = curveValues or C_CurveUtil.CreateColorCurve()
+    curveEndValues = curveEndValues or C_CurveUtil.CreateColorCurve()
+    curveValues:ClearPoints()
+    curveEndValues:ClearPoints()
+    local ends = db.healthCurveGradientEnd or {}
     for breakpoint, point in pairs(db.healthCurve or {}) do
-        curveValues[breakpoint] = CreateColor(point.r, point.g, point.b, point.a)
+        curveValues:AddPoint(breakpoint, toColor(point))
+        curveEndValues:AddPoint(breakpoint, toColor(ends[breakpoint] or EXUI.barGradient:DefaultEnd(point)))
     end
-    return curveValues
+    return curveValues, curveEndValues
+end
+
+-- Gradient end of a DB color, rebuilt when the color or its end is replaced
+local endCache = {}
+local function endColor(db, key)
+    local color, stored = db[key], db[key .. 'GradientEnd']
+    if not color then
+        return nil
+    end
+    local entry = endCache[key]
+    if not entry or entry.color ~= color or entry.stored ~= stored then
+        entry = { color = color, stored = stored, value = toColor(stored or EXUI.barGradient:DefaultEnd(color)) }
+        endCache[key] = entry
+    end
+    return entry.value
+end
+
+-- Single end color for colors that can't be edited here (reaction, class)
+local plainEndCache = {}
+local function plainEndColor(db, key)
+    local stored = db[key]
+    if not stored then
+        return DEFAULT_END
+    end
+    local entry = plainEndCache[key]
+    if not entry or entry.stored ~= stored then
+        entry = { stored = stored, value = toColor(stored) }
+        plainEndCache[key] = entry
+    end
+    return entry.value
 end
 
 local function classColor(unit)
@@ -194,50 +236,56 @@ local function applyBackdrop(bar, db)
     end
 end
 
-local function applyColor(bar, c)
+local function applyColor(bar, c, gradientEnd)
     if not c then return false end
     if c.GetRGB then
         bar:SetStatusBarColor(c:GetRGB())
+        bar._exuiGradientEnd = gradientEnd
         return true
     end
     if c.r then
         bar:SetStatusBarColor(c.r, c.g, c.b, c.a or 1)
+        bar._exuiGradientEnd = gradientEnd
         return true
     end
     return false
 end
 
+local function applyKey(bar, db, key)
+    return applyColor(bar, db[key], endColor(db, key))
+end
+
 local function applyThreatColor(bar, db, playerStatus, tankAggro)
     if playerStatus == 3 then
-        return applyColor(bar, db.threatHaveAggro)
+        return applyKey(bar, db, 'threatHaveAggro')
     end
     if playerStatus == 2 then
-        return applyColor(bar, db.threatAggroLow or db.threatHaveAggro)
+        return applyKey(bar, db, db.threatAggroLow and 'threatAggroLow' or 'threatHaveAggro')
     end
     if playerStatus == 1 then
         if tankAggro then
-            return applyColor(bar, db.threatPullingTank or db.threatNoAggro)
+            return applyKey(bar, db, db.threatPullingTank and 'threatPullingTank' or 'threatNoAggro')
         end
-        return applyColor(bar, db.threatNoAggro)
+        return applyKey(bar, db, 'threatNoAggro')
     end
     if tankAggro then
-        return applyColor(bar, db.threatCoTank)
+        return applyKey(bar, db, 'threatCoTank')
     end
-    return applyColor(bar, db.threatNoAggro)
+    return applyKey(bar, db, 'threatNoAggro')
 end
 
 local function applyCasterColor(bar, db, unit)
     if not db.colorCaster or not inDungeonOrRaid() or not unitHasMana(unit) then
         return false
     end
-    return applyColor(bar, db.casterColor or db.manaUnitColor)
+    return applyKey(bar, db, db.casterColor and 'casterColor' or 'manaUnitColor')
 end
 
 local function applyMinibossColor(bar, db, unit)
     if not db.colorMiniboss or not isMiniboss(unit, bar.__owner) then
         return false
     end
-    return applyColor(bar, db.minibossColor)
+    return applyKey(bar, db, 'minibossColor')
 end
 
 local function applyLevelDiffColor(bar, db, unit)
@@ -248,7 +296,7 @@ local function applyLevelDiffColor(bar, db, unit)
     if diff == 0 then
         return false
     end
-    return applyColor(bar, db[LEVEL_DIFF_COLORS[diff]])
+    return applyKey(bar, db, LEVEL_DIFF_COLORS[diff])
 end
 
 health.PostUpdateColor = function(self, unit)
@@ -257,9 +305,10 @@ health.PostUpdateColor = function(self, unit)
     if not db or not unit then return end
 
     local applied = false
+    self._exuiGradientEnd = nil
 
     if db.colorTapped and not UnitPlayerControlled(unit) and UnitIsTapDenied(unit) then
-        applied = applyColor(self, db.tappedColor)
+        applied = applyKey(self, db, 'tappedColor')
     end
 
     local rankOverThreat = db.rankOverThreatInDungeon and playerIsTank() and inDungeon()
@@ -285,31 +334,32 @@ health.PostUpdateColor = function(self, unit)
         UnitIsQuestBoss(unit)
         or (C_QuestLog and C_QuestLog.UnitIsRelatedToActiveQuest and C_QuestLog.UnitIsRelatedToActiveQuest(unit))
     ) then
-        applied = applyColor(self, db.questColor)
+        applied = applyKey(self, db, 'questColor')
     end
 
     if not applied and db.colorEnemyPlayer and UnitIsPlayer(unit) then
-        if db.enemyPlayerUseClassColor then
-            applied = applyColor(self, classColor(unit) or db.enemyPlayerColor)
+        local color = db.enemyPlayerUseClassColor and classColor(unit)
+        if color then
+            applied = applyColor(self, color, plainEndColor(db, 'enemyPlayerClassGradientEnd'))
         else
-            applied = applyColor(self, db.enemyPlayerColor)
+            applied = applyKey(self, db, 'enemyPlayerColor')
         end
     end
 
     if not applied and db.colorPet and isPetUnit(unit) then
-        applied = applyColor(self, db.petColor)
+        applied = applyKey(self, db, 'petColor')
     end
 
     if not applied and db.colorEncounterBoss and UnitIsBossMob and UnitIsBossMob(unit) then
-        applied = applyColor(self, db.encounterBossColor)
+        applied = applyKey(self, db, 'encounterBossColor')
     end
 
     if not applied and db.colorNeutral then
         local reaction = UnitReaction(unit, 'player')
         if reaction == 4 then
-            applied = applyColor(self, db.neutralColor)
+            applied = applyKey(self, db, 'neutralColor')
         elseif reaction == 3 then
-            applied = applyColor(self, db.unfriendlyColor or db.neutralColor)
+            applied = applyKey(self, db, db.unfriendlyColor and 'unfriendlyColor' or 'neutralColor')
         end
     end
 
@@ -318,7 +368,7 @@ health.PostUpdateColor = function(self, unit)
     end
 
     if not applied and db.colorCasting and isCasting(unit) then
-        applied = applyColor(self, db.castingColor)
+        applied = applyKey(self, db, 'castingColor')
     end
 
     if not applied then
@@ -333,7 +383,7 @@ health.PostUpdateColor = function(self, unit)
         local classification = UnitClassification(unit)
         local key = CLASSIFICATION_COLORS[classification]
         if key then
-            applied = applyColor(self, db[key])
+            applied = applyKey(self, db, key)
         end
     end
 
@@ -342,19 +392,23 @@ health.PostUpdateColor = function(self, unit)
             local reaction = UnitReaction(unit, 'player')
             local colors = self.__owner.colors and self.__owner.colors.reaction
             if reaction and colors and colors[reaction] then
-                applied = applyColor(self, colors[reaction])
+                applied = applyColor(self, colors[reaction], plainEndColor(db, 'reactionGradientEnd'))
             end
         elseif db.healthColorMode == 'curve' then
             if self.values and self.values.EvaluateCurrentHealthPercent then
-                local c = self.values:EvaluateCurrentHealthPercent(getCurveValues(db))
-                applied = applyColor(self, c)
+                local values, ends = getCurveValues(db)
+                local gradientEnd = EXUI.barGradient:IsActive(self) and self.values:EvaluateCurrentHealthPercent(ends)
+                applied = applyColor(self, self.values:EvaluateCurrentHealthPercent(values), gradientEnd or nil)
             end
         end
         if not applied then
-            applyColor(self, db.customHealthColor)
+            applyKey(self, db, 'customHealthColor')
         end
     end
 
+    if EXUI.barGradient:IsActive(self) then
+        EXUI.barGradient:SetEndColor(self, self._exuiGradientEnd)
+    end
     applyBackdrop(self, db)
 end
 
@@ -394,6 +448,15 @@ health.Update = function(self, frame)
 
     local texture = LSM:Fetch('statusbar', db.statusBarTexture or 'ExalityUI Status Bar')
     bar:SetStatusBarTexture(texture)
-    EXUI.barGradient:Apply(bar, 'health', function(key) return db[key] end)
+    EXUI.barGradient:ApplyRamp(bar, db.healthGradientMode == 'gradient', db.healthGradientDirection)
     bar.bg:SetTexture(texture)
+    local unit = frame.unit or frame.__unit
+    if unit then
+        health.PostUpdateColor(bar, unit)
+    end
+end
+
+-- Gradient end for a DB color key, for callers that color the bar themselves (preview)
+health.GetGradientEnd = function(self, db, key)
+    return endColor(db, key)
 end

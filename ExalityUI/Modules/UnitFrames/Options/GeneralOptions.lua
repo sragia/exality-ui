@@ -58,6 +58,10 @@ local function colorFields(prefix, key, label, applyColors, width)
     })
 end
 
+local function usesSmoothHealthColor()
+    return generalGet('useSmoothHealthColor')
+end
+
 local function healthCurveFields()
     local fields = {}
     for _, point in ipairs({ 0, 0.25, 0.5, 0.75, 1 }) do
@@ -73,6 +77,7 @@ local function healthCurveFields()
         EXUI.utils.spreadTable(fields, EXUI.barGradient:ColorFields({
             label = (point * 100) .. '%',
             name = 'healthCurve' .. tostring(point):gsub('%.', ''),
+            depends = usesSmoothHealthColor,
             isGradient = isGradient('health'),
             texture = statusBarTexture,
             getColor = function() return getPoint('healthCurve') or { r = 1, g = 1, b = 1, a = 1 } end,
@@ -285,6 +290,7 @@ local generalOption = {
                     onChange = function(value)
                         ufCore:UpdateValueForUnit('general', 'useSmoothHealthColor', value)
                         ufCore:UpdateAllFrames()
+                        core:RefreshCurrentView()
                     end,
                     width = 100
                 },
@@ -315,22 +321,10 @@ local generalOption = {
                     width = 100
                 },
                 {
-                    type = 'color-picker',
-                    label = 'Custom Backdrop Color',
-                    name = 'customBackdropColor',
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('general', 'customBackdropColor')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('general', 'customBackdropColor', value)
-                        ufCore:UpdateAllFrames()
-                    end,
-                    width = 20
-                },
-                {
                     type = 'description',
                     label = 'Health Colors (for Smooth Health Color)',
                     name = 'healthCurveDescription',
+                    depends = usesSmoothHealthColor,
                     width = 100
                 },
                 {
@@ -475,6 +469,8 @@ for _, menu in ipairs(generalOption.menu) do
         EXUI.utils.insertAfterField(options, 'healthTitle', fillFields('health'))
         EXUI.utils.insertAfterField(options, 'useCustomHealthColor',
             colorFields('health', 'customHealthColor', 'Custom Color', function() end))
+        EXUI.utils.insertAfterField(options, 'useCustomBackdropColor',
+            colorFields('health', 'customBackdropColor', 'Custom Backdrop Color', function() end))
         local healthColors = healthCurveFields()
         table.insert(healthColors, healthColorGroup('class', 'Class Colors'))
         table.insert(healthColors, healthColorGroup('reaction', 'Reaction Colors'))

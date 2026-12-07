@@ -49,6 +49,11 @@ local function MixedEnd(from, to)
         from.a or 1)
 end
 
+local function Orientation(direction)
+    local vertical = direction == 'VERTICAL' or direction == 'VERTICAL_REVERSE'
+    return vertical and 'VERTICAL' or 'HORIZONTAL', direction == 'HORIZONTAL_REVERSE' or direction == 'VERTICAL_REVERSE'
+end
+
 local function SyncMasks(overlay, target)
     for index = overlay:GetNumMaskTextures(), 1, -1 do
         overlay:RemoveMaskTexture(overlay:GetMaskTexture(index))
@@ -96,9 +101,7 @@ local function ApplyOverlay(holder, target, enabled, direction, colors, followSh
     overlay:SetAllPoints(target)
     overlay:SetTexture(target:GetTexture())
 
-    direction = direction or 'HORIZONTAL'
-    local orientation = (direction == 'VERTICAL' or direction == 'VERTICAL_REVERSE') and 'VERTICAL' or 'HORIZONTAL'
-    local reversed = direction == 'HORIZONTAL_REVERSE' or direction == 'VERTICAL_REVERSE'
+    local orientation, reversed = Orientation(direction)
     local from = colors and colors.from
     overlay.useRamp = not from
     if from then
@@ -182,6 +185,16 @@ end
 barGradient.PlayerClassColor = function(self)
     local _, class = UnitClass('player')
     return RAID_CLASS_COLORS[class]
+end
+
+-- Arguments for texture:SetGradient on a texture we color ourselves, like a bar backdrop
+barGradient.GetTextureGradient = function(self, direction, from, to)
+    local orientation, reversed = Orientation(direction)
+    local startColor, endColor = CreateColor(from.r, from.g, from.b, from.a or 1), MixedEnd(from, to)
+    if reversed then
+        return orientation, endColor, startColor
+    end
+    return orientation, startColor, endColor
 end
 
 barGradient.DefaultEnd = function(self, color)

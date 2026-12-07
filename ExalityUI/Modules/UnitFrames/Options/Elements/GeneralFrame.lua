@@ -22,25 +22,31 @@ local function unitTexture(unit)
     end
 end
 
+-- Per unit Custom Color and Custom Backdrop Color, as gradients when the unit's health fill is one
 local function withCustomHealthColor(unit, children)
     local function get(key) return core:GetValueForUnit(unit, key) end
-    return EXUI.utils.insertAfterField(children, 'useCustomHealthColor', EXUI.barGradient:ColorFields({
-        label = 'Custom Color',
-        name = 'customHealthColor',
-        depends = function() return get('overrideHealthColor') end,
-        isGradient = function()
-            local fillUnit = get('overrideBarGradient') and unit or 'general'
-            return core:GetValueForUnit(fillUnit, 'healthGradientMode') == 'gradient'
-        end,
-        texture = unitTexture(unit),
-        getColor = function() return get('customHealthColor') end,
-        setColor = function(value)
-            core:UpdateValueForUnit(unit, 'customHealthColor', value)
-            core:UpdateFrameForUnit(unit)
-        end,
-        getEnd = function() return get('customHealthColorGradientEnd') end,
-        setEnd = function(value) core:UpdateValueForUnit(unit, 'customHealthColorGradientEnd', value) end,
-    }))
+    local function colorFields(key, label)
+        return EXUI.barGradient:ColorFields({
+            label = label,
+            name = key,
+            depends = function() return get('overrideHealthColor') end,
+            isGradient = function()
+                local fillUnit = get('overrideBarGradient') and unit or 'general'
+                return core:GetValueForUnit(fillUnit, 'healthGradientMode') == 'gradient'
+            end,
+            texture = unitTexture(unit),
+            getColor = function() return get(key) end,
+            setColor = function(value)
+                core:UpdateValueForUnit(unit, key, value)
+                core:UpdateFrameForUnit(unit)
+            end,
+            getEnd = function() return get(key .. 'GradientEnd') end,
+            setEnd = function(value) core:UpdateValueForUnit(unit, key .. 'GradientEnd', value) end,
+        })
+    end
+    EXUI.utils.insertAfterField(children, 'useCustomHealthColor', colorFields('customHealthColor', 'Custom Color'))
+    return EXUI.utils.insertAfterField(children, 'useCustomBackdropColor',
+        colorFields('customBackdropColor', 'Custom Backdrop Color'))
 end
 
 local function barFillGroup(unit)
@@ -482,22 +488,6 @@ generalFrame.GetOptions = function(self, unit)
                 core:UpdateFrameForUnit(unit)
             end,
             width = 50
-        },
-        {
-            type = 'color-picker',
-            label = 'Custom Backdrop Color',
-            name = 'customBackdropColor',
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'customBackdropColor')
-            end,
-            depends = function()
-                return core:GetValueForUnit(unit, 'overrideHealthColor')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'customBackdropColor', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 20
         },
                     }),
                 },

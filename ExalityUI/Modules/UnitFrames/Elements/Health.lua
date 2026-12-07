@@ -39,6 +39,12 @@ local function resolveHealthColorSettings(baseFrame)
     local colorDB = isOverriden and db or generalDB
     local customEnd = colorDB.customHealthColorGradientEnd or EXUI.barGradient:DefaultEnd(colorDB.customHealthColor)
     cache.customEnd = CreateColor(customEnd.r, customEnd.g, customEnd.b, customEnd.a or 1)
+    local fillDB = db.overrideBarGradient and db or generalDB
+    local backdrop = colorDB.customBackdropColor
+    cache.backdropOrientation, cache.backdropStart, cache.backdropEnd = EXUI.barGradient:GetTextureGradient(
+        fillDB.healthGradientDirection,
+        { r = backdrop.r, g = backdrop.g, b = backdrop.b, a = 1 },
+        colorDB.customBackdropColorGradientEnd or EXUI.barGradient:DefaultEnd(backdrop))
     if isOverriden then
         cache.useCustomColor = db.useCustomHealthColor
         cache.useSmoothHealthColor = db.useSmoothHealthColor
@@ -78,7 +84,11 @@ health.PostUpdateColor = function(self, unit, color)
 
     if (cache.useCustomBackdropColor) then
         local customBackdropColor = cache.customBackdropColor
-        self.bg:SetVertexColor(customBackdropColor.r, customBackdropColor.g, customBackdropColor.b)
+        if EXUI.barGradient:IsActive(self) then
+            self.bg:SetGradient(cache.backdropOrientation, cache.backdropStart, cache.backdropEnd)
+        else
+            self.bg:SetVertexColor(customBackdropColor.r, customBackdropColor.g, customBackdropColor.b)
+        end
     elseif (cache.useClassColoredBackdrop and color) then
         if (cache.useSmoothHealthColor) then
             if (UnitIsPlayer(unit) or UnitInPartyIsAI(unit)) then

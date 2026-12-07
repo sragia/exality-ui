@@ -7,6 +7,29 @@ local helpers = EXUI:GetModule('np-options-helpers')
 ---@class EXUINameplatesOptionsCastBar
 local castBar = EXUI:GetModule('np-options-cast-bar')
 
+local function refreshOptions()
+    EXUI:GetModule('np-options'):RefreshCurrentView()
+end
+
+local function isGradient()
+    return helpers.Get('castbarGradientMode') == 'gradient'
+end
+
+-- Color that turns into a gradient input while the cast bar uses a gradient fill
+local function barColor(label, key, width)
+    return EXUI.barGradient:ColorFields({
+        label = label,
+        name = key,
+        width = width,
+        isGradient = isGradient,
+        getColor = function() return helpers.Get(key) end,
+        setColor = function(value) helpers.Set(key, value) end,
+        getEnd = function() return helpers.Get(key .. 'GradientEnd') end,
+        setEnd = function(value) EXUI:GetModule('np-core'):SetValue(key .. 'GradientEnd', value) end,
+        texture = function() return helpers.Get('statusBarTexture') end,
+    })
+end
+
 function castBar:GetMenu()
     return {
         {
@@ -85,13 +108,15 @@ function castBar:GetMenu()
                 local fields = {
                     helpers.Toggle('Show Interrupted', 'castbarShowInterrupt'),
                     helpers.Range('Hold Duration', 'castbarInterruptHold', 0.2, 3, 0.1, 50),
-                    helpers.Color('Bar Color', 'castbarInterruptBarColor', 50),
+                }
+                EXUI.utils.append(fields, barColor('Bar Color', 'castbarInterruptBarColor', 50))
+                EXUI.utils.append(fields, {
                     helpers.FontDropdown('Font', 'castbarInterruptFont', 33),
                     helpers.Dropdown('Font Flag', 'castbarInterruptFontFlag', function()
                         return EXUI.const.fontFlags
                     end, 33),
                     helpers.Range('Size', 'castbarInterruptFontSize', 1, 40, 1, 33),
-                }
+                })
                 EXUI.utils.append(fields, helpers.ShadowFields('castbarInterruptFont', 25, true))
                 EXUI.utils.append(fields, {
                     helpers.Color('Fallback Color', 'castbarInterruptColor', 50),
@@ -124,15 +149,19 @@ function castBar:GetMenu()
             options = function()
                 local sparkWidth = helpers.Range('Spark Width', 'castbarSparkWidth', 1, 8, 1, 25)
                 sparkWidth.advanced = true
-                return {
-                    helpers.Color('Interruptible', 'castbarForegroundColor', 25),
-                    helpers.Color('Uninterruptible', 'castbarUninterruptibleColor', 25),
-                    helpers.Color('Interrupted', 'castbarInterruptBarColor', 25),
-                    helpers.Color('Background', 'castbarBackgroundColor', 25),
-                    helpers.Color('Spark', 'castbarSparkColor', 25),
+                local fields = EXUI.barGradient:FillFields('castbar', helpers.Get, helpers.Set, {
+                    label = 'Cast Bar Fill',
+                    width = 50,
+                    refreshOptions = refreshOptions,
+                })
+                EXUI.utils.append(fields, barColor('Interruptible', 'castbarForegroundColor', 33))
+                EXUI.utils.append(fields, barColor('Interrupted', 'castbarInterruptBarColor', 33))
+                return EXUI.utils.append(fields, {
+                    helpers.Color('Uninterruptible', 'castbarUninterruptibleColor', 33),
+                    helpers.Color('Background', 'castbarBackgroundColor', 33),
+                    helpers.Color('Spark', 'castbarSparkColor', 33),
                     sparkWidth,
-                    unpack(helpers.GradientFields('castbar', 'Cast Bar', 'castbarForegroundColor')),
-                }
+                })
             end,
         },
     }
