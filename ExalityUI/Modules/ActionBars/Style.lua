@@ -345,19 +345,19 @@ style.ApplyCooldownText = function(self, cooldown, button, barConfig, force)
     cooldown.exuiTextSig = textSig
 end
 
-style.ShouldHideRegularCooldownText = function(self, button, barConfig, show)
-    if not show then
-        return true
+-- While charge cooldown is active, hide the regular countdown so both don't stack.
+-- Charge cooldown shown state can be secret, so this goes through alpha.
+style.UpdateChargeOverlapText = function(self, button, barConfig)
+    local cooldown = button.cooldown
+    local fontString = cooldown and cooldown.GetCountdownFontString and cooldown:GetCountdownFontString()
+    if not fontString then
+        return
     end
-    -- While charge cooldown is active, hide the regular countdown so both don't stack.
-    if not barConfig.hideCooldownCharge
-        and button.chargeCooldown
-        and button.chargeCooldown:IsShown()
-        and button.cooldown
-        and button.cooldown:IsShown() then
-        return true
+    if barConfig.hideCooldownCharge or not button.chargeCooldown then
+        fontString:SetAlpha(1)
+        return
     end
-    return false
+    fontString:SetAlphaFromBoolean(button.chargeCooldown:IsShown(), 0, 1)
 end
 
 style.ApplyCooldownSettings = function(self, button, barConfig, force)
@@ -399,11 +399,10 @@ style.ApplyCooldownSettings = function(self, button, barConfig, force)
     end
 
     if button.cooldown and button.cooldown.SetHideCountdownNumbers then
-        local hideRegular = self:ShouldHideRegularCooldownText(button, barConfig, show)
-        button.cooldown:SetHideCountdownNumbers(hideRegular)
+        button.cooldown:SetHideCountdownNumbers(not show)
         -- Countdown fontstrings are often created lazily when a CD starts; style once,
         -- and keep them shown after LAB updates.
-        if show and not hideRegular and button.cooldown.GetCountdownFontString then
+        if show and button.cooldown.GetCountdownFontString then
             if button.cooldown.exuiTextSig == nil then
                 self:ApplyCooldownText(button.cooldown, button, barConfig, true)
             else
@@ -415,24 +414,7 @@ style.ApplyCooldownSettings = function(self, button, barConfig, force)
         end
     end
 
-    -- Prefer an immediate check; only defer once if charge cooldown may appear shortly after.
-    if not barConfig.hideCooldownCharge and button.cooldown and button.chargeCooldown then
-        if button.cooldown:IsShown() and button.chargeCooldown:IsShown() then
-            button.cooldown:SetHideCountdownNumbers(true)
-        elseif not button.exuiChargeCdTimerPending then
-            button.exuiChargeCdTimerPending = true
-            C_Timer.After(0.1, function()
-                button.exuiChargeCdTimerPending = nil
-                if not button.cooldown or not button.cooldown.SetHideCountdownNumbers then
-                    return
-                end
-                local stillShow = style:ShouldShowCooldownText(barConfig)
-                button.cooldown:SetHideCountdownNumbers(
-                    style:ShouldHideRegularCooldownText(button, barConfig, stillShow)
-                )
-            end)
-        end
-    end
+    self:UpdateChargeOverlapText(button, barConfig)
 end
 
 -- Styles are ignored where other art owns the button.

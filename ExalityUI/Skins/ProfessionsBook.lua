@@ -75,11 +75,10 @@ local function LayoutTitleRowSpace(frame)
         ProfessionsBookPage1:SetPoint('TOPLEFT', frame, 'TOPLEFT', BOOK_PAGE_X, BOOK_PAGE_Y - TOP_SPACE)
     end
 
-    if (ProfessionsContentFrame) then
-        ProfessionsContentFrame:ClearAllPoints()
-        ProfessionsContentFrame:SetPoint('TOPLEFT', frame, 'TOPLEFT', 0, -TOP_SPACE)
-        ProfessionsContentFrame:SetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', 0, -TOP_SPACE)
-    end
+    local content = frame.ProfessionsContentFrame
+    content:ClearAllPoints()
+    content:SetPoint('TOPLEFT', frame, 'TOPLEFT', 0, -TOP_SPACE)
+    content:SetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', 0, -TOP_SPACE)
 end
 
 local function AdjustHelpButton(frame)
@@ -149,9 +148,9 @@ local function ApplyStatusBarLayout(statusBar)
 end
 
 local function ApplyStatusBarAnchor(frame)
-    local statusBar = frame.statusBar
-    local rank = frame.rank
-    local professionName = frame.professionName
+    local statusBar = frame.StatusBar
+    local rank = frame.Rank
+    local professionName = frame.ProfessionName
     if (not statusBar or not rank) then return end
 
     local isPrimary = frame.specialization ~= nil
@@ -255,7 +254,7 @@ local function ApplyStatusBarFillStyle(statusBar)
 end
 
 local function ApplyStatusBarText(frame)
-    local statusBar = frame and frame.statusBar
+    local statusBar = frame and frame.StatusBar
     if (not statusBar or not statusBar.rankText or not statusBar.exuiSkinned) then return end
 
     ApplyFontOnly(statusBar.rankText, RANK_TEXT_SIZE)
@@ -283,11 +282,11 @@ local function SkinProfessionStatusBar(statusBar)
 end
 
 local function ApplyStatusBarChrome(frame)
-    if (not frame or not frame.statusBar) then return end
+    if (not frame or not frame.StatusBar) then return end
 
     ApplyStatusBarAnchor(frame)
-    ApplyStatusBarBackground(frame.statusBar)
-    ApplyStatusBarFillStyle(frame.statusBar)
+    ApplyStatusBarBackground(frame.StatusBar)
+    ApplyStatusBarFillStyle(frame.StatusBar)
 end
 
 local function SkinProfessionSpellButton(button)
@@ -330,9 +329,9 @@ local function ApplyPrimaryProfessionText(frame)
     if (not frame or not frame.exuiSkinned) then return end
     local th = GetTheme()
 
-    ApplyFontText(frame.professionName, PRIMARY_NAME_SIZE, HEADER_TEXT_COLOR)
+    ApplyFontText(frame.ProfessionName, PRIMARY_NAME_SIZE, HEADER_TEXT_COLOR)
     ApplyFontText(frame.specialization, BODY_TEXT_SIZE, th.textMuted)
-    ApplyFontText(frame.rank, RANK_TEXT_SIZE, th.text)
+    ApplyFontText(frame.Rank, RANK_TEXT_SIZE, th.text)
     ApplyFontText(frame.missingHeader, PRIMARY_NAME_SIZE, th.accentLight)
     ApplyFontText(frame.missingText, BODY_TEXT_SIZE, th.gray)
 end
@@ -341,8 +340,8 @@ local function ApplySecondaryProfessionText(frame)
     if (not frame or not frame.exuiSkinned) then return end
     local th = GetTheme()
 
-    ApplyFontText(frame.professionName, SECONDARY_NAME_SIZE, HEADER_TEXT_COLOR)
-    ApplyFontText(frame.rank, RANK_TEXT_SIZE, th.text)
+    ApplyFontText(frame.ProfessionName, SECONDARY_NAME_SIZE, HEADER_TEXT_COLOR)
+    ApplyFontText(frame.Rank, RANK_TEXT_SIZE, th.text)
     ApplyFontText(frame.missingHeader, SECONDARY_NAME_SIZE, HEADER_TEXT_COLOR)
     ApplyFontText(frame.missingText, BODY_TEXT_SIZE, th.gray)
 end
@@ -355,7 +354,7 @@ local function SkinPrimaryProfession(frame)
         frame.IconBorder:SetVertexColor(unpack(ABILITY_BORDER_COLOR))
     end
 
-    SkinProfessionStatusBar(frame.statusBar)
+    SkinProfessionStatusBar(frame.StatusBar)
     SkinProfessionSpellButton(frame.SpellButton1)
     SkinProfessionSpellButton(frame.SpellButton2)
     SkinUnlearnButton(frame.UnlearnButton)
@@ -366,25 +365,25 @@ local function SkinSecondaryProfession(frame)
     if (not frame or frame.exuiSkinned) then return end
     frame.exuiSkinned = true
 
-    SkinProfessionStatusBar(frame.statusBar)
+    SkinProfessionStatusBar(frame.StatusBar)
     SkinProfessionSpellButton(frame.SpellButton1)
     SkinProfessionSpellButton(frame.SpellButton2)
     ApplySecondaryProfessionText(frame)
 end
 
-local function SkinProfessionsContent()
+local function SkinProfessionsContent(content)
     for _, key in ipairs(PRIMARY_PROFESSION_KEYS) do
-        SkinPrimaryProfession(_G[key])
+        SkinPrimaryProfession(content[key])
     end
     for _, key in ipairs(SECONDARY_PROFESSION_KEYS) do
-        SkinSecondaryProfession(_G[key])
+        SkinSecondaryProfession(content[key])
     end
 end
 
 local function ApplyProfessionVisuals(frame)
     if (not frame) then return end
 
-    if (frame.professionName and frame.specialization ~= nil) then
+    if (frame.specialization ~= nil) then
         ApplyPrimaryProfessionText(frame)
     else
         ApplySecondaryProfessionText(frame)
@@ -398,7 +397,7 @@ function professionsBookSkin:InstallContentHooks()
     if (self.contentHooksInstalled) then return end
     self.contentHooksInstalled = true
 
-    hooksecurefunc('FormatProfession', function(frame, index)
+    hooksecurefunc(ProfessionsBookFrame, 'FormatProfession', function(_, frame)
         ApplyProfessionVisuals(frame)
         ApplyStatusBarChrome(frame)
         ApplyStatusBarText(frame)
@@ -418,12 +417,13 @@ function professionsBookSkin:SkinFrame()
     LayoutTitleRowSpace(frame)
     AdjustHelpButton(frame)
     ApplyBookBackgrounds()
-    SkinProfessionsContent()
+    local content = frame.ProfessionsContentFrame
+    SkinProfessionsContent(content)
     for _, key in ipairs(PRIMARY_PROFESSION_KEYS) do
-        ApplyStatusBarChrome(_G[key])
+        ApplyStatusBarChrome(content[key])
     end
     for _, key in ipairs(SECONDARY_PROFESSION_KEYS) do
-        ApplyStatusBarChrome(_G[key])
+        ApplyStatusBarChrome(content[key])
     end
 end
 
