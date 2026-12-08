@@ -479,9 +479,21 @@ for _, menu in ipairs(generalOption.menu) do
         EXUI.utils.insertAfterField(options, 'powerTitle', fillFields('power'))
         EXUI.utils.spreadTable(options, powerColorFields())
         table.insert(options, { type = 'title', label = 'Cast Bar', width = 100 })
+        table.insert(options, {
+            type = 'color-picker',
+            label = 'Bar Color',
+            name = 'castbarForegroundColor',
+            currentValue = function() return generalGet('castbarForegroundColor') end,
+            onChange = function(value)
+                generalSet('castbarForegroundColor', value)
+                updateFrames()
+            end,
+            width = 33,
+        })
+        table.insert(options, { type = 'spacer', width = 67 })
         EXUI.utils.spreadTable(options, EXUI.barGradient:Fields('castbar', generalGet, generalSet, {
             texture = statusBarTexture,
-            previewColor = function() return ufCore:GetValueForUnit('player', 'castbarForegroundColor') end,
+            previewColor = function() return generalGet('castbarForegroundColor') end,
             onChange = updateFrames,
             refreshOptions = function() core:RefreshCurrentView() end,
         }))

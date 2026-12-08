@@ -181,6 +181,7 @@ shape.ApplyCastbarShape = function(self, bar, styleKey, color, showBorder)
     end
     SetMasked(state, bar.Spark, enabled)
     SetMasked(state, bar.Uninterruptible, enabled)
+    SetMasked(state, bar.InterruptOverlay, enabled)
     for _, pip in pairs(bar.Pips or {}) do
         self:MaskPip(bar, pip)
     end

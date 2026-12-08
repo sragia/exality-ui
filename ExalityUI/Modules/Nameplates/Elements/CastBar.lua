@@ -86,32 +86,36 @@ local function gradientEnd(db, key)
 end
 
 local function applyBarOverlayColor(element, db)
-    local overlay = element.Uninterruptible
-    if not overlay then
-        return
-    end
     db = db or plateDB(element)
     if not db then
         return
     end
-    local key = 'castbarUninterruptibleColor'
-    if element.interruptHold and db.castbarInterruptBarColor then
-        key = 'castbarInterruptBarColor'
+    local uninterruptibleColor = db.castbarUninterruptibleColor
+    local overlay = element.Uninterruptible
+    if overlay and uninterruptibleColor then
+        overlay:SetVertexColor(uninterruptibleColor.r, uninterruptibleColor.g, uninterruptibleColor.b, uninterruptibleColor.a or 1)
     end
-    local color = db[key]
-    if not color then
+
+    -- Separate texture, SetGradient stops SetAlphaFromBoolean from hiding the Uninterruptible one
+    local interrupted = element.InterruptOverlay
+    if not interrupted then
         return
     end
-    overlay:SetVertexColor(1, 1, 1, 1)
+    local key = db.castbarInterruptBarColor and 'castbarInterruptBarColor' or 'castbarUninterruptibleColor'
+    local color = db[key]
+    if not color then
+        interrupted:Hide()
+        return
+    end
     if key == 'castbarInterruptBarColor' and db.castbarGradientMode == 'gradient' then
-        overlay:SetGradient(EXUI.barGradient:GetTextureGradient(db.castbarGradientDirection, color, gradientEnd(db, key)))
+        interrupted:SetGradient(EXUI.barGradient:GetTextureGradient(db.castbarGradientDirection, color, gradientEnd(db, key)))
     else
-        -- Flat gradient so a previous Interrupted gradient can't stay behind
         local flat = element.overlayFlatColor or CreateColor()
         element.overlayFlatColor = flat
         flat:SetRGBA(color.r, color.g, color.b, color.a or 1)
-        overlay:SetGradient('HORIZONTAL', flat, flat)
+        interrupted:SetGradient('HORIZONTAL', flat, flat)
     end
+    interrupted:SetShown(element.interruptHold == true)
 end
 
 local function setUninterruptibleShown(element, shown)
@@ -214,7 +218,7 @@ local function applyInterruptHold(element, interruptedBy)
     if element.TargetText then
         element.TargetText:Hide()
     end
-    setUninterruptibleShown(element, true)
+    setUninterruptibleShown(element, false)
     applyBarOverlayColor(element, db)
 
     local interruptText = element.InterruptText
@@ -280,6 +284,12 @@ castBar.Create = function(self, frame)
     uninterruptible:SetAlpha(0)
     bar.Uninterruptible = uninterruptible
 
+    local interruptOverlay = bar:CreateTexture(nil, 'ARTWORK', nil, 2)
+    interruptOverlay:SetAllPoints(bar:GetStatusBarTexture())
+    interruptOverlay:SetTexture(LSM:Fetch('statusbar', 'ExalityUI Status Bar'))
+    interruptOverlay:Hide()
+    bar.InterruptOverlay = interruptOverlay
+
     local spark = bar:CreateTexture(nil, 'OVERLAY')
     spark:SetSize(1, 12)
     spark:SetBlendMode('ADD')
@@ -327,6 +337,10 @@ castBar.Create = function(self, frame)
         if selfBar.Uninterruptible then
             selfBar.Uninterruptible:ClearAllPoints()
             selfBar.Uninterruptible:SetAllPoints(selfBar:GetStatusBarTexture())
+        end
+        if selfBar.InterruptOverlay then
+            selfBar.InterruptOverlay:ClearAllPoints()
+            selfBar.InterruptOverlay:SetAllPoints(selfBar:GetStatusBarTexture())
         end
         syncUninterruptible(selfBar)
     end)
@@ -511,7 +525,7 @@ castBar.Update = function(self, frame)
         bar.InterruptText:Show()
         bar:SetMinMaxValues(0, 1)
         bar:SetValue(1)
-        setUninterruptibleShown(bar, true)
+        setUninterruptibleShown(bar, false)
     else
         bar.InterruptText:Hide()
     end
@@ -541,6 +555,7 @@ castBar.Update = function(self, frame)
         return db[key]
     end)
     bar.Uninterruptible:SetTexture(texture)
+    bar.InterruptOverlay:SetTexture(texture)
     applyBarOverlayColor(bar, db)
 
     local anchor = frame.HealthHost or frame

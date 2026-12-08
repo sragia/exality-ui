@@ -58,7 +58,7 @@ local function barFillGroup(unit)
             type = 'toggle',
             name = 'overrideBarGradient',
             label = 'Use Own Bar Fill',
-            tooltip = { text = 'Use these fills instead of the ones in General > Colors. Gradient colors for Health and Power stay in General > Colors.' },
+            tooltip = { text = 'Use these Health and Power fills instead of the ones in General > Colors. Their gradient colors stay in General > Colors.' },
             currentValue = overridden,
             onChange = function(value)
                 core:UpdateValueForUnit(unit, 'overrideBarGradient', value)
@@ -81,10 +81,6 @@ local function barFillGroup(unit)
         EXUI.utils.spreadTable(children, EXUI.barGradient:FillFields(bar[1], get, set, opts))
         table.insert(children, { type = 'spacer', width = 34, depends = overridden })
     end
-    opts.label = 'Cast Bar Fill'
-    opts.texture = unitTexture(unit)
-    opts.previewColor = function() return core:GetValueForUnit(unit, 'castbarForegroundColor') end
-    EXUI.utils.spreadTable(children, EXUI.barGradient:Fields('castbar', get, set, opts))
     return {
         type = 'optionGroup',
         label = 'Bar Fill',

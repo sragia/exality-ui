@@ -13,6 +13,9 @@ local LSM = LibStub('LibSharedMedia-3.0')
 local castBar = EXUI:GetModule('uf-options-cast-bar')
 
 castBar.GetOptions = function(self, unit)
+    local function overridden()
+        return core:GetValueForUnit(unit, 'castbarOverrideColor')
+    end
     local fields = {
         {
             type = 'title',
@@ -392,9 +395,29 @@ castBar.GetOptions = function(self, unit)
             width = 33
         },
         {
+            type = 'spacer',
+            width = 34
+        },
+        {
+            type = 'toggle',
+            label = 'Override Bar Colors',
+            name = 'castbarOverrideColor',
+            tooltip = { text = 'Use these instead of the Cast Bar colors in General > Colors.' },
+            currentValue = function()
+                return core:GetValueForUnit(unit, 'castbarOverrideColor')
+            end,
+            onChange = function(value)
+                core:UpdateValueForUnit(unit, 'castbarOverrideColor', value)
+                core:UpdateFrameForUnit(unit)
+                optionsCore:RefreshCurrentView()
+            end,
+            width = 100
+        },
+        {
             type = 'color-picker',
             label = 'Bar Color',
             name = 'castbarForegroundColor',
+            depends = overridden,
             currentValue = function()
                 return core:GetValueForUnit(unit, 'castbarForegroundColor')
             end,
@@ -475,5 +498,20 @@ castBar.GetOptions = function(self, unit)
     }) do
         table.insert(fields, field)
     end
-    return fields
+
+    local gradientFields = { { type = 'spacer', width = 67, depends = overridden } }
+    EXUI.utils.spreadTable(gradientFields, EXUI.barGradient:Fields('castbar',
+        function(key) return core:GetValueForUnit(unit, key) end,
+        function(key, value) core:UpdateValueForUnit(unit, key, value) end,
+        {
+            depends = overridden,
+            texture = function()
+                local override = core:GetValueForUnit(unit, 'overrideStatusBarTexture')
+                return override ~= '' and override or core:GetValueForUnit('general', 'statusBarTexture')
+            end,
+            previewColor = function() return core:GetValueForUnit(unit, 'castbarForegroundColor') end,
+            onChange = function() core:UpdateFrameForUnit(unit) end,
+            refreshOptions = function() optionsCore:RefreshCurrentView() end,
+        }))
+    return EXUI.utils.insertAfterField(fields, 'castbarForegroundColor', gradientFields)
 end

@@ -89,6 +89,11 @@ core.Init = function(self)
         defaults[slot.key] = CopyTable(slot.default)
     end
 
+    -- Cast bar color used to be per unit only, existing profiles start from the player's
+    local playerCastbarColor = ufCore:GetValueForUnit('player', 'castbarForegroundColor')
+    defaults.castbarForegroundColor = playerCastbarColor and CopyTable(playerCastbarColor) or
+        { r = 0.35, g = 0.17, b = 0, a = 1 }
+
     ufCore:SetDefaultsForUnit('general', defaults)
 
     ufCore:UpdatePowerColors()

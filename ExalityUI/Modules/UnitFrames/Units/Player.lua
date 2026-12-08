@@ -121,6 +121,7 @@ player.Init = function(self)
         ['castbarBackgroundColor'] = { r = 0, g = 0, b = 0, a = 0.5 },
         ['castbarBackgroundBorderColor'] = { r = 0, g = 0, b = 0, a = 1 },
         ['castbarForegroundColor'] = { r = 0.35, g = 0.17, b = 0, a = 1 },
+        ['castbarOverrideColor'] = false,
         ['castbarBarTexture'] = 'ExalityUI Status Bar',
         ['castbarEmpoweredStageWidth'] = 1,
         ['castbarEmpoweredStageColor'] = { r = 1, g = 1, b = 1, a = 1 },

@@ -76,7 +76,7 @@ local EXCLUDED_FROM_ALL = ToSet({
     'castbarAnchorPointUIParent', 'castbarRelativeAnchorPointUIParent', 'castbarXOffUIParent', 'castbarYOffUIParent',
 })
 
-for _, prefix in ipairs({ 'health', 'power', 'castbar' }) do
+for _, prefix in ipairs({ 'health', 'power' }) do
     for _, key in ipairs(EXUI.barGradient.KEYS) do
         ELEMENTS.general.keys[prefix .. key] = true
     end

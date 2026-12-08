@@ -267,20 +267,16 @@ castBar.Update = function(self, frame)
         db.castbarBackgroundBorderColor.b,
         db.castbarBackgroundBorderColor.a
     )
-    Castbar:SetStatusBarColor(
-        db.castbarForegroundColor.r,
-        db.castbarForegroundColor.g,
-        db.castbarForegroundColor.b,
-        db.castbarForegroundColor.a
-    )
+    local colorDB = db.castbarOverrideColor and db or generalDB
+    local barColor = colorDB.castbarForegroundColor
+    Castbar:SetStatusBarColor(barColor.r, barColor.g, barColor.b, barColor.a)
 
     local statusBarTexture = db.overrideStatusBarTexture ~= '' and db.overrideStatusBarTexture or
         generalDB.statusBarTexture
 
     Castbar:SetStatusBarTexture(LSM:Fetch('statusbar', statusBarTexture))
     applyCastBarDrawLayers(Castbar)
-    local gradientDB = db.overrideBarGradient and db or generalDB
-    EXUI.barGradient:Apply(Castbar, 'castbar', function(key) return gradientDB[key] end)
+    EXUI.barGradient:Apply(Castbar, 'castbar', function(key) return colorDB[key] end)
     shape:UpdateCastbar(frame)
 
     container:ClearAllPoints()
