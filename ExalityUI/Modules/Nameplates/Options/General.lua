@@ -36,8 +36,6 @@ function general:GetMenu()
                     { type = 'title', label = 'Size', width = 100, size = 18 },
                     helpers.Range('Width', 'sizeWidth', 40, 400, 1, 50),
                     helpers.Range('Height', 'sizeHeight', 4, 80, 1, 50),
-                    { type = 'title', label = 'Texture', width = 100, size = 18 },
-                    helpers.TextureDropdown('Status Bar Texture', 'statusBarTexture', 50),
                     { type = 'title', label = 'Style', width = 100, size = 18 },
                     helpers.Dropdown('Frame Style', 'frameStyle', function()
                         return EXUI:GetModule('styles'):GetDropdownOptions()
@@ -51,9 +49,10 @@ function general:GetMenu()
                             EXUI:GetModule('styles-options'):Open()
                         end,
                     },
+                    helpers.TextureDropdown('Status Bar Texture', 'statusBarTexture', 50),
                     { type = 'title', label = 'Border', width = 100, size = 18 },
-                    helpers.Range('Thickness', 'borderThickness', 0, 4, 1, 50),
-                    helpers.Color('Color', 'borderColor', 50),
+                    helpers.Color('Color', 'borderColor', 25),
+                    helpers.Range('Thickness', 'borderThickness', 0, 4, 1, 25),
                 }
             end,
         },

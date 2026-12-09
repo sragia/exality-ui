@@ -40,11 +40,12 @@ local function fillFields(prefix)
 end
 
 -- Color with its own gradient end, stored as <key> and <key>GradientEnd
-local function colorFields(prefix, key, label, applyColors, width)
+local function colorFields(prefix, key, label, applyColors, width, depends)
     return EXUI.barGradient:ColorFields({
         label = label,
         name = key,
         width = width,
+        depends = depends,
         isGradient = isGradient(prefix),
         texture = statusBarTexture,
         getColor = function() return generalGet(key) end,
@@ -132,6 +133,11 @@ local generalOption = {
             id = 'textures',
             options = {
                 {
+                    type = 'title',
+                    label = 'Bar Textures',
+                    width = 100,
+                },
+                {
                     type = 'dropdown',
                     name = 'statusBarTexture',
                     label = 'Status Bar Texture',
@@ -151,10 +157,6 @@ local generalOption = {
                         ufCore:UpdateValueForUnit('general', 'statusBarTexture', value)
                         ufCore:UpdateAllFrames()
                     end,
-                    width = 50,
-                },
-                {
-                    type = 'spacer',
                     width = 50,
                 },
                 {
@@ -197,10 +199,6 @@ local generalOption = {
                     width = 50,
                 },
                 {
-                    type = 'spacer',
-                    width = 50,
-                },
-                {
                     type = 'dropdown',
                     name = 'damageAbsorbTexture',
                     label = 'Damage Absorb Texture',
@@ -220,10 +218,6 @@ local generalOption = {
                         ufCore:UpdateValueForUnit('general', 'damageAbsorbTexture', value)
                         ufCore:UpdateAllFrames()
                     end,
-                    width = 50,
-                },
-                {
-                    type = 'spacer',
                     width = 50,
                 },
                 {
@@ -248,10 +242,6 @@ local generalOption = {
                     end,
                     width = 50,
                 },
-                {
-                    type = 'spacer',
-                    width = 50,
-                },
             }
         },
         {
@@ -274,8 +264,9 @@ local generalOption = {
                     onChange = function(value)
                         ufCore:UpdateValueForUnit('general', 'useCustomHealthColor', value)
                         ufCore:UpdateAllFrames()
+                        core:RefreshCurrentView()
                     end,
-                    width = 100
+                    width = 50
                 },
                 {
                     type = 'toggle',
@@ -292,7 +283,11 @@ local generalOption = {
                         ufCore:UpdateAllFrames()
                         core:RefreshCurrentView()
                     end,
-                    width = 100
+                    width = 50
+                },
+                {
+                    type = 'spacer',
+                    width = 50
                 },
                 {
                     type = 'toggle',
@@ -305,7 +300,7 @@ local generalOption = {
                         ufCore:UpdateValueForUnit('general', 'useClassColoredBackdrop', value)
                         ufCore:UpdateAllFrames()
                     end,
-                    width = 100
+                    width = 50
                 },
                 {
                     type = 'toggle',
@@ -317,8 +312,9 @@ local generalOption = {
                     onChange = function(value)
                         ufCore:UpdateValueForUnit('general', 'useCustomBackdropColor', value)
                         ufCore:UpdateAllFrames()
+                        core:RefreshCurrentView()
                     end,
-                    width = 100
+                    width = 50
                 },
                 {
                     type = 'description',
@@ -343,7 +339,7 @@ local generalOption = {
                         ufCore:UpdateValueForUnit('general', 'damageAbsorbColor', value)
                         ufCore:UpdateAllFrames()
                     end,
-                    width = 30
+                    width = 25
                 },
                 {
                     type = 'color-picker',
@@ -356,7 +352,7 @@ local generalOption = {
                         ufCore:UpdateValueForUnit('general', 'healAbsorbColor', value)
                         ufCore:UpdateAllFrames()
                     end,
-                    width = 20
+                    width = 25
                 },
                 {
                     type = 'title',
@@ -370,6 +366,12 @@ local generalOption = {
             name = 'Style',
             id = 'style',
             options = {
+                {
+                    type = 'title',
+                    label = 'Frame',
+                    width = 100,
+                    size = 18
+                },
                 {
                     type = 'dropdown',
                     name = 'frameStyle',
@@ -415,7 +417,7 @@ local generalOption = {
                         ufCore:UpdateAllFrames()
                         ufCore:UpdateFrameForUnit('arena')
                     end,
-                    width = 100
+                    width = 50
                 },
                 {
                     type = 'color-picker',
@@ -429,7 +431,7 @@ local generalOption = {
                         ufCore:UpdateAllFrames()
                         ufCore:UpdateFrameForUnit('arena')
                     end,
-                    width = 20
+                    width = 25
                 },
                 {
                     type = 'title',
@@ -468,9 +470,11 @@ for _, menu in ipairs(generalOption.menu) do
         local options = menu.options
         EXUI.utils.insertAfterField(options, 'healthTitle', fillFields('health'))
         EXUI.utils.insertAfterField(options, 'useCustomHealthColor',
-            colorFields('health', 'customHealthColor', 'Custom Color', function() end))
+            colorFields('health', 'customHealthColor', 'Custom Color', function() end, 25,
+                function() return generalGet('useCustomHealthColor') end))
         EXUI.utils.insertAfterField(options, 'useCustomBackdropColor',
-            colorFields('health', 'customBackdropColor', 'Custom Backdrop Color', function() end))
+            colorFields('health', 'customBackdropColor', 'Custom Backdrop Color', function() end, 25,
+                function() return generalGet('useCustomBackdropColor') end))
         local healthColors = healthCurveFields()
         table.insert(healthColors, healthColorGroup('class', 'Class Colors'))
         table.insert(healthColors, healthColorGroup('reaction', 'Reaction Colors'))
@@ -479,6 +483,12 @@ for _, menu in ipairs(generalOption.menu) do
         EXUI.utils.insertAfterField(options, 'powerTitle', fillFields('power'))
         EXUI.utils.spreadTable(options, powerColorFields())
         table.insert(options, { type = 'title', label = 'Cast Bar', width = 100 })
+        EXUI.utils.spreadTable(options, EXUI.barGradient:Fields('castbar', generalGet, generalSet, {
+            texture = statusBarTexture,
+            previewColor = function() return generalGet('castbarForegroundColor') end,
+            onChange = updateFrames,
+            refreshOptions = function() core:RefreshCurrentView() end,
+        }))
         table.insert(options, {
             type = 'color-picker',
             label = 'Bar Color',
@@ -488,15 +498,8 @@ for _, menu in ipairs(generalOption.menu) do
                 generalSet('castbarForegroundColor', value)
                 updateFrames()
             end,
-            width = 33,
+            width = 25,
         })
-        table.insert(options, { type = 'spacer', width = 67 })
-        EXUI.utils.spreadTable(options, EXUI.barGradient:Fields('castbar', generalGet, generalSet, {
-            texture = statusBarTexture,
-            previewColor = function() return generalGet('castbarForegroundColor') end,
-            onChange = updateFrames,
-            refreshOptions = function() core:RefreshCurrentView() end,
-        }))
     end
 end
 

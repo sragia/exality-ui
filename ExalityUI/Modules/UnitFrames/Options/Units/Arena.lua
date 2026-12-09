@@ -26,24 +26,25 @@ core:AddOption({
             id = 'sizeposition',
             options = {
                 function()
-                    return EXUI:GetModule('uf-options-size-and-position'):GetOptions('arena')
+                    return EXUI:GetModule('uf-options-size-and-position'):GetOptions('arena', {
+                        {
+                            type = 'range',
+                            label = 'Spacing',
+                            name = 'spacing',
+                            min = 0,
+                            max = 30,
+                            step = 1,
+                            currentValue = function()
+                                return ufCore:GetValueForUnit('arena', 'spacing')
+                            end,
+                            onChange = function(value)
+                                ufCore:UpdateValueForUnit('arena', 'spacing', value)
+                                ufCore:UpdateFrameForUnit('arena')
+                            end,
+                            width = 25
+                        },
+                    })
                 end,
-                {
-                    type = 'range',
-                    label = 'Spacing',
-                    name = 'spacing',
-                    min = 0,
-                    max = 30,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('arena', 'spacing')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('arena', 'spacing', value)
-                        ufCore:UpdateFrameForUnit('arena')
-                    end,
-                    width = 20
-                }
             }
         },
         {
@@ -53,26 +54,11 @@ core:AddOption({
                 function()
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('arena', 'name')
                 end,
-                {
-                    type = 'range',
-                    label = 'Name Max Width %',
-                    name = 'nameMaxWidth',
-                    min = 0,
-                    max = 100,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('arena', 'nameMaxWidth')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('arena', 'nameMaxWidth', value)
-                        ufCore:UpdateFrameForUnit('arena')
-                    end,
-                },
-                function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('arena', 'name')
-                end,
                 function()
                     return EXUI:GetModule('uf-options-tag'):GetOptions('arena', 'name')
+                end,
+                function()
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('arena', 'name', { maxWidth = true })
                 end
             }
         },
@@ -84,10 +70,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('arena', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('arena', 'health')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('arena', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('arena', 'health')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('arena', 'health')
                 end
             }
         },
@@ -99,10 +85,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('arena', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('arena', 'healthperc')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('arena', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('arena', 'healthperc')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('arena', 'healthperc')
                 end
             }
         },

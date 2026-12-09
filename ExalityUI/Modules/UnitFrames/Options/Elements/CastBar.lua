@@ -13,9 +13,94 @@ local LSM = LibStub('LibSharedMedia-3.0')
 local castBar = EXUI:GetModule('uf-options-cast-bar')
 
 castBar.GetOptions = function(self, unit)
-    local function overridden()
-        return core:GetValueForUnit(unit, 'castbarOverrideColor')
+    local function get(key)
+        return core:GetValueForUnit(unit, key)
     end
+    local function set(key, value)
+        core:UpdateValueForUnit(unit, key, value)
+        core:UpdateFrameForUnit(unit)
+    end
+    local function overridden()
+        return get('castbarOverrideColor')
+    end
+    local function anchoredToFrame()
+        return get('castbarAnchorToFrame')
+    end
+    local function anchoredToScreen()
+        return not get('castbarAnchorToFrame')
+    end
+    local function anchor(name, label, depends, shareSlot)
+        return {
+            type = 'anchor-point',
+            label = label,
+            name = name,
+            depends = depends,
+            shareSlot = shareSlot,
+            currentValue = function()
+                return get(name)
+            end,
+            onChange = function(value)
+                set(name, value)
+            end,
+            width = 25
+        }
+    end
+    local function offset(name, label, depends, shareSlot)
+        return {
+            type = 'range',
+            label = label,
+            name = name,
+            advanced = true,
+            min = -1000,
+            max = 1000,
+            step = 1,
+            depends = depends,
+            shareSlot = shareSlot,
+            currentValue = function()
+                return get(name)
+            end,
+            onChange = function(value)
+                set(name, value)
+            end,
+            width = 25
+        }
+    end
+    local function color(field)
+        local name = field.name
+        return {
+            type = 'color-picker',
+            label = field.label,
+            name = name,
+            depends = field.depends,
+            currentValue = function()
+                return get(name)
+            end,
+            onChange = function(value)
+                set(name, value)
+            end,
+            width = 25
+        }
+    end
+    local function stageWidth(field)
+        local name = field.name
+        return {
+            type = 'range',
+            label = field.label,
+            name = name,
+            advanced = true,
+            min = 1,
+            max = 20,
+            step = 1,
+            currentValue = function()
+                return get(name)
+            end,
+            onChange = function(value)
+                set(name, value)
+            end,
+            width = 25
+        }
+    end
+
     local fields = {
         {
             type = 'title',
@@ -28,14 +113,13 @@ castBar.GetOptions = function(self, unit)
             name = 'castbarMatchFrameWidth',
             label = 'Match Frame Width',
             currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarMatchFrameWidth')
+                return get('castbarMatchFrameWidth')
             end,
             onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarMatchFrameWidth', value)
-                core:UpdateFrameForUnit(unit)
+                set('castbarMatchFrameWidth', value)
                 optionsCore:RefreshCurrentView()
             end,
-            width = 100,
+            width = 50,
         },
         {
             type = 'range',
@@ -44,16 +128,15 @@ castBar.GetOptions = function(self, unit)
             min = 1,
             max = 1000,
             step = 1,
-            width = 40,
+            width = 25,
             depends = function()
-                return not core:GetValueForUnit(unit, 'castbarMatchFrameWidth')
+                return not get('castbarMatchFrameWidth')
             end,
             currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarWidth')
+                return get('castbarWidth')
             end,
             onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarWidth', value)
-                core:UpdateFrameForUnit(unit)
+                set('castbarWidth', value)
             end
         },
         {
@@ -63,13 +146,12 @@ castBar.GetOptions = function(self, unit)
             min = 1,
             max = 100,
             step = 1,
-            width = 40,
+            width = 25,
             currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarHeight')
+                return get('castbarHeight')
             end,
             onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarHeight', value)
-                core:UpdateFrameForUnit(unit)
+                set('castbarHeight', value)
             end
         },
         {
@@ -77,170 +159,106 @@ castBar.GetOptions = function(self, unit)
             name = 'castbarAnchorToFrame',
             label = 'Anchor to Frame',
             currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarAnchorToFrame')
+                return get('castbarAnchorToFrame')
             end,
             onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarAnchorToFrame', value)
-                core:UpdateFrameForUnit(unit)
+                set('castbarAnchorToFrame', value)
                 optionsCore:RefreshCurrentView()
             end,
+            width = 50,
+        },
+        {
+            type = 'spacer',
+            width = 50
+        },
+        anchor('castbarAnchorPoint', 'Anchor Point', anchoredToFrame),
+        anchor('castbarAnchorPointUIParent', 'Anchor Point', anchoredToScreen, true),
+        anchor('castbarRelativeAnchorPoint', 'Relative Anchor Point', anchoredToFrame),
+        anchor('castbarRelativeAnchorPointUIParent', 'Relative Anchor Point', anchoredToScreen, true),
+        offset('castbarXOff', 'X Offset', anchoredToFrame),
+        offset('castbarXOffUIParent', 'X Offset', anchoredToScreen, true),
+        offset('castbarYOff', 'Y Offset', anchoredToFrame),
+        offset('castbarYOffUIParent', 'Y Offset', anchoredToScreen, true),
+
+        {
+            type = 'title',
             width = 100,
-        },
-        -- Anchored to Frame
-        {
-            type = 'anchor-point',
-            label = 'Anchor Point',
-            name = 'castbarAnchorPoint',
-            depends = function()
-                return core:GetValueForUnit(unit, 'castbarAnchorToFrame')
-            end,
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarAnchorPoint')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarAnchorPoint', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 23
+            label = 'Bar Style',
+            size = 18
         },
         {
-            type = 'anchor-point',
-            label = 'Relative Anchor Point',
-            name = 'castbarRelativeAnchorPoint',
-            depends = function()
-                return core:GetValueForUnit(unit, 'castbarAnchorToFrame')
+            type = 'dropdown',
+            name = 'castbarStyle',
+            label = 'Cast Bar Style',
+            getOptions = function()
+                return EXUI:GetModule('styles'):GetDropdownOptions(true)
             end,
             currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarRelativeAnchorPoint')
+                return get('castbarStyle')
+            end,
+            getDisplayValue = function(value)
+                if value ~= '' then
+                    return value
+                end
+                return core:GetValueForUnit('general', 'castbarStyle')
             end,
             onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarRelativeAnchorPoint', value)
-                core:UpdateFrameForUnit(unit)
+                set('castbarStyle', value)
             end,
-            width = 23
+            width = 50
         },
+        color({ name = 'castbarBackgroundColor', label = 'Background Color' }),
+        color({ name = 'castbarBackgroundBorderColor', label = 'Border Color' }),
+        {
+            type = 'toggle',
+            label = 'Override Bar Colors',
+            name = 'castbarOverrideColor',
+            tooltip = { text = 'Use these instead of the Cast Bar colors in General > Colors.' },
+            currentValue = function()
+                return get('castbarOverrideColor')
+            end,
+            onChange = function(value)
+                set('castbarOverrideColor', value)
+                optionsCore:RefreshCurrentView()
+            end,
+            width = 50
+        },
+        color({ name = 'castbarForegroundColor', label = 'Bar Color', depends = overridden }),
         {
             type = 'spacer',
-            width = 54
+            width = 25
         },
-        {
-            type = 'range',
-            label = 'X Offset',
-            name = 'castbarXOff',
-            min = -1000,
-            max = 1000,
-            step = 1,
-            depends = function()
-                return core:GetValueForUnit(unit, 'castbarAnchorToFrame')
-            end,
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarXOff')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarXOff', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 23
-        },
-        {
-            type = 'range',
-            label = 'Y Offset',
-            name = 'castbarYOff',
-            min = -1000,
-            max = 1000,
-            step = 1,
-            depends = function()
-                return core:GetValueForUnit(unit, 'castbarAnchorToFrame')
-            end,
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarYOff')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarYOff', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 23
-        },
+    }
 
-        -- Anchored to UIParent
+    EXUI.utils.append(fields, EXUI.barGradient:Fields('castbar', get,
+        function(key, value) core:UpdateValueForUnit(unit, key, value) end,
         {
-            type = 'anchor-point',
-            label = 'Anchor Point',
-            name = 'castbarAnchorPointUIParent',
-            depends = function()
-                return not core:GetValueForUnit(unit, 'castbarAnchorToFrame')
+            depends = overridden,
+            texture = function()
+                local override = get('overrideStatusBarTexture')
+                return override ~= '' and override or core:GetValueForUnit('general', 'statusBarTexture')
             end,
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarAnchorPointUIParent')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarAnchorPointUIParent', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 23
-        },
+            previewColor = function() return get('castbarForegroundColor') end,
+            onChange = function() core:UpdateFrameForUnit(unit) end,
+            refreshOptions = function() optionsCore:RefreshCurrentView() end,
+        }))
+
+    EXUI.utils.append(fields, {
         {
-            type = 'anchor-point',
-            label = 'Relative Anchor Point',
-            name = 'castbarRelativeAnchorPointUIParent',
-            depends = function()
-                return not core:GetValueForUnit(unit, 'castbarAnchorToFrame')
-            end,
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarRelativeAnchorPointUIParent')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarRelativeAnchorPointUIParent', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 23
+            type = 'title',
+            width = 100,
+            label = 'Spark & Empower Stages',
+            size = 14,
+            expanded = false
         },
+        color({ name = 'castbarSparkColor', label = 'Spark Color' }),
+        color({ name = 'castbarEmpoweredStageColor', label = 'Empowered Stage Color' }),
         {
             type = 'spacer',
-            width = 54
+            width = 50
         },
-        {
-            type = 'range',
-            label = 'X Offset',
-            name = 'castbarXOffUIParent',
-            advanced = true,
-            min = -1000,
-            max = 1000,
-            step = 1,
-            depends = function()
-                return not core:GetValueForUnit(unit, 'castbarAnchorToFrame')
-            end,
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarXOffUIParent')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarXOffUIParent', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 23
-        },
-        {
-            type = 'range',
-            label = 'Y Offset',
-            name = 'castbarYOffUIParent',
-            advanced = true,
-            min = -1000,
-            max = 1000,
-            step = 1,
-            depends = function()
-                return not core:GetValueForUnit(unit, 'castbarAnchorToFrame')
-            end,
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarYOffUIParent')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarYOffUIParent', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 23
-        },
-
-
+        stageWidth({ name = 'castbarSparkWidth', label = 'Spark Width' }),
+        stageWidth({ name = 'castbarEmpoweredStageWidth', label = 'Empowered Stage Width' }),
 
         {
             type = 'title',
@@ -262,15 +280,13 @@ castBar.GetOptions = function(self, unit)
             end,
             isFontDropdown = true,
             currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarFont')
+                return get('castbarFont')
             end,
             onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarFont', value)
-                core:UpdateFrameForUnit(unit)
+                set('castbarFont', value)
             end,
-            width = 23
+            width = 25
         },
-
         {
             type = 'dropdown',
             label = 'Font Flag',
@@ -279,239 +295,32 @@ castBar.GetOptions = function(self, unit)
                 return EXUI.const.fontFlags
             end,
             currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarFontFlag')
+                return get('castbarFontFlag')
             end,
             onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarFontFlag', value)
-                core:UpdateFrameForUnit(unit)
+                set('castbarFontFlag', value)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'range',
-            label = 'Size',
+            label = 'Font Size',
             name = 'castbarFontSize',
             min = 1,
             max = 40,
             step = 1,
-            width = 20,
+            width = 25,
             currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarFontSize')
+                return get('castbarFontSize')
             end,
             onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarFontSize', value)
-                core:UpdateFrameForUnit(unit)
+                set('castbarFontSize', value)
             end
         },
-        {
-            type = 'color-picker',
-            label = 'Color',
-            name = 'castbarFontColor',
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarFontColor')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarFontColor', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 20
-        },
-    }
+        color({ name = 'castbarFontColor', label = 'Color' }),
+    })
 
-    for _, field in ipairs(EXUI.utils.fontShadowFields(
-        'castbarFont',
-        function(key)
-            return core:GetValueForUnit(unit, key)
-        end,
-        function(key, value)
-            core:UpdateValueForUnit(unit, key, value)
-            core:UpdateFrameForUnit(unit)
-        end,
-        20,
-        function()
-            optionsCore:RefreshCurrentView()
-        end
-    )) do
-        table.insert(fields, field)
-    end
-
-    for _, field in ipairs({
-        {
-            type = 'title',
-            width = 100,
-            label = 'Bar Style',
-            size = 18
-        },
-        {
-            type = 'dropdown',
-            name = 'castbarStyle',
-            label = 'Cast Bar Style',
-            getOptions = function()
-                return EXUI:GetModule('styles'):GetDropdownOptions(true)
-            end,
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarStyle')
-            end,
-            getDisplayValue = function(value)
-                if value ~= '' then
-                    return value
-                end
-                return core:GetValueForUnit('general', 'castbarStyle')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarStyle', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 50
-        },
-        {
-            type = 'spacer',
-            width = 50
-        },
-        {
-            type = 'color-picker',
-            label = 'Background Color',
-            name = 'castbarBackgroundColor',
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarBackgroundColor')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarBackgroundColor', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 33
-        },
-        {
-            type = 'color-picker',
-            label = 'Border Color',
-            name = 'castbarBackgroundBorderColor',
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarBackgroundBorderColor')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarBackgroundBorderColor', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 33
-        },
-        {
-            type = 'spacer',
-            width = 34
-        },
-        {
-            type = 'toggle',
-            label = 'Override Bar Colors',
-            name = 'castbarOverrideColor',
-            tooltip = { text = 'Use these instead of the Cast Bar colors in General > Colors.' },
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarOverrideColor')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarOverrideColor', value)
-                core:UpdateFrameForUnit(unit)
-                optionsCore:RefreshCurrentView()
-            end,
-            width = 100
-        },
-        {
-            type = 'color-picker',
-            label = 'Bar Color',
-            name = 'castbarForegroundColor',
-            depends = overridden,
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarForegroundColor')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarForegroundColor', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 33
-        },
-        {
-            type = 'range',
-            label = 'Empowered Stage Width',
-            name = 'castbarEmpoweredStageWidth',
-            advanced = true,
-            min = 1,
-            max = 20,
-            step = 1,
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarEmpoweredStageWidth')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarEmpoweredStageWidth', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 40
-        },
-        {
-            type = 'color-picker',
-            label = 'Empowered Stage Color',
-            name = 'castbarEmpoweredStageColor',
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarEmpoweredStageColor')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarEmpoweredStageColor', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 40
-        },
-        {
-            type = 'spacer',
-            width = 20
-        },
-        {
-            type = 'range',
-            label = 'Spark Width',
-            name = 'castbarSparkWidth',
-            advanced = true,
-            min = 1,
-            max = 20,
-            step = 1,
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarSparkWidth')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarSparkWidth', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 40
-        },
-        {
-            type = 'color-picker',
-            label = 'Spark Color',
-            name = 'castbarSparkColor',
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'castbarSparkColor')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'castbarSparkColor', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 40
-        },
-        {
-            type = 'spacer',
-            width = 20
-        },
-    }) do
-        table.insert(fields, field)
-    end
-
-    local gradientFields = { { type = 'spacer', width = 67, depends = overridden } }
-    EXUI.utils.spreadTable(gradientFields, EXUI.barGradient:Fields('castbar',
-        function(key) return core:GetValueForUnit(unit, key) end,
-        function(key, value) core:UpdateValueForUnit(unit, key, value) end,
-        {
-            depends = overridden,
-            texture = function()
-                local override = core:GetValueForUnit(unit, 'overrideStatusBarTexture')
-                return override ~= '' and override or core:GetValueForUnit('general', 'statusBarTexture')
-            end,
-            previewColor = function() return core:GetValueForUnit(unit, 'castbarForegroundColor') end,
-            onChange = function() core:UpdateFrameForUnit(unit) end,
-            refreshOptions = function() optionsCore:RefreshCurrentView() end,
-        }))
-    return EXUI.utils.insertAfterField(fields, 'castbarForegroundColor', gradientFields)
+    return EXUI.utils.append(fields, EXUI.utils.fontShadowFields('castbarFont', get, set, 25, function()
+        optionsCore:RefreshCurrentView()
+    end))
 end

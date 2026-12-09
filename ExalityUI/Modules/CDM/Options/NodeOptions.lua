@@ -125,7 +125,7 @@ end
 ------------------------------------------------------------
 -- Building blocks
 
--- Rows are laid out by percent and stretch to fill, so every row is padded to 100.
+-- Pads a row to 100 so the next field starts a new row.
 local function row(fields)
     local used = 0
     for _, field in ipairs(fields) do
@@ -184,9 +184,9 @@ function nodeOptions:GetScopeFields(id)
     local scope = data:GetScope(id)
     local owner = ''
     if scope and scope.mode == 'character' then
-        owner = 'Owner: ' .. (scope.owner or '?')
+        owner = L['Owner: %s']:format(scope.owner or '?')
     elseif scope and scope.mode == 'class' then
-        owner = 'Class: ' .. (scope.class or '?')
+        owner = L['Class: %s']:format(scope.class or '?')
     end
     return row({
         {
@@ -215,8 +215,9 @@ function nodeOptions:GetOwnershipFields(id)
     end
     local scope = data:GetScope(id)
     local label = data:GetScopeLabel(scope)
-    local owner = scope.mode == 'class' and ('Visible to ' .. label .. ' only') or ('Owned by ' .. label)
-    local fields = { B:Disclaimer('ownershipNotice', owner .. ', not loaded on this character.') }
+    local notice = scope.mode == 'class' and L['Visible to %s only, not loaded on this character.']
+        or L['Owned by %s, not loaded on this character.']
+    local fields = { B:Disclaimer('ownershipNotice', notice:format(label)) }
     append(fields, row({
         B:Button('copyToCharacter', 'Copy to This Character', function() cdm():CopyToCharacter(id) end),
     }))
@@ -253,7 +254,7 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
             type = 'edit-box',
             label = 'Spell IDs or Names (comma separated)',
             name = keyPrefix .. 'input',
-            width = 40,
+            width = 50,
             currentValue = function() return data:GetValue(id, path .. '.input') end,
             onChange = function(value)
                 setAuraList(id, path, catalog:ResolveSpellList(value), value)
@@ -265,7 +266,7 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
             type = 'button',
             label = 'Pick from Cooldown Manager',
             name = keyPrefix .. 'pick',
-            width = 35,
+            width = 33,
             onClick = function(button)
                 catalog:ShowPicker(button, function(entry)
                     local ids = {}
@@ -283,9 +284,8 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
                 end, true)
             end,
         },
-        B:Toggle(id, spec('onlyMine', 'Only Mine', 25, { tooltip = { text = 'Only auras you applied.' } })),
     })
-    local unitField = B:Dropdown(id, spec('unit', 'Unit', 50, { refresh = true, list = true }), auras.UNITS)
+    local unitField = B:Dropdown(id, spec('unit', 'Unit', 25, { refresh = true, list = true }), auras.UNITS)
     local auraRow, issue
     if path == 'source' then
         auraRow, issue = cdm():GetAuraRowIssue(id)
@@ -298,7 +298,8 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
     end
     append(fields, row({
         unitField,
-        B:Dropdown(id, spec('filter', 'Type', 50, { refresh = true, list = true }), auras.FILTERS),
+        B:Dropdown(id, spec('filter', 'Type', 25, { refresh = true, list = true }), auras.FILTERS),
+        B:Toggle(id, spec('onlyMine', 'Only Mine', 50, { tooltip = { text = 'Only auras you applied.' } })),
     }))
     if auraRow then
         local text = string.format('In an Aura Row, Source and Unit come from the row. This item looks for the aura on %s, set by %s.',
@@ -358,7 +359,7 @@ local function resourceDisplayFields(id, node)
     if exists then
         first[#first + 1] = B:Button('openResourceDisplay', 'Open Resource Display', function()
             resourceDisplay:OpenDisplay(displayID)
-        end, 35)
+        end, 33)
     end
     local fields = row(first)
     append(fields, {
@@ -431,7 +432,7 @@ local function sourceFields(id, node)
                 type = 'button',
                 label = 'Pick from Cooldown Manager',
                 name = 'pickSpell',
-                width = 35,
+                width = 33,
                 onClick = function(button)
                     catalog:ShowPicker(button, function(entry)
                         local current = data:GetNode(id)
@@ -586,7 +587,7 @@ function nodeOptions:GetLayoutFields(id)
         append(fields, { subSection('Spacing') })
         local spacing = {}
         if mode == 'grid' or mode == 'auraRow' then
-            spacing[#spacing + 1] = B:Range(id, { path = 'layout.perLine', label = 'Items Per Line', width = 34 }, 1, 40, 1)
+            spacing[#spacing + 1] = B:Range(id, { path = 'layout.perLine', label = 'Items Per Line', width = 33 }, 1, 40, 1)
         end
         local width = #spacing > 0 and 33 or 50
         spacing[#spacing + 1] = B:Range(id, { path = 'layout.spacingX', label = 'Horizontal Spacing', width = width },
@@ -678,11 +679,12 @@ local function iconAppearanceFields(id, node, inherits)
         return fields
     end
     append(fields, { subSection('Look') })
-    append(fields, row({ styleField(id, spec), manageStylesButton('iconManageStyles') }))
     append(fields, row({
-        B:Range(id, spec('zoom', 'Zoom', 50), 0, 100, 1),
+        styleField(id, spec),
+        manageStylesButton('iconManageStyles'),
         B:Color(id, spec('backgroundColor', 'Background', 25)),
     }))
+    append(fields, row({ B:Range(id, spec('zoom', 'Zoom', 50), 0, 100, 1) }))
     append(fields, { subSection('Border') })
     append(fields, row({
         B:Range(id, spec('borderSize', 'Size', 50, {
@@ -704,8 +706,6 @@ local function iconAppearanceFields(id, node, inherits)
             B:Toggle(id, spec('showEdge', 'Edge', 25, {
                 tooltip = { text = 'A bright line along the edge of the cooldown swipe.' },
             })),
-        }))
-        append(fields, row({
             B:Toggle(id, spec('showBling', 'Bling When Ready', 25, {
                 tooltip = { text = 'A short flash when the cooldown finishes.' },
             })),
@@ -747,10 +747,10 @@ local function barAppearanceFields(id, node, inherits, expanded)
     append(fields, row({
         B:Color(id, spec('color', 'Bar Color', 25)),
         B:Color(id, spec('backgroundColor', 'Background', 25)),
-        B:Toggle(id, spec('reverseFill', 'Reverse Fill', 25)),
         B:Toggle(id, spec('fillWhenReady', 'Full When Ready', 25, {
             tooltip = { text = 'Show a full bar while the cooldown is ready instead of an empty one.' },
         })),
+        B:Toggle(id, spec('reverseFill', 'Reverse Fill', 25)),
     }))
     append(fields, EXUI.barGradient:Fields('bar',
         function(key) return data:GetValue(id, 'barAppearance.' .. key) end,
@@ -849,7 +849,7 @@ local function textFields(id, listPath, index, text, nested)
     local base = listPath .. '.' .. index
     local spec = specs(base, text.id)
     local label = (defaults.TEXT_KINDS[text.kind] or defaults.TEXT_KINDS.custom).label
-    local title = string.format('Text %d: %s', index, label)
+    local title = L['Text %d: %s']:format(index, L[label])
     local fields = { nested and subSection(title, { expanded = false }) or section(title, { expanded = false }) }
 
     local first = {
@@ -863,12 +863,14 @@ local function textFields(id, listPath, index, text, nested)
     end
     append(fields, row(first))
     append(fields, row({
-        B:Font(id, spec('font', 'Font', 25)),
-        B:Range(id, spec('fontSize', 'Size', 25), 6, 64, 1),
-        B:Dropdown(id, spec('fontFlag', 'Font Flag', 25), EXUI.const.fontFlags),
+        B:Range(id, spec('fontSize', 'Font Size', 25), 6, 64, 1),
+        B:Color(id, spec('color', 'Color', 25)),
         B:Dropdown(id, spec('justify', 'Justify', 25), JUSTIFY),
     }))
-    append(fields, row({ B:Color(id, spec('color', 'Color', 25)) }))
+    append(fields, row({
+        B:Font(id, spec('font', 'Font', 25)),
+        B:Dropdown(id, spec('fontFlag', 'Font Flag', 25), EXUI.const.fontFlags),
+    }))
     local shadow = EXUI.utils.fontShadowFields(text.id .. 'text', function(key)
         return data:GetValue(id, base .. '.' .. key:sub(#text.id + 1))
     end, function(key, value)
@@ -1098,6 +1100,7 @@ local function auraVisibilityFields(id, node)
             path = 'source.missingAlpha',
             label = 'Icon Alpha When Missing',
             width = 50,
+            advanced = true,
             tooltip = { text = 'The desaturated icon shown while the aura is not up.' },
         }, 0, 1, 0.05)
     end

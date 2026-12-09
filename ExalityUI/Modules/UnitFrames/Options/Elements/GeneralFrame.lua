@@ -25,11 +25,12 @@ end
 -- Per unit Custom Color and Custom Backdrop Color, as gradients when the unit's health fill is one
 local function withCustomHealthColor(unit, children)
     local function get(key) return core:GetValueForUnit(unit, key) end
-    local function colorFields(key, label)
+    local function colorFields(key, label, toggleKey)
         return EXUI.barGradient:ColorFields({
             label = label,
             name = key,
-            depends = function() return get('overrideHealthColor') end,
+            width = 25,
+            depends = function() return get('overrideHealthColor') and get(toggleKey) end,
             isGradient = function()
                 local fillUnit = get('overrideBarGradient') and unit or 'general'
                 return core:GetValueForUnit(fillUnit, 'healthGradientMode') == 'gradient'
@@ -44,9 +45,10 @@ local function withCustomHealthColor(unit, children)
             setEnd = function(value) core:UpdateValueForUnit(unit, key .. 'GradientEnd', value) end,
         })
     end
-    EXUI.utils.insertAfterField(children, 'useCustomHealthColor', colorFields('customHealthColor', 'Custom Color'))
+    EXUI.utils.insertAfterField(children, 'useCustomHealthColor',
+        colorFields('customHealthColor', 'Custom Color', 'useCustomHealthColor'))
     return EXUI.utils.insertAfterField(children, 'useCustomBackdropColor',
-        colorFields('customBackdropColor', 'Custom Backdrop Color'))
+        colorFields('customBackdropColor', 'Custom Backdrop Color', 'useCustomBackdropColor'))
 end
 
 local function barFillGroup(unit)
@@ -70,16 +72,15 @@ local function barFillGroup(unit)
     }
     local function get(key) return core:GetValueForUnit(unit, key) end
     local function set(key, value) core:UpdateValueForUnit(unit, key, value) end
-    local opts = {
-        width = 33,
-        depends = overridden,
-        onChange = function() core:UpdateFrameForUnit(unit) end,
-        refreshOptions = function() optionsCore:RefreshCurrentView() end,
-    }
-    for _, bar in ipairs({ { 'health', 'Health' }, { 'power', 'Power' } }) do
-        opts.label = bar[2] .. ' Fill'
-        EXUI.utils.spreadTable(children, EXUI.barGradient:FillFields(bar[1], get, set, opts))
-        table.insert(children, { type = 'spacer', width = 34, depends = overridden })
+    for _, bar in ipairs({ { prefix = 'health', label = 'Health Fill' }, { prefix = 'power', label = 'Power Fill' } }) do
+        EXUI.utils.spreadTable(children, EXUI.barGradient:FillFields(bar.prefix, get, set, {
+            label = bar.label,
+            width = 25,
+            depends = overridden,
+            onChange = function() core:UpdateFrameForUnit(unit) end,
+            refreshOptions = function() optionsCore:RefreshCurrentView() end,
+        }))
+        table.insert(children, { type = 'spacer', width = 50, depends = overridden })
     end
     return {
         type = 'optionGroup',
@@ -205,6 +206,22 @@ generalFrame.GetOptions = function(self, unit)
             width = 50
         },
         {
+            type = 'color-picker',
+            label = 'Border Color',
+            name = 'frameBorderColor',
+            currentValue = function()
+                return core:GetValueForUnit(unit, 'frameBorderColor')
+            end,
+            depends = function()
+                return core:GetValueForUnit(unit, 'overrideFrameBorderColor')
+            end,
+            onChange = function(value)
+                core:UpdateValueForUnit(unit, 'frameBorderColor', value)
+                core:UpdateFrameForUnit(unit)
+            end,
+            width = 25
+        },
+        {
             type = 'toggle',
             label = 'Use Class Colored Border',
             name = 'frameBorderClassColor',
@@ -222,22 +239,6 @@ generalFrame.GetOptions = function(self, unit)
                 core:UpdateFrameForUnit(unit)
             end,
             width = 50
-        },
-        {
-            type = 'color-picker',
-            label = 'Border Color',
-            name = 'frameBorderColor',
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'frameBorderColor')
-            end,
-            depends = function()
-                return core:GetValueForUnit(unit, 'overrideFrameBorderColor')
-            end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'frameBorderColor', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 20
         },
                     },
                 },
@@ -283,10 +284,6 @@ generalFrame.GetOptions = function(self, unit)
             width = 50
         },
         {
-            type = 'spacer',
-            width = 50
-        },
-        {
             type = 'dropdown',
             name = 'overrideBackgroundTexture',
             label = 'Background Texture',
@@ -317,10 +314,6 @@ generalFrame.GetOptions = function(self, unit)
                 core:UpdateValueForUnit(unit, 'overrideBackgroundTexture', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 50
-        },
-        {
-            type = 'spacer',
             width = 50
         },
         {
@@ -357,10 +350,6 @@ generalFrame.GetOptions = function(self, unit)
             width = 50
         },
         {
-            type = 'spacer',
-            width = 50
-        },
-        {
             type = 'dropdown',
             name = 'overrideHealAbsorbTexture',
             label = 'Heal Absorb Texture',
@@ -391,10 +380,6 @@ generalFrame.GetOptions = function(self, unit)
                 core:UpdateValueForUnit(unit, 'overrideHealAbsorbTexture', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 50
-        },
-        {
-            type = 'spacer',
             width = 50
         },
                     },
@@ -434,6 +419,7 @@ generalFrame.GetOptions = function(self, unit)
             onChange = function(value)
                 core:UpdateValueForUnit(unit, 'useCustomHealthColor', value)
                 core:UpdateFrameForUnit(unit)
+                optionsCore:RefreshCurrentView()
             end,
             width = 50
         },
@@ -454,20 +440,11 @@ generalFrame.GetOptions = function(self, unit)
             width = 50
         },
         {
-            type = 'toggle',
-            label = 'Use Class Colored Backdrop',
-            name = 'useClassColoredBackdrop',
-            currentValue = function()
-                return core:GetValueForUnit(unit, 'useClassColoredBackdrop')
-            end,
+            type = 'spacer',
+            width = 50,
             depends = function()
                 return core:GetValueForUnit(unit, 'overrideHealthColor')
             end,
-            onChange = function(value)
-                core:UpdateValueForUnit(unit, 'useClassColoredBackdrop', value)
-                core:UpdateFrameForUnit(unit)
-            end,
-            width = 50
         },
         {
             type = 'toggle',
@@ -481,6 +458,23 @@ generalFrame.GetOptions = function(self, unit)
             end,
             onChange = function(value)
                 core:UpdateValueForUnit(unit, 'useCustomBackdropColor', value)
+                core:UpdateFrameForUnit(unit)
+                optionsCore:RefreshCurrentView()
+            end,
+            width = 50
+        },
+        {
+            type = 'toggle',
+            label = 'Use Class Colored Backdrop',
+            name = 'useClassColoredBackdrop',
+            currentValue = function()
+                return core:GetValueForUnit(unit, 'useClassColoredBackdrop')
+            end,
+            depends = function()
+                return core:GetValueForUnit(unit, 'overrideHealthColor')
+            end,
+            onChange = function(value)
+                core:UpdateValueForUnit(unit, 'useClassColoredBackdrop', value)
                 core:UpdateFrameForUnit(unit)
             end,
             width = 50
@@ -508,7 +502,7 @@ generalFrame.GetOptions = function(self, unit)
                 core:UpdateFrameForUnit(unit)
                 optionsCore:RefreshCurrentView()
             end,
-            width = 100
+            width = 50
         },
         {
             type = 'color-picker',
@@ -524,7 +518,7 @@ generalFrame.GetOptions = function(self, unit)
                 core:UpdateValueForUnit(unit, 'damageAbsorbColor', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 30
+            width = 25
         },
         {
             type = 'color-picker',
@@ -540,7 +534,7 @@ generalFrame.GetOptions = function(self, unit)
                 core:UpdateValueForUnit(unit, 'healAbsorbColor', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 20
+            width = 25
         },
                     },
                 },
@@ -586,7 +580,7 @@ generalFrame.GetOptions = function(self, unit)
                         core:UpdateValueForUnit(unit, 'targetBorderColor', value)
                         core:UpdateFrameForUnit(unit)
                     end,
-                    width = 20
+                    width = 25
                 },
                 {
                     type = 'toggle',
@@ -616,7 +610,7 @@ generalFrame.GetOptions = function(self, unit)
                         core:UpdateValueForUnit(unit, 'mouseoverBorderColor', value)
                         core:UpdateFrameForUnit(unit)
                     end,
-                    width = 20
+                    width = 25
                 },
             },
         })

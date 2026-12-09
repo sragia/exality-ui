@@ -4,6 +4,8 @@ local EXUI = select(2, ...)
 ---@type EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
+local L = EXUI.L
+
 ---@class EXUIResourceDisplaysHelpers
 local helpers = EXUI:GetModule('resource-displays-helpers')
 
@@ -463,7 +465,7 @@ function helpers:FontShadowFields(displayID, prefix, depends)
         function()
             optionsFields:RefreshOptionsDelayed()
         end,
-        { depends = depends, fillRow = true }
+        { depends = depends }
     )
 end
 
@@ -504,7 +506,7 @@ function helpers:BuildIndividualColorOptions(displayID, prefix, count, sharedCol
     for i = 1, count do
         table.insert(fields, {
             type = 'color-picker',
-            label = 'Segment ' .. i,
+            label = L['Segment %d']:format(i),
             name = colorsKey .. i,
             depends = function()
                 return RDCore:GetValueForDisplay(displayID, 'individualSegmentColors')
@@ -519,7 +521,7 @@ function helpers:BuildIndividualColorOptions(displayID, prefix, count, sharedCol
                 RDCore:UpdateValueForDisplay(displayID, colorsKey, colors)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = math.floor(100 / math.min(count, 5)),
+            width = 25,
         })
     end
 

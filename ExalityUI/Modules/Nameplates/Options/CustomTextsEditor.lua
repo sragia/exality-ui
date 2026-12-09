@@ -10,6 +10,9 @@ local ctCore = EXUI:GetModule('np-custom-texts')
 ---@class EXUINameplatesCore
 local npCore = EXUI:GetModule('np-core')
 
+---@class EXUIOptionsFields
+local optionsFields = EXUI:GetModule('options-fields')
+
 local LSM = LibStub:GetLibrary('LibSharedMedia-3.0', true)
 
 ---@class EXUINameplatesCustomTextsEditor
@@ -20,15 +23,42 @@ editor.fields = {}
 editor.currentID = nil
 
 editor.CreateWindow = function(self)
-    return EXFrames:GetFrame('window-frame'):Create({
+    local window = EXFrames:GetFrame('window-frame'):Create({
         size = { 500, 600 },
         title = 'Custom Text Editor',
     })
+    EXUI:GetModule('options-main'):RegisterCombatClose(window)
+    return window
 end
 
 editor.GetOptions = function(self, id)
     local fields = {
         { type = 'title', width = 100, label = 'Font Style', size = 18 },
+        {
+            type = 'range',
+            label = 'Font Size',
+            name = 'fontSize',
+            min = 1,
+            max = 40,
+            step = 1,
+            width = 50,
+            currentValue = function() return ctCore:GetValue(id, 'fontSize') end,
+            onChange = function(value)
+                ctCore:UpdateValue(id, 'fontSize', value)
+                npCore:UpdateAllPlates()
+            end,
+        },
+        {
+            type = 'color-picker',
+            label = 'Color',
+            name = 'fontColor',
+            currentValue = function() return ctCore:GetValue(id, 'fontColor') end,
+            onChange = function(value)
+                ctCore:UpdateValue(id, 'fontColor', value)
+                npCore:UpdateAllPlates()
+            end,
+            width = 50,
+        },
         {
             type = 'dropdown',
             label = 'Font',
@@ -56,31 +86,6 @@ editor.GetOptions = function(self, id)
             currentValue = function() return ctCore:GetValue(id, 'fontFlag') end,
             onChange = function(value)
                 ctCore:UpdateValue(id, 'fontFlag', value)
-                npCore:UpdateAllPlates()
-            end,
-            width = 50,
-        },
-        {
-            type = 'range',
-            label = 'Size',
-            name = 'fontSize',
-            min = 1,
-            max = 40,
-            step = 1,
-            width = 50,
-            currentValue = function() return ctCore:GetValue(id, 'fontSize') end,
-            onChange = function(value)
-                ctCore:UpdateValue(id, 'fontSize', value)
-                npCore:UpdateAllPlates()
-            end,
-        },
-        {
-            type = 'color-picker',
-            label = 'Color',
-            name = 'fontColor',
-            currentValue = function() return ctCore:GetValue(id, 'fontColor') end,
-            onChange = function(value)
-                ctCore:UpdateValue(id, 'fontColor', value)
                 npCore:UpdateAllPlates()
             end,
             width = 50,
@@ -197,17 +202,17 @@ editor.Populate = function(self, id)
     end
     wipe(self.fields)
     for _, option in ipairs(self:GetOptions(id)) do
-        if not option.depends or option.depends() then
-            local field = EXUI:GetModule('options-fields'):GetField(option)
-            EXUI:GetModule('options-fields'):CreateOrUpdateTooltip(field, option.tooltip)
+        if optionsFields:ShouldMountOptionNode(option) then
+            local field = optionsFields:GetField(option)
+            optionsFields:CreateOrUpdateTooltip(field, option.tooltip)
             if field then
-                field:SetOptionData(EXUI:GetModule('options-fields'):LocalizeOption(option))
+                field:SetOptionData(optionsFields:LocalizeOption(option))
                 field:SetParent(self.window.container)
                 table.insert(self.fields, field)
             end
         end
     end
-    EXUI:GetModule('options-fields'):LayoutWidgets(self.window.container, self.fields, 10, 10, 10)
+    optionsFields:LayoutWidgets(self.window.container, self.fields, 10, 10, 10)
 end
 
 editor.Show = function(self, id)

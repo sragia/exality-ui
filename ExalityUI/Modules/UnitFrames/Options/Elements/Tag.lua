@@ -29,10 +29,11 @@ tag.GetOptions = function(self, unit, prefix)
                 core:UpdateValueForUnit(unit, prefix .. 'Tag', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 25
+            width = 50
         },
         {
             type = 'button',
+            name = prefix .. 'TagInfo',
             icon = {
                 file = EXUI.const.textures.frame.icons.info,
                 width = 16,
@@ -47,9 +48,5 @@ tag.GetOptions = function(self, unit, prefix)
             color = { 3 / 255, 140 / 255, 252 / 255, 1 },
             width = 8
         },
-        {
-            type = 'spacer',
-            width = 67
-        }
     }
 end

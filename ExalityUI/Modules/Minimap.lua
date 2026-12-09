@@ -135,9 +135,6 @@ local BLIZZ_BUTTON_LABELS = {
     mail = 'Mail',
 }
 
-local BLIZZ_OPTION_DROPDOWN_WIDTH = 70
-local BLIZZ_OPTION_ANGLE_WIDTH = 30
-
 local DEFAULT_BLIZZ_ANGLES = {
     missions = 190,
     calendar = 35,
@@ -1109,7 +1106,7 @@ minimap.GetFontFields = function(self, prefix, onChange)
                 self.Data:SetValue(prefix .. 'Font', value)
                 onChange()
             end,
-            width = 33,
+            width = 50,
         },
         {
             type = 'range',
@@ -1125,7 +1122,7 @@ minimap.GetFontFields = function(self, prefix, onChange)
                 self.Data:SetValue(prefix .. 'FontSize', value)
                 onChange()
             end,
-            width = 16,
+            width = 25,
         },
         {
             type = 'dropdown',
@@ -1141,7 +1138,7 @@ minimap.GetFontFields = function(self, prefix, onChange)
                 self.Data:SetValue(prefix .. 'FontFlag', value)
                 onChange()
             end,
-            width = 20,
+            width = 25,
         },
     }
 end
@@ -1160,14 +1157,12 @@ minimap.GetFontShadowFields = function(self, prefix, depends)
         function()
             self:RefreshOptionsView()
         end,
-        { depends = depends }
+        { depends = depends, fillRow = true }
     )
 end
 
-minimap.GetPositionFields = function(self, prefix, onChange, splitRows)
-    local anchorWidth = 23
-    local offsetWidth = 16
-    local fields = {
+minimap.GetPositionFields = function(self, prefix, onChange)
+    return {
         {
             type = 'anchor-point',
             label = 'Anchor Point',
@@ -1179,7 +1174,7 @@ minimap.GetPositionFields = function(self, prefix, onChange, splitRows)
                 self.Data:SetValue(prefix .. 'Anchor', value)
                 onChange()
             end,
-            width = anchorWidth,
+            width = 50,
         },
         {
             type = 'anchor-point',
@@ -1192,57 +1187,115 @@ minimap.GetPositionFields = function(self, prefix, onChange, splitRows)
                 self.Data:SetValue(prefix .. 'RelativeAnchor', value)
                 onChange()
             end,
-            width = anchorWidth,
+            width = 50,
+        },
+        {
+            type = 'range',
+            label = 'X Offset',
+            name = prefix .. 'XOff',
+            min = -500,
+            max = 500,
+            step = 1,
+            currentValue = function()
+                return self.Data:GetValue(prefix .. 'XOff')
+            end,
+            onChange = function(value)
+                self.Data:SetValue(prefix .. 'XOff', value)
+                onChange()
+            end,
+            width = 50,
+        },
+        {
+            type = 'range',
+            label = 'Y Offset',
+            name = prefix .. 'YOff',
+            min = -500,
+            max = 500,
+            step = 1,
+            currentValue = function()
+                return self.Data:GetValue(prefix .. 'YOff')
+            end,
+            onChange = function(value)
+                self.Data:SetValue(prefix .. 'YOff', value)
+                onChange()
+            end,
+            width = 50,
         },
     }
-    if (splitRows) then
-        table.insert(fields, {
-            type = 'spacer',
-            width = 100 - (anchorWidth * 2),
-        })
+end
+
+minimap.GetTextElementFields = function(self, prefix, depends)
+    local onChange = function() self:ConfigureIfEnabled() end
+    local fields = {
+        {
+            type = 'title',
+            label = 'Position',
+            width = 100,
+            depends = depends,
+        },
+    }
+    for _, field in ipairs(self:GetPositionFields(prefix, onChange)) do
+        field.depends = depends
+        table.insert(fields, field)
     end
     table.insert(fields, {
-        type = 'range',
-        label = 'X Offset',
-        name = prefix .. 'XOff',
-        min = -500,
-        max = 500,
-        step = 1,
-        currentValue = function()
-            return self.Data:GetValue(prefix .. 'XOff')
-        end,
+        type = 'title',
+        label = 'Style',
+        width = 100,
+        depends = depends,
+    })
+    for _, field in ipairs(self:GetFontFields(prefix, onChange)) do
+        field.depends = depends
+        table.insert(fields, field)
+    end
+    EXUI.utils.append(fields, self:GetFontShadowFields(prefix, depends))
+    table.insert(fields, {
+        type = 'toggle',
+        label = 'Text Background',
+        name = prefix .. 'BgEnable',
+        depends = depends,
+        currentValue = function() return self.Data:GetValue(prefix .. 'BgEnable') end,
         onChange = function(value)
-            self.Data:SetValue(prefix .. 'XOff', value)
-            onChange()
+            self:HandleToggleChange(prefix .. 'BgEnable', value)
         end,
-        width = offsetWidth,
+        width = 50,
     })
     table.insert(fields, {
-        type = 'range',
-        label = 'Y Offset',
-        name = prefix .. 'YOff',
-        min = -500,
-        max = 500,
-        step = 1,
-        currentValue = function()
-            return self.Data:GetValue(prefix .. 'YOff')
+        type = 'color-picker',
+        label = 'Background Color',
+        name = prefix .. 'BgColor',
+        depends = function()
+            return depends() and self.Data:GetValue(prefix .. 'BgEnable')
         end,
+        currentValue = function() return self.Data:GetValue(prefix .. 'BgColor') end,
         onChange = function(value)
-            self.Data:SetValue(prefix .. 'YOff', value)
-            onChange()
+            self.Data:SetValue(prefix .. 'BgColor', PackColor(value))
+            self:ConfigureIfEnabled()
         end,
-        width = offsetWidth,
+        width = 25,
     })
-    if (splitRows) then
-        table.insert(fields, {
-            type = 'spacer',
-            width = 100 - (offsetWidth * 2),
-        })
-    end
     return fields
 end
 
+minimap.GetVisibilityField = function(self, key, depends)
+    return {
+        type = 'dropdown',
+        label = 'Visibility',
+        name = key,
+        getOptions = function() return VISIBILITY_OPTIONS end,
+        depends = depends,
+        currentValue = function() return self.Data:GetValue(key) end,
+        onChange = function(value)
+            self.Data:SetValue(key, value)
+            self:ConfigureIfEnabled()
+        end,
+        width = 50,
+    }
+end
+
 minimap.GetOptions = function(self, currTabID, currItemID)
+    local enabled = function() return self.Data:GetValue('enable') end
+
     if (currTabID == 'general') then
         return {
             self:GetReloadEnableField(),
@@ -1256,13 +1309,13 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                 type = 'title',
                 label = 'Style',
                 width = 100,
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
             },
             {
                 type = 'dropdown',
                 label = 'Shape',
                 name = 'shape',
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
                 getOptions = function()
                     local options = {}
                     for key, shape in pairs(MAP_MASK_SHAPES) do
@@ -1276,12 +1329,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     self:ConfigureIfEnabled()
                     self:RefreshOptionsView()
                 end,
-                width = 20,
-            },
-            {
-                type = 'spacer',
-                width = 80,
-                depends = function() return self.Data:GetValue('enable') end,
+                width = 50,
             },
             {
                 type = 'range',
@@ -1298,30 +1346,25 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     self.Data:SetValue('borderSize', value)
                     self:ConfigureIfEnabled()
                 end,
-                width = 20,
+                width = 25,
             },
             {
                 type = 'color-picker',
                 label = 'Border Color',
                 name = 'borderColor',
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
                 currentValue = function() return self.Data:GetValue('borderColor') end,
                 onChange = function(value)
                     self.Data:SetValue('borderColor', PackColor(value))
                     self:ConfigureIfEnabled()
                 end,
-                width = 20,
-            },
-            {
-                type = 'spacer',
-                width = 60,
-                depends = function() return self.Data:GetValue('enable') end,
+                width = 25,
             },
             {
                 type = 'title',
                 label = 'Size & Position',
                 width = 100,
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
             },
             {
                 type = 'range',
@@ -1330,13 +1373,13 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                 min = 100,
                 max = 400,
                 step = 1,
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
                 currentValue = function() return self.Data:GetValue('size') end,
                 onChange = function(value)
                     self.Data:SetValue('size', value)
                     self:ConfigureIfEnabled()
                 end,
-                width = 20,
+                width = 50,
             },
             {
                 type = 'range',
@@ -1345,48 +1388,38 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                 min = 0.5,
                 max = 2,
                 step = 0.05,
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
+                tooltip = { text = 'Scales quest, node, and point-of-interest icons drawn on the minimap. Addon buttons use Button Scale.' },
                 currentValue = function() return self.Data:GetValue('poiScale') or 1 end,
                 onChange = function(value)
                     self.Data:SetValue('poiScale', value)
                     self:ConfigureIfEnabled()
                 end,
-                width = 20,
-            },
-            {
-                type = 'spacer',
-                width = 60,
-                depends = function() return self.Data:GetValue('enable') end,
-            },
-            {
-                type = 'description',
-                label = 'Scales quest, node, and point-of-interest icons drawn on the minimap. Addon buttons use Button Scale.',
-                width = 100,
-                depends = function() return self.Data:GetValue('enable') end,
+                width = 50,
             },
             {
                 type = 'anchor-point',
                 label = 'Anchor Point',
                 name = 'anchorPoint',
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
                 currentValue = function() return self.Data:GetValue('anchorPoint') end,
                 onChange = function(value)
                     self.Data:SetValue('anchorPoint', value)
                     self:ConfigureIfEnabled()
                 end,
-                width = 23,
+                width = 50,
             },
             {
                 type = 'anchor-point',
                 label = 'Relative Anchor Point',
                 name = 'relativeAnchor',
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
                 currentValue = function() return self.Data:GetValue('relativeAnchor') end,
                 onChange = function(value)
                     self.Data:SetValue('relativeAnchor', value)
                     self:ConfigureIfEnabled()
                 end,
-                width = 23,
+                width = 50,
             },
             {
                 type = 'range',
@@ -1395,13 +1428,13 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                 min = -1000,
                 max = 1000,
                 step = 1,
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
                 currentValue = function() return self.Data:GetValue('xOffset') end,
                 onChange = function(value)
                     self.Data:SetValue('xOffset', value)
                     self:ConfigureIfEnabled()
                 end,
-                width = 16,
+                width = 50,
             },
             {
                 type = 'range',
@@ -1410,13 +1443,13 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                 min = -1000,
                 max = 1000,
                 step = 1,
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
                 currentValue = function() return self.Data:GetValue('yOffset') end,
                 onChange = function(value)
                     self.Data:SetValue('yOffset', value)
                     self:ConfigureIfEnabled()
                 end,
-                width = 16,
+                width = 50,
             },
         }
     end
@@ -1425,183 +1458,59 @@ minimap.GetOptions = function(self, currTabID, currItemID)
         local zoneDepends = function()
             return self.Data:GetValue('enable') and self.Data:GetValue('zoneEnable')
         end
-        local fields = {
+        return EXUI.utils.append({
             {
                 type = 'toggle',
                 label = 'Enable Zone Text',
                 name = 'zoneEnable',
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
                 currentValue = function() return self.Data:GetValue('zoneEnable') end,
                 onChange = function(value)
                     self:HandleToggleChange('zoneEnable', value)
                 end,
                 width = 100,
             },
-            {
-                type = 'dropdown',
-                label = 'Visibility',
-                name = 'zoneVisibility',
-                getOptions = function() return VISIBILITY_OPTIONS end,
-                depends = zoneDepends,
-                currentValue = function() return self.Data:GetValue('zoneVisibility') end,
-                onChange = function(value)
-                    self.Data:SetValue('zoneVisibility', value)
-                    self:ConfigureIfEnabled()
-                end,
-                width = 33,
-            },
-            {
-                type = 'title',
-                label = 'Position',
-                width = 100,
-                depends = zoneDepends,
-            },
-        }
-        for _, field in ipairs(self:GetPositionFields('zone', function() self:ConfigureIfEnabled() end, true)) do
-            field.depends = zoneDepends
-            table.insert(fields, field)
-        end
-        for _, field in ipairs(self:GetFontFields('zone', function() self:ConfigureIfEnabled() end)) do
-            field.depends = zoneDepends
-            table.insert(fields, field)
-        end
-        table.insert(fields, {
-            type = 'spacer',
-            width = 31,
-            depends = zoneDepends,
-        })
-        EXUI.utils.append(fields, self:GetFontShadowFields('zone', zoneDepends))
-        table.insert(fields, {
-            type = 'toggle',
-            label = 'Text Background',
-            name = 'zoneBgEnable',
-            depends = zoneDepends,
-            currentValue = function() return self.Data:GetValue('zoneBgEnable') end,
-            onChange = function(value)
-                self:HandleToggleChange('zoneBgEnable', value)
-            end,
-            width = 100,
-        })
-        table.insert(fields, {
-            type = 'color-picker',
-            label = 'Background Color',
-            name = 'zoneBgColor',
-            depends = zoneDepends,
-            currentValue = function() return self.Data:GetValue('zoneBgColor') end,
-            onChange = function(value)
-                self.Data:SetValue('zoneBgColor', PackColor(value))
-                self:ConfigureIfEnabled()
-            end,
-            width = 20,
-        })
-        return fields
+            self:GetVisibilityField('zoneVisibility', zoneDepends),
+        }, self:GetTextElementFields('zone', zoneDepends))
     end
 
     if (currTabID == 'clock') then
         local clockDepends = function()
             return self.Data:GetValue('enable') and self.Data:GetValue('clockEnable')
         end
-        local fields = {
+        return EXUI.utils.append({
             {
                 type = 'toggle',
                 label = 'Enable Clock',
                 name = 'clockEnable',
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
                 currentValue = function() return self.Data:GetValue('clockEnable') end,
                 onChange = function(value)
                     self:HandleToggleChange('clockEnable', value)
                 end,
                 width = 100,
             },
-            {
-                type = 'dropdown',
-                label = 'Visibility',
-                name = 'clockVisibility',
-                getOptions = function() return VISIBILITY_OPTIONS end,
-                depends = clockDepends,
-                currentValue = function() return self.Data:GetValue('clockVisibility') end,
-                onChange = function(value)
-                    self.Data:SetValue('clockVisibility', value)
-                    self:ConfigureIfEnabled()
-                end,
-                width = 33,
-            },
-            {
-                type = 'title',
-                label = 'Position',
-                width = 100,
-                depends = clockDepends,
-            },
-        }
-        for _, field in ipairs(self:GetPositionFields('clock', function() self:ConfigureIfEnabled() end, true)) do
-            field.depends = clockDepends
-            table.insert(fields, field)
-        end
-        for _, field in ipairs(self:GetFontFields('clock', function() self:ConfigureIfEnabled() end)) do
-            field.depends = clockDepends
-            table.insert(fields, field)
-        end
-        table.insert(fields, {
-            type = 'spacer',
-            width = 31,
-            depends = clockDepends,
-        })
-        EXUI.utils.append(fields, self:GetFontShadowFields('clock', clockDepends))
-        table.insert(fields, {
-            type = 'toggle',
-            label = 'Text Background',
-            name = 'clockBgEnable',
-            depends = clockDepends,
-            currentValue = function() return self.Data:GetValue('clockBgEnable') end,
-            onChange = function(value)
-                self:HandleToggleChange('clockBgEnable', value)
-            end,
-            width = 100,
-        })
-        table.insert(fields, {
-            type = 'color-picker',
-            label = 'Background Color',
-            name = 'clockBgColor',
-            depends = clockDepends,
-            currentValue = function() return self.Data:GetValue('clockBgColor') end,
-            onChange = function(value)
-                self.Data:SetValue('clockBgColor', PackColor(value))
-                self:ConfigureIfEnabled()
-            end,
-            width = 20,
-        })
-        return fields
+            self:GetVisibilityField('clockVisibility', clockDepends),
+        }, self:GetTextElementFields('clock', clockDepends))
     end
 
     if (currTabID == 'coords') then
         local coordsDepends = function()
             return self.Data:GetValue('enable') and self.Data:GetValue('coordsEnable')
         end
-        local fields = {
+        return EXUI.utils.append({
             {
                 type = 'toggle',
                 label = 'Enable Coordinates',
                 name = 'coordsEnable',
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
                 currentValue = function() return self.Data:GetValue('coordsEnable') end,
                 onChange = function(value)
                     self:HandleToggleChange('coordsEnable', value)
                 end,
                 width = 100,
             },
-            {
-                type = 'dropdown',
-                label = 'Visibility',
-                name = 'coordsVisibility',
-                getOptions = function() return VISIBILITY_OPTIONS end,
-                depends = coordsDepends,
-                currentValue = function() return self.Data:GetValue('coordsVisibility') end,
-                onChange = function(value)
-                    self.Data:SetValue('coordsVisibility', value)
-                    self:ConfigureIfEnabled()
-                end,
-                width = 33,
-            },
+            self:GetVisibilityField('coordsVisibility', coordsDepends),
             {
                 type = 'range',
                 label = 'Decimals',
@@ -1615,142 +1524,42 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     self.Data:SetValue('coordsDecimals', value)
                     self:ConfigureIfEnabled()
                 end,
-                width = 20,
+                width = 50,
             },
-            {
-                type = 'title',
-                label = 'Position',
-                width = 100,
-                depends = coordsDepends,
-            },
-        }
-        for _, field in ipairs(self:GetPositionFields('coords', function() self:ConfigureIfEnabled() end, true)) do
-            field.depends = coordsDepends
-            table.insert(fields, field)
-        end
-        for _, field in ipairs(self:GetFontFields('coords', function() self:ConfigureIfEnabled() end)) do
-            field.depends = coordsDepends
-            table.insert(fields, field)
-        end
-        table.insert(fields, {
-            type = 'spacer',
-            width = 31,
-            depends = coordsDepends,
-        })
-        EXUI.utils.append(fields, self:GetFontShadowFields('coords', coordsDepends))
-        table.insert(fields, {
-            type = 'toggle',
-            label = 'Text Background',
-            name = 'coordsBgEnable',
-            depends = coordsDepends,
-            currentValue = function() return self.Data:GetValue('coordsBgEnable') end,
-            onChange = function(value)
-                self:HandleToggleChange('coordsBgEnable', value)
-            end,
-            width = 100,
-        })
-        table.insert(fields, {
-            type = 'color-picker',
-            label = 'Background Color',
-            name = 'coordsBgColor',
-            depends = coordsDepends,
-            currentValue = function() return self.Data:GetValue('coordsBgColor') end,
-            onChange = function(value)
-                self.Data:SetValue('coordsBgColor', PackColor(value))
-                self:ConfigureIfEnabled()
-            end,
-            width = 20,
-        })
-        return fields
+        }, self:GetTextElementFields('coords', coordsDepends))
     end
 
     if (currTabID == 'difficulty') then
         local difficultyDepends = function()
             return self.Data:GetValue('enable') and self.Data:GetValue('difficultyEnable')
         end
-        local fields = {
+        return EXUI.utils.append({
             {
                 type = 'toggle',
                 label = 'Enable Difficulty Text',
                 name = 'difficultyEnable',
-                depends = function() return self.Data:GetValue('enable') end,
+                depends = enabled,
                 currentValue = function() return self.Data:GetValue('difficultyEnable') end,
                 onChange = function(value)
                     self:HandleToggleChange('difficultyEnable', value)
                 end,
                 width = 100,
             },
-            {
-                type = 'dropdown',
-                label = 'Visibility',
-                name = 'difficultyVisibility',
-                getOptions = function() return VISIBILITY_OPTIONS end,
-                depends = difficultyDepends,
-                currentValue = function() return self.Data:GetValue('difficultyVisibility') end,
-                onChange = function(value)
-                    self.Data:SetValue('difficultyVisibility', value)
-                    self:ConfigureIfEnabled()
-                end,
-                width = 33,
-            },
-            {
-                type = 'title',
-                label = 'Position',
-                width = 100,
-                depends = difficultyDepends,
-            },
-        }
-        for _, field in ipairs(self:GetPositionFields('difficulty', function() self:ConfigureIfEnabled() end, true)) do
-            field.depends = difficultyDepends
-            table.insert(fields, field)
-        end
-        for _, field in ipairs(self:GetFontFields('difficulty', function() self:ConfigureIfEnabled() end)) do
-            field.depends = difficultyDepends
-            table.insert(fields, field)
-        end
-        table.insert(fields, {
-            type = 'spacer',
-            width = 31,
-            depends = difficultyDepends,
-        })
-        EXUI.utils.append(fields, self:GetFontShadowFields('difficulty', difficultyDepends))
-        table.insert(fields, {
-            type = 'toggle',
-            label = 'Text Background',
-            name = 'difficultyBgEnable',
-            depends = difficultyDepends,
-            currentValue = function() return self.Data:GetValue('difficultyBgEnable') end,
-            onChange = function(value)
-                self:HandleToggleChange('difficultyBgEnable', value)
-            end,
-            width = 100,
-        })
-        table.insert(fields, {
-            type = 'color-picker',
-            label = 'Background Color',
-            name = 'difficultyBgColor',
-            depends = difficultyDepends,
-            currentValue = function() return self.Data:GetValue('difficultyBgColor') end,
-            onChange = function(value)
-                self.Data:SetValue('difficultyBgColor', PackColor(value))
-                self:ConfigureIfEnabled()
-            end,
-            width = 20,
-        })
-        return fields
+            self:GetVisibilityField('difficultyVisibility', difficultyDepends),
+        }, self:GetTextElementFields('difficulty', difficultyDepends))
     end
 
     if (currTabID == 'buttons') then
         if (currItemID == '__buttonGeneral__') then
-            local buttonDepends = function()
-                return self.Data:GetValue('enable')
+            local buttonBackground = function()
+                return enabled() and self:IsButtonBackgroundEnabled()
             end
             return {
                 {
                     type = 'title',
                     label = 'Minimap Button Appearance',
                     width = 100,
-                    depends = buttonDepends,
+                    depends = enabled,
                 },
                 {
                     type = 'range',
@@ -1759,7 +1568,8 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     min = 0.5,
                     max = 2,
                     step = 0.05,
-                    depends = buttonDepends,
+                    depends = enabled,
+                    tooltip = { text = 'Applies to LibDBIcon minimap buttons, the mail indicator and the button drawer.' },
                     currentValue = function()
                         return self:GetButtonScale()
                     end,
@@ -1767,19 +1577,13 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                         self.Data:SetValue('buttonScale', value)
                         self:ConfigureIfEnabled()
                     end,
-                    width = 33,
-                },
-                {
-                    type = 'description',
-                    label = 'Applies to LibDBIcon minimap buttons, the mail indicator and the button drawer.',
-                    width = 100,
-                    depends = buttonDepends,
+                    width = 50,
                 },
                 {
                     type = 'toggle',
                     label = 'Button Background',
                     name = 'buttonBgEnable',
-                    depends = buttonDepends,
+                    depends = enabled,
                     currentValue = function()
                         return self:IsButtonBackgroundEnabled()
                     end,
@@ -1792,9 +1596,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     type = 'dropdown',
                     label = 'Button Shape',
                     name = 'buttonShape',
-                    depends = function()
-                        return buttonDepends() and self:IsButtonBackgroundEnabled()
-                    end,
+                    depends = buttonBackground,
                     getOptions = function()
                         local options = {}
                         for key, shape in pairs(BUTTON_SHAPES) do
@@ -1808,15 +1610,13 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                         self:ConfigureIfEnabled()
                         self:RefreshOptionsView()
                     end,
-                    width = 20,
+                    width = 50,
                 },
                 {
                     type = 'color-picker',
                     label = 'Background Color',
                     name = 'buttonBgColor',
-                    depends = function()
-                        return buttonDepends() and self:IsButtonBackgroundEnabled()
-                    end,
+                    depends = buttonBackground,
                     currentValue = function()
                         return self.Data:GetValue('buttonBgColor')
                     end,
@@ -1824,14 +1624,14 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                         self.Data:SetValue('buttonBgColor', PackColor(value))
                         self:ConfigureIfEnabled()
                     end,
-                    width = 20,
+                    width = 25,
                 },
                 {
                     type = 'color-picker',
                     label = 'Border Color',
                     name = 'buttonBorderColor',
                     depends = function()
-                        return buttonDepends() and self:IsButtonBackgroundEnabled() and self:GetButtonShape().border ~= nil
+                        return buttonBackground() and self:GetButtonShape().border ~= nil
                     end,
                     currentValue = function()
                         return self.Data:GetValue('buttonBorderColor') or PackColor(EXUI.const.theme.border)
@@ -1840,18 +1640,21 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                         self.Data:SetValue('buttonBorderColor', PackColor(value))
                         self:ConfigureIfEnabled()
                     end,
-                    width = 20,
+                    width = 25,
                 },
             }
         end
 
         if (currItemID == '__drawer__') then
+            local drawerDepends = function()
+                return self.Data:GetValue('enable') and self.Data:GetValue('drawerEnable')
+            end
             local fields = {
                 {
                     type = 'toggle',
                     label = 'Enable Button Drawer',
                     name = 'drawerEnable',
-                    depends = function() return self.Data:GetValue('enable') end,
+                    depends = enabled,
                     currentValue = function() return self.Data:GetValue('drawerEnable') end,
                     onChange = function(value)
                         self:HandleToggleChange('drawerEnable', value)
@@ -1860,27 +1663,28 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                 },
                 {
                     type = 'title',
-                    label = 'Drawer Position',
+                    label = 'Position',
                     width = 100,
-                    depends = function() return self.Data:GetValue('enable') and self.Data:GetValue('drawerEnable') end,
+                    depends = drawerDepends,
                 },
             }
             for _, field in ipairs(self:GetPositionFields('drawer', function() self:ConfigureIfEnabled() end)) do
-                field.depends = function()
-                    return self.Data:GetValue('enable') and self.Data:GetValue('drawerEnable')
-                end
+                field.depends = drawerDepends
                 table.insert(fields, field)
             end
             return fields
         end
 
         if (currItemID == '__addonCompartment__') then
+            local compartmentDepends = function()
+                return self.Data:GetValue('enable') and self.Data:GetValue('addonCompartmentShow')
+            end
             local fields = {
                 {
                     type = 'toggle',
                     label = 'Show Addon Compartment',
                     name = 'addonCompartmentShow',
-                    depends = function() return self.Data:GetValue('enable') end,
+                    depends = enabled,
                     currentValue = function() return self.Data:GetValue('addonCompartmentShow') end,
                     onChange = function(value)
                         self:HandleToggleChange('addonCompartmentShow', value)
@@ -1891,15 +1695,11 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     type = 'title',
                     label = 'Position',
                     width = 100,
-                    depends = function()
-                        return self.Data:GetValue('enable') and self.Data:GetValue('addonCompartmentShow')
-                    end,
+                    depends = compartmentDepends,
                 },
             }
             for _, field in ipairs(self:GetPositionFields('addonCompartment', function() self:ConfigureIfEnabled() end)) do
-                field.depends = function()
-                    return self.Data:GetValue('enable') and self.Data:GetValue('addonCompartmentShow')
-                end
+                field.depends = compartmentDepends
                 table.insert(fields, field)
             end
             return fields
@@ -1911,17 +1711,16 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     type = 'title',
                     label = 'Blizzard Minimap Buttons',
                     width = 100,
-                    depends = function() return self.Data:GetValue('enable') end,
+                    depends = enabled,
                 },
             }
             for key, label in EXUI.utils.spairs(BLIZZ_BUTTON_LABELS, function(t, a, b) return t[a] < t[b] end) do
-                local hasAngle = key ~= 'missions'
                 table.insert(fields, {
                     type = 'dropdown',
                     label = label,
                     name = 'blizz_' .. key,
                     getOptions = function() return PLACEMENT_OPTIONS end,
-                    depends = function() return self.Data:GetValue('enable') end,
+                    depends = enabled,
                     currentValue = function()
                         local blizzButtons = self.Data:GetValue('blizzButtons') or {}
                         return blizzButtons[key] or 'outside'
@@ -1933,16 +1732,17 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                         self:ConfigureIfEnabled()
                         self:RefreshOptionsView()
                     end,
-                    width = BLIZZ_OPTION_DROPDOWN_WIDTH,
+                    width = 50,
                 })
-                if (hasAngle) then
+                if (key ~= 'missions') then
                     table.insert(fields, {
                         type = 'range',
-                        label = label .. ' Angle',
+                        label = 'Orbit Angle',
                         name = 'blizz_angle_' .. key,
                         min = 0,
                         max = 360,
                         step = 1,
+                        advanced = false,
                         depends = function()
                             local blizzButtons = self.Data:GetValue('blizzButtons') or {}
                             return self.Data:GetValue('enable') and blizzButtons[key] == 'outside'
@@ -1957,14 +1757,15 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                             self.Data:SetValue('blizzButtonAngles', angles)
                             self:ConfigureIfEnabled()
                         end,
-                        width = BLIZZ_OPTION_ANGLE_WIDTH,
+                        width = 50,
+                    })
+                else
+                    table.insert(fields, {
+                        type = 'spacer',
+                        width = 50,
+                        depends = enabled,
                     })
                 end
-                table.insert(fields, {
-                    type = 'spacer',
-                    width = 100 - BLIZZ_OPTION_DROPDOWN_WIDTH - (hasAngle and BLIZZ_OPTION_ANGLE_WIDTH or 0),
-                    depends = function() return self.Data:GetValue('enable') end,
-                })
             end
             return fields
         end
@@ -1975,14 +1776,14 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     type = 'title',
                     label = currItemID,
                     width = 100,
-                    depends = function() return self.Data:GetValue('enable') end,
+                    depends = enabled,
                 },
                 {
                     type = 'dropdown',
                     label = 'Placement',
                     name = 'ldb_placement_' .. currItemID,
                     getOptions = function() return PLACEMENT_OPTIONS end,
-                    depends = function() return self.Data:GetValue('enable') end,
+                    depends = enabled,
                     currentValue = function()
                         local ldbButtons = self.Data:GetValue('ldbButtons') or {}
                         return ldbButtons[currItemID] and ldbButtons[currItemID].placement or defaultPlacement(currItemID)
@@ -1995,7 +1796,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                         self:ConfigureIfEnabled()
                         self:RefreshOptionsView()
                     end,
-                    width = 33,
+                    width = 50,
                 },
                 {
                     type = 'range',
@@ -2004,6 +1805,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                     min = 0,
                     max = 360,
                     step = 1,
+                    advanced = false,
                     depends = function()
                         local ldbButtons = self.Data:GetValue('ldbButtons') or {}
                         return self.Data:GetValue('enable') and ldbButtons[currItemID] and
@@ -2020,7 +1822,7 @@ minimap.GetOptions = function(self, currTabID, currItemID)
                         self.Data:SetValue('ldbButtons', ldbButtons)
                         self:ConfigureIfEnabled()
                     end,
-                    width = 16,
+                    width = 50,
                 },
             }
         end

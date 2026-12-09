@@ -32,6 +32,13 @@ local GLOW_TYPES = {
     pandemic = 'Pandemic',
 }
 
+local TEXT_GROUPS = {
+    hotkey = { label = 'Hotkey Text' },
+    count = { label = 'Stack Text' },
+    macro = { label = 'Macro Text' },
+    cooldown = { label = 'Cooldown Text' },
+}
+
 local appendFields = EXUI.utils.append
 
 globalOptions.GetVisibilityOptions = function()
@@ -83,7 +90,7 @@ globalOptions.IsMasqueAvailable = function()
     return C_AddOns.GetAddOnEnableState('Masque', UnitGUID('player')) > Enum.AddOnEnableState.None
 end
 
-globalOptions.BuildTextFields = function(self, mod, scope, textKey, label)
+globalOptions.BuildTextFields = function(self, mod, scope, textKey)
     local isGlobal = scope == 'global'
     local getText = function()
         local db = mod.Data:GetDB()
@@ -99,16 +106,19 @@ globalOptions.BuildTextFields = function(self, mod, scope, textKey, label)
         mod.Data:SetDB(db)
     end
 
-    local depends = not isGlobal and function()
-        return getText().useGlobal == false
-    end or nil
+    local function custom()
+        return isGlobal or getText().useGlobal == false
+    end
+    local function shown()
+        return custom() and getText().enabled ~= false
+    end
 
     local children = {}
 
     if not isGlobal then
         table.insert(children, {
             type = 'toggle',
-            label = 'Use Global ' .. label,
+            label = 'Use Global Settings',
             name = textKey .. '_useGlobal',
             width = 100,
             currentValue = function()
@@ -122,57 +132,61 @@ globalOptions.BuildTextFields = function(self, mod, scope, textKey, label)
         })
     end
 
-    table.insert(children, {
-        type = 'toggle',
-        label = 'Show',
-        name = textKey .. '_enabled',
-        width = 100,
-        depends = depends,
-        currentValue = function() return getText().enabled ~= false end,
-        onChange = function(v)
-            setText('enabled', v); mod:RefreshBars()
-        end,
-    })
-    table.insert(children, {
-        type = 'dropdown',
-        label = 'Font',
-        name = textKey .. '_font',
-        width = 50,
-        isFontDropdown = true,
-        depends = depends,
-        getOptions = function() return self:GetFontOptions() end,
-        currentValue = function() return getText().font end,
-        onChange = function(v)
-            setText('font', v); mod:RefreshBars()
-        end,
-    })
-    table.insert(children, {
-        type = 'range',
-        label = 'Font Size',
-        name = textKey .. '_fontSize',
-        width = 50,
-        min = 6,
-        max = 32,
-        depends = depends,
-        currentValue = function() return getText().fontSize end,
-        onChange = function(v)
-            setText('fontSize', v); mod:RefreshBars()
-        end,
-    })
-    table.insert(children, {
-        type = 'dropdown',
-        label = 'Font Flag',
-        name = textKey .. '_fontFlag',
-        width = 50,
-        depends = depends,
-        getOptions = function() return EXUI.const.fontFlags end,
-        currentValue = function() return getText().fontFlag end,
-        onChange = function(v)
-            setText('fontFlag', v); mod:RefreshBars()
-        end,
+    appendFields(children, {
+        {
+            type = 'toggle',
+            label = 'Show',
+            name = textKey .. '_enabled',
+            width = 100,
+            depends = custom,
+            currentValue = function() return getText().enabled ~= false end,
+            onChange = function(v)
+                setText('enabled', v)
+                mod:RefreshBars()
+                optionsFields:RefreshOptions()
+            end,
+        },
+        {
+            type = 'dropdown',
+            label = 'Font',
+            name = textKey .. '_font',
+            width = 50,
+            isFontDropdown = true,
+            depends = shown,
+            getOptions = function() return self:GetFontOptions() end,
+            currentValue = function() return getText().font end,
+            onChange = function(v)
+                setText('font', v); mod:RefreshBars()
+            end,
+        },
+        {
+            type = 'range',
+            label = 'Font Size',
+            name = textKey .. '_fontSize',
+            width = 25,
+            min = 6,
+            max = 32,
+            depends = shown,
+            currentValue = function() return getText().fontSize end,
+            onChange = function(v)
+                setText('fontSize', v); mod:RefreshBars()
+            end,
+        },
+        {
+            type = 'dropdown',
+            label = 'Font Flag',
+            name = textKey .. '_fontFlag',
+            width = 25,
+            depends = shown,
+            getOptions = function() return EXUI.const.fontFlags end,
+            currentValue = function() return getText().fontFlag end,
+            onChange = function(v)
+                setText('fontFlag', v); mod:RefreshBars()
+            end,
+        },
     })
     local shadowPrefix = textKey .. '_font'
-    for _, field in ipairs(EXUI.utils.fontShadowFields(
+    appendFields(children, EXUI.utils.fontShadowFields(
         shadowPrefix,
         function(key)
             return getText()['font' .. key:sub(#shadowPrefix + 1)]
@@ -184,23 +198,9 @@ globalOptions.BuildTextFields = function(self, mod, scope, textKey, label)
         25,
         function()
             optionsFields:RefreshOptions()
-        end
-    )) do
-        field.width = field.name == shadowPrefix .. 'Shadow' and 50 or field.width
-        if depends then
-            local ownDepends = field.depends
-            field.depends = function()
-                if not depends() then
-                    return false
-                end
-                if ownDepends and not ownDepends() then
-                    return false
-                end
-                return true
-            end
-        end
-        table.insert(children, field)
-    end
+        end,
+        { depends = shown, fillRow = true }
+    ))
     table.insert(children, {
         type = 'optionGroup',
         label = 'Position',
@@ -208,13 +208,13 @@ globalOptions.BuildTextFields = function(self, mod, scope, textKey, label)
         flex = 1,
         collapsible = true,
         expanded = true,
-        depends = depends,
+        depends = shown,
         children = {
             {
                 type = 'anchor-point',
                 label = 'Anchor Point',
                 name = textKey .. '_anchorPoint',
-                width = 23,
+                width = 50,
                 currentValue = function() return getText().anchorPoint end,
                 onChange = function(v)
                     setText('anchorPoint', v); mod:RefreshBars()
@@ -224,18 +224,17 @@ globalOptions.BuildTextFields = function(self, mod, scope, textKey, label)
                 type = 'anchor-point',
                 label = 'Relative Anchor Point',
                 name = textKey .. '_relativePoint',
-                width = 23,
+                width = 50,
                 currentValue = function() return getText().relativePoint end,
                 onChange = function(v)
                     setText('relativePoint', v); mod:RefreshBars()
                 end,
             },
-            { type = 'spacer', width = 54 },
             {
                 type = 'range',
                 label = 'X Offset',
                 name = textKey .. '_xOffset',
-                width = 23,
+                width = 50,
                 min = -100,
                 max = 100,
                 step = 1,
@@ -248,7 +247,7 @@ globalOptions.BuildTextFields = function(self, mod, scope, textKey, label)
                 type = 'range',
                 label = 'Y Offset',
                 name = textKey .. '_yOffset',
-                width = 23,
+                width = 50,
                 min = -100,
                 max = 100,
                 step = 1,
@@ -263,7 +262,7 @@ globalOptions.BuildTextFields = function(self, mod, scope, textKey, label)
     return {
         {
             type = 'optionGroup',
-            label = label,
+            label = TEXT_GROUPS[textKey].label,
             name = textKey,
             flex = 1,
             collapsible = true,
@@ -290,12 +289,11 @@ globalOptions.GetOptions = function(self, mod, section)
                     mod:OnEnableToggle(v)
                 end,
             },
-            { type = 'spacer', width = 100 },
             {
                 type = 'button',
                 label = 'Keybind Mode',
                 name = 'keybind_mode',
-                width = 100,
+                width = 50,
                 buttonText = 'Enter Keybind Mode',
                 onClick = function()
                     EXUI:GetModule('action-bars-keybind'):EnterQuickKeybindMode()
@@ -305,13 +303,36 @@ globalOptions.GetOptions = function(self, mod, section)
     end
 
     if section == 'buttons' then
+        local function glowType()
+            return db.global.glowType or 'libbuttonglow'
+        end
+        local function isGlowType(value)
+            return function() return glowType() == value end
+        end
+        local function applyGlow()
+            mod.Data:SetDB(db)
+            EXUI:GetModule('action-bars-glow'):ApplySettings()
+        end
+        local function noMasque() return not db.global.useMasque end
         return {
-            { type = 'title',  label = 'Global Button Defaults', width = 100 },
+            { type = 'title', label = 'Global Button Defaults', width = 100 },
+            {
+                type = 'dropdown',
+                label = 'Default Visibility',
+                name = 'global_visibility',
+                width = 50,
+                getOptions = function() return VISIBILITY end,
+                currentValue = function() return db.global.visibility end,
+                onChange = function(v)
+                    db.global.visibility = v; mod.Data:SetDB(db); mod:RefreshBars()
+                end,
+            },
+            { type = 'title', label = 'Size', size = 14, width = 100 },
             {
                 type = 'range',
                 label = 'Width',
                 name = 'global_width',
-                width = 50,
+                width = 33,
                 min = 16,
                 max = 80,
                 currentValue = function() return db.global.width end,
@@ -323,7 +344,7 @@ globalOptions.GetOptions = function(self, mod, section)
                 type = 'range',
                 label = 'Height',
                 name = 'global_height',
-                width = 50,
+                width = 33,
                 min = 16,
                 max = 80,
                 currentValue = function() return db.global.height end,
@@ -335,7 +356,7 @@ globalOptions.GetOptions = function(self, mod, section)
                 type = 'range',
                 label = 'Icon Zoom',
                 name = 'global_zoom',
-                width = 50,
+                width = 33,
                 min = 0,
                 max = 80,
                 currentValue = function() return db.global.zoom end,
@@ -343,43 +364,13 @@ globalOptions.GetOptions = function(self, mod, section)
                     db.global.zoom = v; mod.Data:SetDB(db); mod:RefreshBars()
                 end,
             },
-            {
-                type = 'toggle',
-                label = 'Show Border',
-                name = 'global_showBorder',
-                width = 50,
-                currentValue = function() return db.global.showBorder end,
-                onChange = function(v)
-                    db.global.showBorder = v; mod.Data:SetDB(db); mod:RefreshBars()
-                end,
-            },
-            {
-                type = 'toggle',
-                label = 'Button Background',
-                name = 'global_showBackdrop',
-                width = 50,
-                currentValue = function() return db.global.showBackdrop ~= false end,
-                onChange = function(v)
-                    db.global.showBackdrop = v; mod.Data:SetDB(db); mod:RefreshBars()
-                end,
-            },
-            {
-                type = 'color-picker',
-                label = 'Background Color',
-                name = 'global_backdropColor',
-                width = 50,
-                depends = function() return db.global.showBackdrop ~= false and db.global.showBorder end,
-                currentValue = function() return db.global.backdropColor end,
-                onChange = function(v)
-                    db.global.backdropColor = v; mod.Data:SetDB(db); mod:RefreshBars()
-                end,
-            },
+            { type = 'title', label = 'Style', size = 14, width = 100 },
             {
                 type = 'dropdown',
                 label = 'Button Style',
                 name = 'global_buttonStyle',
                 width = 50,
-                depends = function() return not db.global.useMasque end,
+                depends = noMasque,
                 getOptions = function() return EXUI:GetModule('styles'):GetDropdownOptions() end,
                 currentValue = function() return db.global.buttonStyle or 'default' end,
                 onChange = function(v)
@@ -391,18 +382,21 @@ globalOptions.GetOptions = function(self, mod, section)
                 label = 'Manage Styles',
                 name = 'global_manageStyles',
                 width = 25,
-                depends = function() return not db.global.useMasque end,
+                depends = noMasque,
                 onClick = function() EXUI:GetModule('styles-options'):Open() end,
             },
             {
                 type = 'toggle',
                 label = 'Use Masque',
                 name = 'global_useMasque',
-                width = 100,
+                width = 50,
                 depends = function() return self:IsMasqueAvailable() end,
                 currentValue = function() return db.global.useMasque end,
                 onChange = function(v)
-                    db.global.useMasque = v; mod.Data:SetDB(db); mod:RefreshBars()
+                    db.global.useMasque = v
+                    mod.Data:SetDB(db)
+                    mod:RefreshBars()
+                    optionsFields:RefreshOptions()
                 end,
             },
             {
@@ -410,11 +404,50 @@ globalOptions.GetOptions = function(self, mod, section)
                 label = 'Masque Skin',
                 name = 'global_masqueSkin',
                 width = 50,
-                depends = function() return self:IsMasqueAvailable() end,
+                depends = function() return self:IsMasqueAvailable() and db.global.useMasque end,
                 getOptions = function() return self:GetMasqueSkins() end,
                 currentValue = function() return db.global.masqueSkin end,
                 onChange = function(v)
                     db.global.masqueSkin = v; mod.Data:SetDB(db); mod:RefreshBars()
+                end,
+            },
+            { type = 'title', label = 'Appearance', size = 14, width = 100 },
+            {
+                type = 'toggle',
+                label = 'Show Border',
+                name = 'global_showBorder',
+                width = 50,
+                currentValue = function() return db.global.showBorder end,
+                onChange = function(v)
+                    db.global.showBorder = v
+                    mod.Data:SetDB(db)
+                    mod:RefreshBars()
+                    optionsFields:RefreshOptions()
+                end,
+            },
+            { type = 'spacer', width = 50 },
+            {
+                type = 'toggle',
+                label = 'Button Background',
+                name = 'global_showBackdrop',
+                width = 50,
+                currentValue = function() return db.global.showBackdrop ~= false end,
+                onChange = function(v)
+                    db.global.showBackdrop = v
+                    mod.Data:SetDB(db)
+                    mod:RefreshBars()
+                    optionsFields:RefreshOptions()
+                end,
+            },
+            {
+                type = 'color-picker',
+                label = 'Background Color',
+                name = 'global_backdropColor',
+                width = 25,
+                depends = function() return db.global.showBackdrop ~= false and db.global.showBorder end,
+                currentValue = function() return db.global.backdropColor end,
+                onChange = function(v)
+                    db.global.backdropColor = v; mod.Data:SetDB(db); mod:RefreshBars()
                 end,
             },
             {
@@ -442,31 +475,20 @@ globalOptions.GetOptions = function(self, mod, section)
                 label = 'Hide Cooldown Charge',
                 name = 'global_hideCooldownCharge',
                 width = 50,
+                advanced = true,
                 currentValue = function() return db.global.hideCooldownCharge == true end,
                 onChange = function(v)
                     db.global.hideCooldownCharge = v; mod.Data:SetDB(db); mod:RefreshBars()
                 end,
             },
-            {
-                type = 'dropdown',
-                label = 'Default Visibility',
-                name = 'global_visibility',
-                width = 50,
-                getOptions = function() return VISIBILITY end,
-                currentValue = function() return db.global.visibility end,
-                onChange = function(v)
-                    db.global.visibility = v; mod.Data:SetDB(db); mod:RefreshBars()
-                end,
-            },
-            { type = 'spacer', width = 100 },
-            { type = 'title',  label = 'Glow',                   width = 100 },
+            { type = 'title', label = 'Glow', width = 100 },
             {
                 type = 'dropdown',
                 label = 'Action Proc Glow',
                 name = 'global_glowType',
                 width = 50,
                 getOptions = function() return self:GetGlowTypeOptions() end,
-                currentValue = function() return db.global.glowType or 'libbuttonglow' end,
+                currentValue = glowType,
                 onChange = function(v)
                     db.global.glowType = v
                     mod.Data:SetDB(db)
@@ -479,15 +501,14 @@ globalOptions.GetOptions = function(self, mod, section)
                 type = 'color-picker',
                 label = 'Glow Color',
                 name = 'global_glowColor',
-                width = 50,
-                depends = function() return (db.global.glowType or 'libbuttonglow') ~= 'libbuttonglow' end,
+                width = 25,
+                depends = function() return glowType() ~= 'libbuttonglow' end,
                 currentValue = function()
                     return db.global.glowColor or { r = 0.95, g = 0.95, b = 0.32, a = 1 }
                 end,
                 onChange = function(v)
                     db.global.glowColor = v
-                    mod.Data:SetDB(db)
-                    EXUI:GetModule('action-bars-glow'):ApplySettings()
+                    applyGlow()
                 end,
             },
             {
@@ -499,14 +520,13 @@ globalOptions.GetOptions = function(self, mod, section)
                 max = 3,
                 step = 0.01,
                 depends = function()
-                    local glowType = db.global.glowType or 'libbuttonglow'
-                    return glowType ~= 'proc' and glowType ~= 'ants' and glowType ~= 'pandemic'
+                    local current = glowType()
+                    return current ~= 'proc' and current ~= 'ants' and current ~= 'pandemic'
                 end,
                 currentValue = function() return db.global.glowFrequency or 0.25 end,
                 onChange = function(v)
                     db.global.glowFrequency = v
-                    mod.Data:SetDB(db)
-                    EXUI:GetModule('action-bars-glow'):ApplySettings()
+                    applyGlow()
                 end,
             },
             {
@@ -517,75 +537,74 @@ globalOptions.GetOptions = function(self, mod, section)
                 min = 1,
                 max = 20,
                 step = 1,
-                depends = function() return (db.global.glowType or 'libbuttonglow') ~= 'libbuttonglow' end,
+                depends = function() return glowType() ~= 'libbuttonglow' end,
                 currentValue = function() return db.global.glowFrameLevel or 8 end,
                 onChange = function(v)
                     db.global.glowFrameLevel = v
-                    mod.Data:SetDB(db)
-                    EXUI:GetModule('action-bars-glow'):ApplySettings()
+                    applyGlow()
                 end,
             },
             {
                 type = 'range',
                 label = 'Pixel Lines',
                 name = 'global_glowPixelLines',
-                width = 50,
+                width = 33,
                 min = 1,
                 max = 20,
                 step = 1,
-                depends = function() return (db.global.glowType or 'libbuttonglow') == 'pixel' end,
+                advanced = true,
+                depends = isGlowType('pixel'),
                 currentValue = function() return db.global.glowPixelLines or 8 end,
                 onChange = function(v)
                     db.global.glowPixelLines = v
-                    mod.Data:SetDB(db)
-                    EXUI:GetModule('action-bars-glow'):ApplySettings()
+                    applyGlow()
                 end,
             },
             {
                 type = 'range',
                 label = 'Pixel Length',
                 name = 'global_glowPixelLength',
-                width = 50,
+                width = 33,
                 min = 1,
                 max = 24,
                 step = 1,
-                depends = function() return (db.global.glowType or 'libbuttonglow') == 'pixel' end,
+                advanced = true,
+                depends = isGlowType('pixel'),
                 currentValue = function() return db.global.glowPixelLength or 8 end,
                 onChange = function(v)
                     db.global.glowPixelLength = v
-                    mod.Data:SetDB(db)
-                    EXUI:GetModule('action-bars-glow'):ApplySettings()
+                    applyGlow()
                 end,
             },
             {
                 type = 'range',
                 label = 'Pixel Thickness',
                 name = 'global_glowPixelThickness',
-                width = 50,
+                width = 33,
                 min = 1,
                 max = 5,
                 step = 1,
-                depends = function() return (db.global.glowType or 'libbuttonglow') == 'pixel' end,
+                depends = isGlowType('pixel'),
                 currentValue = function() return db.global.glowPixelThickness or 1 end,
                 onChange = function(v)
                     db.global.glowPixelThickness = v
-                    mod.Data:SetDB(db)
-                    EXUI:GetModule('action-bars-glow'):ApplySettings()
+                    applyGlow()
                 end,
             },
             {
                 type = 'toggle',
                 label = 'Pixel Border',
                 name = 'global_glowPixelBorder',
-                width = 100,
-                depends = function() return (db.global.glowType or 'libbuttonglow') == 'pixel' end,
+                width = 50,
+                advanced = true,
+                depends = isGlowType('pixel'),
                 currentValue = function() return db.global.glowPixelBorder ~= false end,
                 onChange = function(v)
                     db.global.glowPixelBorder = v
-                    mod.Data:SetDB(db)
-                    EXUI:GetModule('action-bars-glow'):ApplySettings()
+                    applyGlow()
                 end,
             },
+            { type = 'spacer', width = 50, advanced = true, depends = isGlowType('pixel') },
             {
                 type = 'range',
                 label = 'Autocast Particles',
@@ -594,12 +613,12 @@ globalOptions.GetOptions = function(self, mod, section)
                 min = 1,
                 max = 12,
                 step = 1,
-                depends = function() return (db.global.glowType or 'libbuttonglow') == 'autocast' end,
+                advanced = true,
+                depends = isGlowType('autocast'),
                 currentValue = function() return db.global.glowAutoCastParticles or 4 end,
                 onChange = function(v)
                     db.global.glowAutoCastParticles = v
-                    mod.Data:SetDB(db)
-                    EXUI:GetModule('action-bars-glow'):ApplySettings()
+                    applyGlow()
                 end,
             },
             {
@@ -610,12 +629,12 @@ globalOptions.GetOptions = function(self, mod, section)
                 min = 0.5,
                 max = 2,
                 step = 0.05,
-                depends = function() return (db.global.glowType or 'libbuttonglow') == 'autocast' end,
+                advanced = true,
+                depends = isGlowType('autocast'),
                 currentValue = function() return db.global.glowAutoCastScale or 1 end,
                 onChange = function(v)
                     db.global.glowAutoCastScale = v
-                    mod.Data:SetDB(db)
-                    EXUI:GetModule('action-bars-glow'):ApplySettings()
+                    applyGlow()
                 end,
             },
             {
@@ -626,25 +645,25 @@ globalOptions.GetOptions = function(self, mod, section)
                 min = 0.2,
                 max = 3,
                 step = 0.05,
-                depends = function() return (db.global.glowType or 'libbuttonglow') == 'proc' end,
+                advanced = true,
+                depends = isGlowType('proc'),
                 currentValue = function() return db.global.glowProcDuration or 1 end,
                 onChange = function(v)
                     db.global.glowProcDuration = v
-                    mod.Data:SetDB(db)
-                    EXUI:GetModule('action-bars-glow'):ApplySettings()
+                    applyGlow()
                 end,
             },
             {
                 type = 'toggle',
                 label = 'Proc Start Animation',
                 name = 'global_glowProcStartAnim',
-                width = 100,
-                depends = function() return (db.global.glowType or 'libbuttonglow') == 'proc' end,
+                width = 50,
+                advanced = true,
+                depends = isGlowType('proc'),
                 currentValue = function() return db.global.glowProcStartAnim ~= false end,
                 onChange = function(v)
                     db.global.glowProcStartAnim = v
-                    mod.Data:SetDB(db)
-                    EXUI:GetModule('action-bars-glow'):ApplySettings()
+                    applyGlow()
                 end,
             },
         }
@@ -652,10 +671,10 @@ globalOptions.GetOptions = function(self, mod, section)
 
     if section == 'text' then
         local fields = {}
-        appendFields(fields, self:BuildTextFields(mod, 'global', 'hotkey', 'Hotkey Text'))
-        appendFields(fields, self:BuildTextFields(mod, 'global', 'count', 'Stack Text'))
-        appendFields(fields, self:BuildTextFields(mod, 'global', 'macro', 'Macro Text'))
-        appendFields(fields, self:BuildTextFields(mod, 'global', 'cooldown', 'Cooldown Text'))
+        appendFields(fields, self:BuildTextFields(mod, 'global', 'hotkey'))
+        appendFields(fields, self:BuildTextFields(mod, 'global', 'count'))
+        appendFields(fields, self:BuildTextFields(mod, 'global', 'macro'))
+        appendFields(fields, self:BuildTextFields(mod, 'global', 'cooldown'))
         return fields
     end
 

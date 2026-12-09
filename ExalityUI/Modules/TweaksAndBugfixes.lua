@@ -50,13 +50,7 @@ tweaksAndBugfixes.GetProfileExportSpec = function(self)
 end
 
 tweaksAndBugfixes.GetOptions = function(self)
-    local options = {
-        {
-            type = 'description',
-            label = 'For many of these, Notifications need to be enabled to show anything.',
-            width = 100
-        }
-    }
+    local options = {}
     local tweakOptions = {}
     local bugOptions = {}
 
@@ -114,6 +108,7 @@ tweaksAndBugfixes.GetOptions = function(self)
                 currentValue = function()
                     return self.Data:GetValue(key)
                 end,
+                width = 100
             });
             if (tweak.description) then
                 table.insert(bugOptions, {
@@ -129,6 +124,11 @@ tweaksAndBugfixes.GetOptions = function(self)
         table.insert(options, {
             type = 'title',
             label = 'Tweaks',
+            width = 100
+        })
+        table.insert(options, {
+            type = 'description',
+            label = 'For many of these, Notifications need to be enabled to show anything.',
             width = 100
         })
         EXUI.utils.spreadTable(options, tweakOptions)

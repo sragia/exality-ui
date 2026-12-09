@@ -32,7 +32,7 @@ function displayOptions:GetHostedFields(host)
             type = 'button',
             label = 'Open in Cooldown Manager',
             name = 'openCooldownManager',
-            width = 35,
+            width = 33,
             onClick = function()
                 link:OpenNode(host.nodeID)
             end,
@@ -56,7 +56,7 @@ function displayOptions:GetLinkFields(displayID)
         type = 'button',
         label = 'Add to Cooldown Manager Group',
         name = 'addToCooldownManager',
-        width = 35,
+        width = 33,
         onClick = function(button)
             link:ShowGroupMenu(button, displayID, function()
                 optionsFields:RefreshOptions()
@@ -77,7 +77,6 @@ function displayOptions:GetOptions(displayID)
         {
             type = 'title',
             label = isSelfControlledSize and 'Position' or 'Size & Position',
-            size = 14,
             width = 100,
         },
     }
@@ -91,7 +90,7 @@ function displayOptions:GetOptions(displayID)
                 min = 1,
                 max = 4000,
                 step = 1,
-                width = 20,
+                width = 33,
                 currentValue = function()
                     return core:GetValueForDisplay(displayID, 'width')
                 end,
@@ -107,7 +106,7 @@ function displayOptions:GetOptions(displayID)
                 min = 1,
                 max = 100,
                 step = 1,
-                width = 20,
+                width = 33,
                 currentValue = function()
                     return core:GetValueForDisplay(displayID, 'height')
                 end,
@@ -115,10 +114,6 @@ function displayOptions:GetOptions(displayID)
                     core:UpdateValueForDisplay(displayID, 'height', value)
                     core:RefreshDisplayByID(displayID)
                 end,
-            },
-            {
-                type = 'spacer',
-                width = 60,
             },
         })
     end
@@ -131,7 +126,7 @@ function displayOptions:GetOptions(displayID)
             min = 0.5,
             max = 2,
             step = 0.05,
-            width = 20,
+            width = 33,
             currentValue = function()
                 return core:GetValueForDisplay(displayID, 'scale') or 1
             end,
@@ -141,48 +136,15 @@ function displayOptions:GetOptions(displayID)
             end,
         },
     })
+    if isSelfControlledSize then
+        append(fields, { { type = 'spacer', width = 67 } })
+    end
 
     local host = core:GetDisplayHost(displayID)
     if host then
         append(fields, self:GetHostedFields(host))
     else
         append(fields, {
-            {
-                type = 'dropdown',
-                label = 'Frame Strata',
-                name = 'frameStrata',
-                getOptions = function()
-                    return EXUI.const.frameStrata
-                end,
-                currentValue = function()
-                    return core:GetValueForDisplay(displayID, 'frameStrata') or 'MEDIUM'
-                end,
-                onChange = function(value)
-                    core:UpdateValueForDisplay(displayID, 'frameStrata', value)
-                    core:RefreshDisplayByID(displayID)
-                end,
-                width = 25,
-            },
-            {
-                type = 'range',
-                label = 'Frame Level',
-                name = 'frameLevel',
-                min = 1,
-                max = 500,
-                step = 1,
-                width = 20,
-                currentValue = function()
-                    return core:GetValueForDisplay(displayID, 'frameLevel') or 100
-                end,
-                onChange = function(value)
-                    core:UpdateValueForDisplay(displayID, 'frameLevel', value)
-                    core:RefreshDisplayByID(displayID)
-                end,
-            },
-            {
-                type = 'spacer',
-                width = 35,
-            },
             {
                 type = 'anchor-point',
                 label = 'Anchor Point',
@@ -194,7 +156,7 @@ function displayOptions:GetOptions(displayID)
                     core:UpdateValueForDisplay(displayID, 'anchorPoint', value)
                     core:RefreshDisplayByID(displayID)
                 end,
-                width = 23,
+                width = 25,
             },
             {
                 type = 'anchor-point',
@@ -207,11 +169,7 @@ function displayOptions:GetOptions(displayID)
                     core:UpdateValueForDisplay(displayID, 'relativeAnchorPoint', value)
                     core:RefreshDisplayByID(displayID)
                 end,
-                width = 23,
-            },
-            {
-                type = 'spacer',
-                width = 54,
+                width = 25,
             },
             {
                 type = 'range',
@@ -227,7 +185,7 @@ function displayOptions:GetOptions(displayID)
                     core:UpdateValueForDisplay(displayID, 'XOff', value)
                     core:RefreshDisplayByID(displayID)
                 end,
-                width = 23,
+                width = 25,
             },
             {
                 type = 'range',
@@ -243,7 +201,39 @@ function displayOptions:GetOptions(displayID)
                     core:UpdateValueForDisplay(displayID, 'YOff', value)
                     core:RefreshDisplayByID(displayID)
                 end,
-                width = 23,
+                width = 25,
+            },
+            {
+                type = 'dropdown',
+                label = 'Frame Strata',
+                name = 'frameStrata',
+                getOptions = function()
+                    return EXUI.const.frameStrata
+                end,
+                currentValue = function()
+                    return core:GetValueForDisplay(displayID, 'frameStrata') or 'MEDIUM'
+                end,
+                onChange = function(value)
+                    core:UpdateValueForDisplay(displayID, 'frameStrata', value)
+                    core:RefreshDisplayByID(displayID)
+                end,
+                width = 50,
+            },
+            {
+                type = 'range',
+                label = 'Frame Level',
+                name = 'frameLevel',
+                min = 1,
+                max = 500,
+                step = 1,
+                width = 50,
+                currentValue = function()
+                    return core:GetValueForDisplay(displayID, 'frameLevel') or 100
+                end,
+                onChange = function(value)
+                    core:UpdateValueForDisplay(displayID, 'frameLevel', value)
+                    core:RefreshDisplayByID(displayID)
+                end,
             },
         })
         append(fields, self:GetLinkFields(displayID))
@@ -253,7 +243,6 @@ function displayOptions:GetOptions(displayID)
         {
             type = 'title',
             label = 'Visibility',
-            size = 14,
             width = 100,
         },
         {
@@ -262,11 +251,11 @@ function displayOptions:GetOptions(displayID)
             name = 'visibilityRule',
             getOptions = function()
                 return {
-                    always = 'Always',
-                    inCombat = 'In Combat',
-                    withTarget = 'With Target',
-                    combatOrTarget = 'Combat or Target',
-                    hidden = 'Hidden',
+                    always = { label = 'Always', order = 1 },
+                    inCombat = { label = 'In Combat', order = 2 },
+                    withTarget = { label = 'With Target', order = 3 },
+                    combatOrTarget = { label = 'Combat or Target', order = 4 },
+                    hidden = { label = 'Hidden', order = 5 },
                 }
             end,
             currentValue = function()
@@ -290,7 +279,7 @@ function displayOptions:GetOptions(displayID)
                 core:UpdateValueForDisplay(displayID, 'fadeOnHide', value)
                 core:RefreshDisplayByID(displayID)
             end,
-            width = 100,
+            width = 50,
         },
     })
 
@@ -299,7 +288,6 @@ function displayOptions:GetOptions(displayID)
         {
             type = 'title',
             label = 'Shape',
-            size = 14,
             width = 100,
         },
         {
@@ -316,7 +304,7 @@ function displayOptions:GetOptions(displayID)
                 core:UpdateValueForDisplay(displayID, 'style', value)
                 core:RefreshDisplayByID(displayID)
             end,
-            width = 40,
+            width = 50,
         },
         {
             type = 'button',
@@ -325,7 +313,7 @@ function displayOptions:GetOptions(displayID)
             onClick = function()
                 EXUI:GetModule('styles-options'):Open()
             end,
-            width = 20,
+            width = 25,
         },
     })
 

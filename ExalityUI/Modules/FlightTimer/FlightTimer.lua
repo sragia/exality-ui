@@ -307,7 +307,7 @@ tweaksAndBugfixes:RegisterTweak('flight-timer', {
             strataKey = 'flightTimerFrameStrata',
             levelKey = 'flightTimerFrameLevel',
         })
-        table.insert(fields, { type = 'spacer', width = 54 })
+        table.insert(fields, { type = 'spacer', width = 50 })
         return fields
     end,
 })

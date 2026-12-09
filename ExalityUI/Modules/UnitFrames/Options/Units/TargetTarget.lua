@@ -38,10 +38,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('targettarget', 'name')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('targettarget', 'name')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('targettarget', 'name')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('targettarget', 'name')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('targettarget', 'name')
                 end
             }
         },
@@ -53,10 +53,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('targettarget', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('targettarget', 'health')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('targettarget', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('targettarget', 'health')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('targettarget', 'health')
                 end
             }
         },
@@ -68,10 +68,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('targettarget', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('targettarget', 'healthperc')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('targettarget', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('targettarget', 'healthperc')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('targettarget', 'healthperc')
                 end
             }
         },
@@ -200,10 +200,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('targettarget', 'offline')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('targettarget', 'offline')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('targettarget', 'offline')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('targettarget', 'offline')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('targettarget', 'offline')
                 end
             }
         },

@@ -77,7 +77,7 @@ function groupNav:GetFields(displayID)
             type = 'dropdown',
             label = 'Active Group',
             name = 'activeGroup',
-            width = 40,
+            width = 33,
             getOptions = function()
                 return self:GetGroupOptions(displayID)
             end,
@@ -142,7 +142,5 @@ function groupNav:GetFields(displayID)
                 refreshEditorOptions()
             end,
         },
-        { type = 'spacer', width = 45 },
-        { type = 'spacer', width = 100 },
     }
 end

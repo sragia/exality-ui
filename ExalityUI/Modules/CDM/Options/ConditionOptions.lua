@@ -19,6 +19,8 @@ local B = EXUI:GetModule('cdm-options-builder')
 ---@class EXUICDMConditionOptions
 local conditionOptions = EXUI:GetModule('cdm-condition-options')
 
+local L = EXUI.L
+
 local append = EXUI.utils.append
 
 local function cdm()
@@ -30,20 +32,43 @@ local function refreshAll()
     optionsFields:RefreshOptions()
 end
 
-local function row(fields)
+local ICON_BUTTON = 28
+-- Row share per icon button; the button keeps its square size inside it.
+local ICON_WIDTH = 5
+-- When / Then column.
+local FIRST_WIDTH = 33
+
+local function usedWidth(fields)
     local used = 0
     for _, field in ipairs(fields) do
         used = used + (field.width or 25)
     end
+    return used
+end
+
+-- Rows here keep their raw widths so rows ending in icon buttons share columns with the rest. Pads are built
+-- from 25s and pieces under the grid's smallest step, so only the 33 column would snap and the row stays off the grid.
+local function pad(fields, width)
+    while width >= 25 do
+        fields[#fields + 1] = B:Spacer(25)
+        width = width - 25
+    end
+    local half = math.floor(width / 2)
+    for _, piece in ipairs({ half, width - half }) do
+        if piece > 0 then
+            fields[#fields + 1] = B:Spacer(piece)
+        end
+    end
+end
+
+-- Pads a row to 100 so the next field starts a new row.
+local function row(fields)
+    local used = usedWidth(fields)
     if used < 100 then
-        fields[#fields + 1] = B:Spacer(100 - used)
+        pad(fields, 100 - used)
     end
     return fields
 end
-
-local ICON_BUTTON = 28
--- Row share per icon button; the button keeps its square size inside it.
-local ICON_WIDTH = 3
 
 -- Small square icon button, like the split view's: chevrons from its atlas, the delete icon in danger colours.
 local function iconButton(name, icon, onClick, isDanger)
@@ -70,6 +95,13 @@ local function removeButton(name, onClick)
     return iconButton(name, 'delete', onClick, true)
 end
 
+-- Puts the remove button at the end of the row.
+local function withRemove(fields, name, onClick)
+    pad(fields, 100 - usedWidth(fields) - ICON_WIDTH)
+    fields[#fields + 1] = removeButton(name, onClick)
+    return fields
+end
+
 local function bridgeTracks(spellIDs, kind)
     return EXUI:GetModule('cdm-bridge'):IsTracked(spellIDs, kind)
 end
@@ -81,7 +113,7 @@ local function getSections(node)
     local list = { { key = 'own', label = 'Rules' } }
     if node.source.type ~= 'aura' then
         for _, linked in ipairs(node.linkedAuras) do
-            list[#list + 1] = { key = linked.id, label = conditions:AuraName(node, linked.id) .. ' (Linked Aura)' }
+            list[#list + 1] = { key = linked.id, label = L['%s (Linked Aura)']:format(conditions:AuraName(node, linked.id)) }
         end
     end
     return list
@@ -233,8 +265,8 @@ local function checkFields(id, node, ruleIndex, rule, checkIndex, check)
         fields[1] = {
             type = 'dropdown',
             name = prefix .. 'auraState',
-            label = 'When ' .. conditions:AuraName(node, check.aura),
-            width = 34,
+            label = L['When %s']:format(conditions:AuraName(node, check.aura)),
+            width = FIRST_WIDTH,
             getOptions = function() return conditions.AURA_STATES end,
             currentValue = function() return check.state end,
             onChange = function(value)
@@ -255,7 +287,7 @@ local function checkFields(id, node, ruleIndex, rule, checkIndex, check)
         type = 'dropdown',
         name = prefix .. 'key',
         label = checkIndex == 1 and 'When' or 'And',
-        width = 34,
+        width = FIRST_WIDTH,
         getOptions = function() return checkOptions(node, checkIndex == 1) end,
         currentValue = function() return checkValue(check) end,
         onChange = function(value)
@@ -274,12 +306,7 @@ local function checkFields(id, node, ruleIndex, rule, checkIndex, check)
             1, 120, 1)
     end
     if checkIndex > 1 then
-        local used = 0
-        for _, field in ipairs(fields) do
-            used = used + field.width
-        end
-        fields[#fields + 1] = B:Spacer(100 - used - ICON_WIDTH)
-        fields[#fields + 1] = removeButton(prefix .. 'remove', function()
+        withRemove(fields, prefix .. 'remove', function()
             table.remove(rule.checks, checkIndex)
             refreshAll()
         end)
@@ -303,7 +330,7 @@ local function addAndButton(rule, node)
         table.insert(rule.checks, check)
         applyCheckKey(rule, check, pick or 'combat:in')
         refreshAll()
-    end, 34)
+    end, FIRST_WIDTH)
 end
 
 ------------------------------------------------------------
@@ -329,7 +356,7 @@ local function textOptions(node)
     for index, text in ipairs(data:ResolveTexts(node)) do
         if not conditions:TextInSlot(node, text) then
             local kind = defaults.TEXT_KINDS[text.kind] or defaults.TEXT_KINDS.custom
-            options[text.id] = { label = string.format('Text %d: %s', index, kind.label), order = index }
+            options[text.id] = { label = L['Text %d: %s']:format(index, L[kind.label]), order = index }
         end
     end
     return options
@@ -350,7 +377,7 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
             type = 'dropdown',
             name = prefix .. 'type',
             label = effectIndex == 1 and 'Then' or 'And',
-            width = 34,
+            width = FIRST_WIDTH,
             getOptions = function() return effectOptions(node, rule, effect.type) end,
             currentValue = function() return effect.type end,
             onChange = function(value)
@@ -359,7 +386,7 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
             end,
         },
     }
-    local second
+    local second, third
     local kind = effect.type
     if kind == 'alpha' then
         first[2] = B:Range(id, spec('value', 'Alpha', 50), 0, 1, 0.05)
@@ -367,7 +394,7 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
         first[2] = B:Dropdown(id, spec('kind', 'Type', 25, { refresh = true }), conditions.GLOW_KINDS)
         first[3] = B:Color(id, spec('color', 'Color', 25))
         -- Flash already fades in and out.
-        second = effect.kind ~= 'flash' and { B:Spacer(34), B:Toggle(id, spec('pulse', 'Pulse', 25)) } or nil
+        second = effect.kind ~= 'flash' and { B:Spacer(FIRST_WIDTH), B:Toggle(id, spec('pulse', 'Pulse', 25)) } or nil
         if effect.kind == 'edge' then
             second[3] = B:Range(id, spec('size', 'Size', 25), 4, 40, 1)
         end
@@ -385,28 +412,29 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
         elseif kind == 'textVisibility' then
             first[3] = B:Dropdown(id, spec('visibility', 'Text Is', 25), TEXT_VISIBILITY)
         else
-            first[3] = B:Anchor(id, spec('anchorPoint', 'Anchor Point', 25))
             second = {
-                B:Spacer(34),
-                B:Anchor(id, spec('relativePoint', 'Relative Anchor Point', 22)),
-                B:Range(id, spec('XOff', 'X Offset', 22, { advanced = false }), -200, 200, 1),
-                B:Range(id, spec('YOff', 'Y Offset', 22, { advanced = false }), -200, 200, 1),
+                B:Spacer(FIRST_WIDTH),
+                B:Anchor(id, spec('anchorPoint', 'Anchor Point', 25)),
+                B:Anchor(id, spec('relativePoint', 'Relative Anchor Point', 25)),
+            }
+            third = {
+                B:Spacer(FIRST_WIDTH),
+                B:Range(id, spec('XOff', 'X Offset', 25, { advanced = false }), -200, 200, 1),
+                B:Range(id, spec('YOff', 'Y Offset', 25, { advanced = false }), -200, 200, 1),
             }
         end
     elseif kind == 'iconColor' or kind == 'barColor' or kind == 'auraTextColor' then
         first[2] = B:Color(id, spec('color', 'Color', 25))
-        first[3] = B:Spacer(25)
-    else
-        first[2] = B:Spacer(50)
     end
-    first[#first + 1] = B:Spacer(16 - ICON_WIDTH)
-    first[#first + 1] = removeButton(prefix .. 'remove', function()
+    local fields = withRemove(first, prefix .. 'remove', function()
         table.remove(rule.effects, effectIndex)
         refreshAll()
     end)
-    local fields = row(first)
     if second then
         append(fields, row(second))
+    end
+    if third then
+        append(fields, row(third))
     end
     if not conditions:Support(node, rule, kind) then
         append(fields, { B:Disclaimer(prefix .. 'unsupported', 'This effect cannot react to this check, so it is skipped.') })
@@ -502,7 +530,7 @@ local function ruleFields(id, node, ruleIndex, rule, number)
             table.insert(rule.effects, newEffect(pick))
             refreshAll()
         end
-    end, 34)
+    end, FIRST_WIDTH)
     append(fields, row(buttons))
     append(fields, ruleNotices(node, rule))
     return fields

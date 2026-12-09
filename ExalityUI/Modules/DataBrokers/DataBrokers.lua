@@ -101,6 +101,10 @@ dataBrokers.GetOptions = function(self, _, currItemId)
         return {}
     end
 
+    local function enabled()
+        return dataBrokers.Data:GetValueForBroker(currItemId, 'enable')
+    end
+
     local strataFields = EXUI.utils.frameStrataFields(function(key)
         return dataBrokers.Data:GetValueForBroker(currItemId, key)
     end, function(key, value)
@@ -116,6 +120,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
             onChange = function(value)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'enable', value)
                 dataBrokers.Displays:UpdateById(currItemId)
+                optionsFields:RefreshOptions()
             end,
             currentValue = function()
                 return dataBrokers.Data:GetValueForBroker(currItemId, 'enable')
@@ -140,13 +145,10 @@ dataBrokers.GetOptions = function(self, _, currItemId)
             width = 50
         },
         {
-            type = 'spacer',
-            width = 50
-        },
-        {
             type = 'title',
             label = 'Size & Position',
-            width = 100
+            width = 100,
+            depends = enabled
         },
         {
             type = 'range',
@@ -155,7 +157,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
             min = 1,
             max = 1000,
             step = 1,
-            width = 20,
+            width = 50,
             currentValue = function()
                 return dataBrokers.Data:GetValueForBroker(currItemId, 'width')
             end,
@@ -171,7 +173,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
             min = 1,
             max = 100,
             step = 1,
-            width = 20,
+            width = 50,
             currentValue = function()
                 return dataBrokers.Data:GetValueForBroker(currItemId, 'height')
             end,
@@ -179,10 +181,6 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'height', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end
-        },
-        {
-            type = 'spacer',
-            width = 50
         },
         {
             type = 'anchor-point',
@@ -195,7 +193,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'anchor', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'anchor-point',
@@ -208,11 +206,11 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'relativeAnchor', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'spacer',
-            width = 54
+            width = 50
         },
         {
             type = 'range',
@@ -228,7 +226,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'XOff', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'range',
@@ -244,22 +242,15 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'YOff', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end,
-            width = 23
-        },
-        {
-            type = 'spacer',
-            width = 54
+            width = 25
         },
         strataFields[1],
         strataFields[2],
         {
-            type = 'spacer',
-            width = 50
-        },
-        {
             type = 'title',
-            label = 'Font',
-            width = 100
+            label = 'Text',
+            width = 100,
+            depends = enabled
         },
         {
             type = 'dropdown',
@@ -281,7 +272,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'font', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end,
-            width = 23
+            width = 50
         },
         {
             type = 'dropdown',
@@ -297,7 +288,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'fontFlag', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'range',
@@ -306,7 +297,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
             min = 1,
             max = 40,
             step = 1,
-            width = 20,
+            width = 25,
             currentValue = function()
                 return dataBrokers.Data:GetValueForBroker(currItemId, 'fontSize')
             end,
@@ -314,10 +305,6 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'fontSize', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end
-        },
-        {
-            type = 'spacer',
-            width = 34
         },
         {
             type = 'anchor-point',
@@ -330,7 +317,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'fontAnchor', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'anchor-point',
@@ -343,11 +330,11 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'fontRelativeAnchor', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'spacer',
-            width = 54
+            width = 50
         },
         {
             type = 'range',
@@ -363,7 +350,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'fontXOff', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'range',
@@ -379,7 +366,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
                 dataBrokers.Data:UpdateValueForBroker(currItemId, 'fontYOff', value)
                 dataBrokers.Displays:UpdateById(currItemId)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'title',
@@ -389,11 +376,12 @@ dataBrokers.GetOptions = function(self, _, currItemId)
         {
             type = 'button',
             label = 'Delete',
+            name = 'delete',
             onClick = function()
                 dataBrokers.Displays:DeleteById(currItemId)
                 optionsFields:Refresh()
             end,
-            width = 16,
+            width = 25,
             color = { 171 / 255, 0, 20 / 255, 1 }
         },
     }
@@ -409,8 +397,7 @@ dataBrokers.GetOptions = function(self, _, currItemId)
         25,
         function()
             optionsFields:RefreshOptions()
-        end,
-        { fillRow = true }
+        end
     ))
 end
 

@@ -100,7 +100,7 @@ dispelOverlay.GetOptions = function(self, unit)
                 UFCore:UpdateValueForUnit(unit, 'dispelOverlayAlpha', value)
                 refreshUnit(unit)
             end,
-            width = 50
+            width = 25
         },
         {
             type = 'title',
@@ -125,6 +125,10 @@ dispelOverlay.GetOptions = function(self, unit)
                 refreshUnit(unit)
                 EXUI:GetModule('options-fields'):RefreshOptions()
             end,
+            width = 50
+        },
+        {
+            type = 'spacer',
             width = 50
         },
         {
@@ -162,7 +166,7 @@ dispelOverlay.GetOptions = function(self, unit)
                     UFCore:UpdateValueForUnit(unit, 'dispelOverlayIconSize', value)
                     refreshUnit(unit)
                 end,
-                width = 50
+                width = 25
             },
         })
         append(fields, genericPosition:GetOptions(unit, 'dispelOverlay', true))

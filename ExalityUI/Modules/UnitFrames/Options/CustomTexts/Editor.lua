@@ -27,12 +27,52 @@ editor.CreateWindow = function(self)
         size = { 500, 600 },
         title = 'Custom Text Editor'
     })
-
+    EXUI:GetModule('options-main'):RegisterCombatClose(window)
     return window
 end
 
 editor.GetOptions = function(self, unit, id)
     local fields = {
+        {
+            type = 'title',
+            width = 100,
+            label = 'Tag',
+            size = 18
+        },
+        {
+            type = 'edit-box',
+            label = 'Tag',
+            name = 'tag',
+            currentValue = function()
+                return ctCore:GetValue(unit, id, 'tag')
+            end,
+            onChange = function(value)
+                if (not EXUI:GetModule('oUF-Tags'):IsValidTagString(value)) then
+                    return
+                end
+                ctCore:UpdateValue(unit, id, 'tag', value)
+                UFCore:UpdateFrameForUnit(unit)
+                self.currentListItem:RefreshTag()
+            end,
+            width = 75
+        },
+        {
+            type = 'button',
+            name = 'tagInfo',
+            icon = {
+                file = EXUI.const.textures.frame.icons.info,
+                width = 16,
+                height = 16,
+            },
+            onClick = function()
+                EXUI:GetModule('uf-options-tags-info'):Show()
+            end,
+            tooltip = {
+                text = 'Available tags'
+            },
+            color = { 3 / 255, 140 / 255, 252 / 255, 1 },
+            width = 12
+        },
         {
             type = 'title',
             width = 100,
@@ -79,7 +119,7 @@ editor.GetOptions = function(self, unit, id)
         },
         {
             type = 'range',
-            label = 'Size',
+            label = 'Font Size',
             name = 'fontSize',
             min = 1,
             max = 40,
@@ -202,7 +242,7 @@ editor.GetOptions = function(self, unit, id)
             max = 50,
             step = 1,
             width = 50,
-            tooltip = 'Offset above the unit frame overlay (border). Shaped portraits sit at 5-7.',
+            tooltip = { text = 'Offset above the unit frame overlay (border). Shaped portraits sit at 5-7.' },
             currentValue = function()
                 return ctCore:GetValue(unit, id, 'frameLevel') or 1
             end,
@@ -211,49 +251,6 @@ editor.GetOptions = function(self, unit, id)
                 UFCore:UpdateFrameForUnit(unit)
             end
         },
-        {
-            type = 'title',
-            width = 100,
-            label = 'Tag',
-            size = 18
-        },
-        {
-            type = 'edit-box',
-            label = 'Tag',
-            name = 'tag',
-            currentValue = function()
-                return ctCore:GetValue(unit, id, 'tag')
-            end,
-            onChange = function(value)
-                if (not EXUI:GetModule('oUF-Tags'):IsValidTagString(value)) then
-                    return
-                end
-                ctCore:UpdateValue(unit, id, 'tag', value)
-                UFCore:UpdateFrameForUnit(unit)
-                self.currentListItem:RefreshTag()
-            end,
-            width = 50
-        },
-        {
-            type = 'button',
-            icon = {
-                file = EXUI.const.textures.frame.icons.info,
-                width = 16,
-                height = 16,
-            },
-            onClick = function()
-                EXUI:GetModule('uf-options-tags-info'):Show()
-            end,
-            tooltip = {
-                text = 'Available tags'
-            },
-            color = { 3 / 255, 140 / 255, 252 / 255, 1 },
-            width = 12
-        },
-        {
-            type = 'spacer',
-            width = 67
-        }
     }) do
         table.insert(fields, field)
     end

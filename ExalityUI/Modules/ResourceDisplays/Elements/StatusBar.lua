@@ -197,7 +197,6 @@ statusBar.GetOptions = function(self, displayID)
         {
             type = 'title',
             label = 'Bar Style',
-            size = 14,
             width = 100,
         },
         {
@@ -220,7 +219,11 @@ statusBar.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'barTexture', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 40,
+            width = 50,
+        },
+        {
+            type = 'spacer',
+            width = 50,
         },
         {
             type = 'toggle',
@@ -234,7 +237,7 @@ statusBar.GetOptions = function(self, displayID)
                 RDCore:RefreshDisplayByID(displayID)
                 optionsFields:RefreshOptionsDelayed()
             end,
-            width = 100,
+            width = 50,
         },
         {
             type = 'color-picker',
@@ -250,7 +253,7 @@ statusBar.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'barColor', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 16,
+            width = 25,
         },
         {
             type = 'toggle',
@@ -290,19 +293,6 @@ statusBar.GetOptions = function(self, displayID)
         },
         {
             type = 'toggle',
-            label = 'Reverse Fill',
-            name = 'reverseFill',
-            currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'reverseFill')
-            end,
-            onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'reverseFill', value)
-                RDCore:RefreshDisplayByID(displayID)
-            end,
-            width = 50,
-        },
-        {
-            type = 'toggle',
             label = 'Smooth Fill',
             name = 'smoothFill',
             currentValue = function()
@@ -310,6 +300,19 @@ statusBar.GetOptions = function(self, displayID)
             end,
             onChange = function(value)
                 RDCore:UpdateValueForDisplay(displayID, 'smoothFill', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 50,
+        },
+        {
+            type = 'toggle',
+            label = 'Reverse Fill',
+            name = 'reverseFill',
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'reverseFill')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'reverseFill', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
             width = 50,

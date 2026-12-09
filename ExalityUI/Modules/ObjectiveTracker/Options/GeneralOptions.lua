@@ -18,6 +18,12 @@ local trackerData = EXUI:GetModule('objective-tracker-data')
 
 function generalOptions:GetOptions()
     local selfModule = objectiveTracker
+    local function enabled()
+        return selfModule.Data:GetValue('enable')
+    end
+    local function backgroundShown()
+        return enabled() and selfModule.Data:GetValue('showBackground')
+    end
     local strataFields = EXUI.utils.frameStrataFields(function(key)
         return selfModule.Data:GetValue(key)
     end, function(key, value)
@@ -25,9 +31,7 @@ function generalOptions:GetOptions()
         selfModule:Configure()
     end, {
         width = 50,
-        depends = function()
-            return selfModule.Data:GetValue('enable')
-        end,
+        depends = enabled,
     })
     return {
         {
@@ -58,28 +62,7 @@ function generalOptions:GetOptions()
             type = 'title',
             label = 'Layout',
             width = 100,
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
-        },
-        {
-            type = 'range',
-            label = 'Max Height',
-            name = 'maxHeight',
-            min = 200,
-            max = 1200,
-            step = 10,
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
-            currentValue = function()
-                return selfModule.Data:GetValue('maxHeight')
-            end,
-            onChange = function(value)
-                selfModule.Data:SetValue('maxHeight', value)
-                selfModule:Configure()
-            end,
-            width = 50,
+            depends = enabled,
         },
         {
             type = 'range',
@@ -88,9 +71,7 @@ function generalOptions:GetOptions()
             min = 180,
             max = 400,
             step = 1,
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return selfModule.Data:GetValue('width')
             end,
@@ -102,14 +83,29 @@ function generalOptions:GetOptions()
         },
         {
             type = 'range',
+            label = 'Max Height',
+            name = 'maxHeight',
+            min = 200,
+            max = 1200,
+            step = 10,
+            depends = enabled,
+            currentValue = function()
+                return selfModule.Data:GetValue('maxHeight')
+            end,
+            onChange = function(value)
+                selfModule.Data:SetValue('maxHeight', value)
+                selfModule:Configure()
+            end,
+            width = 50,
+        },
+        {
+            type = 'range',
             label = 'Category Spacing',
             name = 'categorySpacing',
             min = 0,
             max = 40,
             step = 1,
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return selfModule.Data:GetValue('categorySpacing')
             end,
@@ -118,22 +114,19 @@ function generalOptions:GetOptions()
                 selfModule:Configure()
             end,
             width = 50,
+            advanced = true,
         },
         {
             type = 'title',
             label = 'Position',
             width = 100,
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
         },
         {
             type = 'anchor-point',
             label = 'Anchor Point',
             name = 'anchorPoint',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return selfModule.Data:GetValue('anchorPoint')
             end,
@@ -147,9 +140,7 @@ function generalOptions:GetOptions()
             type = 'anchor-point',
             label = 'Relative Anchor Point',
             name = 'relativeAnchor',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return selfModule.Data:GetValue('relativeAnchor')
             end,
@@ -166,9 +157,7 @@ function generalOptions:GetOptions()
             min = -2000,
             max = 2000,
             step = 1,
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return selfModule.Data:GetValue('xOffset')
             end,
@@ -185,9 +174,7 @@ function generalOptions:GetOptions()
             min = -2000,
             max = 2000,
             step = 1,
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return selfModule.Data:GetValue('yOffset')
             end,
@@ -201,86 +188,15 @@ function generalOptions:GetOptions()
         strataFields[2],
         {
             type = 'title',
-            label = 'Visibility & Behavior',
+            label = 'Background',
             width = 100,
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
-        },
-        {
-            type = 'toggle',
-            label = 'Hide Objectives Header',
-            name = 'hideContainerHeader',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
-            onChange = function(value)
-                selfModule.Data:SetValue('hideContainerHeader', value)
-                selfModule:Configure()
-            end,
-            currentValue = function()
-                return selfModule.Data:GetValue('hideContainerHeader')
-            end,
-            width = 50,
-        },
-        {
-            type = 'toggle',
-            label = 'Show Category Filter Chips',
-            name = 'showCategoryChips',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
-            onChange = function(value)
-                selfModule.Data:SetValue('showCategoryChips', value)
-                if not value then
-                    selfModule.Data:SetValue('activeFilter', defaults.FILTER_ALL)
-                end
-                selfModule:Configure()
-            end,
-            currentValue = function()
-                return selfModule.Data:GetValue('showCategoryChips')
-            end,
-            width = 50,
-        },
-        {
-            type = 'toggle',
-            label = 'Hide Collapse-All Button',
-            name = 'hideCollapseButtons',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
-            onChange = function(value)
-                selfModule.Data:SetValue('hideCollapseButtons', value)
-                selfModule:Configure()
-            end,
-            currentValue = function()
-                return selfModule.Data:GetValue('hideCollapseButtons')
-            end,
-            width = 50,
-        },
-        {
-            type = 'toggle',
-            label = 'Hide Category Minimize Buttons',
-            name = 'hideModuleMinimizeButtons',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
-            onChange = function(value)
-                selfModule.Data:SetValue('hideModuleMinimizeButtons', value)
-                selfModule:Configure()
-            end,
-            currentValue = function()
-                return selfModule.Data:GetValue('hideModuleMinimizeButtons')
-            end,
-            width = 50,
+            depends = enabled,
         },
         {
             type = 'toggle',
             label = 'Show Background Panel',
             name = 'showBackground',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             onChange = function(value)
                 selfModule.Data:SetValue('showBackground', value)
                 selfModule:Configure()
@@ -289,7 +205,35 @@ function generalOptions:GetOptions()
             currentValue = function()
                 return selfModule.Data:GetValue('showBackground')
             end,
-            width = 100,
+            width = 50,
+        },
+        {
+            type = 'color-picker',
+            label = 'Panel Background Color',
+            name = 'panelBackgroundColor',
+            depends = backgroundShown,
+            currentValue = function()
+                return selfModule.Data:GetValue('panelBackgroundColor')
+            end,
+            onChange = function(value)
+                selfModule.Data:SetValue('panelBackgroundColor', value)
+                selfModule:Configure()
+            end,
+            width = 25,
+        },
+        {
+            type = 'color-picker',
+            label = 'Panel Border Color',
+            name = 'panelBorderColor',
+            depends = backgroundShown,
+            currentValue = function()
+                return selfModule.Data:GetValue('panelBorderColor')
+            end,
+            onChange = function(value)
+                selfModule.Data:SetValue('panelBorderColor', value)
+                selfModule:Configure()
+            end,
+            width = 25,
         },
         {
             type = 'range',
@@ -298,32 +242,12 @@ function generalOptions:GetOptions()
             min = 0,
             max = 100,
             step = 1,
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-                    and selfModule.Data:GetValue('showBackground')
-            end,
+            depends = backgroundShown,
             currentValue = function()
                 return selfModule.Data:GetValue('backgroundOpacity')
             end,
             onChange = function(value)
                 selfModule.Data:SetValue('backgroundOpacity', value)
-                selfModule:Configure()
-            end,
-            width = 50,
-        },
-        {
-            type = 'color-picker',
-            label = 'Panel Background Color',
-            name = 'panelBackgroundColor',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-                    and selfModule.Data:GetValue('showBackground')
-            end,
-            currentValue = function()
-                return selfModule.Data:GetValue('panelBackgroundColor')
-            end,
-            onChange = function(value)
-                selfModule.Data:SetValue('panelBackgroundColor', value)
                 selfModule:Configure()
             end,
             width = 50,
@@ -335,10 +259,7 @@ function generalOptions:GetOptions()
             min = 0,
             max = 3,
             step = 1,
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-                    and selfModule.Data:GetValue('showBackground')
-            end,
+            depends = backgroundShown,
             currentValue = function()
                 return selfModule.Data:GetValue('panelBorderThickness')
             end,
@@ -349,29 +270,16 @@ function generalOptions:GetOptions()
             width = 50,
         },
         {
-            type = 'color-picker',
-            label = 'Panel Border Color',
-            name = 'panelBorderColor',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-                    and selfModule.Data:GetValue('showBackground')
-            end,
-            currentValue = function()
-                return selfModule.Data:GetValue('panelBorderColor')
-            end,
-            onChange = function(value)
-                selfModule.Data:SetValue('panelBorderColor', value)
-                selfModule:Configure()
-            end,
-            width = 50,
+            type = 'title',
+            label = 'Visibility',
+            width = 100,
+            depends = enabled,
         },
         {
             type = 'toggle',
             label = 'Auto-Hide When Empty',
             name = 'autoHideWhenEmpty',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             onChange = function(value)
                 selfModule.Data:SetValue('autoHideWhenEmpty', value)
                 selfModule:Configure()
@@ -385,9 +293,7 @@ function generalOptions:GetOptions()
             type = 'toggle',
             label = 'Hide On Encounter',
             name = 'hideOnEncounter',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             onChange = function(value)
                 selfModule.Data:SetValue('hideOnEncounter', value)
                 selfModule:Configure()
@@ -405,9 +311,7 @@ function generalOptions:GetOptions()
             type = 'toggle',
             label = 'Hide In Mythic+',
             name = 'hideInMythicPlus',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             onChange = function(value)
                 selfModule.Data:SetValue('hideInMythicPlus', value)
                 selfModule:Configure()
@@ -418,12 +322,75 @@ function generalOptions:GetOptions()
             width = 50,
         },
         {
+            type = 'title',
+            label = 'Header & Buttons',
+            width = 100,
+            depends = enabled,
+        },
+        {
+            type = 'toggle',
+            label = 'Hide Objectives Header',
+            name = 'hideContainerHeader',
+            depends = enabled,
+            onChange = function(value)
+                selfModule.Data:SetValue('hideContainerHeader', value)
+                selfModule:Configure()
+            end,
+            currentValue = function()
+                return selfModule.Data:GetValue('hideContainerHeader')
+            end,
+            width = 50,
+        },
+        {
+            type = 'toggle',
+            label = 'Show Category Filter Chips',
+            name = 'showCategoryChips',
+            depends = enabled,
+            onChange = function(value)
+                selfModule.Data:SetValue('showCategoryChips', value)
+                if not value then
+                    selfModule.Data:SetValue('activeFilter', defaults.FILTER_ALL)
+                end
+                selfModule:Configure()
+            end,
+            currentValue = function()
+                return selfModule.Data:GetValue('showCategoryChips')
+            end,
+            width = 50,
+        },
+        {
+            type = 'toggle',
+            label = 'Hide Collapse-All Button',
+            name = 'hideCollapseButtons',
+            depends = enabled,
+            onChange = function(value)
+                selfModule.Data:SetValue('hideCollapseButtons', value)
+                selfModule:Configure()
+            end,
+            currentValue = function()
+                return selfModule.Data:GetValue('hideCollapseButtons')
+            end,
+            width = 50,
+        },
+        {
+            type = 'toggle',
+            label = 'Hide Category Minimize Buttons',
+            name = 'hideModuleMinimizeButtons',
+            depends = enabled,
+            onChange = function(value)
+                selfModule.Data:SetValue('hideModuleMinimizeButtons', value)
+                selfModule:Configure()
+            end,
+            currentValue = function()
+                return selfModule.Data:GetValue('hideModuleMinimizeButtons')
+            end,
+            width = 50,
+        },
+        {
             type = 'toggle',
             label = 'Hide Quest POI Buttons',
             name = 'hideQuestPOI',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             onChange = function(value)
                 selfModule.Data:SetValue('hideQuestPOI', value)
                 selfModule:Configure()
@@ -434,12 +401,16 @@ function generalOptions:GetOptions()
             width = 50,
         },
         {
+            type = 'title',
+            label = 'Quests',
+            width = 100,
+            depends = enabled,
+        },
+        {
             type = 'toggle',
             label = 'Group Quests By Quest Log Category',
             name = 'groupQuestsByHeader',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
+            depends = enabled,
             onChange = function(value)
                 selfModule.Data:SetValue('groupQuestsByHeader', value)
                 trackerData:InvalidateCollectors({ 'quests' })

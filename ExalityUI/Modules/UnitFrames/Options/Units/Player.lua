@@ -36,26 +36,11 @@ core:AddOption({
                 function()
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('player', 'name')
                 end,
-                {
-                    type = 'range',
-                    label = 'Name Max Width %',
-                    name = 'nameMaxWidth',
-                    min = 0,
-                    max = 100,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('player', 'nameMaxWidth')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('player', 'nameMaxWidth', value)
-                        ufCore:UpdateFrameForUnit('player')
-                    end,
-                },
-                function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('player', 'name')
-                end,
                 function()
                     return EXUI:GetModule('uf-options-tag'):GetOptions('player', 'name')
+                end,
+                function()
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('player', 'name', { maxWidth = true })
                 end,
             }
         },
@@ -67,10 +52,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('player', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('player', 'health')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('player', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('player', 'health')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('player', 'health')
                 end
             }
         },
@@ -82,10 +67,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('player', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('player', 'healthperc')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('player', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('player', 'healthperc')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('player', 'healthperc')
                 end
             }
         },

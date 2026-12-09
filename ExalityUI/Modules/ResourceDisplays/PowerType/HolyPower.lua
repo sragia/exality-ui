@@ -79,21 +79,22 @@ end
 
 holyPower.GetOptions = function(self, displayID)
     local options = segmentBase:GetCommonOptions(displayID, SEGMENT_CONFIG, RDCore)
-    table.insert(options, {
-        type = 'color-picker',
-        label = 'Cap Color',
-        name = 'hpCapColor',
-        tooltip = { text = 'Segment color while Holy Power is full.' },
-        currentValue = function()
-            return RDCore:GetValueForDisplay(displayID, 'hpCapColor')
-        end,
-        onChange = function(value)
-            RDCore:UpdateValueForDisplay(displayID, 'hpCapColor', value)
-            RDCore:RefreshDisplayByID(displayID)
-        end,
-        width = 16,
+    return EXUI.utils.insertAfterField(options, 'hpColor', {
+        {
+            type = 'color-picker',
+            label = 'Cap Color',
+            name = 'hpCapColor',
+            tooltip = { text = 'Segment color while Holy Power is full.' },
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'hpCapColor')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'hpCapColor', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 25,
+        },
     })
-    return options
 end
 
 holyPower.UpdateDefault = function(self, displayID)

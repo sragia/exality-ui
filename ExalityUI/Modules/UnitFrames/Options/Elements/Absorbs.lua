@@ -29,7 +29,7 @@ absorbs.GetOptions = function(self, unit)
             currentValue = function()
                 return core:GetValueForUnit(unit, 'damageAbsorbEnable')
             end,
-            width = 100
+            width = 50
         },
         {
             type = 'dropdown',
@@ -70,7 +70,7 @@ absorbs.GetOptions = function(self, unit)
             currentValue = function()
                 return core:GetValueForUnit(unit, 'damageAbsorbShowOverIndicator')
             end,
-            width = 100
+            width = 50
         },
         {
             type = 'title',

@@ -33,34 +33,32 @@ bagsOptions.GetOptions = function(self, mod)
         },
     }
 
-    local fields = {}
+    local fields = {
+        {
+            type = 'range',
+            label = 'Scale',
+            name = 'bags_scale',
+            width = 50,
+            min = 0.5,
+            max = 2,
+            step = 0.05,
+            currentValue = function() return db.bags.scale end,
+            onChange = function(v) db.bags.scale = v; mod.Data:SetDB(db); mod:RefreshMicroMenu() end,
+        },
+        {
+            type = 'dropdown',
+            label = 'Visibility',
+            name = 'bags_visibility',
+            width = 50,
+            getOptions = function() return globalOptions:GetVisibilityOptions() end,
+            currentValue = function() return db.bags.visibility end,
+            onChange = function(v) db.bags.visibility = v; mod.Data:SetDB(db); mod:RefreshMicroMenu() end,
+        },
+    }
 
-    for _, field in ipairs(barOptions:GetPositionFields(mod, db, db.bags, function()
+    EXUI.utils.append(fields, barOptions:GetPositionFields(mod, db, db.bags, function()
         mod:RefreshMicroMenu()
-    end)) do
-        table.insert(fields, field)
-    end
-
-    table.insert(fields, {
-        type = 'dropdown',
-        label = 'Visibility',
-        name = 'bags_visibility',
-        width = 50,
-        getOptions = function() return globalOptions:GetVisibilityOptions() end,
-        currentValue = function() return db.bags.visibility end,
-        onChange = function(v) db.bags.visibility = v; mod.Data:SetDB(db); mod:RefreshMicroMenu() end,
-    })
-    table.insert(fields, {
-        type = 'range',
-        label = 'Scale',
-        name = 'bags_scale',
-        width = 50,
-        min = 0.5,
-        max = 2,
-        step = 0.05,
-        currentValue = function() return db.bags.scale end,
-        onChange = function(v) db.bags.scale = v; mod.Data:SetDB(db); mod:RefreshMicroMenu() end,
-    })
+    end))
 
     return EXUI.utils.append(header, optionsFields:DependOn(fields, function()
         return db.bags.enable

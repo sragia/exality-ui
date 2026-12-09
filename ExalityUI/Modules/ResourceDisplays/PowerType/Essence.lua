@@ -313,7 +313,6 @@ essence.GetOptions = function(self, displayID)
     local options = {
         {
             type = 'title',
-            size = 14,
             width = 100,
             label = 'Essence',
         },
@@ -324,7 +323,7 @@ essence.GetOptions = function(self, displayID)
             min = 1,
             max = 1000,
             step = 1,
-            width = 20,
+            width = 33,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'essenceWidth')
             end,
@@ -340,7 +339,7 @@ essence.GetOptions = function(self, displayID)
             min = 1,
             max = 100,
             step = 1,
-            width = 20,
+            width = 33,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'essenceHeight')
             end,
@@ -356,7 +355,7 @@ essence.GetOptions = function(self, displayID)
             min = -3,
             max = 100,
             step = 1,
-            width = 20,
+            width = 33,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'essenceSpacing')
             end,
@@ -382,7 +381,7 @@ essence.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'segmentLayout', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 25,
+            width = 50,
         },
         {
             type = 'toggle',
@@ -395,7 +394,7 @@ essence.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'segmentReverse', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 100,
+            width = 50,
         },
         {
             type = 'dropdown',
@@ -417,11 +416,11 @@ essence.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'essenceBarTexture', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 40,
+            width = 50,
         },
         {
             type = 'spacer',
-            width = 60,
+            width = 50,
         },
         {
             type = 'color-picker',
@@ -434,7 +433,7 @@ essence.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'essenceColor', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 16,
+            width = 25,
         },
         {
             type = 'color-picker',
@@ -447,7 +446,7 @@ essence.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'essenceOnCDColor', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 16,
+            width = 25,
         },
         {
             type = 'color-picker',
@@ -479,7 +478,7 @@ essence.GetOptions = function(self, displayID)
             type = 'title',
             size = 12,
             width = 100,
-            label = 'Essence Countdown Text',
+            label = 'Countdown Text',
         },
         {
             type = 'toggle',
@@ -521,6 +520,25 @@ essence.GetOptions = function(self, displayID)
             width = 25,
         },
         {
+            type = 'range',
+            label = 'Font Size',
+            name = 'essenceFontSize',
+            min = 1,
+            max = 100,
+            step = 1,
+            depends = function()
+                return RDCore:GetValueForDisplay(displayID, 'essenceShowText')
+            end,
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'essenceFontSize')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'essenceFontSize', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 25,
+        },
+        {
             type = 'dropdown',
             label = 'Font Flag',
             name = 'essenceFontFlag',
@@ -540,30 +558,20 @@ essence.GetOptions = function(self, displayID)
             width = 25,
         },
         {
-            type = 'range',
-            label = 'Font Size',
-            name = 'essenceFontSize',
-            min = 1,
-            max = 100,
-            step = 1,
+            type = 'color-picker',
+            label = 'Color',
+            name = 'essenceTextColor',
             depends = function()
                 return RDCore:GetValueForDisplay(displayID, 'essenceShowText')
             end,
             currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'essenceFontSize')
+                return RDCore:GetValueForDisplay(displayID, 'essenceTextColor')
             end,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'essenceFontSize', value)
+                RDCore:UpdateValueForDisplay(displayID, 'essenceTextColor', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 20,
-        },
-        {
-            type = 'spacer',
-            width = 30,
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'essenceShowText')
-            end,
+            width = 25,
         },
         {
             type = 'anchor-point',
@@ -579,7 +587,7 @@ essence.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'essenceTextAnchorPoint', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 23,
+            width = 25,
         },
         {
             type = 'anchor-point',
@@ -595,14 +603,7 @@ essence.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'essenceTextRelativeAnchorPoint', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 23,
-        },
-        {
-            type = 'spacer',
-            width = 54,
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'essenceShowText')
-            end,
+            width = 25,
         },
         {
             type = 'range',
@@ -611,7 +612,7 @@ essence.GetOptions = function(self, displayID)
             min = -1000,
             max = 1000,
             step = 1,
-            width = 23,
+            width = 25,
             depends = function()
                 return RDCore:GetValueForDisplay(displayID, 'essenceShowText')
             end,
@@ -630,7 +631,7 @@ essence.GetOptions = function(self, displayID)
             min = -1000,
             max = 1000,
             step = 1,
-            width = 23,
+            width = 25,
             depends = function()
                 return RDCore:GetValueForDisplay(displayID, 'essenceShowText')
             end,
@@ -642,22 +643,6 @@ essence.GetOptions = function(self, displayID)
                 RDCore:RefreshDisplayByID(displayID)
             end,
         },
-        {
-            type = 'color-picker',
-            label = 'Text Color',
-            name = 'essenceTextColor',
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'essenceShowText')
-            end,
-            currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'essenceTextColor')
-            end,
-            onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'essenceTextColor', value)
-                RDCore:RefreshDisplayByID(displayID)
-            end,
-            width = 16,
-        },
     }
 
     local shadowFields = helpers:FontShadowFields(displayID, 'essenceFont', function()
@@ -665,16 +650,12 @@ essence.GetOptions = function(self, displayID)
     end)
     EXUI.utils.insertBeforeField(options, 'essenceTextAnchorPoint', shadowFields)
 
-    local colorFields = helpers:BuildIndividualColorOptions(displayID, 'essence', 6, 'essenceColor', 'essenceColors',
-        RDCore)
-    for _, field in ipairs(colorFields) do
-        table.insert(options, field)
-    end
-
-    return EXUI.utils.insertAfterField(options, 'essenceBorderColor',
-        helpers:GradientFields(displayID, 'segment', 'essenceBarTexture', function()
-            return RDCore:GetValueForDisplay(displayID, 'essenceColor')
-        end))
+    local segmentFields = helpers:GradientFields(displayID, 'segment', 'essenceBarTexture', function()
+        return RDCore:GetValueForDisplay(displayID, 'essenceColor')
+    end)
+    EXUI.utils.append(segmentFields,
+        helpers:BuildIndividualColorOptions(displayID, 'essence', 6, 'essenceColor', 'essenceColors', RDCore))
+    return EXUI.utils.insertAfterField(options, 'essenceBorderColor', segmentFields)
 end
 
 essence.UpdateDefault = function(self, displayID)

@@ -103,7 +103,6 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
     local options = {
         {
             type = 'title',
-            size = 14,
             width = 100,
             label = label,
         },
@@ -114,7 +113,7 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
             min = 1,
             max = 300,
             step = 1,
-            width = 20,
+            width = 33,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, config.widthKey)
             end,
@@ -130,7 +129,7 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
             min = 1,
             max = 100,
             step = 1,
-            width = 20,
+            width = 33,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, config.heightKey)
             end,
@@ -146,7 +145,7 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
             min = -3,
             max = 100,
             step = 1,
-            width = 20,
+            width = 33,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, config.spacingKey)
             end,
@@ -172,7 +171,7 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
                 RDCore:UpdateValueForDisplay(displayID, 'segmentLayout', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 100,
+            width = 50,
         },
         {
             type = 'toggle',
@@ -185,7 +184,7 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
                 RDCore:UpdateValueForDisplay(displayID, 'segmentReverse', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 100,
+            width = 50,
         },
         {
             type = 'dropdown',
@@ -207,9 +206,21 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
                 RDCore:UpdateValueForDisplay(displayID, config.textureKey, value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 40,
+            width = 50,
         },
-        { type = 'spacer', width = 60 },
+        {
+            type = 'toggle',
+            label = 'Use Fill Animation',
+            name = 'fillAnimation',
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'fillAnimation')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'fillAnimation', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 50,
+        },
         {
             type = 'color-picker',
             label = 'Color',
@@ -221,7 +232,7 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
                 RDCore:UpdateValueForDisplay(displayID, config.colorKey, value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 15,
+            width = 25,
         },
         {
             type = 'color-picker',
@@ -249,19 +260,6 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
             end,
             width = 25,
         },
-        {
-            type = 'toggle',
-            label = 'Use Fill Animation',
-            name = 'fillAnimation',
-            currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'fillAnimation')
-            end,
-            onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'fillAnimation', value)
-                RDCore:RefreshDisplayByID(displayID)
-            end,
-            width = 100,
-        },
     }
 
     local colorExtras = {}
@@ -277,7 +275,7 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
                 RDCore:UpdateValueForDisplay(displayID, config.chargedColorKey, value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 20,
+            width = 25,
         })
     end
     if config.partialColorKey then
@@ -292,7 +290,7 @@ function segmentBase:GetCommonOptions(displayID, config, RDCore)
                 RDCore:UpdateValueForDisplay(displayID, config.partialColorKey, value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 20,
+            width = 25,
         })
     end
     if #colorExtras > 0 then

@@ -92,11 +92,9 @@ end
 maelstrom.GetOptions = function(self, displayID)
     local options = {}
     tAppendAll(options, statusBarElement:GetOptions(displayID))
-    tAppendAll(options, textElement:GetOptions(displayID))
     tAppendAll(options, {
         {
             type = 'title',
-            size = 14,
             width = 100,
             label = 'Maelstrom',
         },
@@ -142,9 +140,10 @@ maelstrom.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'stackThreshold', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 25,
+            width = 50,
         },
     })
+    tAppendAll(options, textElement:GetOptions(displayID))
     return options
 end
 

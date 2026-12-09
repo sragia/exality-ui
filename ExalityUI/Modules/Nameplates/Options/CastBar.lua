@@ -30,6 +30,16 @@ local function barColor(label, key, width)
     })
 end
 
+local function textPage(showLabel, showKey, prefix)
+    return function()
+        local fields = {
+            helpers.ElementToggle(showKey, showLabel),
+            helpers.Range('Font Size', prefix .. 'FontSize', 1, 40, 1, 50),
+        }
+        return EXUI.utils.append(fields, helpers.PositionFields(prefix))
+    end
+end
+
 function castBar:GetMenu()
     return {
         {
@@ -51,7 +61,7 @@ function castBar:GetMenu()
             name = 'Icon',
             options = function()
                 return {
-                    helpers.Toggle('Show Icon', 'castbarShowIcon'),
+                    helpers.ElementToggle('castbarShowIcon', 'Show Icon'),
                     helpers.Range('Width', 'castbarIconWidth', 4, 80, 1, 50),
                 }
             end,
@@ -59,74 +69,33 @@ function castBar:GetMenu()
         {
             id = 'name',
             name = 'Spell Name',
-            options = function()
-                return {
-                    helpers.Toggle('Show Spell Name', 'castbarShowName'),
-                    helpers.Range('Size', 'castbarNameFontSize', 1, 40, 1, 50),
-                    { type = 'title', label = 'Position', width = 100, size = 18 },
-                    helpers.Anchor('Anchor Point', 'castbarNameAnchorPoint', 25),
-                    helpers.Anchor('Relative Anchor Point', 'castbarNameRelativeAnchorPoint', 25),
-                    helpers.Range('X Offset', 'castbarNameXOffset', -200, 200, 1, 25),
-                    helpers.Range('Y Offset', 'castbarNameYOffset', -200, 200, 1, 25),
-                }
-            end,
+            options = textPage('Show Spell Name', 'castbarShowName', 'castbarName'),
         },
         {
             id = 'timer',
             name = 'Timer',
-            options = function()
-                return {
-                    helpers.Toggle('Show Timer', 'castbarShowTime'),
-                    helpers.Range('Size', 'castbarTimeFontSize', 1, 40, 1, 50),
-                    { type = 'title', label = 'Position', width = 100, size = 18 },
-                    helpers.Anchor('Anchor Point', 'castbarTimeAnchorPoint', 25),
-                    helpers.Anchor('Relative Anchor Point', 'castbarTimeRelativeAnchorPoint', 25),
-                    helpers.Range('X Offset', 'castbarTimeXOffset', -200, 200, 1, 25),
-                    helpers.Range('Y Offset', 'castbarTimeYOffset', -200, 200, 1, 25),
-                }
-            end,
+            options = textPage('Show Timer', 'castbarShowTime', 'castbarTime'),
         },
         {
             id = 'target',
             name = 'Target',
-            options = function()
-                return {
-                    helpers.Toggle('Show Target', 'castbarShowTarget'),
-                    helpers.Range('Size', 'castbarTargetFontSize', 1, 40, 1, 50),
-                    { type = 'title', label = 'Position', width = 100, size = 18 },
-                    helpers.Anchor('Anchor Point', 'castbarTargetAnchorPoint', 25),
-                    helpers.Anchor('Relative Anchor Point', 'castbarTargetRelativeAnchorPoint', 25),
-                    helpers.Range('X Offset', 'castbarTargetXOffset', -200, 200, 1, 25),
-                    helpers.Range('Y Offset', 'castbarTargetYOffset', -200, 200, 1, 25),
-                }
-            end,
+            options = textPage('Show Target', 'castbarShowTarget', 'castbarTarget'),
         },
         {
             id = 'interrupted',
             name = 'Interrupted',
             options = function()
                 local fields = {
-                    helpers.Toggle('Show Interrupted', 'castbarShowInterrupt'),
-                    helpers.Range('Hold Duration', 'castbarInterruptHold', 0.2, 3, 0.1, 50),
+                    helpers.ElementToggle('castbarShowInterrupt', 'Show Interrupted'),
+                    { type = 'title', label = 'Bar', width = 100, size = 18 },
                 }
-                EXUI.utils.append(fields, barColor('Bar Color', 'castbarInterruptBarColor', 50))
-                EXUI.utils.append(fields, {
-                    helpers.FontDropdown('Font', 'castbarInterruptFont', 33),
-                    helpers.Dropdown('Font Flag', 'castbarInterruptFontFlag', function()
-                        return EXUI.const.fontFlags
-                    end, 33),
-                    helpers.Range('Size', 'castbarInterruptFontSize', 1, 40, 1, 33),
-                })
-                EXUI.utils.append(fields, helpers.ShadowFields('castbarInterruptFont', 25, true))
-                EXUI.utils.append(fields, {
-                    helpers.Color('Fallback Color', 'castbarInterruptColor', 50),
-                    { type = 'title', label = 'Position', width = 100, size = 18 },
-                    helpers.Anchor('Anchor Point', 'castbarInterruptAnchorPoint', 25),
-                    helpers.Anchor('Relative Anchor Point', 'castbarInterruptRelativeAnchorPoint', 25),
-                    helpers.Range('X Offset', 'castbarInterruptXOffset', -200, 200, 1, 25),
-                    helpers.Range('Y Offset', 'castbarInterruptYOffset', -200, 200, 1, 25),
-                })
-                return fields
+                EXUI.utils.append(fields, barColor('Color', 'castbarInterruptBarColor', 25))
+                table.insert(fields, helpers.Range('Hold Duration', 'castbarInterruptHold', 0.2, 3, 0.1, 25))
+                table.insert(fields, { type = 'title', label = 'Font Style', width = 100, size = 18 })
+                local fontFields = helpers.FontFields('castbarInterrupt', 'castbarInterruptColor')
+                fontFields[2].tooltip = { text = 'Used when the class of the interrupter is unknown.' }
+                EXUI.utils.append(fields, fontFields)
+                return EXUI.utils.append(fields, helpers.PositionFields('castbarInterrupt'))
             end,
         },
         {
@@ -134,13 +103,12 @@ function castBar:GetMenu()
             name = 'Font',
             options = function()
                 local fields = {
-                    helpers.FontDropdown('Font', 'castbarFont', 33),
-                    helpers.Dropdown('Font Flag', 'castbarFontFlag', function()
-                        return EXUI.const.fontFlags
-                    end, 33),
-                    helpers.Color('Color', 'castbarFontColor', 33),
+                    helpers.Color('Color', 'castbarFontColor', 25),
+                    helpers.FontDropdown('Font', 'castbarFont', 25),
+                    helpers.FontFlagDropdown('castbarFontFlag', 25),
+                    { type = 'spacer', width = 25 },
                 }
-                return EXUI.utils.append(fields, helpers.ShadowFields('castbarFont', 25))
+                return EXUI.utils.append(fields, helpers.ShadowFields('castbarFont'))
             end,
         },
         {
@@ -154,12 +122,12 @@ function castBar:GetMenu()
                     width = 50,
                     refreshOptions = refreshOptions,
                 })
-                EXUI.utils.append(fields, barColor('Interruptible', 'castbarForegroundColor', 33))
-                EXUI.utils.append(fields, barColor('Interrupted', 'castbarInterruptBarColor', 33))
+                EXUI.utils.append(fields, barColor('Interruptible', 'castbarForegroundColor', 25))
+                table.insert(fields, helpers.Color('Uninterruptible', 'castbarUninterruptibleColor', 25))
+                EXUI.utils.append(fields, barColor('Interrupted', 'castbarInterruptBarColor', 25))
                 return EXUI.utils.append(fields, {
-                    helpers.Color('Uninterruptible', 'castbarUninterruptibleColor', 33),
-                    helpers.Color('Background', 'castbarBackgroundColor', 33),
-                    helpers.Color('Spark', 'castbarSparkColor', 33),
+                    helpers.Color('Background', 'castbarBackgroundColor', 25),
+                    helpers.Color('Spark', 'castbarSparkColor', 25),
                     sparkWidth,
                 })
             end,

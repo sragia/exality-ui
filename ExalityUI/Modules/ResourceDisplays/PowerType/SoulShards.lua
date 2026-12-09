@@ -149,14 +149,14 @@ end
 
 soulShards.GetOptions = function(self, displayID)
     local options = segmentBase:GetCommonOptions(displayID, SEGMENT_CONFIG, RDCore)
-    table.insert(options, {
+    local shardFormat = {
         type = 'dropdown',
         label = 'Shard Text Format',
         name = 'ssShardTextFormat',
         getOptions = function()
             return {
-                decimal = 'Decimal (2.5)',
-                tenths = 'Tenths (2)',
+                decimal = { label = 'Decimal (2.5)', order = 1 },
+                tenths = { label = 'Tenths (2)', order = 2 },
             }
         end,
         depends = function()
@@ -169,9 +169,13 @@ soulShards.GetOptions = function(self, displayID)
             RDCore:UpdateValueForDisplay(displayID, 'ssShardTextFormat', value)
             RDCore:RefreshDisplayByID(displayID)
         end,
-        width = 25,
+        width = 33,
+    }
+    local textOptions = EXUI.utils.insertAfterField(textElement:GetOptions(displayID), 'textJustify', {
+        shardFormat,
+        { type = 'spacer', width = 67 },
     })
-    tAppendAll(options, textElement:GetOptions(displayID))
+    tAppendAll(options, textOptions)
     return options
 end
 

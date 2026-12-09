@@ -80,6 +80,7 @@ local function GetStrataFields(prefix, refresh)
     end, {
         strataKey = prefix .. 'FrameStrata',
         levelKey = prefix .. 'FrameLevel',
+        width = 50,
     })
 end
 
@@ -229,44 +230,9 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 width = 100,
             },
             {
-                type = 'range',
-                name = 'brezzSize',
-                label = 'Size',
-                min = 10,
-                max = 100,
-                step = 1,
-                width = 16,
-                currentValue = function()
-                    return data:GetDataByKey('brezzSize')
-                end,
-                onChange = function(value)
-                    data:SetDataByKey('brezzSize', value)
-                    self:CreateOrRefreshBrezz()
-                end
-            },
-            {
-                type = 'spacer',
-                width = 84
-            },
-            {
-                type = 'dropdown',
-                name = 'brezzTimerPosition',
-                label = 'Timer Position',
-                getOptions = function()
-                    return BREZZ_TIMER_POSITION_OPTIONS
-                end,
-                currentValue = function()
-                    return data:GetDataByKey('brezzTimerPosition') or 'right'
-                end,
-                onChange = function(value)
-                    data:SetDataByKey('brezzTimerPosition', value)
-                    self:CreateOrRefreshBrezz()
-                end,
-                width = 33
-            },
-            {
-                type = 'spacer',
-                width = 67
+                type = 'title',
+                label = 'Layout',
+                width = 100,
             },
             {
                 type = 'dropdown',
@@ -282,53 +248,44 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('brezzVisibility', value)
                     self:CreateOrRefreshBrezz()
                 end,
-                width = 33
+                width = 50
             },
             {
-                type = 'spacer',
-                width = 67
+                type = 'dropdown',
+                name = 'brezzTimerPosition',
+                label = 'Timer Position',
+                getOptions = function()
+                    return BREZZ_TIMER_POSITION_OPTIONS
+                end,
+                currentValue = function()
+                    return data:GetDataByKey('brezzTimerPosition') or 'right'
+                end,
+                onChange = function(value)
+                    data:SetDataByKey('brezzTimerPosition', value)
+                    self:CreateOrRefreshBrezz()
+                end,
+                width = 50
             },
             {
                 type = 'range',
-                name = 'brezzXOff',
-                label = 'X Offset',
-                min = -1000,
-                max = 1000,
+                name = 'brezzSize',
+                label = 'Size',
+                min = 10,
+                max = 100,
                 step = 1,
-                width = 16,
+                width = 50,
                 currentValue = function()
-                    return data:GetDataByKey('brezzXOff')
+                    return data:GetDataByKey('brezzSize')
                 end,
                 onChange = function(value)
-                    data:SetDataByKey('brezzXOff', value)
+                    data:SetDataByKey('brezzSize', value)
                     self:CreateOrRefreshBrezz()
                 end
             },
             {
-                type = 'range',
-                name = 'brezzYOff',
-                label = 'Y Offset',
-                min = -1000,
-                max = 1000,
-                step = 1,
-                width = 16,
-                currentValue = function()
-                    return data:GetDataByKey('brezzYOff')
-                end,
-                onChange = function(value)
-                    data:SetDataByKey('brezzYOff', value)
-                    self:CreateOrRefreshBrezz()
-                end
-            },
-            {
-                type = 'spacer',
-                width = 68
-            },
-            strataFields[1],
-            strataFields[2],
-            {
-                type = 'spacer',
-                width = 54
+                type = 'title',
+                label = 'Text',
+                width = 100,
             },
             {
                 type = 'dropdown',
@@ -350,7 +307,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('brezzFont', value)
                     self:CreateOrRefreshBrezz()
                 end,
-                width = 33
+                width = 50
             },
             {
                 type = 'range',
@@ -359,7 +316,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = 10,
                 max = 100,
                 step = 1,
-                width = 16,
+                width = 25,
                 currentValue = function()
                     return data:GetDataByKey('brezzFontSize')
                 end,
@@ -369,9 +326,44 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 end
             },
             {
-                type = 'spacer',
-                width = 51
+                type = 'title',
+                label = 'Position',
+                width = 100,
             },
+            {
+                type = 'range',
+                name = 'brezzXOff',
+                label = 'X Offset',
+                min = -1000,
+                max = 1000,
+                step = 1,
+                width = 50,
+                currentValue = function()
+                    return data:GetDataByKey('brezzXOff')
+                end,
+                onChange = function(value)
+                    data:SetDataByKey('brezzXOff', value)
+                    self:CreateOrRefreshBrezz()
+                end
+            },
+            {
+                type = 'range',
+                name = 'brezzYOff',
+                label = 'Y Offset',
+                min = -1000,
+                max = 1000,
+                step = 1,
+                width = 50,
+                currentValue = function()
+                    return data:GetDataByKey('brezzYOff')
+                end,
+                onChange = function(value)
+                    data:SetDataByKey('brezzYOff', value)
+                    self:CreateOrRefreshBrezz()
+                end
+            },
+            strataFields[1],
+            strataFields[2],
         }
     end
     if (currTabID == 'readyCheck') then
@@ -394,13 +386,18 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 width = 100,
             },
             {
+                type = 'title',
+                label = 'Layout',
+                width = 100,
+            },
+            {
                 type = 'range',
                 name = 'readyCheckWidth',
                 label = 'Width',
                 min = 10,
                 max = 300,
                 step = 1,
-                width = 16,
+                width = 50,
                 currentValue = function()
                     return data:GetDataByKey('readyCheckWidth')
                 end,
@@ -416,7 +413,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = 10,
                 max = 100,
                 step = 1,
-                width = 16,
+                width = 50,
                 currentValue = function()
                     return data:GetDataByKey('readyCheckHeight')
                 end,
@@ -436,11 +433,12 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('readyCheckBackgroundColor', value)
                     self:CreateOrRefreshReadyCheck()
                 end,
-                width = 16
+                width = 25
             },
             {
-                type = 'spacer',
-                width = 52
+                type = 'title',
+                label = 'Text',
+                width = 100,
             },
             {
                 type = 'dropdown',
@@ -462,7 +460,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('readyCheckFont', value)
                     self:CreateOrRefreshReadyCheck()
                 end,
-                width = 33
+                width = 50
             },
             {
                 type = 'range',
@@ -471,7 +469,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = 10,
                 max = 100,
                 step = 1,
-                width = 16,
+                width = 25,
                 currentValue = function()
                     return data:GetDataByKey('readyCheckFontSize')
                 end,
@@ -481,8 +479,9 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 end
             },
             {
-                type = 'spacer',
-                width = 50
+                type = 'title',
+                label = 'Position',
+                width = 100,
             },
             {
                 type = 'range',
@@ -491,7 +490,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = -1000,
                 max = 1000,
                 step = 1,
-                width = 16,
+                width = 50,
                 currentValue = function()
                     return data:GetDataByKey('readyCheckXOff')
                 end,
@@ -507,7 +506,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = -1000,
                 max = 1000,
                 step = 1,
-                width = 16,
+                width = 50,
                 currentValue = function()
                     return data:GetDataByKey('readyCheckYOff')
                 end,
@@ -515,10 +514,6 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('readyCheckYOff', value)
                     self:CreateOrRefreshReadyCheck()
                 end
-            },
-            {
-                type = 'spacer',
-                width = 68
             },
             strataFields[1],
             strataFields[2],
@@ -545,12 +540,32 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
             },
             {
                 type = 'range',
+                name = 'pullTimerSeconds',
+                label = 'Seconds',
+                min = 5,
+                max = 20,
+                step = 1,
+                width = 50,
+                currentValue = function()
+                    return data:GetDataByKey('pullTimerSeconds')
+                end,
+                onChange = function(value)
+                    data:SetDataByKey('pullTimerSeconds', value)
+                end
+            },
+            {
+                type = 'title',
+                label = 'Layout',
+                width = 100,
+            },
+            {
+                type = 'range',
                 name = 'pullTimerWidth',
                 label = 'Width',
                 min = 10,
                 max = 300,
                 step = 1,
-                width = 16,
+                width = 50,
                 currentValue = function()
                     return data:GetDataByKey('pullTimerWidth')
                 end,
@@ -566,7 +581,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = 10,
                 max = 100,
                 step = 1,
-                width = 16,
+                width = 50,
                 currentValue = function()
                     return data:GetDataByKey('pullTimerHeight')
                 end,
@@ -586,26 +601,12 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('pullTimerBackgroundColor', value)
                     self:CreateOrRefreshPullTimer()
                 end,
-                width = 16
+                width = 25
             },
             {
-                type = 'range',
-                name = 'pullTimerSeconds',
-                label = 'Seconds',
-                min = 5,
-                max = 20,
-                step = 1,
-                width = 16,
-                currentValue = function()
-                    return data:GetDataByKey('pullTimerSeconds')
-                end,
-                onChange = function(value)
-                    data:SetDataByKey('pullTimerSeconds', value)
-                end
-            },
-            {
-                type = 'spacer',
-                width = 36
+                type = 'title',
+                label = 'Text',
+                width = 100,
             },
             {
                 type = 'dropdown',
@@ -627,7 +628,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('pullTimerFont', value)
                     self:CreateOrRefreshPullTimer()
                 end,
-                width = 33
+                width = 50
             },
             {
                 type = 'range',
@@ -636,7 +637,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = 10,
                 max = 100,
                 step = 1,
-                width = 16,
+                width = 25,
                 currentValue = function()
                     return data:GetDataByKey('pullTimerFontSize')
                 end,
@@ -646,8 +647,9 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 end
             },
             {
-                type = 'spacer',
-                width = 50
+                type = 'title',
+                label = 'Position',
+                width = 100,
             },
             {
                 type = 'range',
@@ -656,7 +658,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = -1000,
                 max = 1000,
                 step = 1,
-                width = 16,
+                width = 50,
                 currentValue = function()
                     return data:GetDataByKey('pullTimerXOff')
                 end,
@@ -672,7 +674,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = -1000,
                 max = 1000,
                 step = 1,
-                width = 16,
+                width = 50,
                 currentValue = function()
                     return data:GetDataByKey('pullTimerYOff')
                 end,
@@ -680,10 +682,6 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('pullTimerYOff', value)
                     self:CreateOrRefreshPullTimer()
                 end
-            },
-            {
-                type = 'spacer',
-                width = 68
             },
             strataFields[1],
             strataFields[2],
@@ -710,20 +708,6 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 width = 100,
             },
             {
-                type = 'button',
-                name = 'encounterTimerDisplayTest',
-                label = 'Display Test',
-                onClick = function()
-                    self.encounterTimerFrame:DisplayTest()
-                end,
-                color = { 219 / 255, 73 / 255, 0, 1 },
-                width = 20,
-            },
-            {
-                type = 'spacer',
-                width = 80
-            },
-            {
                 type = 'dropdown',
                 name = 'encounterTimerType',
                 label = 'Type',
@@ -740,11 +724,66 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('encounterTimerType', value)
                     self:CreateOrRefreshEncounterTimer()
                 end,
-                width = 33
+                width = 50
             },
             {
-                type = 'spacer',
-                width = 67
+                type = 'button',
+                name = 'encounterTimerDisplayTest',
+                label = 'Display Test',
+                onClick = function()
+                    self.encounterTimerFrame:DisplayTest()
+                end,
+                color = { 219 / 255, 73 / 255, 0, 1 },
+                width = 25,
+            },
+            {
+                type = 'title',
+                label = 'Colors',
+                width = 100,
+            },
+            {
+                type = 'color-picker',
+                name = 'encounterTimerFontColor',
+                label = 'Font Color',
+                currentValue = function()
+                    return data:GetDataByKey('encounterTimerFontColor')
+                end,
+                onChange = function(value)
+                    data:SetDataByKey('encounterTimerFontColor', value)
+                    self:CreateOrRefreshEncounterTimer()
+                end,
+                width = 25
+            },
+            {
+                type = 'color-picker',
+                name = 'encounterTimerBackgroundColor',
+                label = 'Background Color',
+                currentValue = function()
+                    return data:GetDataByKey('encounterTimerBackgroundColor')
+                end,
+                onChange = function(value)
+                    data:SetDataByKey('encounterTimerBackgroundColor', value)
+                    self:CreateOrRefreshEncounterTimer()
+                end,
+                width = 25
+            },
+            {
+                type = 'color-picker',
+                name = 'encounterTimerBorderColor',
+                label = 'Border Color',
+                currentValue = function()
+                    return data:GetDataByKey('encounterTimerBorderColor')
+                end,
+                onChange = function(value)
+                    data:SetDataByKey('encounterTimerBorderColor', value)
+                    self:CreateOrRefreshEncounterTimer()
+                end,
+                width = 25
+            },
+            {
+                type = 'title',
+                label = 'Text',
+                width = 100,
             },
             {
                 type = 'dropdown',
@@ -766,7 +805,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('encounterTimerFont', value)
                     self:CreateOrRefreshEncounterTimer()
                 end,
-                width = 25
+                width = 50
             },
             {
                 type = 'range',
@@ -775,7 +814,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = 10,
                 max = 100,
                 step = 1,
-                width = 16,
+                width = 25,
                 currentValue = function()
                     return data:GetDataByKey('encounterTimerFontSize')
                 end,
@@ -801,51 +840,9 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 width = 25
             },
             {
-                type = 'spacer',
-                width = 34
-            },
-            {
-                type = 'color-picker',
-                name = 'encounterTimerFontColor',
-                label = 'Font Color',
-                currentValue = function()
-                    return data:GetDataByKey('encounterTimerFontColor')
-                end,
-                onChange = function(value)
-                    data:SetDataByKey('encounterTimerFontColor', value)
-                    self:CreateOrRefreshEncounterTimer()
-                end,
-                width = 16
-            },
-            {
-                type = 'color-picker',
-                name = 'encounterTimerBackgroundColor',
-                label = 'Background Color',
-                currentValue = function()
-                    return data:GetDataByKey('encounterTimerBackgroundColor')
-                end,
-                onChange = function(value)
-                    data:SetDataByKey('encounterTimerBackgroundColor', value)
-                    self:CreateOrRefreshEncounterTimer()
-                end,
-                width = 16
-            },
-            {
-                type = 'color-picker',
-                name = 'encounterTimerBorderColor',
-                label = 'Border Color',
-                currentValue = function()
-                    return data:GetDataByKey('encounterTimerBorderColor')
-                end,
-                onChange = function(value)
-                    data:SetDataByKey('encounterTimerBorderColor', value)
-                    self:CreateOrRefreshEncounterTimer()
-                end,
-                width = 16
-            },
-            {
-                type = 'spacer',
-                width = 52
+                type = 'title',
+                label = 'Position',
+                width = 100,
             },
             {
                 type = 'anchor-point',
@@ -858,7 +855,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('encounterTimerAnchor', value)
                     self:CreateOrRefreshEncounterTimer()
                 end,
-                width = 23
+                width = 50
             },
             {
                 type = 'anchor-point',
@@ -871,11 +868,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     data:SetDataByKey('encounterTimerRelativePoint', value)
                     self:CreateOrRefreshEncounterTimer()
                 end,
-                width = 23
-            },
-            {
-                type = 'spacer',
-                width = 54
+                width = 50
             },
             {
                 type = 'range',
@@ -884,7 +877,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = -1000,
                 max = 1000,
                 step = 1,
-                width = 23,
+                width = 50,
                 currentValue = function()
                     return data:GetDataByKey('encounterTimerXOff')
                 end,
@@ -900,7 +893,7 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                 min = -1000,
                 max = 1000,
                 step = 1,
-                width = 23,
+                width = 50,
                 currentValue = function()
                     return data:GetDataByKey('encounterTimerYOff')
                 end,
@@ -909,14 +902,10 @@ raidToolsModule.GetTabOptions = function(self, currTabID)
                     self:CreateOrRefreshEncounterTimer()
                 end
             },
-            {
-                type = 'spacer',
-                width = 54
-            },
             strataFields[1],
             strataFields[2],
         }
-        return EXUI.utils.insertBeforeField(fields, 'encounterTimerFontColor', EXUI.utils.fontShadowFields(
+        return EXUI.utils.insertAfterField(fields, 'encounterTimerFontFlag', EXUI.utils.fontShadowFields(
             'encounterTimerFont',
             function(key)
                 return data:GetDataByKey(key)

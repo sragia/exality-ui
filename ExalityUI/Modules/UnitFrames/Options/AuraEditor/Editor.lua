@@ -63,6 +63,7 @@ function editor:CreateWindow()
     window:HookScript('OnHide', function()
         editor:ClearFields()
     end)
+    EXUI:GetModule('options-main'):RegisterCombatClose(window)
     return window
 end
 

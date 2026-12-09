@@ -76,12 +76,10 @@ end
 balanceEclipse.GetOptions = function(self, displayID)
     local RDCore = EXUI:GetModule('resource-displays-core')
     local options = {}
-    tAppendAll(options, textElement:GetOptions(displayID))
     tAppendAll(options, {
         {
             type = 'title',
             label = 'Eclipse Colors',
-            size = 14,
             width = 100,
         },
         {
@@ -95,7 +93,7 @@ balanceEclipse.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'eclipseLunarColor', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 16,
+            width = 25,
         },
         {
             type = 'color-picker',
@@ -108,7 +106,7 @@ balanceEclipse.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'eclipseSolarColor', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 16,
+            width = 25,
         },
         {
             type = 'color-picker',
@@ -121,9 +119,10 @@ balanceEclipse.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'eclipseNeutralColor', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 16,
+            width = 25,
         },
     })
+    tAppendAll(options, textElement:GetOptions(displayID))
     return options
 end
 

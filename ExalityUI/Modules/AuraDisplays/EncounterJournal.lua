@@ -245,7 +245,7 @@ function journal:GetOptionFields(api)
             type = 'dropdown',
             label = 'Encounter',
             name = 'encounterPick',
-            width = 70,
+            width = 67,
             depends = depends,
             getOptions = function()
                 return self:GetEncounterOptions()
@@ -261,7 +261,7 @@ function journal:GetOptionFields(api)
             type = 'button',
             label = 'Add',
             name = 'addEncounter',
-            width = 30,
+            width = 33,
             depends = depends,
             onClick = function()
                 local encounterID = tonumber(pick.encounterID)

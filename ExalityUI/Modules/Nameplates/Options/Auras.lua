@@ -13,6 +13,7 @@ function auras:GetMenu()
                 return {
                     {
                         type = 'button',
+                        name = 'openAuraEditor',
                         label = 'Open Aura Editor',
                         width = 50,
                         color = { 249 / 255, 95 / 255, 9 / 255, 1 },

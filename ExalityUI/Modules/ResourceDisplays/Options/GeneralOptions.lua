@@ -96,40 +96,6 @@ function generalOptions:GetOptions(displayID)
 
         {
 
-            type = 'spacer',
-
-            width = 50,
-
-        },
-
-        {
-
-            type = 'icon-input',
-
-            label = 'Icon',
-
-            name = 'icon',
-
-            width = 100,
-
-            currentValue = function()
-
-                return core:GetValueForDisplay(displayID, 'icon')
-
-            end,
-
-            onChange = function(value)
-
-                core:UpdateValueForDisplay(displayID, 'icon', value)
-
-                optionsFields:RefreshItemList()
-
-            end,
-
-        },
-
-        {
-
             type = 'dropdown',
 
             label = 'Resource Type',
@@ -175,6 +141,32 @@ function generalOptions:GetOptions(displayID)
             end,
 
             width = 50,
+
+        },
+
+        {
+
+            type = 'icon-input',
+
+            label = 'Icon',
+
+            name = 'icon',
+
+            width = 100,
+
+            currentValue = function()
+
+                return core:GetValueForDisplay(displayID, 'icon')
+
+            end,
+
+            onChange = function(value)
+
+                core:UpdateValueForDisplay(displayID, 'icon', value)
+
+                optionsFields:RefreshItemList()
+
+            end,
 
         },
 

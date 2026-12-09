@@ -1,6 +1,7 @@
 %d bar texture settings, mostly %s
 %d font settings, mostly %s
 %d settings changed. Reload UI to apply changes.
+%s (Linked Aura)
 %s (before setup)
 %s already places this Resource Display, so this spot stays empty.
 %s uses this profile. Click to clear.
@@ -80,7 +81,6 @@ Anchor Point
 Anchor to Frame
 Anyone in Raid can dispel
 Appearance
-Appearance Overrides
 Applies to LibDBIcon minimap buttons, the mail indicator and the button drawer.
 Applies to: %s
 Apply
@@ -100,6 +100,7 @@ Aura Row (collapses)
 Aura Swipe
 Aura Time Text Color
 Aura Unit
+Aurora
 Auto (Client: %s)
 Auto (pixel perfect, %.3f)
 Auto Scale
@@ -126,11 +127,10 @@ Bar 5
 Bar 6
 Bar 7
 Bar 8
-Bar Border
 Bar Border Thickness
 Bar Color
+Bar Fill
 Bar Height
-Bar Icon
 Bar Spacing
 Bar Style
 Bar Texture
@@ -153,6 +153,7 @@ Bling When Ready
 Blizzard Bar Paging
 Blizzard Buttons
 Blizzard Minimap Buttons
+Block Title
 Bonus
 Border
 Border Color
@@ -163,15 +164,13 @@ Border Style
 Border Thickness
 Border, Border Glow, and Bottom Glow: seconds to fade from Max Alpha to Min Alpha. Proc: length of one flipbook cycle.
 Boss
-Boss Killed Color
 Boss Name Alignment
 Boss Names
-Boss Pending Color
 Bottom
 Bottom Glow
 Bottom Left
-Bottom Margin
 Bottom Right
+Bottom to Top
 Bright end of the border pulse.
 Broker Name
 Buff
@@ -196,12 +195,11 @@ Cancel
 Cap Color
 Cap Highlight Color
 Cast Bar
+Cast Bar Fill
 Cast Bar Style
 Caster Name
 Cat Form Only (Druid)
-Category Header Underline
-Category Header Underline Color
-Category Header Underline Thickness
+Category Header
 Category Spacing
 Category Title
 Center
@@ -212,6 +210,7 @@ Changed your mind?
 Changelog
 Channel Tags
 Character Frame
+Character frame with updated visuals without reskinning existing frames. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.
 Charges / Stacks
 Chat
 Chest
@@ -225,6 +224,7 @@ Class Color Name
 Class Colored Names
 Class Colors
 Class Icon
+Class: %s
 Click Through
 Click a specialization icon on a profile to use that profile for the specialization.
 Click to use this profile for %s.
@@ -235,6 +235,8 @@ Co-Tank
 Color
 Color Quests by Difficulty
 Color by Aura Type
+Color by Item Quality
+Color of the elapsed timer, key level, milestone and forces texts.
 Color the border by the aura's dispel type (Magic, Curse, Disease, Poison, Bleed). Only affects auras.
 Colors
 Colors the icon border using Blizzard aura-type colors (Poison, Bleed, Magic, …). Auras without a type keep the normal border color. Disables Minimal dispel border while enabled.
@@ -253,15 +255,19 @@ Completed Quest Bar Color
 Conditions
 Consumables
 Container
+Container Title
 Cooldown Manager
 Cooldown Manager groups from your Blizzard Cooldown Manager layout
 Cooldown Swipe
 Cooldown Text
 Cooldown Time Left
 Coordinates
+Copies text, bar, icon and window styling from the chosen window. Name, view, visibility, size and position stay as they are.
 Copies |cfff96109%s|r to a new profile.
 Copy Chat
+Copy From
 Copy Position
+Copy Style
 Copy link
 Copy my Cooldown Manager layout
 Copy to This Character
@@ -271,6 +277,7 @@ Cost Color
 Cost Prediction
 Cost Texture
 Countdown Format
+Countdown Text
 Countdown Threshold
 Create
 Create Aura Display
@@ -288,10 +295,8 @@ Current profile: |cfff96109%s|r (%s specialization uses |cfff96109%s|r)
 Cursor
 Cursor Right
 Custom
-Custom Backdrop Color
 Custom Bar Color
-Custom Category Header Style
-Custom Color
+Custom Header Style
 Custom Lines
 Custom Mods
 Custom Mythic+ timer with enemy forces, upgrade breakpoints, and boss tracking. Use Edit Mode to reposition when enabled.
@@ -328,6 +333,7 @@ Desaturate Icon
 Dialog
 Difficulty
 Dim end of the border pulse.
+Direction
 Discord
 Dispel
 Dispel Type Color
@@ -339,7 +345,6 @@ Dont Load On Player
 Down
 Draw a soft glow band around a cutout that matches your shape.
 Draw in white. Colors come from the border color settings.
-Drawer Position
 Dungeon
 Duplicate
 Duplicate Group
@@ -351,6 +356,7 @@ Each margin is how many pixels from that side belong to a corner, so every corne
 Eclipse Colors
 Edge
 Edit
+Edit %s
 Edit Box
 Edit Box Side
 Edit Mode
@@ -360,7 +366,7 @@ Effect Active
 Effect Active is true while the spell's buff or totem is up. It needs the spell in Blizzard's Cooldown Manager under Essential or Utility, with that bar's visibility set to Always in Edit Mode. It is turned on for you and kept hidden.
 Effect Not Active
 Elapsed Timer
-Elapsed Timer Color
+Ember
 Emote
 Empowered Stage Color
 Empowered Stage Width
@@ -386,13 +392,11 @@ Encounter Timer
 Encounter extra actions and zone abilities share this anchor.
 End
 Enemy
-Energy
 Enter Keybind Mode
 Enter a name for the new profile.
 Equipment
 Equipment Slot
 Essence
-Essence Countdown Text
 Essential
 Exality's Preset
 ExalityUI Setup
@@ -419,7 +423,6 @@ Fade Out of Range
 Fade comes from the group. Turn on Own Fade to set it here.
 Fade in briefly when the display appears.
 Fades the boss frame the same way party and raid frames fade when you are too far away.
-Fading
 Failed
 Features
 Feet
@@ -444,7 +447,6 @@ Fonts
 Fonts & Bar Textures
 For many of these, Notifications need to be enabled to show anything.
 Forces Bar
-Forces Bar Height
 Forces Count
 Forces Percent
 Format
@@ -458,13 +460,13 @@ From
 From Blizzard Default
 From Cooldown Manager
 From this many stacks the bar uses Stack Threshold Color. 0 turns it off.
+Frost
 Full
 Full (Plain)
 Full Color Icon
 Full When Ready
 Fullscreen
 Fullscreen Dialog
-Fury
 Game Menu
 Game Tooltip
 Gap
@@ -485,6 +487,9 @@ Glow band around a cutout. The cutout must match the shape and start Glow Band p
 Glow, border and what happens while it is missing are set under Conditions, in this aura's section.
 Glows and borders of an aura rule (Is Active or Can Be Refreshed, without And checks) are drawn by the aura itself, on top of the other rules while it is up.
 Glows, color changes and fading on cooldown, range, procs or auras are set under Conditions.
+Gold
+Gradient
+Gradient Colors
 Greed
 Grid (wrap)
 Group
@@ -506,10 +511,8 @@ Guild
 Hands
 Has dispellable debuff
 Head
-Header Background
-Header Border
-Header Border Thickness
-Header Styling
+Header & Buttons
+Headers
 Heal Absorb
 Heal Absorb Color
 Heal Absorb Texture
@@ -518,6 +521,8 @@ Health
 Health Absorbs
 Health Bar
 Health Colors (for Smooth Health Color)
+Health Curve
+Health Fill
 Heavy Stagger
 Heavy Threshold %
 Height
@@ -525,6 +530,7 @@ Height (0=auto)
 Hexagon
 Hidden
 Hidden items give up their spot. Items faded with Alpha When Hidden keep it.
+Hide After Finished (sec)
 Hide Buff/Debuff Frames
 Hide Category Minimize Buttons
 Hide Collapse-All Button
@@ -552,14 +558,16 @@ Honor
 Horizontal
 Horizontal Padding
 Horizontal Spacing
+Hotkey Text
 How long the glow stays up after an aura is assigned, in seconds.
 I can dispel
 I'll figure it out myself. Keeps skins and fonts, turns everything else off and shows every option.
 Icon
 Icon Alpha When Missing
 Icon Anchor
-Icon Border
+Icon Border Color
 Icon Color
+Icon Shadow Color
 Icon Shadow Size
 Icon Size
 Icon Style
@@ -599,13 +607,16 @@ Items in a Free group are positioned one by one, under their General tab.
 Items inside use these settings unless they set their own.
 Justify
 Keep Icon
+Keep While Rolling
 Keep current
 Keep current (%.3f)
 Keep current (%s)
 Keep the defaults and close. Run /exui setup any time.
+Keep the roll frame shown after you pick until everyone has rolled. When off it hides as soon as you pick
 Key Level
 Key timer with forces and death counts.
 Keybind Mode
+Killed Color
 Language
 Layout
 Layout Anchor
@@ -614,7 +625,7 @@ Leave Vehicle
 Leave it empty to use the default glow.
 Left
 Left / Top
-Left Margin
+Left to Right
 Legs
 Light Stagger
 Light Threshold %
@@ -629,16 +640,17 @@ Loot
 Loot Pickup Notifications
 Loot Rolls
 Loot Window
+Loot roll frames showing who picked Need, Greed, Transmog or Pass, and a loot window for /loot with roll winners per encounter. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.
 Low
 Low Bag Space Notification (<5 Slots)
 Lunar
 M+ & Raid Encounters
 M+ Timer
+Macro Text
 Maelstrom
 Main Hand
 Make Visible to All
 Making your own styles
-Mana
 Manage Styles
 Map & Quest Log
 Map Height
@@ -657,7 +669,6 @@ Max Height
 Max Line Size
 Max Per Row
 Max Timer
-Max Timer Color
 Maximum size along the primary layout axis before wrapping (row width for Rows, column height for Columns).
 Medium
 Merchant
@@ -668,6 +679,7 @@ Milestone Timer
 Min %
 Min Alpha
 Minimal
+Minimal map window with quest log. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.
 Minimap
 Minimap Button Appearance
 Misc Info
@@ -727,9 +739,12 @@ Nothing to export.
 Notification Icons
 Notifications
 Number Style
+Objective Line
 Objective Tracker
+Ocean
 Off Hand
 Officer
+Offset above the unit frame overlay (border). Default 10 keeps auras above the border.
 Offset above the unit frame overlay (border). Shaped portraits sit at 5-7 by default.
 Offset above the unit frame overlay (border). Shaped portraits sit at 5-7.
 On Assign
@@ -754,6 +769,7 @@ Open in Cooldown Manager
 Open options
 Options Detail
 Options Window Scale
+Options closed because you entered combat.
 Options: %s
 Orbit Angle
 Orientation
@@ -766,12 +782,15 @@ Outline drawn over the edge of the shape, same canvas size as the mask.
 Outside
 Overlay
 Override Bar
+Override Bar Colors
 Overrides
 Overwrite
 Own Fade
 Own Look
 Own Size
 Own Texts
+Owned by %s, not loaded on this character.
+Owner: %s
 POI Scale
 Padding Bottom
 Padding Left
@@ -788,6 +807,7 @@ Pass
 Paste Position
 Paste a profile export string to import.
 Paste an export string.
+Pending Color
 Percent
 Personal
 Pet
@@ -815,6 +835,7 @@ Position, strata and level come from the parent group.
 Positioned by Cooldown Manager group %s. Position, strata and level come from the group.
 Possess / Vehicle Pages
 Power
+Power Fill
 Press Ctrl+C to copy.
 Preview
 Proc
@@ -833,14 +854,11 @@ Pulse Interval
 Put your images in `World of Warcraft\\_retail_\\Interface\\Styles\\`.
 Quality of Life
 Quest
+Quest Category
 Quest Category Title
-Quest Category Underline
-Quest Category Underline Color
-Quest Category Underline Thickness
 Quest Log Side
 Quest Title
 Quests
-Rage
 Raid
 Raid Encounters Only
 Raid Tools
@@ -887,7 +905,6 @@ Rested Bar Color
 Restyled nameplates with auras and cast bars.
 Restyled quest and objective tracker.
 Restyles Blizzard windows to match ExalityUI.
-Result Duration
 Reverse Fill
 Reverse Order
 Reverse Swipe
@@ -895,8 +912,9 @@ Revert & Reload
 Revert to Blizzard UI
 Right
 Right / Bottom
-Right Margin
+Right to Left
 Role
+Rose
 Rounded (Large)
 Rounded (Large) - EXUI Style
 Rounded (Medium)
@@ -907,9 +925,7 @@ Rows
 Rules
 Rules are checked top to bottom. When two rules change the same thing, the higher one wins. Showing and hiding the item is under General.
 Run the first time setup
-Rune Countdown Text
 Runes
-Runic Power
 STEP %d OF %d
 Same as Status Bar
 Say
@@ -922,6 +938,7 @@ Seconds
 Seconds (2)
 Seconds between meter updates. Lower values update faster but cost more performance.
 Seconds between updates of the remaining time. Lower values update more smoothly but cost more performance.
+Segment %d
 Segment color while Holy Power is full.
 Select All
 Select None
@@ -954,6 +971,7 @@ Show Addon Compartment
 Show Always When Available
 Show As Percent
 Show At Max Level
+Show Background
 Show Background Panel
 Show Bags
 Show Blizzard (Default) Frame
@@ -970,6 +988,8 @@ Show Death Counter
 Show Duration Text
 Show For
 Show Icon
+Show Icon Border
+Show Icon Shadow
 Show Item Counts In Tooltip
 Show Max Timer
 Show Over Damage Absorb Indicator
@@ -985,6 +1005,7 @@ Show Spell Name
 Show Split Comparison
 Show Stacks
 Show Timestamp
+Show Underline
 Show View Title
 Show Watched Reputation
 Show When
@@ -1025,6 +1046,7 @@ Small canvases like `16x16` or `32x32` work well for masks and borders.
 Smooth Fill
 Snap
 Solar
+Solid
 Sort Direction
 Sort Method
 Sort Quest Categories By Distance
@@ -1035,6 +1057,7 @@ Source
 Spacing
 Spacing X
 Spacing Y
+Spark & Empower Stages
 Spark Color
 Spark Width
 Spec
@@ -1050,6 +1073,7 @@ Split Behind Color
 Splits
 Square
 Square minimap with a button drawer, clock and coordinates.
+Stack Text
 Stack Threshold
 Stack Threshold Color
 Stacks
@@ -1057,6 +1081,7 @@ Stagger
 Stagger at or above this percent of your maximum health uses the Heavy Stagger color.
 Stagger below this percent of your maximum health uses the Light Stagger color.
 Stance Bar
+Stance Pages
 Start
 Start Guided
 Start Minimal
@@ -1065,12 +1090,12 @@ Static
 Stats
 Status Bar Texture
 Straight edges should touch the canvas edges.
-Strata
 Style
 Style Glow
 Style: %s
 Styles
 Styles Guide
+Sunset
 Super-Track Highlight
 Swipe
 Swipe Color
@@ -1087,6 +1112,7 @@ Tabs
 Tag
 Take Over While Active
 Talents
+Talents & Spellbook reimagined (not really but buzzwords you know). Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.
 Tank
 Target
 Target Border Color
@@ -1097,13 +1123,14 @@ Target of Target
 Targeting
 Tenths (2)
 Text
+Text %d: %s
 Text Alignment
 Text Background
 Text Color
-Text Colors
 Text Is
 Text Position
 Text Size
+Text width in pixels, longer text is cut off. 0 fits the text.
 Texts
 Texts come from the group. Turn on Own Texts to set them here.
 Texture
@@ -1138,7 +1165,6 @@ Time Format
 Time Left
 Time Left Below
 Timer Bar
-Timer Bar Height
 Timer Direction
 Timer Position
 Timestamp
@@ -1151,10 +1177,11 @@ Tooltip
 Tooltip Anchor
 Top
 Top Left
-Top Margin
 Top Right
+Top to Bottom
 Totem
 Totem Slot
+Toxic
 Track Color
 Tracked Bars
 Tracked Buffs
@@ -1172,6 +1199,8 @@ Type
 UI Scale
 UI Scale & Options
 UI scale: %.3f
+Underline Color
+Underline Thickness
 Unit
 Unit Frame
 Unit Frame Debuff
@@ -1197,28 +1226,36 @@ Use Default Font
 Use Existing Profile
 Use Fill Animation
 Use Global Appearance
+Use Global Settings
 Use Global Size
 Use Global Style
 Use Masque
+Use Own Bar Fill
 Use Profile
 Use Smooth Health Color
 Use This Style
 Use Window Name
 Use the corner size `+ 1`, and keep left + right and top + bottom smaller than the canvas.
+Use these Health and Power fills instead of the ones in General > Colors. Their gradient colors stay in General > Colors.
+Use these instead of the Cast Bar colors in General > Colors.
 Used around targeted nameplates. The glow sits outside the plate, so it needs its own art with a cutout matching your shape. Leave empty to use the default glow.
+Used in Custom mode and whenever no other color applies.
+Used when the class of the interrupter is unknown.
 Used when the item has no Style. With a Style the border follows its shape.
 Uses the ExalityUI font across the game.
 Utility
 Value
 Value Decimals
+Vendor window with a paged item grid and bulk buying. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.
 Vertical
 Vertical Padding
 Vertical Spacing
 View
 Visibility
-Visibility & Behavior
 Visible To
+Visible to %s only, not loaded on this character.
 Visual
+Void
 Waist
 Waiting on
 Walk through UI scale, features, styles, fonts and unit frames step by step.
@@ -1226,6 +1263,7 @@ Warband
 Weapons
 Welcome to ExalityUI
 When
+When %s
 Where files go
 Where lines shorter than the longest one sit.
 Where the aura tooltip appears relative to the icon (or follow the cursor).
@@ -1237,6 +1275,7 @@ While Shown
 While casting, show the part of the bar the spell will spend
 While off the text stays hidden unless a Show / Hide Text rule under Conditions shows it.
 While the aura is up it replaces the cooldown: its icon in full color, its swipe and texts, and on bars its duration bar. When the aura ends the cooldown shows again.
+While you tank in a dungeon, caster and miniboss colors take priority over threat colors.
 Whisper
 Whisper Sound
 White shape on a transparent canvas. Everything inside the shape stays visible.
@@ -1255,6 +1294,7 @@ Wrist
 X Offset
 XP Bar
 XP Bar Color
+XP Bar Fill
 Y Offset
 Yell
 You cannot enter Edit Mode during combat.

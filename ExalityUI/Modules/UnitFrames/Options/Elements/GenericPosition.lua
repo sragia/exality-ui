@@ -32,7 +32,7 @@ genericPosition.GetOptions = function(self, unit, prefix, hideFrameLevel)
                 core:UpdateValueForUnit(unit, prefix .. 'AnchorPoint', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'anchor-point',
@@ -45,11 +45,7 @@ genericPosition.GetOptions = function(self, unit, prefix, hideFrameLevel)
                 core:UpdateValueForUnit(unit, prefix .. 'RelativeAnchorPoint', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 23
-        },
-        {
-            type = 'spacer',
-            width = 54
+            width = 25
         },
         {
             type = 'range',
@@ -65,7 +61,7 @@ genericPosition.GetOptions = function(self, unit, prefix, hideFrameLevel)
                 core:UpdateValueForUnit(unit, prefix .. 'XOff', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'range',
@@ -81,7 +77,7 @@ genericPosition.GetOptions = function(self, unit, prefix, hideFrameLevel)
                 core:UpdateValueForUnit(unit, prefix .. 'YOff', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 23
+            width = 25
         }
     }
 
@@ -93,7 +89,7 @@ genericPosition.GetOptions = function(self, unit, prefix, hideFrameLevel)
             min = 0,
             max = 50,
             step = 1,
-            width = 23,
+            width = 25,
             tooltip = { text = 'Offset above the unit frame overlay (border). Shaped portraits sit at 5-7 by default.' },
             currentValue = function()
                 return core:GetValueForUnit(unit, prefix .. 'FrameLevel') or DEFAULT_FRAME_LEVELS[prefix] or 0

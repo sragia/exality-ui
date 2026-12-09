@@ -9,7 +9,7 @@ local LSM = LibStub:GetLibrary("LibSharedMedia-3.0", true)
 ---@class EXUIUnitFramesOptionsGenericText
 local genericText = EXUI:GetModule('uf-options-generic-text')
 
-genericText.GetOptions = function(self, unit, prefix)
+genericText.GetOptions = function(self, unit, prefix, opts)
     local fields = {
         {
             type = 'title',
@@ -37,7 +37,7 @@ genericText.GetOptions = function(self, unit, prefix)
                 core:UpdateValueForUnit(unit, prefix .. 'Font', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'dropdown',
@@ -53,16 +53,16 @@ genericText.GetOptions = function(self, unit, prefix)
                 core:UpdateValueForUnit(unit, prefix .. 'FontFlag', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'range',
-            label = 'Size',
+            label = 'Font Size',
             name = prefix .. 'FontSize',
             min = 1,
             max = 40,
             step = 1,
-            width = 20,
+            width = 25,
             currentValue = function()
                 return core:GetValueForUnit(unit, prefix .. 'FontSize')
             end,
@@ -82,11 +82,11 @@ genericText.GetOptions = function(self, unit, prefix)
                 core:UpdateValueForUnit(unit, prefix .. 'FontColor', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 20
+            width = 25
         },
     }
 
-    for _, field in ipairs(EXUI.utils.fontShadowFields(
+    EXUI.utils.append(fields, EXUI.utils.fontShadowFields(
         prefix .. 'Font',
         function(key)
             return core:GetValueForUnit(unit, key)
@@ -95,15 +95,32 @@ genericText.GetOptions = function(self, unit, prefix)
             core:UpdateValueForUnit(unit, key, value)
             core:UpdateFrameForUnit(unit)
         end,
-        20,
+        25,
         function()
             EXUI:GetModule('uf-options-core'):RefreshCurrentView()
         end
-    )) do
-        table.insert(fields, field)
+    ))
+
+    if opts and opts.maxWidth then
+        table.insert(fields, {
+            type = 'range',
+            label = 'Name Max Width %',
+            name = prefix .. 'MaxWidth',
+            min = 0,
+            max = 100,
+            step = 1,
+            width = 25,
+            currentValue = function()
+                return core:GetValueForUnit(unit, prefix .. 'MaxWidth')
+            end,
+            onChange = function(value)
+                core:UpdateValueForUnit(unit, prefix .. 'MaxWidth', value)
+                core:UpdateFrameForUnit(unit)
+            end,
+        })
     end
 
-    local positionFields = {
+    EXUI.utils.append(fields, {
         {
             type = 'title',
             width = 100,
@@ -121,7 +138,7 @@ genericText.GetOptions = function(self, unit, prefix)
                 core:UpdateValueForUnit(unit, prefix .. 'AnchorPoint', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'anchor-point',
@@ -134,11 +151,7 @@ genericText.GetOptions = function(self, unit, prefix)
                 core:UpdateValueForUnit(unit, prefix .. 'RelativeAnchorPoint', value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 23
-        },
-        {
-            type = 'spacer',
-            width = 54
+            width = 25
         },
         {
             type = 'range',
@@ -147,7 +160,7 @@ genericText.GetOptions = function(self, unit, prefix)
             min = -1000,
             max = 1000,
             step = 1,
-            width = 23,
+            width = 25,
             currentValue = function()
                 return core:GetValueForUnit(unit, prefix .. 'XOffset')
             end,
@@ -163,7 +176,7 @@ genericText.GetOptions = function(self, unit, prefix)
             min = -1000,
             max = 1000,
             step = 1,
-            width = 23,
+            width = 25,
             currentValue = function()
                 return core:GetValueForUnit(unit, prefix .. 'YOffset')
             end,
@@ -179,7 +192,7 @@ genericText.GetOptions = function(self, unit, prefix)
             min = 0,
             max = 50,
             step = 1,
-            width = 23,
+            width = 25,
             tooltip = { text = 'Offset above the unit frame overlay (border). Shaped portraits sit at 5-7.' },
             currentValue = function()
                 return core:GetValueForUnit(unit, prefix .. 'FrameLevel') or 1
@@ -189,9 +202,6 @@ genericText.GetOptions = function(self, unit, prefix)
                 core:UpdateFrameForUnit(unit)
             end
         }
-    }
-    for _, field in ipairs(positionFields) do
-        table.insert(fields, field)
-    end
+    })
     return fields
 end

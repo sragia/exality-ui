@@ -13,36 +13,32 @@ function indicators:GetMenu()
             id = 'raidtarget',
             name = 'Raid Target',
             options = function()
-                return {
+                local fields = {
                     helpers.ElementToggle('raidTargetIndicatorEnable'),
-                    helpers.Range('Scale', 'raidTargetIndicatorScale', 0.5, 3, 0.1, 25),
-                    helpers.Anchor('Anchor Point', 'raidTargetIndicatorAnchorPoint', 25),
-                    helpers.Anchor('Relative Anchor Point', 'raidTargetIndicatorRelativeAnchorPoint', 25),
-                    helpers.Range('X Offset', 'raidTargetIndicatorXOff', -200, 200, 1, 25),
-                    helpers.Range('Y Offset', 'raidTargetIndicatorYOff', -200, 200, 1, 25),
+                    helpers.Range('Scale', 'raidTargetIndicatorScale', 0.5, 3, 0.1, 50),
+                }
+                EXUI.utils.append(fields, helpers.PositionFields('raidTargetIndicator', 'XOff', 'YOff'))
+                return EXUI.utils.append(fields, {
                     helpers.Dropdown('Frame Strata', 'raidTargetIndicatorFrameStrata', function()
                         return EXUI.const.frameStrata
-                    end, 50),
-                    helpers.Range('Frame Level', 'raidTargetIndicatorFrameLevel', 0, 200, 1, 50),
-                }
+                    end, 25),
+                    helpers.Range('Frame Level', 'raidTargetIndicatorFrameLevel', 0, 200, 1, 25),
+                })
             end,
         },
         {
             id = 'mouseover',
             name = 'Mouseover',
             options = function()
-                local lightenToggle = helpers.Toggle('Lighten Health', 'mouseoverLightenHealth')
-                lightenToggle.depends = function()
-                    return helpers.Get('mouseoverHighlightEnable')
-                end
-                local lightenAmount = helpers.Range('Lighten Amount', 'mouseoverLightenAmount', 0.05, 0.75, 0.05, 50)
+                local lightenAmount = helpers.Range('Lighten Amount', 'mouseoverLightenAmount', 0.05, 0.75, 0.05, 25)
                 lightenAmount.depends = function()
-                    return helpers.Get('mouseoverHighlightEnable') and helpers.Get('mouseoverLightenHealth')
+                    return helpers.Get('mouseoverLightenHealth')
                 end
                 return {
                     helpers.ElementToggle('mouseoverHighlightEnable'),
-                    helpers.Color('Border Color', 'mouseoverHighlightColor', 50),
-                    lightenToggle,
+                    helpers.Color('Border Color', 'mouseoverHighlightColor', 25),
+                    { type = 'spacer', width = 75 },
+                    helpers.Toggle('Lighten Health', 'mouseoverLightenHealth', 50),
                     lightenAmount,
                 }
             end,
@@ -51,6 +47,10 @@ function indicators:GetMenu()
             id = 'targethighlight',
             name = 'Target',
             options = function()
+                local dimAlpha = helpers.Range('Dim Alpha', 'targetHighlightDimAlpha', 0.1, 1, 0.05, 25)
+                dimAlpha.depends = function()
+                    return helpers.Get('targetHighlightDimOthers')
+                end
                 return {
                     helpers.ElementToggle('targetHighlightEnable'),
                     helpers.Dropdown('Style', 'targetHighlightStyle', function()
@@ -59,10 +59,10 @@ function indicators:GetMenu()
                             glow = 'Glow',
                             borderglow = 'Border + Glow',
                         }
-                    end, 33),
-                    helpers.Color('Color', 'targetHighlightColor', 33),
-                    helpers.Toggle('Dim Others', 'targetHighlightDimOthers'),
-                    helpers.Range('Dim Alpha', 'targetHighlightDimAlpha', 0.1, 1, 0.05, 50),
+                    end, 50),
+                    helpers.Color('Color', 'targetHighlightColor', 25),
+                    helpers.Toggle('Dim Others', 'targetHighlightDimOthers', 50),
+                    dimAlpha,
                 }
             end,
         },

@@ -582,6 +582,7 @@ profiles.SetupWindow = function(self)
 
     self.window = window
     EXUI:GetModule('options-main'):RegisterEscapeClose(window, 'ExalityUIProfilesEscape')
+    EXUI:GetModule('options-main'):RegisterCombatClose(window)
 end
 
 profiles.Show = function(self)

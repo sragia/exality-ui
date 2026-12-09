@@ -31,12 +31,12 @@ helpers.CVarExists = function(key)
     return EXUI:GetModule('np-cvars'):Exists(key)
 end
 
-helpers.CVarToggle = function(label, key)
+helpers.CVarToggle = function(label, key, width)
     return {
         type = 'toggle',
         label = label,
         name = key,
-        width = 100,
+        width = width or 100,
         depends = function()
             return helpers.CVarExists(key)
         end,
@@ -89,12 +89,12 @@ helpers.CVarDropdown = function(label, key, getOptions, width)
     }
 end
 
-helpers.Toggle = function(label, key)
+helpers.Toggle = function(label, key, width)
     return {
         type = 'toggle',
         label = label,
         name = key,
-        width = 100,
+        width = width or 100,
         currentValue = function()
             return npCore:GetValue(key)
         end,
@@ -106,8 +106,8 @@ helpers.Toggle = function(label, key)
 end
 
 -- First field of an element page; the rest of the page only shows while it is on.
-helpers.ElementToggle = function(key)
-    local field = helpers.Toggle('Enable', key)
+helpers.ElementToggle = function(key, label)
+    local field = helpers.Toggle(label or 'Enable', key)
     field.isElementToggle = true
     return field
 end
@@ -204,31 +204,50 @@ helpers.Anchor = function(label, key, width)
     }
 end
 
-helpers.ShadowFields = function(prefix, width, fillRow)
-    return EXUI.utils.fontShadowFields(prefix, helpers.Get, helpers.Set, width, function()
+helpers.ShadowFields = function(prefix, width)
+    return EXUI.utils.fontShadowFields(prefix, helpers.Get, helpers.Set, width or 25, function()
         EXUI:GetModule('np-options'):RefreshCurrentView()
-    end, { fillRow = fillRow })
+    end)
+end
+
+helpers.FontFlagDropdown = function(key, width)
+    return helpers.Dropdown('Font Flag', key, function()
+        return EXUI.const.fontFlags
+    end, width)
+end
+
+-- Font Size, Color, Font, Font Flag on one row, then the shadow row.
+helpers.FontFields = function(prefix, colorKey)
+    local fields = {
+        helpers.Range('Font Size', prefix .. 'FontSize', 1, 40, 1, 25),
+    }
+    if colorKey then
+        table.insert(fields, helpers.Color('Color', colorKey, 25))
+    end
+    table.insert(fields, helpers.FontDropdown('Font', prefix .. 'Font', 25))
+    table.insert(fields, helpers.FontFlagDropdown(prefix .. 'FontFlag', 25))
+    if not colorKey then
+        table.insert(fields, { type = 'spacer', width = 25 })
+    end
+    return EXUI.utils.append(fields, helpers.ShadowFields(prefix .. 'Font', 25))
+end
+
+helpers.PositionFields = function(prefix, xKey, yKey)
+    return {
+        { type = 'title', label = 'Position', width = 100, size = 18 },
+        helpers.Anchor('Anchor Point', prefix .. 'AnchorPoint', 25),
+        helpers.Anchor('Relative Anchor Point', prefix .. 'RelativeAnchorPoint', 25),
+        { type = 'spacer', width = 50 },
+        helpers.Range('X Offset', prefix .. (xKey or 'XOffset'), -200, 200, 1, 25),
+        helpers.Range('Y Offset', prefix .. (yKey or 'YOffset'), -200, 200, 1, 25),
+    }
 end
 
 helpers.TextOptions = function(prefix)
     local fields = {
         helpers.ElementToggle(prefix .. 'Enable'),
         { type = 'title', label = 'Font Style', width = 100, size = 18 },
-        helpers.FontDropdown('Font', prefix .. 'Font', 23),
-        helpers.Dropdown('Font Flag', prefix .. 'FontFlag', function()
-            return EXUI.const.fontFlags
-        end, 23),
-        helpers.Range('Size', prefix .. 'FontSize', 1, 40, 1, 20),
-        helpers.Color('Color', prefix .. 'FontColor', 20),
     }
-    EXUI.utils.append(fields, helpers.ShadowFields(prefix .. 'Font', 20))
-    EXUI.utils.append(fields, {
-        { type = 'title', label = 'Position', width = 100, size = 18 },
-        helpers.Anchor('Anchor Point', prefix .. 'AnchorPoint', 23),
-        helpers.Anchor('Relative Anchor Point', prefix .. 'RelativeAnchorPoint', 23),
-        { type = 'spacer', width = 54 },
-        helpers.Range('X Offset', prefix .. 'XOffset', -200, 200, 1, 23),
-        helpers.Range('Y Offset', prefix .. 'YOffset', -200, 200, 1, 23),
-    })
-    return fields
+    EXUI.utils.append(fields, helpers.FontFields(prefix, prefix .. 'FontColor'))
+    return EXUI.utils.append(fields, helpers.PositionFields(prefix))
 end

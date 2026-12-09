@@ -316,6 +316,50 @@ optionsMain.RegisterEscapeClose = function(self, window, name)
     tinsert(UISpecialFrames, name)
 end
 
+local COMBAT_CLOSE_EVENT_ID = 'options-combat-close'
+local combatCloseWindows = {}
+
+local function AnyCombatCloseWindowShown()
+    for _, window in ipairs(combatCloseWindows) do
+        if window:IsShown() then
+            return true
+        end
+    end
+    return false
+end
+
+local function CloseWindowsForCombat()
+    EXUI:UnregisterEventHandler('PLAYER_REGEN_DISABLED', COMBAT_CLOSE_EVENT_ID)
+    local closed = false
+    for _, window in ipairs(combatCloseWindows) do
+        if window:IsShown() and not window.fadeOut:IsPlaying() then
+            window:HideWindowImmediate()
+            closed = true
+        end
+    end
+    EXUI:GetModule('share'):HideDialog()
+    EXFrames:GetFrame('list-menu-frame'):Hide()
+    if closed then
+        EXUI.utils.printOut(L['Options closed because you entered combat.'])
+    end
+end
+
+---Settings windows close when combat starts, so nothing is changed mid fight.
+optionsMain.RegisterCombatClose = function(self, window)
+    tinsert(combatCloseWindows, window)
+    window:HookScript('OnShow', function()
+        EXUI:RegisterEventHandler('PLAYER_REGEN_DISABLED', COMBAT_CLOSE_EVENT_ID, CloseWindowsForCombat)
+    end)
+    window:HookScript('OnHide', function()
+        if not AnyCombatCloseWindowShown() then
+            EXUI:UnregisterEventHandler('PLAYER_REGEN_DISABLED', COMBAT_CLOSE_EVENT_ID)
+        end
+    end)
+    if window:IsShown() then
+        EXUI:RegisterEventHandler('PLAYER_REGEN_DISABLED', COMBAT_CLOSE_EVENT_ID, CloseWindowsForCombat)
+    end
+end
+
 optionsMain.ToggleEditMode = function(self)
     if editor:IsEditorEnabled() then
         editor:DisableEditor()
@@ -436,6 +480,7 @@ optionsMain.CreateWindow = function(self)
     end
 
     self:RegisterEscapeClose(window, 'ExalityUIOptionsEscape')
+    self:RegisterCombatClose(window)
 
     optionsController:Observe('selectedModule', function(value)
         optionsMain:SetPageTitle(value)

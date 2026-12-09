@@ -162,11 +162,9 @@ end
 stagger.GetOptions = function(self, displayID)
     local options = {}
     tAppendAll(options, statusBarElement:GetOptions(displayID))
-    tAppendAll(options, textElement:GetOptions(displayID))
     tAppendAll(options, {
         {
             type = 'title',
-            size = 14,
             width = 100,
             label = 'Stagger',
         },
@@ -211,7 +209,7 @@ stagger.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'staggerLightThreshold', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 25,
+            width = 50,
         },
         {
             type = 'range',
@@ -228,7 +226,7 @@ stagger.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'staggerHeavyThreshold', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 25,
+            width = 50,
         },
         {
             type = 'color-picker',
@@ -241,7 +239,7 @@ stagger.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'lightStaggerColor', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 16,
+            width = 25,
         },
         {
             type = 'color-picker',
@@ -254,7 +252,7 @@ stagger.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'moderateStaggerColor', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 16,
+            width = 25,
         },
         {
             type = 'color-picker',
@@ -267,9 +265,10 @@ stagger.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'heavyStaggerColor', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 16,
+            width = 25,
         },
     })
+    tAppendAll(options, textElement:GetOptions(displayID))
     return options
 end
 

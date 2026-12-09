@@ -303,7 +303,6 @@ runes.GetOptions = function(self, displayID)
     local options = {
         {
             type = 'title',
-            size = 14,
             width = 100,
             label = 'Runes',
         },
@@ -314,7 +313,7 @@ runes.GetOptions = function(self, displayID)
             min = 1,
             max = 1000,
             step = 1,
-            width = 20,
+            width = 33,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'runeWidth')
             end,
@@ -330,7 +329,7 @@ runes.GetOptions = function(self, displayID)
             min = 1,
             max = 100,
             step = 1,
-            width = 20,
+            width = 33,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'runeHeight')
             end,
@@ -346,7 +345,7 @@ runes.GetOptions = function(self, displayID)
             min = -3,
             max = 100,
             step = 1,
-            width = 20,
+            width = 33,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'runeSpacing')
             end,
@@ -372,7 +371,7 @@ runes.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'segmentLayout', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 25,
+            width = 50,
         },
         {
             type = 'toggle',
@@ -385,7 +384,7 @@ runes.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'segmentReverse', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 100,
+            width = 50,
         },
         {
             type = 'dropdown',
@@ -407,63 +406,7 @@ runes.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'runeBarTexture', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 40,
-        },
-        {
-            type = 'spacer',
-            width = 60,
-        },
-        {
-            type = 'color-picker',
-            label = 'Color',
-            name = 'runeColor',
-            currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'runeColor')
-            end,
-            onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'runeColor', value)
-                RDCore:RefreshDisplayByID(displayID)
-            end,
-            width = 16,
-        },
-        {
-            type = 'color-picker',
-            label = 'On Cooldown Color',
-            name = 'runeOnCDColor',
-            currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'runeOnCDColor')
-            end,
-            onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'runeOnCDColor', value)
-                RDCore:RefreshDisplayByID(displayID)
-            end,
-            width = 18,
-        },
-        {
-            type = 'color-picker',
-            label = 'Background Color',
-            name = 'runeBackgroundColor',
-            currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'runeBackgroundColor')
-            end,
-            onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'runeBackgroundColor', value)
-                RDCore:RefreshDisplayByID(displayID)
-            end,
-            width = 24,
-        },
-        {
-            type = 'color-picker',
-            label = 'Border Color',
-            name = 'runeBorderColor',
-            currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'runeBorderColor')
-            end,
-            onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'runeBorderColor', value)
-                RDCore:RefreshDisplayByID(displayID)
-            end,
-            width = 16,
+            width = 50,
         },
         {
             type = 'toggle',
@@ -476,13 +419,65 @@ runes.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'runeReadyGlow', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 100,
+            width = 50,
+        },
+        {
+            type = 'color-picker',
+            label = 'Color',
+            name = 'runeColor',
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'runeColor')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'runeColor', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 25,
+        },
+        {
+            type = 'color-picker',
+            label = 'On Cooldown Color',
+            name = 'runeOnCDColor',
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'runeOnCDColor')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'runeOnCDColor', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 25,
+        },
+        {
+            type = 'color-picker',
+            label = 'Background Color',
+            name = 'runeBackgroundColor',
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'runeBackgroundColor')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'runeBackgroundColor', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 25,
+        },
+        {
+            type = 'color-picker',
+            label = 'Border Color',
+            name = 'runeBorderColor',
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'runeBorderColor')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'runeBorderColor', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 25,
         },
         {
             type = 'title',
             size = 12,
             width = 100,
-            label = 'Rune Countdown Text',
+            label = 'Countdown Text',
         },
         {
             type = 'toggle',
@@ -504,8 +499,8 @@ runes.GetOptions = function(self, displayID)
             name = 'runeCDTextFormat',
             getOptions = function()
                 return {
-                    decimal = 'Decimal (1.5)',
-                    seconds = 'Seconds (2)',
+                    decimal = { label = 'Decimal (1.5)', order = 1 },
+                    seconds = { label = 'Seconds (2)', order = 2 },
                 }
             end,
             depends = function()
@@ -518,7 +513,7 @@ runes.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'runeCDTextFormat', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 25,
+            width = 50,
         },
         {
             type = 'range',
@@ -540,10 +535,6 @@ runes.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'runeCDTextThreshold', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 25,
-        },
-        {
-            type = 'spacer',
             width = 50,
         },
         {
@@ -572,25 +563,6 @@ runes.GetOptions = function(self, displayID)
             width = 25,
         },
         {
-            type = 'dropdown',
-            label = 'Font Flag',
-            name = 'runeFontFlag',
-            getOptions = function()
-                return EXUI.const.fontFlags
-            end,
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'runeShowText')
-            end,
-            currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'runeFontFlag')
-            end,
-            onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'runeFontFlag', value)
-                RDCore:RefreshDisplayByID(displayID)
-            end,
-            width = 25,
-        },
-        {
             type = 'range',
             label = 'Font Size',
             name = 'runeFontSize',
@@ -610,8 +582,27 @@ runes.GetOptions = function(self, displayID)
             width = 25,
         },
         {
+            type = 'dropdown',
+            label = 'Font Flag',
+            name = 'runeFontFlag',
+            getOptions = function()
+                return EXUI.const.fontFlags
+            end,
+            depends = function()
+                return RDCore:GetValueForDisplay(displayID, 'runeShowText')
+            end,
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'runeFontFlag')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'runeFontFlag', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 25,
+        },
+        {
             type = 'color-picker',
-            label = 'Text Color',
+            label = 'Color',
             name = 'runeTextColor',
             depends = function()
                 return RDCore:GetValueForDisplay(displayID, 'runeShowText')
@@ -656,10 +647,6 @@ runes.GetOptions = function(self, displayID)
                 RDCore:RefreshDisplayByID(displayID)
             end,
             width = 25,
-        },
-        {
-            type = 'spacer',
-            width = 50,
         },
         {
             type = 'range',

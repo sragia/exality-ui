@@ -531,6 +531,23 @@ chat.GetOptions = function(self, currTabID)
                 end,
             },
             {
+                type = 'range',
+                label = 'Fade Messages After',
+                name = 'hideAfter',
+                min = 0,
+                max = 300,
+                step = 5,
+                width = 50,
+                depends = enabled,
+                currentValue = function()
+                    return self:GetHideAfter()
+                end,
+                onChange = function(value)
+                    self.Data:SetValue('hideAfter', value)
+                    self:Refresh()
+                end,
+            },
+            {
                 type = 'title',
                 label = 'Timestamp',
                 width = 100,
@@ -567,38 +584,6 @@ chat.GetOptions = function(self, currTabID)
                 end,
             },
             {
-                type = 'color-picker',
-                label = 'Color',
-                name = 'timestampColor',
-                width = 50,
-                depends = showTimestamp,
-                currentValue = function()
-                    local r, g, b = self:GetTimestampColor()
-                    return ColorValue(r, g, b)
-                end,
-                onChange = function(value)
-                    self.Data:SetValue('timestampColor', StoreColor(value))
-                    self:Refresh()
-                end,
-            },
-            {
-                type = 'range',
-                label = 'Size',
-                name = 'timestampFontSize',
-                min = 8,
-                max = 24,
-                step = 1,
-                width = 50,
-                depends = showTimestamp,
-                currentValue = function()
-                    return self:GetTimestampFontSize()
-                end,
-                onChange = function(value)
-                    self.Data:SetValue('timestampFontSize', value)
-                    self:Refresh()
-                end,
-            },
-            {
                 type = 'dropdown',
                 label = 'Position',
                 name = 'timestampPlace',
@@ -625,6 +610,38 @@ chat.GetOptions = function(self, currTabID)
                 end,
                 onChange = function(value)
                     self.Data:SetValue('timestampAlign', value)
+                    self:Refresh()
+                end,
+            },
+            {
+                type = 'range',
+                label = 'Font Size',
+                name = 'timestampFontSize',
+                min = 8,
+                max = 24,
+                step = 1,
+                width = 50,
+                depends = showTimestamp,
+                currentValue = function()
+                    return self:GetTimestampFontSize()
+                end,
+                onChange = function(value)
+                    self.Data:SetValue('timestampFontSize', value)
+                    self:Refresh()
+                end,
+            },
+            {
+                type = 'color-picker',
+                label = 'Color',
+                name = 'timestampColor',
+                width = 25,
+                depends = showTimestamp,
+                currentValue = function()
+                    local r, g, b = self:GetTimestampColor()
+                    return ColorValue(r, g, b)
+                end,
+                onChange = function(value)
+                    self.Data:SetValue('timestampColor', StoreColor(value))
                     self:Refresh()
                 end,
             },
@@ -659,29 +676,6 @@ chat.GetOptions = function(self, currTabID)
                 end,
                 onChange = function(value)
                     self.Data:SetValue('classColor', value)
-                    self:Refresh()
-                end,
-            },
-            {
-                type = 'title',
-                label = 'Fading',
-                width = 100,
-                depends = enabled,
-            },
-            {
-                type = 'range',
-                label = 'Fade Messages After',
-                name = 'hideAfter',
-                min = 0,
-                max = 300,
-                step = 5,
-                width = 50,
-                depends = enabled,
-                currentValue = function()
-                    return self:GetHideAfter()
-                end,
-                onChange = function(value)
-                    self.Data:SetValue('hideAfter', value)
                     self:Refresh()
                 end,
             },
@@ -798,7 +792,7 @@ chat.GetOptions = function(self, currTabID)
             min = 280,
             max = 900,
             step = 10,
-            width = 50,
+            width = 33,
             depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('width') or 460
@@ -815,7 +809,7 @@ chat.GetOptions = function(self, currTabID)
             min = 160,
             max = 700,
             step = 10,
-            width = 50,
+            width = 33,
             depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('height') or 230
@@ -832,7 +826,7 @@ chat.GetOptions = function(self, currTabID)
             min = 0,
             max = 100,
             step = 5,
-            width = 50,
+            width = 33,
             depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('backgroundAlpha') or 70

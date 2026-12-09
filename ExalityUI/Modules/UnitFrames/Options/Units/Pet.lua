@@ -37,26 +37,11 @@ core:AddOption({
                 function()
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('pet', 'name')
                 end,
-                {
-                    type = 'range',
-                    label = 'Name Max Width %',
-                    name = 'nameMaxWidth',
-                    min = 0,
-                    max = 100,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('pet', 'nameMaxWidth')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('pet', 'nameMaxWidth', value)
-                        ufCore:UpdateFrameForUnit('pet')
-                    end,
-                },
-                function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('pet', 'name')
-                end,
                 function()
                     return EXUI:GetModule('uf-options-tag'):GetOptions('pet', 'name')
+                end,
+                function()
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('pet', 'name', { maxWidth = true })
                 end
             }
         },
@@ -68,10 +53,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('pet', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('pet', 'health')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('pet', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('pet', 'health')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('pet', 'health')
                 end
             }
         },
@@ -83,10 +68,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('pet', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('pet', 'healthperc')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('pet', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('pet', 'healthperc')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('pet', 'healthperc')
                 end
             }
         },

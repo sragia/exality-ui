@@ -139,11 +139,12 @@ function generalOptions:GetOptions(windowID)
                 meters:UpdateById(windowID)
             end,
         },
+        { type = 'spacer', width = 50 },
         {
             type = 'toggle',
             label = 'Lock Position',
             name = 'locked',
-            width = 50,
+            width = 33,
             depends = windowEnabled,
             currentValue = function()
                 return meters:GetValue(windowID, 'locked')
@@ -157,7 +158,7 @@ function generalOptions:GetOptions(windowID)
             type = 'toggle',
             label = 'Click Through',
             name = 'clickThrough',
-            width = 50,
+            width = 33,
             depends = windowEnabled,
             currentValue = function()
                 return meters:GetValue(windowID, 'clickThrough')
@@ -171,7 +172,7 @@ function generalOptions:GetOptions(windowID)
             type = 'toggle',
             label = 'Always Show Myself',
             name = 'alwaysShowSelf',
-            width = 100,
+            width = 33,
             depends = windowEnabled,
             currentValue = function()
                 return meters:GetValue(windowID, 'alwaysShowSelf')
@@ -322,6 +323,69 @@ function generalOptions:GetOptions(windowID)
                         meters:UpdateById(windowID)
                     end, { flex = 1 }),
                 },
+            },
+        },
+        self:GetCopyStyleGroup(windowID),
+    }
+end
+
+generalOptions.copySourceByWindow = {}
+
+function generalOptions:GetCopySource(windowID)
+    local options = meters:GetOtherWindowOptions(windowID)
+    local selected = self.copySourceByWindow[windowID]
+    if selected and options[selected] then
+        return selected
+    end
+    local first
+    for ID, option in pairs(options) do
+        if not first or option.order < options[first].order then
+            first = ID
+        end
+    end
+    return first
+end
+
+function generalOptions:GetCopyStyleGroup(windowID)
+    return {
+        type = 'optionGroup',
+        label = 'Copy Style',
+        flex = 1,
+        collapsible = true,
+        expanded = false,
+        depends = function()
+            return meters:GetModuleValue('enable') and meters:GetValue(windowID, 'enable')
+                and next(meters:GetOtherWindowOptions(windowID)) ~= nil
+        end,
+        children = {
+            {
+                type = 'dropdown',
+                label = 'Copy From',
+                name = 'copyStyleFrom',
+                width = 50,
+                getOptions = function()
+                    return meters:GetOtherWindowOptions(windowID)
+                end,
+                currentValue = function()
+                    return self:GetCopySource(windowID)
+                end,
+                onChange = function(value)
+                    self.copySourceByWindow[windowID] = value
+                end,
+            },
+            {
+                type = 'button',
+                label = 'Copy Style',
+                name = 'copyStyle',
+                width = 25,
+                tooltip = {
+                    text = 'Copies text, bar, icon and window styling from the chosen window. Name, view, visibility, size and position stay as they are.',
+                },
+                onClick = function()
+                    if meters:CopyStyle(self:GetCopySource(windowID), windowID) then
+                        optionsFields:RefreshOptions()
+                    end
+                end,
             },
         },
     }

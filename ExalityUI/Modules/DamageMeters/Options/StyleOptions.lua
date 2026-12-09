@@ -48,7 +48,7 @@ function styleOptions:GetOptions(windowID)
             type = 'toggle',
             label = 'Show View Title',
             name = 'showTitle',
-            width = 100,
+            width = 50,
             depends = enabled,
             currentValue = function()
                 return meters:GetValue(windowID, 'showTitle')
@@ -65,7 +65,7 @@ function styleOptions:GetOptions(windowID)
             type = 'toggle',
             label = 'Use Window Name',
             name = 'titleUseWindowName',
-            width = 100,
+            width = 50,
             tooltip = {
                 text = 'Show this window\'s name in the header instead of the view category.',
             },
@@ -84,7 +84,7 @@ function styleOptions:GetOptions(windowID)
             type = 'toggle',
             label = 'Show Combat Timer',
             name = 'showTimer',
-            width = 100,
+            width = 50,
             depends = enabled,
             currentValue = function()
                 return meters:GetValue(windowID, 'showTimer')
@@ -94,12 +94,13 @@ function styleOptions:GetOptions(windowID)
                 meters:UpdateById(windowID)
             end,
         },
+        { type = 'spacer', width = 50 },
         styleDropdown(windowID, 'windowStyle', { label = 'Window Style', depends = enabled }),
         {
             type = 'color-picker',
             label = 'Border Color',
             name = 'borderColor',
-            width = 50,
+            width = 25,
             depends = enabled,
             currentValue = function()
                 return meters:GetValue(windowID, 'borderColor')
@@ -113,7 +114,7 @@ function styleOptions:GetOptions(windowID)
             type = 'color-picker',
             label = 'Backdrop Color',
             name = 'backdropColor',
-            width = 50,
+            width = 25,
             depends = enabled,
             currentValue = function()
                 return meters:GetValue(windowID, 'backdropColor')
@@ -173,7 +174,7 @@ function styleOptions:GetOptions(windowID)
             type = 'range',
             label = 'Bar Spacing',
             name = 'barSpacing',
-            min = 0,
+            min = -3,
             max = 8,
             step = 1,
             width = 25,
@@ -186,11 +187,12 @@ function styleOptions:GetOptions(windowID)
                 meters:UpdateById(windowID)
             end,
         },
+        { type = 'spacer', width = 50 },
         {
             type = 'toggle',
             label = 'Class Color',
             name = 'useClassColor',
-            width = 100,
+            width = 50,
             depends = enabled,
             currentValue = function()
                 return meters:GetValue(windowID, 'useClassColor')
@@ -205,7 +207,7 @@ function styleOptions:GetOptions(windowID)
             type = 'color-picker',
             label = 'Custom Bar Color',
             name = 'customBarColor',
-            width = 50,
+            width = 25,
             depends = function()
                 return enabled() and not meters:GetValue(windowID, 'useClassColor')
             end,

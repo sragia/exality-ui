@@ -195,7 +195,7 @@ genericPower.GetOptions = function(self, displayID)
                     core:UpdateValueForDisplay(displayID, 'costPredictionTexture', value)
                     core:RefreshDisplayByID(displayID)
                 end,
-                width = 40,
+                width = 50,
             },
             {
                 type = 'color-picker',
@@ -211,7 +211,7 @@ genericPower.GetOptions = function(self, displayID)
                     core:UpdateValueForDisplay(displayID, 'costPredictionColor', value)
                     core:RefreshDisplayByID(displayID)
                 end,
-                width = 35,
+                width = 25,
             },
         })
     end

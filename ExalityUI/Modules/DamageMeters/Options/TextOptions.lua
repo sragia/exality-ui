@@ -42,8 +42,11 @@ local function usesCustomFont(windowID, textKey)
 end
 
 function textOptions:GetTextSection(windowID, textKey, label, enabled)
+    local shown = function()
+        return enabled() and meters:GetTextValue(windowID, textKey, 'show') ~= false
+    end
     local customFont = function()
-        return enabled() and usesCustomFont(windowID, textKey)
+        return shown() and usesCustomFont(windowID, textKey)
     end
 
     local function updateText(field, value)
@@ -55,22 +58,8 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
     local function shadowKey(key)
         return 'font' .. key:sub(#shadowPrefix + 1)
     end
-    local shadowFields = EXUI.utils.fontShadowFields(
-        shadowPrefix,
-        function(key)
-            return meters:GetTextValue(windowID, textKey, shadowKey(key))
-        end,
-        function(key, value)
-            updateText(shadowKey(key), value)
-        end,
-        25,
-        function()
-            optionsFields:RefreshOptions()
-        end,
-        { depends = customFont, fillRow = true }
-    )
 
-    return EXUI.utils.insertAfterField({
+    local fields = {
         {
             type = 'title',
             label = label,
@@ -80,21 +69,22 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
             type = 'toggle',
             label = 'Show',
             name = textKey .. 'Show',
-            width = 100,
+            width = 50,
             depends = enabled,
             currentValue = function()
                 return meters:GetTextValue(windowID, textKey, 'show') ~= false
             end,
             onChange = function(value)
                 updateText('show', value)
+                optionsFields:RefreshOptions()
             end,
         },
         {
             type = 'color-picker',
             label = 'Color',
             name = textKey .. 'Color',
-            width = 50,
-            depends = enabled,
+            width = 25,
+            depends = shown,
             currentValue = function()
                 return meters:GetTextValue(windowID, textKey, 'color')
             end,
@@ -103,11 +93,28 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
             end,
         },
         {
+            type = 'range',
+            label = 'Width',
+            name = textKey .. 'Width',
+            min = 0,
+            max = 240,
+            step = 1,
+            width = 25,
+            depends = shown,
+            tooltip = { text = 'Text width in pixels, longer text is cut off. 0 fits the text.' },
+            currentValue = function()
+                return meters:GetTextValue(windowID, textKey, 'width')
+            end,
+            onChange = function(value)
+                updateText('width', value)
+            end,
+        },
+        {
             type = 'toggle',
             label = 'Use Default Font',
             name = textKey .. 'UseDefaultFont',
-            width = 100,
-            depends = enabled,
+            width = 50,
+            depends = shown,
             currentValue = function()
                 return meters:GetTextValue(windowID, textKey, 'useDefaultFont') ~= false
             end,
@@ -116,6 +123,7 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
                 optionsFields:RefreshOptions()
             end,
         },
+        { type = 'spacer', width = 50, depends = shown },
         {
             type = 'dropdown',
             label = 'Font',
@@ -163,12 +171,28 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
                 updateText('fontSize', value)
             end,
         },
+    }
+    EXUI.utils.append(fields, EXUI.utils.fontShadowFields(
+        shadowPrefix,
+        function(key)
+            return meters:GetTextValue(windowID, textKey, shadowKey(key))
+        end,
+        function(key, value)
+            updateText(shadowKey(key), value)
+        end,
+        25,
+        function()
+            optionsFields:RefreshOptions()
+        end,
+        { depends = customFont }
+    ))
+    EXUI.utils.append(fields, {
         {
             type = 'anchor-point',
             label = 'Anchor Point',
             name = textKey .. 'AnchorPoint',
-            width = 50,
-            depends = enabled,
+            width = 25,
+            depends = shown,
             currentValue = function()
                 return meters:GetTextValue(windowID, textKey, 'anchorPoint')
             end,
@@ -180,8 +204,8 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
             type = 'anchor-point',
             label = 'Relative Anchor Point',
             name = textKey .. 'RelativePoint',
-            width = 50,
-            depends = enabled,
+            width = 25,
+            depends = shown,
             currentValue = function()
                 return meters:GetTextValue(windowID, textKey, 'relativePoint')
             end,
@@ -189,6 +213,7 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
                 updateText('relativePoint', value)
             end,
         },
+        { type = 'spacer', width = 50, depends = shown },
         {
             type = 'range',
             label = 'X Offset',
@@ -197,7 +222,7 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
             max = 200,
             step = 1,
             width = 25,
-            depends = enabled,
+            depends = shown,
             currentValue = function()
                 return meters:GetTextValue(windowID, textKey, 'XOff')
             end,
@@ -213,7 +238,7 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
             max = 40,
             step = 1,
             width = 25,
-            depends = enabled,
+            depends = shown,
             currentValue = function()
                 return meters:GetTextValue(windowID, textKey, 'YOff')
             end,
@@ -221,28 +246,66 @@ function textOptions:GetTextSection(windowID, textKey, label, enabled)
                 updateText('YOff', value)
             end,
         },
-        {
-            type = 'range',
-            label = 'Width',
-            name = textKey .. 'Width',
-            min = 0,
-            max = 240,
-            step = 1,
-            width = 50,
-            depends = enabled,
-            currentValue = function()
-                return meters:GetTextValue(windowID, textKey, 'width')
-            end,
-            onChange = function(value)
-                updateText('width', value)
-            end,
-        },
-    }, textKey .. 'FontSize', shadowFields)
+    })
+    return fields
 end
 
 function textOptions:GetOptions(windowID)
     local enabled = windowEnabled(windowID)
+    local iconShown = function()
+        return enabled() and meters:GetIconValue(windowID, 'show')
+    end
     local options = {
+        {
+            type = 'title',
+            label = 'Format',
+            width = 100,
+        },
+        {
+            type = 'toggle',
+            label = 'Class Color Name',
+            name = 'classColorName',
+            width = 50,
+            depends = enabled,
+            currentValue = function()
+                return meters:GetValue(windowID, 'classColorName')
+            end,
+            onChange = function(value)
+                meters:UpdateValue(windowID, 'classColorName', value)
+                meters:UpdateById(windowID)
+            end,
+        },
+        {
+            type = 'toggle',
+            label = 'Show Rank',
+            name = 'showRank',
+            width = 50,
+            depends = enabled,
+            currentValue = function()
+                return meters:GetValue(windowID, 'showRank')
+            end,
+            onChange = function(value)
+                meters:UpdateValue(windowID, 'showRank', value)
+                meters:UpdateById(windowID)
+            end,
+        },
+        {
+            type = 'range',
+            label = 'Value Decimals',
+            name = 'valueDecimals',
+            min = 0,
+            max = 2,
+            step = 1,
+            width = 50,
+            depends = enabled,
+            currentValue = function()
+                return meters:GetValue(windowID, 'valueDecimals')
+            end,
+            onChange = function(value)
+                meters:UpdateValue(windowID, 'valueDecimals', value)
+                meters:UpdateById(windowID)
+            end,
+        },
         {
             type = 'title',
             label = 'Default Font',
@@ -312,54 +375,9 @@ function textOptions:GetOptions(windowID)
         function()
             optionsFields:RefreshOptions()
         end,
-        { depends = enabled, fillRow = true }
+        { depends = enabled }
     ))
     EXUI.utils.append(options, {
-        {
-            type = 'toggle',
-            label = 'Class Color Name',
-            name = 'classColorName',
-            width = 100,
-            depends = enabled,
-            currentValue = function()
-                return meters:GetValue(windowID, 'classColorName')
-            end,
-            onChange = function(value)
-                meters:UpdateValue(windowID, 'classColorName', value)
-                meters:UpdateById(windowID)
-            end,
-        },
-        {
-            type = 'range',
-            label = 'Value Decimals',
-            name = 'valueDecimals',
-            min = 0,
-            max = 2,
-            step = 1,
-            width = 50,
-            depends = enabled,
-            currentValue = function()
-                return meters:GetValue(windowID, 'valueDecimals')
-            end,
-            onChange = function(value)
-                meters:UpdateValue(windowID, 'valueDecimals', value)
-                meters:UpdateById(windowID)
-            end,
-        },
-        {
-            type = 'toggle',
-            label = 'Show Rank',
-            name = 'showRank',
-            width = 100,
-            depends = enabled,
-            currentValue = function()
-                return meters:GetValue(windowID, 'showRank')
-            end,
-            onChange = function(value)
-                meters:UpdateValue(windowID, 'showRank', value)
-                meters:UpdateById(windowID)
-            end,
-        },
         {
             type = 'title',
             label = 'Icon',
@@ -369,7 +387,7 @@ function textOptions:GetOptions(windowID)
             type = 'toggle',
             label = 'Show Spec / Class Icon',
             name = 'iconShow',
-            width = 100,
+            width = 50,
             depends = enabled,
             currentValue = function()
                 return meters:GetIconValue(windowID, 'show')
@@ -377,8 +395,10 @@ function textOptions:GetOptions(windowID)
             onChange = function(value)
                 meters:UpdateIconValue(windowID, 'show', value)
                 meters:UpdateById(windowID)
+                optionsFields:RefreshOptions()
             end,
         },
+        { type = 'spacer', width = 50, depends = iconShown },
         {
             type = 'range',
             label = 'Width',
@@ -387,7 +407,7 @@ function textOptions:GetOptions(windowID)
             max = 64,
             step = 1,
             width = 25,
-            depends = enabled,
+            depends = iconShown,
             currentValue = function()
                 return meters:GetIconValue(windowID, 'width')
             end,
@@ -404,7 +424,7 @@ function textOptions:GetOptions(windowID)
             max = 64,
             step = 1,
             width = 25,
-            depends = enabled,
+            depends = iconShown,
             currentValue = function()
                 return meters:GetIconValue(windowID, 'height')
             end,
@@ -417,8 +437,8 @@ function textOptions:GetOptions(windowID)
             type = 'dropdown',
             label = 'Style',
             name = 'iconStyle',
-            width = 50,
-            depends = enabled,
+            width = 25,
+            depends = iconShown,
             getOptions = function()
                 return styles:GetDropdownOptions()
             end,
@@ -437,8 +457,8 @@ function textOptions:GetOptions(windowID)
             min = 0,
             max = 40,
             step = 1,
-            width = 50,
-            depends = enabled,
+            width = 25,
+            depends = iconShown,
             currentValue = function()
                 return meters:GetIconValue(windowID, 'zoom')
             end,
@@ -451,8 +471,8 @@ function textOptions:GetOptions(windowID)
             type = 'anchor-point',
             label = 'Anchor Point',
             name = 'iconAnchorPoint',
-            width = 50,
-            depends = enabled,
+            width = 25,
+            depends = iconShown,
             currentValue = function()
                 return meters:GetIconValue(windowID, 'anchorPoint')
             end,
@@ -465,8 +485,8 @@ function textOptions:GetOptions(windowID)
             type = 'anchor-point',
             label = 'Relative Anchor Point',
             name = 'iconRelativePoint',
-            width = 50,
-            depends = enabled,
+            width = 25,
+            depends = iconShown,
             currentValue = function()
                 return meters:GetIconValue(windowID, 'relativePoint')
             end,
@@ -475,6 +495,7 @@ function textOptions:GetOptions(windowID)
                 meters:UpdateById(windowID)
             end,
         },
+        { type = 'spacer', width = 50, depends = iconShown },
         {
             type = 'range',
             label = 'X Offset',
@@ -483,7 +504,7 @@ function textOptions:GetOptions(windowID)
             max = 200,
             step = 1,
             width = 25,
-            depends = enabled,
+            depends = iconShown,
             currentValue = function()
                 return meters:GetIconValue(windowID, 'XOff')
             end,
@@ -500,7 +521,7 @@ function textOptions:GetOptions(windowID)
             max = 40,
             step = 1,
             width = 25,
-            depends = enabled,
+            depends = iconShown,
             currentValue = function()
                 return meters:GetIconValue(windowID, 'YOff')
             end,

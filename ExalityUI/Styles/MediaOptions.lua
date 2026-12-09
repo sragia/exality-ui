@@ -198,6 +198,7 @@ local function pickerFields(kind)
             label = L['To'],
             name = 'media-to',
             width = 50,
+            advanced = false,
             isFontDropdown = isFont,
             isTextureDropdown = not isFont,
             getOptions = function()

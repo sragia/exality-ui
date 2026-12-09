@@ -58,7 +58,7 @@ function containerOptions:GetOptions(displayID)
             type = 'edit-box',
             label = 'Name',
             name = 'name',
-            width = 100,
+            width = 50,
             currentValue = function()
                 return ufAuras:GetDisplayValue(displayID, 'name')
             end,
@@ -106,6 +106,23 @@ function containerOptions:GetOptions(displayID)
     end
 
     append(fields, {
+        {
+            type = 'toggle',
+            label = 'Hide When Unit Not Visible',
+            name = 'hideWhenUnitNotVisible',
+            width = 100,
+            advanced = true,
+            tooltip = {
+                text = 'Hide this display while the unit is in a different instance or zone. Blizzard ignores most aura filters for such units and shows every buff/debuff.',
+            },
+            currentValue = function()
+                return ufAuras:GetDisplayValue(displayID, 'hideWhenUnitNotVisible') ~= false
+            end,
+            onChange = function(v)
+                ufAuras:UpdateDisplayValue(displayID, 'hideWhenUnitNotVisible', v and true or false)
+                ufAuras:RefreshDisplay(displayID)
+            end,
+        },
         { type = 'title', label = 'Position on Unit Frame', width = 100 },
         {
             type = 'anchor-point',
@@ -183,7 +200,7 @@ function containerOptions:GetOptions(displayID)
             max = 200,
             step = 1,
             width = 50,
-            tooltip = 'Offset above the unit frame overlay (border). Default 10 keeps auras above the border.',
+            tooltip = { text = 'Offset above the unit frame overlay (border). Default 10 keeps auras above the border.' },
             currentValue = function()
                 local value = ufAuras:GetDisplayValue(displayID, 'frameLevel')
                 if value == nil then
@@ -247,25 +264,9 @@ function containerOptions:GetOptions(displayID)
         },
         {
             type = 'toggle',
-            label = 'Hide When Unit Not Visible',
-            name = 'hideWhenUnitNotVisible',
-            width = 100,
-            tooltip = {
-                text = 'Hide this display while the unit is in a different instance or zone. Blizzard ignores most aura filters for such units and shows every buff/debuff.',
-            },
-            currentValue = function()
-                return ufAuras:GetDisplayValue(displayID, 'hideWhenUnitNotVisible') ~= false
-            end,
-            onChange = function(v)
-                ufAuras:UpdateDisplayValue(displayID, 'hideWhenUnitNotVisible', v and true or false)
-                ufAuras:RefreshDisplay(displayID)
-            end,
-        },
-        {
-            type = 'toggle',
             label = 'Match Unit Frame Width',
             name = 'matchUnitFrameWidth',
-            width = 100,
+            width = 50,
             currentValue = function()
                 local value = ufAuras:GetDisplayValue(displayID, 'matchUnitFrameWidth')
                 return value ~= false
@@ -283,7 +284,7 @@ function containerOptions:GetOptions(displayID)
             min = 1,
             max = 1000,
             step = 1,
-            width = 100,
+            width = 50,
             tooltip = {
                 text = 'Maximum size along the primary layout axis before wrapping (row width for Rows, column height for Columns).',
             },
@@ -357,7 +358,7 @@ function containerOptions:GetOptions(displayID)
             type = 'toggle',
             label = 'Enable',
             name = 'itemEnchantEnable',
-            width = 100,
+            width = 50,
             currentValue = function() return ufAuras:GetContainerValue(displayID, 'itemEnchantEnable') end,
             onChange = function(v)
                 ufAuras:UpdateContainerValue(displayID, 'itemEnchantEnable', v)
@@ -376,24 +377,10 @@ function containerOptions:GetOptions(displayID)
                 type = 'toggle',
                 label = 'Hide Permanent',
                 name = 'itemEnchantHidePermanent',
-                width = 100,
+                width = 50,
                 currentValue = function() return ufAuras:GetContainerValue(displayID, 'itemEnchantHidePermanent') end,
                 onChange = function(v)
                     ufAuras:UpdateContainerValue(displayID, 'itemEnchantHidePermanent', v)
-                    ufAuras:RefreshDisplay(displayID)
-                end,
-            },
-            {
-                type = 'dropdown',
-                label = 'Placement',
-                name = 'itemEnchantPlacement',
-                width = 50,
-                getOptions = function()
-                    return { BeforeAuraGroups = 'Before Groups', AfterAuraGroups = 'After Groups' }
-                end,
-                currentValue = function() return ufAuras:GetContainerValue(displayID, 'itemEnchantPlacement') end,
-                onChange = function(v)
-                    ufAuras:UpdateContainerValue(displayID, 'itemEnchantPlacement', v)
                     ufAuras:RefreshDisplay(displayID)
                 end,
             },
@@ -423,10 +410,24 @@ function containerOptions:GetOptions(displayID)
                 type = 'toggle',
                 label = 'Ranged',
                 name = 'itemEnchantRanged',
-                width = 34,
+                width = 33,
                 currentValue = function() return ufAuras:GetContainerValue(displayID, 'itemEnchantRanged') end,
                 onChange = function(v)
                     ufAuras:UpdateContainerValue(displayID, 'itemEnchantRanged', v)
+                    ufAuras:RefreshDisplay(displayID)
+                end,
+            },
+            {
+                type = 'dropdown',
+                label = 'Placement',
+                name = 'itemEnchantPlacement',
+                width = 50,
+                getOptions = function()
+                    return { BeforeAuraGroups = 'Before Groups', AfterAuraGroups = 'After Groups' }
+                end,
+                currentValue = function() return ufAuras:GetContainerValue(displayID, 'itemEnchantPlacement') end,
+                onChange = function(v)
+                    ufAuras:UpdateContainerValue(displayID, 'itemEnchantPlacement', v)
                     ufAuras:RefreshDisplay(displayID)
                 end,
             },

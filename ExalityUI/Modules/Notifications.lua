@@ -112,42 +112,38 @@ notifications.GetOptions = function(self)
     local function enabled()
         return self.Data:GetValue('enable')
     end
-    local function styleToggle(label, key, parentKey)
-        return {
-            type = 'toggle',
-            label = label,
-            name = key,
-            depends = function()
-                return enabled() and (not parentKey or self.Data:GetValue(parentKey))
-            end,
-            currentValue = function()
-                return self.Data:GetValue(key)
-            end,
-            onChange = function(value)
-                self.Data:SetValue(key, value)
-                self:UpdateActiveStyles()
-                optionsFields:RefreshOptions()
-            end,
-            width = 25,
-        }
+    local function styleToggle(field, parentKey)
+        local key = field.name
+        field.type = 'toggle'
+        field.depends = function()
+            return enabled() and (not parentKey or self.Data:GetValue(parentKey))
+        end
+        field.currentValue = function()
+            return self.Data:GetValue(key)
+        end
+        field.onChange = function(value)
+            self.Data:SetValue(key, value)
+            self:UpdateActiveStyles()
+            optionsFields:RefreshOptions()
+        end
+        field.width = 50
+        return field
     end
-    local function styleColor(label, key, parentKey)
-        return {
-            type = 'color-picker',
-            label = label,
-            name = key,
-            depends = function()
-                return enabled() and self.Data:GetValue(parentKey)
-            end,
-            currentValue = function()
-                return self.Data:GetValue(key)
-            end,
-            onChange = function(value)
-                self.Data:SetValue(key, value)
-                self:UpdateActiveStyles()
-            end,
-            width = 25,
-        }
+    local function styleColor(field, parentKey)
+        local key = field.name
+        field.type = 'color-picker'
+        field.depends = function()
+            return enabled() and self.Data:GetValue(parentKey)
+        end
+        field.currentValue = function()
+            return self.Data:GetValue(key)
+        end
+        field.onChange = function(value)
+            self.Data:SetValue(key, value)
+            self:UpdateActiveStyles()
+        end
+        field.width = 25
+        return field
     end
 
     local strataFields = EXUI.utils.frameStrataFields(function(key)
@@ -156,9 +152,8 @@ notifications.GetOptions = function(self)
         self.Data:SetValue(key, value)
         self:ApplyFrameStrata()
     end, {
-        depends = function()
-            return self.Data:GetValue('enable')
-        end,
+        depends = enabled,
+        width = 50,
     })
     local fields = {
         {
@@ -196,30 +191,24 @@ notifications.GetOptions = function(self)
             type = 'button',
             label = 'Toggle Preview',
             name = 'preview',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             onClick = function()
                 self:Preview()
             end,
             color = EXUI.const.colors.accent,
-            width = 20,
+            width = 25,
         },
         {
             type = 'title',
             label = 'Position',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             width = 100,
         },
         {
             type = 'anchor-point',
             label = 'Anchor Point',
             name = 'anchor',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('anchor')
             end,
@@ -227,15 +216,13 @@ notifications.GetOptions = function(self)
                 self.Data:SetValue('anchor', value)
                 self:UpdatePosition()
             end,
-            width = 23,
+            width = 50,
         },
         {
             type = 'anchor-point',
             label = 'Relative Anchor Point',
             name = 'relativeAnchor',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('relativeAnchor')
             end,
@@ -243,11 +230,7 @@ notifications.GetOptions = function(self)
                 self.Data:SetValue('relativeAnchor', value)
                 self:UpdatePosition()
             end,
-            width = 23,
-        },
-        {
-            type = 'spacer',
-            width = 54,
+            width = 50,
         },
         {
             type = 'range',
@@ -256,9 +239,7 @@ notifications.GetOptions = function(self)
             min = -1000,
             max = 1000,
             step = 1,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('XOff')
             end,
@@ -266,7 +247,7 @@ notifications.GetOptions = function(self)
                 self.Data:SetValue('XOff', value)
                 self:UpdatePosition()
             end,
-            width = 23,
+            width = 50,
         },
         {
             type = 'range',
@@ -275,9 +256,7 @@ notifications.GetOptions = function(self)
             min = -1000,
             max = 1000,
             step = 1,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('YOff')
             end,
@@ -285,12 +264,10 @@ notifications.GetOptions = function(self)
                 self.Data:SetValue('YOff', value)
                 self:UpdatePosition()
             end,
-            width = 23,
+            width = 50,
         },
-        {
-            type = 'spacer',
-            width = 54,
-        },
+        strataFields[1],
+        strataFields[2],
         {
             type = 'range',
             label = 'Spacing',
@@ -298,9 +275,7 @@ notifications.GetOptions = function(self)
             min = 0,
             max = 100,
             step = 1,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('spacing')
             end,
@@ -308,25 +283,20 @@ notifications.GetOptions = function(self)
                 self.Data:SetValue('spacing', value)
                 self:Refresh()
             end,
-            width = 23,
+            width = 50,
+            advanced = true,
         },
-        strataFields[1],
-        strataFields[2],
         {
             type = 'title',
-            label = 'Style',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            label = 'Text',
+            depends = enabled,
             width = 100,
         },
         {
             type = 'dropdown',
             label = 'Font',
             name = 'font',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             getOptions = function()
                 local fonts = LSM:List('font')
                 local options = {}
@@ -343,26 +313,7 @@ notifications.GetOptions = function(self)
                 self.Data:SetValue('font', value)
                 self:UpdateActiveStyles()
             end,
-            width = 25,
-        },
-        {
-            type = 'dropdown',
-            label = 'Font Flag',
-            name = 'fontFlag',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
-            getOptions = function()
-                return EXUI.const.fontFlags
-            end,
-            currentValue = function()
-                return self.Data:GetValue('fontFlag')
-            end,
-            onChange = function(value)
-                self.Data:SetValue('fontFlag', value)
-                self:UpdateActiveStyles()
-            end,
-            width = 25,
+            width = 50,
         },
         {
             type = 'range',
@@ -371,14 +322,29 @@ notifications.GetOptions = function(self)
             min = 1,
             max = 40,
             step = 1,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('fontSize')
             end,
             onChange = function(value)
                 self.Data:SetValue('fontSize', value)
+                self:UpdateActiveStyles()
+            end,
+            width = 25,
+        },
+        {
+            type = 'dropdown',
+            label = 'Font Flag',
+            name = 'fontFlag',
+            depends = enabled,
+            getOptions = function()
+                return EXUI.const.fontFlags
+            end,
+            currentValue = function()
+                return self.Data:GetValue('fontFlag')
+            end,
+            onChange = function(value)
+                self.Data:SetValue('fontFlag', value)
                 self:UpdateActiveStyles()
             end,
             width = 25,
@@ -397,7 +363,7 @@ notifications.GetOptions = function(self)
         function()
             optionsFields:RefreshOptions()
         end,
-        { depends = enabled }
+        { depends = enabled, fillRow = true }
     ))
     return EXUI.utils.append(fields, {
         {
@@ -406,13 +372,9 @@ notifications.GetOptions = function(self)
             depends = enabled,
             width = 100,
         },
-        styleToggle('Show Background', 'background'),
-        styleColor('Background Color', 'backgroundColor', 'background'),
-        styleToggle('Color by Item Quality', 'backgroundQualityColor', 'background'),
-        {
-            type = 'spacer',
-            width = 25,
-        },
+        styleToggle({ label = 'Show Background', name = 'background' }),
+        styleColor({ label = 'Background Color', name = 'backgroundColor' }, 'background'),
+        styleToggle({ label = 'Color by Item Quality', name = 'backgroundQualityColor' }, 'background'),
         {
             type = 'title',
             label = 'Icon',
@@ -434,24 +396,7 @@ notifications.GetOptions = function(self)
                 self.Data:SetValue('iconSize', value)
                 self:UpdateActiveStyles()
             end,
-            width = 25,
-        },
-        {
-            type = 'range',
-            label = 'Icon Zoom',
-            name = 'iconZoom',
-            depends = enabled,
-            min = 0,
-            max = 50,
-            step = 1,
-            currentValue = function()
-                return self.Data:GetValue('iconZoom')
-            end,
-            onChange = function(value)
-                self.Data:SetValue('iconZoom', value)
-                self:UpdateActiveStyles()
-            end,
-            width = 25,
+            width = 50,
         },
         {
             type = 'dropdown',
@@ -471,13 +416,26 @@ notifications.GetOptions = function(self)
             width = 25,
         },
         {
-            type = 'spacer',
+            type = 'range',
+            label = 'Icon Zoom',
+            name = 'iconZoom',
+            depends = enabled,
+            min = 0,
+            max = 50,
+            step = 1,
+            currentValue = function()
+                return self.Data:GetValue('iconZoom')
+            end,
+            onChange = function(value)
+                self.Data:SetValue('iconZoom', value)
+                self:UpdateActiveStyles()
+            end,
             width = 25,
         },
-        styleToggle('Show Icon Border', 'iconBorder'),
-        styleColor('Icon Border Color', 'iconBorderColor', 'iconBorder'),
-        styleToggle('Show Icon Shadow', 'iconShadow'),
-        styleColor('Icon Shadow Color', 'iconShadowColor', 'iconShadow'),
+        styleToggle({ label = 'Show Icon Border', name = 'iconBorder' }),
+        styleColor({ label = 'Icon Border Color', name = 'iconBorderColor' }, 'iconBorder'),
+        styleToggle({ label = 'Show Icon Shadow', name = 'iconShadow' }),
+        styleColor({ label = 'Icon Shadow Color', name = 'iconShadowColor' }, 'iconShadow'),
         {
             type = 'range',
             label = 'Icon Shadow Size',

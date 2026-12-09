@@ -66,7 +66,7 @@ function visualOptions:MakeTextFields(displayID, groupID, prefix, label, options
             type = 'dropdown',
             label = 'Time Format',
             name = 'durationFormat',
-            width = 100,
+            width = 50,
             getOptions = function()
                 return durationFormat:GetFormatOptions()
             end,
@@ -79,6 +79,7 @@ function visualOptions:MakeTextFields(displayID, groupID, prefix, label, options
                 auraDisplays:RefreshDisplay(displayID)
             end,
         })
+        table.insert(fields, { type = 'spacer', width = 50 })
     end
 
     append(fields, {
@@ -87,6 +88,7 @@ function visualOptions:MakeTextFields(displayID, groupID, prefix, label, options
             label = 'Font',
             name = prefix .. 'Font',
             width = 25,
+            isFontDropdown = true,
             getOptions = function()
                 local fonts = {}
                 if LSM then for _, font in ipairs(LSM:List('font')) do fonts[font] = font end end
@@ -100,7 +102,7 @@ function visualOptions:MakeTextFields(displayID, groupID, prefix, label, options
         },
         {
             type = 'range',
-            label = 'Size',
+            label = 'Font Size',
             name = prefix .. 'FontSize',
             min = 6,
             max = 32,
@@ -146,8 +148,7 @@ function visualOptions:MakeTextFields(displayID, groupID, prefix, label, options
             updateVisual(displayID, groupID, key, value)
         end,
         25,
-        refreshEditorOptions,
-        { fillRow = true }
+        refreshEditorOptions
     ))
 
     append(fields, {
@@ -219,7 +220,7 @@ function visualOptions:GetOptions(displayID, groupID)
             type = 'dropdown',
             label = 'Style',
             name = 'displayStyle',
-            width = 100,
+            width = 50,
             getOptions = function()
                 return { icon = 'Icon', bar = 'Bar', glow = 'Glow' }
             end,
@@ -232,78 +233,9 @@ function visualOptions:GetOptions(displayID, groupID)
         },
     })
 
-    append(fields, {
-        { type = 'title', label = 'Group Layout',    width = 100 },
-        {
-            type = 'range',
-            label = 'Spacing X',
-            name = 'elementSpacingX',
-            min = 0,
-            max = 50,
-            step = 1,
-            width = 25,
-            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'elementSpacingX') end,
-            onChange = function(v)
-                auraDisplays:UpdateGroupVisual(displayID, groupID, 'elementSpacingX', v); auraDisplays:RefreshDisplay(
-                    displayID)
-            end,
-        },
-        {
-            type = 'range',
-            label = 'Spacing Y',
-            name = 'elementSpacingY',
-            min = 0,
-            max = 50,
-            step = 1,
-            width = 25,
-            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'elementSpacingY') end,
-            onChange = function(v)
-                auraDisplays:UpdateGroupVisual(displayID, groupID, 'elementSpacingY', v); auraDisplays:RefreshDisplay(
-                    displayID)
-            end,
-        },
-        {
-            type = 'range',
-            label = 'Gap X',
-            name = 'gapX',
-            min = 0,
-            max = 50,
-            step = 1,
-            width = 25,
-            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'gapX') end,
-            onChange = function(v)
-                auraDisplays:UpdateGroupVisual(displayID, groupID, 'gapX', v); auraDisplays:RefreshDisplay(displayID)
-            end,
-        },
-        {
-            type = 'range',
-            label = 'Gap Y',
-            name = 'gapY',
-            min = 0,
-            max = 50,
-            step = 1,
-            width = 25,
-            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'gapY') end,
-            onChange = function(v)
-                auraDisplays:UpdateGroupVisual(displayID, groupID, 'gapY', v); auraDisplays:RefreshDisplay(displayID)
-            end,
-        },
-        {
-            type = 'toggle',
-            label = 'Group Starts on New Row',
-            name = 'forceNewRow',
-            width = 100,
-            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'forceNewRow') end,
-            onChange = function(v)
-                auraDisplays:UpdateGroupVisual(displayID, groupID, 'forceNewRow', v); auraDisplays:RefreshDisplay(
-                    displayID)
-            end,
-        },
-    })
-
     if isBarStyle(displayID, groupID) then
         append(fields, {
-            { type = 'title', label = 'Bar',        width = 100 },
+            { type = 'title', label = 'Bar', width = 100 },
             {
                 type = 'range',
                 label = 'Width',
@@ -347,6 +279,7 @@ function visualOptions:GetOptions(displayID, groupID)
                 label = 'Texture',
                 name = 'barTexture',
                 width = 50,
+                isTextureDropdown = true,
                 getOptions = function()
                     local textures = {}
                     if LSM then
@@ -373,12 +306,12 @@ function visualOptions:GetOptions(displayID, groupID)
                 currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'barTimerDirection') end,
                 onChange = function(v) updateVisual(displayID, groupID, 'barTimerDirection', v) end,
             },
-            { type = 'title', label = 'Bar Border', width = 100 },
+            { type = 'title', label = 'Border', size = 14, width = 100 },
             {
                 type = 'color-picker',
                 label = 'Color',
                 name = 'barBorderColor',
-                width = 50,
+                width = 25,
                 currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'barBorderColor') end,
                 onChange = function(v) updateVisual(displayID, groupID, 'barBorderColor', v) end,
             },
@@ -389,11 +322,11 @@ function visualOptions:GetOptions(displayID, groupID)
                 min = 1,
                 max = 8,
                 step = 1,
-                width = 50,
+                width = 25,
                 currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'barBorderThickness') end,
                 onChange = function(v) updateVisual(displayID, groupID, 'barBorderThickness', v) end,
             },
-            { type = 'title', label = 'Bar Icon', width = 100 },
+            { type = 'title', label = 'Icon', size = 14, width = 100 },
             {
                 type = 'toggle',
                 label = 'Show Icon',
@@ -445,7 +378,7 @@ function visualOptions:GetOptions(displayID, groupID)
                     type = 'toggle',
                     label = 'Show Border',
                     name = 'showIconBorder',
-                    width = 100,
+                    width = 50,
                     currentValue = function()
                         return auraDisplays:GetGroupVisual(displayID, groupID, 'showIconBorder') ~= false
                     end,
@@ -459,7 +392,7 @@ function visualOptions:GetOptions(displayID, groupID)
                         type = 'color-picker',
                         label = 'Border Color',
                         name = 'iconBorderColor',
-                        width = 50,
+                        width = 25,
                         currentValue = function()
                             return auraDisplays:GetGroupVisual(displayID, groupID,
                                 'iconBorderColor')
@@ -473,7 +406,7 @@ function visualOptions:GetOptions(displayID, groupID)
                         min = 1,
                         max = 8,
                         step = 1,
-                        width = 50,
+                        width = 25,
                         currentValue = function()
                             return auraDisplays:GetGroupVisual(displayID, groupID,
                                 'iconBorderThickness')
@@ -507,7 +440,7 @@ function visualOptions:GetOptions(displayID, groupID)
         end
     elseif not isGlowStyle(displayID, groupID) then
         append(fields, {
-            { type = 'title', label = 'Icon',        width = 100 },
+            { type = 'title', label = 'Icon', width = 100 },
             {
                 type = 'range',
                 label = 'Width',
@@ -537,6 +470,19 @@ function visualOptions:GetOptions(displayID, groupID)
                 end,
             },
             {
+                type = 'dropdown',
+                label = 'Icon Style',
+                name = 'iconStyle',
+                width = 50,
+                getOptions = function()
+                    return EXUI:GetModule('styles'):GetDropdownOptions()
+                end,
+                currentValue = function()
+                    return auraDisplays:GetGroupVisual(displayID, groupID, 'iconStyle') or 'default'
+                end,
+                onChange = function(v) updateVisual(displayID, groupID, 'iconStyle', v) end,
+            },
+            {
                 type = 'range',
                 label = 'Zoom %',
                 name = 'iconZoom',
@@ -550,26 +496,12 @@ function visualOptions:GetOptions(displayID, groupID)
                         displayID)
                 end,
             },
-            {
-                type = 'dropdown',
-                label = 'Icon Style',
-                name = 'iconStyle',
-                width = 50,
-                getOptions = function()
-                    return EXUI:GetModule('styles'):GetDropdownOptions()
-                end,
-                currentValue = function()
-                    return auraDisplays:GetGroupVisual(displayID, groupID, 'iconStyle') or 'default'
-                end,
-                onChange = function(v) updateVisual(displayID, groupID, 'iconStyle', v) end,
-            },
-            { type = 'spacer', width = 50 },
-            { type = 'title', label = 'Icon Border', width = 100 },
+            { type = 'title', label = 'Border', size = 14, width = 100 },
             {
                 type = 'toggle',
                 label = 'Show Border',
                 name = 'showIconBorder',
-                width = 100,
+                width = 50,
                 currentValue = function()
                     return auraDisplays:GetGroupVisual(displayID, groupID, 'showIconBorder') ~= false
                 end,
@@ -586,7 +518,7 @@ function visualOptions:GetOptions(displayID, groupID)
                     type = 'color-picker',
                     label = 'Color',
                     name = 'iconBorderColor',
-                    width = 50,
+                    width = 25,
                     currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'iconBorderColor') end,
                     onChange = function(v)
                         auraDisplays:UpdateGroupVisual(displayID, groupID, 'iconBorderColor', v); auraDisplays
@@ -601,7 +533,7 @@ function visualOptions:GetOptions(displayID, groupID)
                     min = 1,
                     max = 8,
                     step = 1,
-                    width = 50,
+                    width = 25,
                     currentValue = function()
                         return auraDisplays:GetGroupVisual(displayID, groupID,
                             'iconBorderThickness')
@@ -661,27 +593,6 @@ function visualOptions:GetOptions(displayID, groupID)
             { type = 'title', label = 'Glow', width = 100 },
             {
                 type = 'dropdown',
-                label = 'When',
-                name = 'glowTrigger',
-                width = 50,
-                depends = function()
-                    return not usesBlizzardArt()
-                end,
-                getOptions = function()
-                    return {
-                        shown = { label = 'While Shown', order = 1 },
-                        assign = { label = 'On Assign', order = 2 },
-                    }
-                end,
-                currentValue = function()
-                    return currentTrigger()
-                end,
-                onChange = function(v)
-                    updateVisual(displayID, groupID, 'glowTrigger', v, true)
-                end,
-            },
-            {
-                type = 'dropdown',
                 label = 'Glow Type',
                 name = 'glowKind',
                 width = 50,
@@ -706,10 +617,31 @@ function visualOptions:GetOptions(displayID, groupID)
                 end,
             },
             {
+                type = 'dropdown',
+                label = 'When',
+                name = 'glowTrigger',
+                width = 50,
+                depends = function()
+                    return not usesBlizzardArt()
+                end,
+                getOptions = function()
+                    return {
+                        shown = { label = 'While Shown', order = 1 },
+                        assign = { label = 'On Assign', order = 2 },
+                    }
+                end,
+                currentValue = function()
+                    return currentTrigger()
+                end,
+                onChange = function(v)
+                    updateVisual(displayID, groupID, 'glowTrigger', v, true)
+                end,
+            },
+            {
                 type = 'color-picker',
                 label = 'Color',
                 name = 'glowColor',
-                width = 33,
+                width = 25,
                 currentValue = function()
                     return auraDisplays:GetGroupVisual(displayID, groupID, 'glowColor')
                         or { r = 1, g = 0.82, b = 0, a = 1 }
@@ -720,7 +652,8 @@ function visualOptions:GetOptions(displayID, groupID)
                 type = 'dropdown',
                 label = 'Blend',
                 name = 'glowBlendMode',
-                width = 50,
+                width = 25,
+                advanced = true,
                 tooltip = {
                     text = 'Additive brightens what is behind the texture. Alpha uses the texture transparency. Modulate darkens. Alpha Key cuts off faint pixels. Opaque ignores transparency.',
                 },
@@ -744,31 +677,12 @@ function visualOptions:GetOptions(displayID, groupID)
             },
             {
                 type = 'range',
-                label = 'Show For',
-                name = 'glowAssignDuration',
-                min = 0.2,
-                max = 5,
-                step = 0.1,
-                width = 33,
-                tooltip = {
-                    text = 'How long the glow stays up after an aura is assigned, in seconds.',
-                },
-                depends = function()
-                    return currentTrigger() == 'assign' and not usesBlizzardArt()
-                end,
-                currentValue = function()
-                    return auraDisplays:GetGroupVisual(displayID, groupID, 'glowAssignDuration') or 1
-                end,
-                onChange = function(v) updateVisual(displayID, groupID, 'glowAssignDuration', v) end,
-            },
-            {
-                type = 'range',
                 label = 'Thickness',
                 name = 'glowThickness',
                 min = 1,
                 max = 8,
                 step = 1,
-                width = 33,
+                width = 25,
                 depends = function()
                     local kind = currentKind()
                     return kind == 'border'
@@ -785,7 +699,8 @@ function visualOptions:GetOptions(displayID, groupID)
                 min = 8,
                 max = 48,
                 step = 1,
-                width = 33,
+                width = 25,
+                shareSlot = true,
                 tooltip = {
                     text = 'Thickness of the edge and corner textures, in pixels.',
                 },
@@ -799,12 +714,31 @@ function visualOptions:GetOptions(displayID, groupID)
             },
             {
                 type = 'range',
+                label = 'Show For',
+                name = 'glowAssignDuration',
+                min = 0.2,
+                max = 5,
+                step = 0.1,
+                width = 25,
+                tooltip = {
+                    text = 'How long the glow stays up after an aura is assigned, in seconds.',
+                },
+                depends = function()
+                    return currentTrigger() == 'assign' and not usesBlizzardArt()
+                end,
+                currentValue = function()
+                    return auraDisplays:GetGroupVisual(displayID, groupID, 'glowAssignDuration') or 1
+                end,
+                onChange = function(v) updateVisual(displayID, groupID, 'glowAssignDuration', v) end,
+            },
+            {
+                type = 'range',
                 label = 'Min Alpha',
                 name = 'glowMinAlpha',
                 min = 0,
                 max = 1,
                 step = 0.05,
-                width = 33,
+                width = 25,
                 tooltip = {
                     text = 'Dim end of the border pulse.',
                 },
@@ -828,7 +762,7 @@ function visualOptions:GetOptions(displayID, groupID)
                 min = 0,
                 max = 1,
                 step = 0.05,
-                width = 33,
+                width = 25,
                 tooltip = {
                     text = 'Bright end of the border pulse.',
                 },
@@ -848,7 +782,8 @@ function visualOptions:GetOptions(displayID, groupID)
                 min = 0.1,
                 max = 3,
                 step = 0.1,
-                width = 33,
+                width = 25,
+                advanced = true,
                 tooltip = {
                     text = 'Border, Border Glow, and Bottom Glow: seconds to fade from Max Alpha to Min Alpha. Proc: length of one flipbook cycle.',
                 },
@@ -861,49 +796,116 @@ function visualOptions:GetOptions(displayID, groupID)
                 onChange = function(v) updateVisual(displayID, groupID, 'glowPulseInterval', v) end,
             },
         })
-    else
-    append(fields, {
-        { type = 'title', label = 'Stacks', width = 100 },
-        {
-            type = 'toggle',
-            label = 'Show Stacks',
-            name = 'showStacks',
-            width = 100,
-            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'showStacks') end,
-            onChange = function(v)
-                auraDisplays:UpdateGroupVisual(displayID, groupID, 'showStacks', v); auraDisplays:RefreshDisplay(
-                    displayID); refreshEditorOptions()
-            end,
-            depends = function() return true end,
-        },
-    })
-
-    if auraDisplays:GetGroupVisual(displayID, groupID, 'showStacks') then
-        append(fields, self:MakeTextFields(displayID, groupID, 'stack', 'Stacks', { skipTitle = true }))
     end
 
     append(fields, {
-        { type = 'title', label = 'Duration', width = 100 },
+        { type = 'title', label = 'Group Layout', width = 100 },
         {
             type = 'toggle',
-            label = 'Show Duration Text',
-            name = 'showDurationText',
+            label = 'Group Starts on New Row',
+            name = 'forceNewRow',
             width = 100,
-            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'showDurationText') end,
+            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'forceNewRow') end,
             onChange = function(v)
-                auraDisplays:UpdateGroupVisual(displayID, groupID, 'showDurationText', v); auraDisplays:RefreshDisplay(
-                    displayID); refreshEditorOptions()
+                auraDisplays:UpdateGroupVisual(displayID, groupID, 'forceNewRow', v); auraDisplays:RefreshDisplay(
+                    displayID)
+            end,
+        },
+        {
+            type = 'range',
+            label = 'Spacing X',
+            name = 'elementSpacingX',
+            min = 0,
+            max = 50,
+            step = 1,
+            width = 25,
+            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'elementSpacingX') end,
+            onChange = function(v)
+                auraDisplays:UpdateGroupVisual(displayID, groupID, 'elementSpacingX', v); auraDisplays:RefreshDisplay(
+                    displayID)
+            end,
+        },
+        {
+            type = 'range',
+            label = 'Spacing Y',
+            name = 'elementSpacingY',
+            min = 0,
+            max = 50,
+            step = 1,
+            width = 25,
+            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'elementSpacingY') end,
+            onChange = function(v)
+                auraDisplays:UpdateGroupVisual(displayID, groupID, 'elementSpacingY', v); auraDisplays:RefreshDisplay(
+                    displayID)
+            end,
+        },
+        {
+            type = 'range',
+            label = 'Gap X',
+            name = 'gapX',
+            min = 0,
+            max = 50,
+            step = 1,
+            width = 25,
+            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'gapX') end,
+            onChange = function(v)
+                auraDisplays:UpdateGroupVisual(displayID, groupID, 'gapX', v); auraDisplays:RefreshDisplay(displayID)
+            end,
+        },
+        {
+            type = 'range',
+            label = 'Gap Y',
+            name = 'gapY',
+            min = 0,
+            max = 50,
+            step = 1,
+            width = 25,
+            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'gapY') end,
+            onChange = function(v)
+                auraDisplays:UpdateGroupVisual(displayID, groupID, 'gapY', v); auraDisplays:RefreshDisplay(displayID)
             end,
         },
     })
 
-    if not isBarStyle(displayID, groupID) then
+    if not isGlowStyle(displayID, groupID) then
         append(fields, {
+            { type = 'title', label = 'Stacks', width = 100 },
+            {
+                type = 'toggle',
+                label = 'Show Stacks',
+                name = 'showStacks',
+                width = 100,
+                currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'showStacks') end,
+                onChange = function(v)
+                    auraDisplays:UpdateGroupVisual(displayID, groupID, 'showStacks', v); auraDisplays:RefreshDisplay(
+                        displayID); refreshEditorOptions()
+                end,
+            },
+        })
+
+        if auraDisplays:GetGroupVisual(displayID, groupID, 'showStacks') then
+            append(fields, self:MakeTextFields(displayID, groupID, 'stack', 'Stacks', { skipTitle = true }))
+        end
+
+        append(fields, {
+            { type = 'title', label = 'Duration', width = 100 },
+            {
+                type = 'toggle',
+                label = 'Show Duration Text',
+                name = 'showDurationText',
+                width = 50,
+                currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'showDurationText') end,
+                onChange = function(v)
+                    auraDisplays:UpdateGroupVisual(displayID, groupID, 'showDurationText', v); auraDisplays:RefreshDisplay(
+                        displayID); refreshEditorOptions()
+                end,
+            },
             {
                 type = 'toggle',
                 label = 'Show Cooldown Sweep',
                 name = 'showDurationCooldown',
-                width = 100,
+                width = 50,
+                depends = function() return not isBarStyle(displayID, groupID) end,
                 currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'showDurationCooldown') end,
                 onChange = function(v)
                     auraDisplays:UpdateGroupVisual(displayID, groupID, 'showDurationCooldown', v); auraDisplays
@@ -911,383 +913,403 @@ function visualOptions:GetOptions(displayID, groupID)
                 end,
             },
         })
-    end
 
-    if auraDisplays:GetGroupVisual(displayID, groupID, 'showDurationText') then
-        append(fields, self:MakeTextFields(displayID, groupID, 'duration', 'Duration Text', { skipTitle = true }))
-    end
-
-    append(fields, {
-        { type = 'title', label = 'Spell Name', width = 100 },
-        {
-            type = 'toggle',
-            label = 'Show Spell Name',
-            name = 'showSpellName',
-            width = 100,
-            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'showSpellName') end,
-            onChange = function(v) updateVisual(displayID, groupID, 'showSpellName', v, true) end,
-        },
-    })
-
-    if auraDisplays:GetGroupVisual(displayID, groupID, 'showSpellName') then
-        append(fields, self:MakeTextFields(displayID, groupID, 'spellName', 'Spell Name', { skipTitle = true }))
-    end
-
-    append(fields, {
-        { type = 'title', label = 'Caster Name', width = 100 },
-        {
-            type = 'toggle',
-            label = 'Show Caster Name',
-            name = 'showCasterName',
-            width = 100,
-            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'showCasterName') end,
-            onChange = function(v) updateVisual(displayID, groupID, 'showCasterName', v, true) end,
-        },
-    })
-
-    if auraDisplays:GetGroupVisual(displayID, groupID, 'showCasterName') then
-        append(fields, {
-            {
-                type = 'toggle',
-                label = 'Class Colors',
-                name = 'casterNameClassColor',
-                width = 50,
-                currentValue = function()
-                    return auraDisplays:GetGroupVisual(displayID, groupID, 'casterNameClassColor') ~= false
-                end,
-                onChange = function(v) updateVisual(displayID, groupID, 'casterNameClassColor', v) end,
-            },
-            {
-                type = 'toggle',
-                label = 'Show Realm',
-                name = 'casterNameShowRealm',
-                width = 50,
-                currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'casterNameShowRealm') end,
-                onChange = function(v) updateVisual(displayID, groupID, 'casterNameShowRealm', v) end,
-            },
-        })
-        append(fields, self:MakeTextFields(displayID, groupID, 'casterName', 'Caster Name', { skipTitle = true }))
-    end
-
-    append(fields, {
-        { type = 'title', label = 'Pandemic', width = 100 },
-        {
-            type = 'toggle',
-            label = 'Show Pandemic Glow',
-            name = 'showPandemicGlow',
-            width = 100,
-            tooltip = {
-                text = 'Highlights the aura while refreshing it keeps the remaining duration (pandemic window).',
-            },
-            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'showPandemicGlow') end,
-            onChange = function(v) updateVisual(displayID, groupID, 'showPandemicGlow', v, true) end,
-        },
-    })
-
-    if auraDisplays:GetGroupVisual(displayID, groupID, 'showPandemicGlow') then
-        local function usesBorder()
-            local style = auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowStyle')
-            return style ~= 'ants' and style ~= 'pandemic'
-        end
-        append(fields, {
-            {
-                type = 'dropdown',
-                label = 'Style',
-                name = 'pandemicGlowStyle',
-                width = 33,
-                getOptions = function()
-                    return {
-                        border = { label = 'Border', order = 1 },
-                        pandemic = { label = 'Pandemic', order = 2 },
-                        ants = { label = 'Marching Ants', order = 3 },
-                    }
-                end,
-                currentValue = function()
-                    return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowStyle') or 'border'
-                end,
-                onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowStyle', v, true) end,
-            },
-            {
-                type = 'color-picker',
-                label = 'Color',
-                name = 'pandemicGlowColor',
-                width = 33,
-                currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowColor') end,
-                onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowColor', v) end,
-            },
-            {
-                type = 'range',
-                label = 'Thickness',
-                name = 'pandemicGlowThickness',
-                min = 1,
-                max = 6,
-                step = 1,
-                width = 33,
-                depends = usesBorder,
-                currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowThickness') end,
-                onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowThickness', v) end,
-            },
-            {
-                type = 'toggle',
-                label = 'Pulse',
-                name = 'pandemicGlowPulse',
-                width = 33,
-                depends = usesBorder,
-                currentValue = function()
-                    return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowPulse') ~= false
-                end,
-                onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowPulse', v) end,
-            },
-        })
-    end
-
-    append(fields, {
-        { type = 'title', label = 'Interaction', width = 100 },
-        {
-            type = 'toggle',
-            label = 'Enable Mouse',
-            name = 'enableMouse',
-            width = 100,
-            tooltip = {
-                text =
-                'Allows hovering for aura tooltips and right-click to cancel (when possible). Blocks clicks from passing through to the unit frame.',
-            },
-            currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'enableMouse') end,
-            onChange = function(v) updateVisual(displayID, groupID, 'enableMouse', v, true) end,
-        },
-    })
-
-    if auraDisplays:GetGroupVisual(displayID, groupID, 'enableMouse') then
-        append(fields, {
-            {
-                type = 'dropdown',
-                label = 'Tooltip Anchor',
-                name = 'tooltipAnchor',
-                width = 50,
-                tooltip = {
-                    text = 'Where the aura tooltip appears relative to the icon (or follow the cursor).',
-                },
-                getOptions = function()
-                    return {
-                        ANCHOR_TOPLEFT = 'Top Left',
-                        ANCHOR_TOP = 'Top',
-                        ANCHOR_TOPRIGHT = 'Top Right',
-                        ANCHOR_LEFT = 'Left',
-                        ANCHOR_RIGHT = 'Right',
-                        ANCHOR_BOTTOMLEFT = 'Bottom Left',
-                        ANCHOR_BOTTOM = 'Bottom',
-                        ANCHOR_BOTTOMRIGHT = 'Bottom Right',
-                        ANCHOR_CURSOR = 'Cursor',
-                        ANCHOR_CURSOR_RIGHT = 'Cursor Right',
-                    }
-                end,
-                currentValue = function()
-                    return auraDisplays:GetGroupVisual(displayID, groupID, 'tooltipAnchor') or 'ANCHOR_BOTTOMLEFT'
-                end,
-                onChange = function(v)
-                    updateVisual(displayID, groupID, 'tooltipAnchor', v)
-                end,
-            },
-            {
-                type = 'toggle',
-                label = 'Hide Tooltip In Combat',
-                name = 'hideTooltipInCombat',
-                width = 50,
-                currentValue = function()
-                    return auraDisplays:GetGroupVisual(displayID, groupID, 'hideTooltipInCombat')
-                end,
-                onChange = function(v)
-                    updateVisual(displayID, groupID, 'hideTooltipInCombat', v)
-                end,
-            },
-        })
-    end
-
-    if not isBarStyle(displayID, groupID) then
-        local function dispelVisualSnapshot()
-            return {
-                displayStyle = auraDisplays:GetGroupVisual(displayID, groupID, 'displayStyle'),
-                showDispelBorder = auraDisplays:GetGroupVisual(displayID, groupID, 'showDispelBorder'),
-                showDispelIcon = auraDisplays:GetGroupVisual(displayID, groupID, 'showDispelIcon'),
-                dispelMode = auraDisplays:GetGroupVisual(displayID, groupID, 'dispelMode'),
-                dispelBorderStyle = auraDisplays:GetGroupVisual(displayID, groupID, 'dispelBorderStyle'),
-            }
+        if auraDisplays:GetGroupVisual(displayID, groupID, 'showDurationText') then
+            append(fields, self:MakeTextFields(displayID, groupID, 'duration', 'Duration Text', { skipTitle = true }))
         end
 
         append(fields, {
-            { type = 'title', label = 'Dispel', width = 100 },
             {
-                type = 'toggle',
-                label = 'Border',
-                name = 'showDispelBorder',
+                type = 'title',
+                label = 'Spell Name',
                 width = 100,
-                tooltip = {
-                    text =
-                    'Shows dispel-type border chrome around the aura. Use Border Style for Default (Blizzard atlas) or Minimal (tight colored frame).',
-                },
-                currentValue = function()
-                    return buttonStyle:ShouldShowDispelBorder(dispelVisualSnapshot())
-                end,
-                onChange = function(v)
-                    if auraDisplays:GetGroupVisual(displayID, groupID, 'showDispelIcon') == nil then
-                        auraDisplays:UpdateGroupVisual(
-                            displayID,
-                            groupID,
-                            'showDispelIcon',
-                            auraDisplays:GetGroupVisual(displayID, groupID, 'dispelMode') == 'Icon'
-                        )
-                    end
-                    auraDisplays:UpdateGroupVisual(displayID, groupID, 'showDispelBorder', v)
-                    auraDisplays:RefreshDisplay(displayID)
-                    refreshEditorOptions()
-                end,
+                expanded = auraDisplays:GetGroupVisual(displayID, groupID, 'showSpellName') and true or false,
             },
             {
                 type = 'toggle',
-                label = 'Icon',
-                name = 'showDispelIcon',
+                label = 'Show Spell Name',
+                name = 'showSpellName',
                 width = 100,
-                tooltip = {
-                    text = 'Shows the Blizzard dispel-type icon. Can be combined with Border.',
-                },
-                currentValue = function()
-                    return buttonStyle:ShouldShowDispelIcon(dispelVisualSnapshot())
-                end,
-                onChange = function(v)
-                    if auraDisplays:GetGroupVisual(displayID, groupID, 'showDispelIcon') == nil then
-                        local exclusiveIcon =
-                            auraDisplays:GetGroupVisual(displayID, groupID, 'dispelMode') == 'Icon'
-                        auraDisplays:UpdateGroupVisual(
-                            displayID,
-                            groupID,
-                            'showDispelBorder',
-                            (not exclusiveIcon)
-                                and auraDisplays:GetGroupVisual(displayID, groupID, 'showDispelBorder') ~= false
-                        )
-                    end
-                    auraDisplays:UpdateGroupVisual(displayID, groupID, 'showDispelIcon', v)
-                    auraDisplays:RefreshDisplay(displayID)
-                    refreshEditorOptions()
-                end,
+                currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'showSpellName') end,
+                onChange = function(v) updateVisual(displayID, groupID, 'showSpellName', v, true) end,
             },
         })
 
-        if buttonStyle:ShouldShowDispelBorder(dispelVisualSnapshot()) then
+        if auraDisplays:GetGroupVisual(displayID, groupID, 'showSpellName') then
+            append(fields, self:MakeTextFields(displayID, groupID, 'spellName', 'Spell Name', { skipTitle = true }))
+        end
+
+        append(fields, {
+            {
+                type = 'title',
+                label = 'Caster Name',
+                width = 100,
+                expanded = auraDisplays:GetGroupVisual(displayID, groupID, 'showCasterName') and true or false,
+            },
+            {
+                type = 'toggle',
+                label = 'Show Caster Name',
+                name = 'showCasterName',
+                width = 100,
+                currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'showCasterName') end,
+                onChange = function(v) updateVisual(displayID, groupID, 'showCasterName', v, true) end,
+            },
+        })
+
+        if auraDisplays:GetGroupVisual(displayID, groupID, 'showCasterName') then
+            append(fields, {
+                {
+                    type = 'toggle',
+                    label = 'Class Colors',
+                    name = 'casterNameClassColor',
+                    width = 50,
+                    currentValue = function()
+                        return auraDisplays:GetGroupVisual(displayID, groupID, 'casterNameClassColor') ~= false
+                    end,
+                    onChange = function(v) updateVisual(displayID, groupID, 'casterNameClassColor', v) end,
+                },
+                {
+                    type = 'toggle',
+                    label = 'Show Realm',
+                    name = 'casterNameShowRealm',
+                    width = 50,
+                    currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'casterNameShowRealm') end,
+                    onChange = function(v) updateVisual(displayID, groupID, 'casterNameShowRealm', v) end,
+                },
+            })
+            append(fields, self:MakeTextFields(displayID, groupID, 'casterName', 'Caster Name', { skipTitle = true }))
+        end
+
+        append(fields, {
+            {
+                type = 'title',
+                label = 'Pandemic',
+                width = 100,
+                expanded = auraDisplays:GetGroupVisual(displayID, groupID, 'showPandemicGlow') and true or false,
+            },
+            {
+                type = 'toggle',
+                label = 'Show Pandemic Glow',
+                name = 'showPandemicGlow',
+                width = 100,
+                tooltip = {
+                    text = 'Highlights the aura while refreshing it keeps the remaining duration (pandemic window).',
+                },
+                currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'showPandemicGlow') end,
+                onChange = function(v) updateVisual(displayID, groupID, 'showPandemicGlow', v, true) end,
+            },
+        })
+
+        if auraDisplays:GetGroupVisual(displayID, groupID, 'showPandemicGlow') then
+            local function usesBorder()
+                local style = auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowStyle')
+                return style ~= 'ants' and style ~= 'pandemic'
+            end
             append(fields, {
                 {
                     type = 'dropdown',
-                    label = 'Border Style',
-                    name = 'dispelBorderStyle',
-                    width = 50,
+                    label = 'Style',
+                    name = 'pandemicGlowStyle',
+                    width = 25,
                     getOptions = function()
-                        return { Default = 'Default', Minimal = 'Minimal' }
+                        return {
+                            border = { label = 'Border', order = 1 },
+                            pandemic = { label = 'Pandemic', order = 2 },
+                            ants = { label = 'Marching Ants', order = 3 },
+                        }
                     end,
                     currentValue = function()
-                        return buttonStyle:GetDispelBorderKind(dispelVisualSnapshot())
+                        return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowStyle') or 'border'
+                    end,
+                    onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowStyle', v, true) end,
+                },
+                {
+                    type = 'color-picker',
+                    label = 'Color',
+                    name = 'pandemicGlowColor',
+                    width = 25,
+                    currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowColor') end,
+                    onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowColor', v) end,
+                },
+                {
+                    type = 'toggle',
+                    label = 'Pulse',
+                    name = 'pandemicGlowPulse',
+                    width = 25,
+                    depends = usesBorder,
+                    currentValue = function()
+                        return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowPulse') ~= false
+                    end,
+                    onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowPulse', v) end,
+                },
+                {
+                    type = 'range',
+                    label = 'Thickness',
+                    name = 'pandemicGlowThickness',
+                    min = 1,
+                    max = 6,
+                    step = 1,
+                    width = 25,
+                    depends = usesBorder,
+                    currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'pandemicGlowThickness') end,
+                    onChange = function(v) updateVisual(displayID, groupID, 'pandemicGlowThickness', v) end,
+                },
+            })
+        end
+
+        if not isBarStyle(displayID, groupID) then
+            local function dispelVisualSnapshot()
+                return {
+                    displayStyle = auraDisplays:GetGroupVisual(displayID, groupID, 'displayStyle'),
+                    showDispelBorder = auraDisplays:GetGroupVisual(displayID, groupID, 'showDispelBorder'),
+                    showDispelIcon = auraDisplays:GetGroupVisual(displayID, groupID, 'showDispelIcon'),
+                    dispelMode = auraDisplays:GetGroupVisual(displayID, groupID, 'dispelMode'),
+                    dispelBorderStyle = auraDisplays:GetGroupVisual(displayID, groupID, 'dispelBorderStyle'),
+                }
+            end
+
+            append(fields, {
+                { type = 'title', label = 'Dispel', width = 100 },
+                {
+                    type = 'toggle',
+                    label = 'Border',
+                    name = 'showDispelBorder',
+                    width = 50,
+                    tooltip = {
+                        text =
+                        'Shows dispel-type border chrome around the aura. Use Border Style for Default (Blizzard atlas) or Minimal (tight colored frame).',
+                    },
+                    currentValue = function()
+                        return buttonStyle:ShouldShowDispelBorder(dispelVisualSnapshot())
                     end,
                     onChange = function(v)
-                        auraDisplays:UpdateGroupVisual(displayID, groupID, 'dispelBorderStyle', v)
-                        if v == 'Minimal' then
-                            auraDisplays:UpdateGroupVisual(displayID, groupID, 'iconBorderColorByAuraType', false)
+                        if auraDisplays:GetGroupVisual(displayID, groupID, 'showDispelIcon') == nil then
+                            auraDisplays:UpdateGroupVisual(
+                                displayID,
+                                groupID,
+                                'showDispelIcon',
+                                auraDisplays:GetGroupVisual(displayID, groupID, 'dispelMode') == 'Icon'
+                            )
                         end
+                        auraDisplays:UpdateGroupVisual(displayID, groupID, 'showDispelBorder', v)
+                        auraDisplays:RefreshDisplay(displayID)
+                        refreshEditorOptions()
+                    end,
+                },
+                {
+                    type = 'toggle',
+                    label = 'Icon',
+                    name = 'showDispelIcon',
+                    width = 50,
+                    tooltip = {
+                        text = 'Shows the Blizzard dispel-type icon. Can be combined with Border.',
+                    },
+                    currentValue = function()
+                        return buttonStyle:ShouldShowDispelIcon(dispelVisualSnapshot())
+                    end,
+                    onChange = function(v)
+                        if auraDisplays:GetGroupVisual(displayID, groupID, 'showDispelIcon') == nil then
+                            local exclusiveIcon =
+                                auraDisplays:GetGroupVisual(displayID, groupID, 'dispelMode') == 'Icon'
+                            auraDisplays:UpdateGroupVisual(
+                                displayID,
+                                groupID,
+                                'showDispelBorder',
+                                (not exclusiveIcon)
+                                    and auraDisplays:GetGroupVisual(displayID, groupID, 'showDispelBorder') ~= false
+                            )
+                        end
+                        auraDisplays:UpdateGroupVisual(displayID, groupID, 'showDispelIcon', v)
                         auraDisplays:RefreshDisplay(displayID)
                         refreshEditorOptions()
                     end,
                 },
             })
 
-            if buttonStyle:GetDispelBorderKind(dispelVisualSnapshot()) == 'Default' then
+            if buttonStyle:ShouldShowDispelBorder(dispelVisualSnapshot()) then
                 append(fields, {
                     {
-                        type = 'toggle',
-                        label = 'Corner Icon On Border',
-                        name = 'dispelBorderShowIcon',
+                        type = 'dropdown',
+                        label = 'Border Style',
+                        name = 'dispelBorderStyle',
                         width = 50,
+                        getOptions = function()
+                            return { Default = 'Default', Minimal = 'Minimal' }
+                        end,
                         currentValue = function()
-                            return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelBorderShowIcon')
+                            return buttonStyle:GetDispelBorderKind(dispelVisualSnapshot())
                         end,
                         onChange = function(v)
-                            updateVisual(displayID, groupID, 'dispelBorderShowIcon', v)
+                            auraDisplays:UpdateGroupVisual(displayID, groupID, 'dispelBorderStyle', v)
+                            if v == 'Minimal' then
+                                auraDisplays:UpdateGroupVisual(displayID, groupID, 'iconBorderColorByAuraType', false)
+                            end
+                            auraDisplays:RefreshDisplay(displayID)
+                            refreshEditorOptions()
+                        end,
+                    },
+                })
+
+                if buttonStyle:GetDispelBorderKind(dispelVisualSnapshot()) == 'Default' then
+                    append(fields, {
+                        {
+                            type = 'toggle',
+                            label = 'Corner Icon On Border',
+                            name = 'dispelBorderShowIcon',
+                            width = 50,
+                            currentValue = function()
+                                return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelBorderShowIcon')
+                            end,
+                            onChange = function(v)
+                                updateVisual(displayID, groupID, 'dispelBorderShowIcon', v)
+                            end,
+                        },
+                    })
+                end
+            end
+
+            if buttonStyle:ShouldShowDispelIcon(dispelVisualSnapshot()) then
+                append(fields, {
+                    {
+                        type = 'range',
+                        label = 'Icon Size',
+                        name = 'dispelIconSize',
+                        min = 8,
+                        max = 64,
+                        step = 1,
+                        width = 25,
+                        currentValue = function()
+                            return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelIconSize') or 16
+                        end,
+                        onChange = function(v)
+                            updateVisual(displayID, groupID, 'dispelIconSize', v)
+                        end,
+                    },
+                    {
+                        type = 'anchor-point',
+                        label = 'Icon Anchor',
+                        name = 'dispelIconAnchorPoint',
+                        width = 25,
+                        currentValue = function()
+                            return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelIconAnchorPoint') or 'TOPRIGHT'
+                        end,
+                        onChange = function(v)
+                            updateVisual(displayID, groupID, 'dispelIconAnchorPoint', v)
+                        end,
+                    },
+                    {
+                        type = 'anchor-point',
+                        label = 'Relative Anchor Point',
+                        name = 'dispelIconRelativePoint',
+                        width = 25,
+                        currentValue = function()
+                            return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelIconRelativePoint') or 'TOPRIGHT'
+                        end,
+                        onChange = function(v)
+                            updateVisual(displayID, groupID, 'dispelIconRelativePoint', v)
+                        end,
+                    },
+                    { type = 'spacer', width = 25 },
+                    {
+                        type = 'range',
+                        label = 'X Offset',
+                        name = 'dispelIconXOff',
+                        min = -50,
+                        max = 50,
+                        step = 1,
+                        width = 25,
+                        currentValue = function()
+                            return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelIconXOff') or 0
+                        end,
+                        onChange = function(v)
+                            updateVisual(displayID, groupID, 'dispelIconXOff', v)
+                        end,
+                    },
+                    {
+                        type = 'range',
+                        label = 'Y Offset',
+                        name = 'dispelIconYOff',
+                        min = -50,
+                        max = 50,
+                        step = 1,
+                        width = 25,
+                        currentValue = function()
+                            return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelIconYOff') or 0
+                        end,
+                        onChange = function(v)
+                            updateVisual(displayID, groupID, 'dispelIconYOff', v)
                         end,
                     },
                 })
             end
         end
 
-        if buttonStyle:ShouldShowDispelIcon(dispelVisualSnapshot()) then
+        append(fields, {
+            {
+                type = 'title',
+                label = 'Interaction',
+                width = 100,
+                expanded = auraDisplays:GetGroupVisual(displayID, groupID, 'enableMouse') and true or false,
+            },
+            {
+                type = 'toggle',
+                label = 'Enable Mouse',
+                name = 'enableMouse',
+                width = 100,
+                tooltip = {
+                    text =
+                    'Allows hovering for aura tooltips and right-click to cancel (when possible). Blocks clicks from passing through to the unit frame.',
+                },
+                currentValue = function() return auraDisplays:GetGroupVisual(displayID, groupID, 'enableMouse') end,
+                onChange = function(v) updateVisual(displayID, groupID, 'enableMouse', v, true) end,
+            },
+        })
+
+        if auraDisplays:GetGroupVisual(displayID, groupID, 'enableMouse') then
             append(fields, {
                 {
-                    type = 'range',
-                    label = 'Icon Size',
-                    name = 'dispelIconSize',
-                    min = 8,
-                    max = 64,
-                    step = 1,
+                    type = 'dropdown',
+                    label = 'Tooltip Anchor',
+                    name = 'tooltipAnchor',
+                    width = 50,
+                    tooltip = {
+                        text = 'Where the aura tooltip appears relative to the icon (or follow the cursor).',
+                    },
+                    getOptions = function()
+                        return {
+                            ANCHOR_TOPLEFT = 'Top Left',
+                            ANCHOR_TOP = 'Top',
+                            ANCHOR_TOPRIGHT = 'Top Right',
+                            ANCHOR_LEFT = 'Left',
+                            ANCHOR_RIGHT = 'Right',
+                            ANCHOR_BOTTOMLEFT = 'Bottom Left',
+                            ANCHOR_BOTTOM = 'Bottom',
+                            ANCHOR_BOTTOMRIGHT = 'Bottom Right',
+                            ANCHOR_CURSOR = 'Cursor',
+                            ANCHOR_CURSOR_RIGHT = 'Cursor Right',
+                        }
+                    end,
+                    currentValue = function()
+                        return auraDisplays:GetGroupVisual(displayID, groupID, 'tooltipAnchor') or 'ANCHOR_BOTTOMLEFT'
+                    end,
+                    onChange = function(v)
+                        updateVisual(displayID, groupID, 'tooltipAnchor', v)
+                    end,
+                },
+                {
+                    type = 'toggle',
+                    label = 'Hide Tooltip In Combat',
+                    name = 'hideTooltipInCombat',
                     width = 50,
                     currentValue = function()
-                        return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelIconSize') or 16
+                        return auraDisplays:GetGroupVisual(displayID, groupID, 'hideTooltipInCombat')
                     end,
                     onChange = function(v)
-                        updateVisual(displayID, groupID, 'dispelIconSize', v)
-                    end,
-                },
-                {
-                    type = 'anchor-point',
-                    label = 'Icon Anchor',
-                    name = 'dispelIconAnchorPoint',
-                    width = 25,
-                    currentValue = function()
-                        return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelIconAnchorPoint') or 'TOPRIGHT'
-                    end,
-                    onChange = function(v)
-                        updateVisual(displayID, groupID, 'dispelIconAnchorPoint', v)
-                    end,
-                },
-                {
-                    type = 'anchor-point',
-                    label = 'Relative Anchor Point',
-                    name = 'dispelIconRelativePoint',
-                    width = 25,
-                    currentValue = function()
-                        return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelIconRelativePoint') or 'TOPRIGHT'
-                    end,
-                    onChange = function(v)
-                        updateVisual(displayID, groupID, 'dispelIconRelativePoint', v)
-                    end,
-                },
-                {
-                    type = 'range',
-                    label = 'X Offset',
-                    name = 'dispelIconXOff',
-                    min = -50,
-                    max = 50,
-                    step = 1,
-                    width = 25,
-                    currentValue = function()
-                        return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelIconXOff') or 0
-                    end,
-                    onChange = function(v)
-                        updateVisual(displayID, groupID, 'dispelIconXOff', v)
-                    end,
-                },
-                {
-                    type = 'range',
-                    label = 'Y Offset',
-                    name = 'dispelIconYOff',
-                    min = -50,
-                    max = 50,
-                    step = 1,
-                    width = 25,
-                    currentValue = function()
-                        return auraDisplays:GetGroupVisual(displayID, groupID, 'dispelIconYOff') or 0
-                    end,
-                    onChange = function(v)
-                        updateVisual(displayID, groupID, 'dispelIconYOff', v)
+                        updateVisual(displayID, groupID, 'hideTooltipInCombat', v)
                     end,
                 },
             })
         end
-    end
     end
 
     return fields

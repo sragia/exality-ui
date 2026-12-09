@@ -26,7 +26,7 @@ barOrientation.GetOptions = function(self, unit, orientationKey, reverseFillKey)
                 core:UpdateValueForUnit(unit, orientationKey, value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 23
+            width = 25
         },
         {
             type = 'toggle',
@@ -39,7 +39,7 @@ barOrientation.GetOptions = function(self, unit, orientationKey, reverseFillKey)
                 core:UpdateValueForUnit(unit, reverseFillKey, value)
                 core:UpdateFrameForUnit(unit)
             end,
-            width = 23
+            width = 25
         },
     }
 end

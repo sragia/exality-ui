@@ -205,11 +205,9 @@ end
 totem.GetOptions = function(self, displayID)
     local options = {}
     tAppendAll(options, statusBarElement:GetOptions(displayID))
-    tAppendAll(options, textElement:GetOptions(displayID))
     tAppendAll(options, {
         {
             type = 'title',
-            size = 14,
             width = 100,
             label = 'Totem',
         },
@@ -250,9 +248,10 @@ totem.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'hideWhenZero', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 100,
+            width = 50,
         },
     })
+    tAppendAll(options, textElement:GetOptions(displayID))
     return options
 end
 

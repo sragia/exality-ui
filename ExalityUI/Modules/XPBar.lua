@@ -173,15 +173,17 @@ xpBar.GetProfileExportSpec = function(self)
 end
 
 xpBar.GetOptions = function(self)
+    local function enabled()
+        return self.Data:GetValue('enable')
+    end
     local strataFields = EXUI.utils.frameStrataFields(function(key)
         return self.Data:GetValue(key)
     end, function(key, value)
         self.Data:SetValue(key, value)
         self:Configure()
     end, {
-        depends = function()
-            return self.Data:GetValue('enable')
-        end,
+        depends = enabled,
+        width = 50,
     })
     local fields = {
         {
@@ -206,9 +208,7 @@ xpBar.GetOptions = function(self)
             type = 'toggle',
             label = 'Show At Max Level',
             name = 'showAtMaxLevel',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             onChange = function(value)
                 self.Data:SetValue('showAtMaxLevel', value)
                 self:HandleVisibility()
@@ -222,9 +222,7 @@ xpBar.GetOptions = function(self)
             type = 'toggle',
             label = 'Show Watched Reputation',
             name = 'showWatchedReputation',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             onChange = function(value)
                 self.Data:SetValue('showWatchedReputation', value)
                 self:HandleVisibility()
@@ -240,6 +238,7 @@ xpBar.GetOptions = function(self)
         {
             type = 'title',
             label = 'Size & Position',
+            depends = enabled,
             width = 100,
         },
         {
@@ -249,9 +248,7 @@ xpBar.GetOptions = function(self)
             min = 1,
             max = 1000,
             step = 1,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('width')
             end,
@@ -259,7 +256,7 @@ xpBar.GetOptions = function(self)
                 self.Data:SetValue('width', value)
                 self:Configure()
             end,
-            width = 20
+            width = 50
         },
         {
             type = 'range',
@@ -268,9 +265,7 @@ xpBar.GetOptions = function(self)
             min = 1,
             max = 100,
             step = 1,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('height')
             end,
@@ -278,22 +273,13 @@ xpBar.GetOptions = function(self)
                 self.Data:SetValue('height', value)
                 self:Configure()
             end,
-            width = 20
-        },
-        {
-            type = 'spacer',
-            width = 60,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            width = 50
         },
         {
             type = 'anchor-point',
             label = 'Anchor Point',
             name = 'anchorPoint',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('anchorPoint')
             end,
@@ -301,15 +287,13 @@ xpBar.GetOptions = function(self)
                 self.Data:SetValue('anchorPoint', value)
                 self:Configure()
             end,
-            width = 23
+            width = 50
         },
         {
             type = 'anchor-point',
             label = 'Relative Anchor Point',
             name = 'relativeAnchor',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('relativeAnchor')
             end,
@@ -317,11 +301,7 @@ xpBar.GetOptions = function(self)
                 self.Data:SetValue('relativeAnchor', value)
                 self:Configure()
             end,
-            width = 23
-        },
-        {
-            type = 'spacer',
-            width = 54
+            width = 50
         },
         {
             type = 'range',
@@ -330,9 +310,7 @@ xpBar.GetOptions = function(self)
             min = -1000,
             max = 1000,
             step = 1,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('xOffset')
             end,
@@ -340,7 +318,7 @@ xpBar.GetOptions = function(self)
                 self.Data:SetValue('xOffset', value)
                 self:Configure()
             end,
-            width = 23
+            width = 50
         },
         {
             type = 'range',
@@ -349,9 +327,7 @@ xpBar.GetOptions = function(self)
             min = -1000,
             max = 1000,
             step = 1,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('yOffset')
             end,
@@ -359,27 +335,138 @@ xpBar.GetOptions = function(self)
                 self.Data:SetValue('yOffset', value)
                 self:Configure()
             end,
-            width = 23
-        },
-        {
-            type = 'spacer',
-            width = 54
+            width = 50
         },
         strataFields[1],
         strataFields[2],
         {
-            type = 'spacer',
-            width = 10,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
-        },
-        {
             type = 'title',
             label = 'Style',
-            depends = function()
-                return self.Data:GetValue('enable')
+            depends = enabled,
+            width = 100,
+        },
+        {
+            type = 'dropdown',
+            label = 'Bar Texture',
+            name = 'barTexture',
+            isTextureDropdown = true,
+            getOptions = function()
+                local options = {}
+                for _, texture in ipairs(LSM:List('statusbar')) do
+                    options[texture] = texture
+                end
+                return options
             end,
+            depends = enabled,
+            currentValue = function()
+                return self.Data:GetValue('barTexture')
+            end,
+            onChange = function(value)
+                self.Data:SetValue('barTexture', value)
+                self:Configure()
+            end,
+            width = 50
+        },
+        {
+            type = 'dropdown',
+            label = 'Bar Style',
+            name = 'style',
+            getOptions = function()
+                return styles:GetDropdownOptions()
+            end,
+            depends = enabled,
+            currentValue = function()
+                return self.Data:GetValue('style')
+            end,
+            onChange = function(value)
+                self.Data:SetValue('style', value)
+                self:ApplyShape()
+            end,
+            width = 25
+        },
+        {
+            type = 'button',
+            label = 'Manage Styles',
+            name = 'manageStyles',
+            depends = enabled,
+            onClick = function()
+                EXUI:GetModule('styles-options'):Open()
+            end,
+            width = 25
+        },
+        {
+            type = 'color-picker',
+            name = 'xpBarColor',
+            label = 'XP Bar Color',
+            depends = enabled,
+            currentValue = function()
+                return self.Data:GetValue('xpBarColor')
+            end,
+            onChange = function(value)
+                self.Data:SetValue('xpBarColor', value)
+                self:Configure()
+            end,
+            width = 25
+        },
+        {
+            type = 'color-picker',
+            name = 'restedBarColor',
+            label = 'Rested Bar Color',
+            depends = enabled,
+            currentValue = function()
+                return self.Data:GetValue('restedBarColor')
+            end,
+            onChange = function(value)
+                self.Data:SetValue('restedBarColor', value)
+                self:Configure()
+            end,
+            width = 25
+        },
+        {
+            type = 'color-picker',
+            name = 'completedQuestBarColor',
+            label = 'Completed Quest Bar Color',
+            depends = enabled,
+            currentValue = function()
+                return self.Data:GetValue('completedQuestBarColor')
+            end,
+            onChange = function(value)
+                self.Data:SetValue('completedQuestBarColor', value)
+                self:Configure()
+            end,
+            width = 25
+        },
+        {
+            type = 'color-picker',
+            name = 'sparkColor',
+            label = 'Spark Color',
+            depends = enabled,
+            currentValue = function()
+                return self.Data:GetValue('sparkColor')
+            end,
+            onChange = function(value)
+                self.Data:SetValue('sparkColor', value)
+                self:UpdateSparkColors()
+            end,
+            width = 25
+        },
+    }
+    EXUI.utils.spreadTable(fields, EXUI.barGradient:Fields('xpBar',
+        function(key) return self.Data:GetValue(key) end,
+        function(key, value) self.Data:SetValue(key, value) end,
+        {
+            label = 'XP Bar Fill',
+            texture = function() return self.Data:GetValue('barTexture') end,
+            previewColor = function() return self.Data:GetValue('xpBarColor') end,
+            depends = enabled,
+            onChange = function() self:Configure() end,
+            refreshOptions = function() optionsFields:RefreshOptions() end,
+        }))
+    EXUI.utils.spreadTable(fields, {
+        {
+            type = 'title',
+            label = 'Text',
+            depends = enabled,
             width = 100,
         },
         {
@@ -395,9 +482,7 @@ xpBar.GetOptions = function(self)
                 return options
             end,
             isFontDropdown = true,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('font')
             end,
@@ -405,7 +490,7 @@ xpBar.GetOptions = function(self)
                 self.Data:SetValue('font', value)
                 self:Configure()
             end,
-            width = 20
+            width = 50
         },
         {
             type = 'range',
@@ -414,9 +499,7 @@ xpBar.GetOptions = function(self)
             min = 1,
             max = 40,
             step = 1,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('fontSize')
             end,
@@ -424,7 +507,7 @@ xpBar.GetOptions = function(self)
                 self.Data:SetValue('fontSize', value)
                 self:Configure()
             end,
-            width = 20
+            width = 25
         },
         {
             type = 'dropdown',
@@ -433,9 +516,7 @@ xpBar.GetOptions = function(self)
             getOptions = function()
                 return EXUI.const.fontFlags
             end,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('fontFlag')
             end,
@@ -443,147 +524,10 @@ xpBar.GetOptions = function(self)
                 self.Data:SetValue('fontFlag', value)
                 self:Configure()
             end,
-            width = 20
+            width = 25
         },
-        {
-            type = 'dropdown',
-            label = 'Bar Texture',
-            name = 'barTexture',
-            isTextureDropdown = true,
-            getOptions = function()
-                local options = {}
-                for _, texture in ipairs(LSM:List('statusbar')) do
-                    options[texture] = texture
-                end
-                return options
-            end,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
-            currentValue = function()
-                return self.Data:GetValue('barTexture')
-            end,
-            onChange = function(value)
-                self.Data:SetValue('barTexture', value)
-                self:Configure()
-            end,
-            width = 40
-        },
-        {
-            type = 'color-picker',
-            name = 'xpBarColor',
-            label = 'XP Bar Color',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
-            currentValue = function()
-                return self.Data:GetValue('xpBarColor')
-            end,
-            onChange = function(value)
-                self.Data:SetValue('xpBarColor', value)
-                self:Configure()
-            end,
-            width = 16
-        },
-        {
-            type = 'color-picker',
-            name = 'restedBarColor',
-            label = 'Rested Bar Color',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
-            currentValue = function()
-                return self.Data:GetValue('restedBarColor')
-            end,
-            onChange = function(value)
-                self.Data:SetValue('restedBarColor', value)
-                self:Configure()
-            end,
-            width = 16
-        },
-        {
-            type = 'color-picker',
-            name = 'completedQuestBarColor',
-            label = 'Completed Quest Bar Color',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
-            currentValue = function()
-                return self.Data:GetValue('completedQuestBarColor')
-            end,
-            onChange = function(value)
-                self.Data:SetValue('completedQuestBarColor', value)
-                self:Configure()
-            end,
-            width = 22
-        },
-        {
-            type = 'color-picker',
-            name = 'sparkColor',
-            label = 'Spark Color',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
-            currentValue = function()
-                return self.Data:GetValue('sparkColor')
-            end,
-            onChange = function(value)
-                self.Data:SetValue('sparkColor', value)
-                self:UpdateSparkColors()
-            end,
-            width = 16
-        },
-        {
-            type = 'spacer',
-            width = 30,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
-        },
-        {
-            type = 'dropdown',
-            label = 'Bar Style',
-            name = 'style',
-            getOptions = function()
-                return styles:GetDropdownOptions()
-            end,
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
-            currentValue = function()
-                return self.Data:GetValue('style')
-            end,
-            onChange = function(value)
-                self.Data:SetValue('style', value)
-                self:ApplyShape()
-            end,
-            width = 40
-        },
-        {
-            type = 'button',
-            label = 'Manage Styles',
-            name = 'manageStyles',
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
-            onClick = function()
-                EXUI:GetModule('styles-options'):Open()
-            end,
-            width = 20
-        },
-    }
-    EXUI.utils.spreadTable(fields, EXUI.barGradient:Fields('xpBar',
-        function(key) return self.Data:GetValue(key) end,
-        function(key, value) self.Data:SetValue(key, value) end,
-        {
-            label = 'XP Bar Fill',
-            texture = function() return self.Data:GetValue('barTexture') end,
-            previewColor = function() return self.Data:GetValue('xpBarColor') end,
-            depends = function() return self.Data:GetValue('enable') end,
-            onChange = function() self:Configure() end,
-            refreshOptions = function() optionsFields:RefreshOptions() end,
-        }))
-    return EXUI.utils.insertAfterField(fields, 'barTexture', EXUI.utils.fontShadowFields(
+    })
+    return EXUI.utils.append(fields, EXUI.utils.fontShadowFields(
         'font',
         function(key)
             return self.Data:GetValue(key)
@@ -597,9 +541,7 @@ xpBar.GetOptions = function(self)
             optionsFields:RefreshOptions()
         end,
         {
-            depends = function()
-                return self.Data:GetValue('enable')
-            end,
+            depends = enabled,
             fillRow = true,
         }
     ))

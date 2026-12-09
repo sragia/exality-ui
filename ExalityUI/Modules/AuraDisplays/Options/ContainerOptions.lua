@@ -33,7 +33,7 @@ function containerOptions:GetOptions(displayID)
             end,
         },
         {
-            type = 'edit-box', label = 'Name', name = 'name', width = 100,
+            type = 'edit-box', label = 'Name', name = 'name', width = 50,
             currentValue = function() return auraDisplays:GetDisplayValue(displayID, 'name') end,
             onChange = function(v)
                 auraDisplays:UpdateDisplayValue(displayID, 'name', v)
@@ -45,7 +45,7 @@ function containerOptions:GetOptions(displayID)
             type = 'icon-input',
             label = 'Icon',
             name = 'icon',
-            width = 100,
+            width = 50,
             currentValue = function()
                 return auraDisplays:GetDisplayValue(displayID, 'icon')
             end,
@@ -59,7 +59,7 @@ function containerOptions:GetOptions(displayID)
             type = 'dropdown',
             label = 'Unit',
             name = 'unit',
-            width = 100,
+            width = 50,
             getOptions = function() return defaults.UNIT_OPTIONS end,
             currentValue = function()
                 local display = auraDisplays:GetDisplay(displayID)
@@ -79,7 +79,7 @@ function containerOptions:GetOptions(displayID)
             type = 'edit-box',
             label = 'Custom Unit',
             name = 'unitCustom',
-            width = 100,
+            width = 50,
             depends = function()
                 local display = auraDisplays:GetDisplay(displayID)
                 return unitResolver:GetContainerUnitSelection(display and display.container) == unitResolver.CUSTOM
@@ -100,7 +100,78 @@ function containerOptions:GetOptions(displayID)
                 auraDisplays:RefreshDisplay(displayID)
             end,
         },
-        { type = 'title', label = 'Layout',   width = 100 },
+        { type = 'title', label = 'Screen Position', width = 100 },
+        {
+            type = 'anchor-point',
+            label = 'Anchor Point',
+            name = 'anchorPoint',
+            width = 25,
+            currentValue = function() return auraDisplays:GetDisplayValue(displayID, 'anchorPoint') end,
+            onChange = function(v)
+                auraDisplays:UpdateDisplayValue(displayID, 'anchorPoint', v); auraDisplays:RefreshDisplay(displayID)
+            end,
+        },
+        {
+            type = 'anchor-point',
+            label = 'Relative Anchor Point',
+            name = 'relativePoint',
+            width = 25,
+            currentValue = function() return auraDisplays:GetDisplayValue(displayID, 'relativePoint') end,
+            onChange = function(v)
+                auraDisplays:UpdateDisplayValue(displayID, 'relativePoint', v); auraDisplays:RefreshDisplay(displayID)
+            end,
+        },
+        {
+            type = 'range',
+            label = 'X Offset',
+            name = 'XOff',
+            min = -2000,
+            max = 2000,
+            step = 1,
+            width = 25,
+            currentValue = function() return auraDisplays:GetDisplayValue(displayID, 'XOff') end,
+            onChange = function(v)
+                auraDisplays:UpdateDisplayValue(displayID, 'XOff', v); auraDisplays:RefreshDisplay(displayID)
+            end,
+        },
+        {
+            type = 'range',
+            label = 'Y Offset',
+            name = 'YOff',
+            min = -2000,
+            max = 2000,
+            step = 1,
+            width = 25,
+            currentValue = function() return auraDisplays:GetDisplayValue(displayID, 'YOff') end,
+            onChange = function(v)
+                auraDisplays:UpdateDisplayValue(displayID, 'YOff', v); auraDisplays:RefreshDisplay(displayID)
+            end,
+        },
+        {
+            type = 'dropdown',
+            label = 'Frame Strata',
+            name = 'frameStrata',
+            width = 50,
+            getOptions = function() return EXUI.const.frameStrata end,
+            currentValue = function() return auraDisplays:GetDisplayValue(displayID, 'frameStrata') end,
+            onChange = function(v)
+                auraDisplays:UpdateDisplayValue(displayID, 'frameStrata', v); auraDisplays:RefreshDisplay(displayID)
+            end,
+        },
+        {
+            type = 'range',
+            label = 'Frame Level',
+            name = 'frameLevel',
+            min = 1,
+            max = 100,
+            step = 1,
+            width = 50,
+            currentValue = function() return auraDisplays:GetDisplayValue(displayID, 'frameLevel') or 10 end,
+            onChange = function(v)
+                auraDisplays:UpdateDisplayValue(displayID, 'frameLevel', v); auraDisplays:RefreshDisplay(displayID)
+            end,
+        },
+        { type = 'title', label = 'Layout', width = 100 },
         {
             type = 'anchor-point',
             label = 'Layout Anchor',
@@ -154,7 +225,7 @@ function containerOptions:GetOptions(displayID)
             min = 1, -- TODO: Don't allow 0 for now, causes crash
             max = 1000,
             step = 1,
-            width = 25,
+            width = 50,
             tooltip = {
                 text = 'Maximum size along the primary layout axis before wrapping (row width for Rows, column height for Columns).',
             },
@@ -163,6 +234,7 @@ function containerOptions:GetOptions(displayID)
                 auraDisplays:UpdateDisplayValue(displayID, 'rowWidth', v); auraDisplays:RefreshDisplay(displayID)
             end,
         },
+        { type = 'spacer', width = 50 },
         {
             type = 'range',
             label = 'Padding Left',
@@ -220,7 +292,7 @@ function containerOptions:GetOptions(displayID)
             type = 'toggle',
             label = 'Enable',
             name = 'itemEnchantEnable',
-            width = 100,
+            width = 50,
             currentValue = function() return auraDisplays:GetContainerValue(displayID, 'itemEnchantEnable') end,
             onChange = function(v)
                 auraDisplays:UpdateContainerValue(displayID, 'itemEnchantEnable', v); auraDisplays:RefreshDisplay(
@@ -235,23 +307,11 @@ function containerOptions:GetOptions(displayID)
                 type = 'toggle',
                 label = 'Hide Permanent',
                 name = 'itemEnchantHidePermanent',
-                width = 100,
+                width = 50,
                 currentValue = function() return auraDisplays:GetContainerValue(displayID, 'itemEnchantHidePermanent') end,
                 onChange = function(v)
                     auraDisplays:UpdateContainerValue(displayID, 'itemEnchantHidePermanent', v); auraDisplays
                         :RefreshDisplay(displayID)
-                end,
-            },
-            {
-                type = 'dropdown',
-                label = 'Placement',
-                name = 'itemEnchantPlacement',
-                width = 50,
-                getOptions = function() return { BeforeAuraGroups = 'Before Groups', AfterAuraGroups = 'After Groups' } end,
-                currentValue = function() return auraDisplays:GetContainerValue(displayID, 'itemEnchantPlacement') end,
-                onChange = function(v)
-                    auraDisplays:UpdateContainerValue(displayID, 'itemEnchantPlacement', v); auraDisplays:RefreshDisplay(
-                        displayID)
                 end,
             },
             {
@@ -280,10 +340,50 @@ function containerOptions:GetOptions(displayID)
                 type = 'toggle',
                 label = 'Ranged',
                 name = 'itemEnchantRanged',
-                width = 34,
+                width = 33,
                 currentValue = function() return auraDisplays:GetContainerValue(displayID, 'itemEnchantRanged') end,
                 onChange = function(v)
                     auraDisplays:UpdateContainerValue(displayID, 'itemEnchantRanged', v); auraDisplays:RefreshDisplay(
+                        displayID)
+                end,
+            },
+            {
+                type = 'dropdown',
+                label = 'Placement',
+                name = 'itemEnchantPlacement',
+                width = 50,
+                getOptions = function() return { BeforeAuraGroups = 'Before Groups', AfterAuraGroups = 'After Groups' } end,
+                currentValue = function() return auraDisplays:GetContainerValue(displayID, 'itemEnchantPlacement') end,
+                onChange = function(v)
+                    auraDisplays:UpdateContainerValue(displayID, 'itemEnchantPlacement', v); auraDisplays:RefreshDisplay(
+                        displayID)
+                end,
+            },
+            {
+                type = 'range',
+                label = 'Width (0=auto)',
+                name = 'itemEnchantWidth',
+                min = 0,
+                max = 100,
+                step = 1,
+                width = 25,
+                currentValue = function() return auraDisplays:GetContainerValue(displayID, 'itemEnchantWidth') end,
+                onChange = function(v)
+                    auraDisplays:UpdateContainerValue(displayID, 'itemEnchantWidth', v); auraDisplays:RefreshDisplay(
+                        displayID)
+                end,
+            },
+            {
+                type = 'range',
+                label = 'Height (0=auto)',
+                name = 'itemEnchantHeight',
+                min = 0,
+                max = 100,
+                step = 1,
+                width = 25,
+                currentValue = function() return auraDisplays:GetContainerValue(displayID, 'itemEnchantHeight') end,
+                onChange = function(v)
+                    auraDisplays:UpdateContainerValue(displayID, 'itemEnchantHeight', v); auraDisplays:RefreshDisplay(
                         displayID)
                 end,
             },
@@ -342,34 +442,6 @@ function containerOptions:GetOptions(displayID)
                 currentValue = function() return auraDisplays:GetContainerValue(displayID, 'itemEnchantGapY') end,
                 onChange = function(v)
                     auraDisplays:UpdateContainerValue(displayID, 'itemEnchantGapY', v); auraDisplays:RefreshDisplay(
-                        displayID)
-                end,
-            },
-            {
-                type = 'range',
-                label = 'Width (0=auto)',
-                name = 'itemEnchantWidth',
-                min = 0,
-                max = 100,
-                step = 1,
-                width = 25,
-                currentValue = function() return auraDisplays:GetContainerValue(displayID, 'itemEnchantWidth') end,
-                onChange = function(v)
-                    auraDisplays:UpdateContainerValue(displayID, 'itemEnchantWidth', v); auraDisplays:RefreshDisplay(
-                        displayID)
-                end,
-            },
-            {
-                type = 'range',
-                label = 'Height (0=auto)',
-                name = 'itemEnchantHeight',
-                min = 0,
-                max = 100,
-                step = 1,
-                width = 25,
-                currentValue = function() return auraDisplays:GetContainerValue(displayID, 'itemEnchantHeight') end,
-                onChange = function(v)
-                    auraDisplays:UpdateContainerValue(displayID, 'itemEnchantHeight', v); auraDisplays:RefreshDisplay(
                         displayID)
                 end,
             },

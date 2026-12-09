@@ -199,6 +199,27 @@ function meters:GetSplitViewItems()
                 ID = ID,
                 contextMenuItems = {
                     {
+                        label = 'Copy Style',
+                        onClick = function(itemID)
+                            self.copiedStyleID = itemID
+                        end,
+                    },
+                    {
+                        getLabel = function()
+                            local source = self:GetWindowDB(self.copiedStyleID)
+                            return string.format('Paste Style from %s', source and source.name or '')
+                        end,
+                        isVisible = function(itemID)
+                            local source = self.copiedStyleID
+                            return source ~= nil and source ~= itemID and self:GetWindowDB(source) ~= nil
+                        end,
+                        onClick = function(itemID)
+                            if self:CopyStyle(self.copiedStyleID, itemID) then
+                                optionsFields:RefreshOptions()
+                            end
+                        end,
+                    },
+                    {
                         label = 'Duplicate',
                         color = { 2 / 255, 145 / 255, 227 / 255, 1 },
                         onClick = function(itemID)
@@ -660,6 +681,68 @@ function meters:DeleteById(ID)
     local db = self:EnsureDB()
     db[ID] = nil
     self:SaveBaseDB(db)
+end
+
+-- What a window tracks, its behavior, size and position stay when copying a style
+local STYLE_COPY_SKIP = {
+    ID = true,
+    createdAt = true,
+    enable = true,
+    name = true,
+    damageMeterType = true,
+    sessionType = true,
+    sessionID = true,
+    visibility = true,
+    locked = true,
+    clickThrough = true,
+    alwaysShowSelf = true,
+    updateInterval = true,
+    width = true,
+    height = true,
+    maxBars = true,
+    anchorPoint = true,
+    relativePoint = true,
+    XOff = true,
+    YOff = true,
+    frameStrata = true,
+    frameLevel = true,
+}
+
+local function isStyleKey(key)
+    return not STYLE_COPY_SKIP[key] and not defaults:IsMetadataKey(key)
+end
+
+function meters:CopyStyle(sourceID, targetID)
+    local db = self:EnsureDB()
+    local source, target = db[sourceID], db[targetID]
+    if sourceID == targetID or not self:IsWindowEntry(sourceID, source) or not self:IsWindowEntry(targetID, target) then
+        return false
+    end
+    for key in pairs(target) do
+        if isStyleKey(key) and source[key] == nil then
+            target[key] = nil
+        end
+    end
+    for key, value in pairs(source) do
+        if isStyleKey(key) then
+            target[key] = defaults:CopyTable(value)
+        end
+    end
+    self:SaveBaseDB(db)
+    if self.enabled then
+        self:UpdateById(targetID)
+    end
+    return true
+end
+
+function meters:GetOtherWindowOptions(ID)
+    local options = {}
+    for otherID, entry in pairs(self:EnsureDB()) do
+        if otherID ~= ID and self:IsWindowEntry(otherID, entry) then
+            options[otherID] = { label = entry.name or otherID, order = entry.createdAt or 0 }
+        end
+    end
+    return options
 end
 
 function meters:DuplicateWindow(ID)

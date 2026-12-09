@@ -122,34 +122,35 @@ end
 
 comboPoints.GetOptions = function(self, displayID)
     local options = segmentBase:GetCommonOptions(displayID, SEGMENT_CONFIG, RDCore)
-    table.insert(options, {
-        type = 'toggle',
-        label = 'Cat Form Only (Druid)',
-        name = 'catFormOnly',
-        currentValue = function()
-            return RDCore:GetValueForDisplay(displayID, 'catFormOnly')
-        end,
-        onChange = function(value)
-            RDCore:UpdateValueForDisplay(displayID, 'catFormOnly', value)
-            RDCore:RefreshDisplayByID(displayID)
-        end,
-        width = 50,
+    return EXUI.utils.insertAfterField(options, 'segmentReverse', {
+        {
+            type = 'toggle',
+            label = 'Cat Form Only (Druid)',
+            name = 'catFormOnly',
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'catFormOnly')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'catFormOnly', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 50,
+        },
+        {
+            type = 'toggle',
+            label = 'Show Segment Text',
+            name = 'showSegmentText',
+            tooltip = { text = 'Shows current / max combo points below the display.' },
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'showSegmentText')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'showSegmentText', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 50,
+        },
     })
-    table.insert(options, {
-        type = 'toggle',
-        label = 'Show Segment Text',
-        name = 'showSegmentText',
-        tooltip = { text = 'Shows current / max combo points below the display.' },
-        currentValue = function()
-            return RDCore:GetValueForDisplay(displayID, 'showSegmentText')
-        end,
-        onChange = function(value)
-            RDCore:UpdateValueForDisplay(displayID, 'showSegmentText', value)
-            RDCore:RefreshDisplayByID(displayID)
-        end,
-        width = 50,
-    })
-    return options
 end
 
 comboPoints.UpdateDefault = function(self, displayID)

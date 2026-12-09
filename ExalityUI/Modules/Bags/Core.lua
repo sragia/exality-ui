@@ -177,11 +177,6 @@ bags.GetOptions = function(self)
     })
     return {
         {
-            type = 'title',
-            label = 'Bags',
-            width = 100,
-        },
-        {
             type = 'toggle',
             label = 'Enable',
             name = 'enable',
@@ -198,6 +193,12 @@ bags.GetOptions = function(self)
                     self:Disable()
                 end
             end,
+        },
+        {
+            type = 'title',
+            label = 'Bags',
+            width = 100,
+            depends = enabled,
         },
         {
             type = 'range',
@@ -240,7 +241,8 @@ bags.GetOptions = function(self)
             min = 0,
             max = 12,
             step = 1,
-            width = 34,
+            width = 33,
+            advanced = true,
             depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('spacing')
@@ -250,7 +252,6 @@ bags.GetOptions = function(self)
                 self:Refresh()
             end,
         },
-        bagStrata[1],
         {
             type = 'toggle',
             label = 'Show Item Counts In Tooltip',
@@ -265,10 +266,12 @@ bags.GetOptions = function(self)
                 self:UpdateTooltip()
             end,
         },
+        bagStrata[1],
         {
             type = 'title',
             label = 'Bank',
             width = 100,
+            depends = enabled,
         },
         {
             type = 'range',
@@ -311,7 +314,8 @@ bags.GetOptions = function(self)
             min = 0,
             max = 12,
             step = 1,
-            width = 34,
+            width = 33,
+            advanced = true,
             depends = enabled,
             currentValue = function()
                 return self.Data:GetValue('bankSpacing')

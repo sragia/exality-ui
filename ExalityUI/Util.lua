@@ -485,14 +485,8 @@ EXUI.utils = {
                 end,
             },
         }
-        if opts and opts.fillRow and fieldWidth < 100 then
-            table.insert(fields, {
-                type = 'spacer',
-                width = 100 - fieldWidth,
-                depends = function()
-                    return (not depends or depends()) and not shadowOn()
-                end,
-            })
+        if opts and opts.fillRow and fieldWidth * 4 < 100 then
+            table.insert(fields, { type = 'spacer', width = 100 - fieldWidth * 4 })
         end
         return fields
     end,
@@ -501,7 +495,7 @@ EXUI.utils = {
         local L = EXUI.L
         local strataKey = opts.strataKey or 'frameStrata'
         local levelKey = opts.levelKey or 'frameLevel'
-        local width = not opts.flex and (opts.width or 23) or nil
+        local width = not opts.flex and (opts.width or 25) or nil
         local fields = {
             {
                 type = 'dropdown',

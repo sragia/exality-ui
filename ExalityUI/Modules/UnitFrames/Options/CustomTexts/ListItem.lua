@@ -41,6 +41,9 @@ local function ConfigureFrame(f)
         title = 'Delete Custom Text'
     })
     f.dialog:SetText('Are you sure you want to delete this custom text?')
+    f:HookScript('OnHide', function(self)
+        self.dialog:Hide()
+    end)
 
     local deleteButton = EXFrames:GetFrame('simple-button'):Create(f)
     deleteButton:SetOptionData({

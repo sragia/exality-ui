@@ -723,7 +723,9 @@ end
 
 optionsFields.FieldLayoutSpec = function(self, field)
     local spec
-    if field._widthPercent then
+    if field._widthPercent and field._widthPercent <= 100 and field._percentOffset then
+        spec = { gridPercent = field._widthPercent, gridOffset = field._percentOffset }
+    elseif field._widthPercent then
         spec = { flex = field._widthPercent }
     elseif field.width and not field.flex then
         spec = { width = field.width }
@@ -747,13 +749,89 @@ optionsFields.LayoutMountSpec = function(self, node)
     return { flex = node.flex or 1 }
 end
 
+-- Legacy percent widths (20, 23, 46...) snap to a shared column grid so fields in different rows line up.
+local PERCENT_GRID = {
+    { 88, 100 }, { 71, 75 }, { 58, 200 / 3 }, { 42, 50 }, { 29, 100 / 3 }, { 18, 25 }, { 13, 100 / 6 },
+}
+
+local function snapPercent(perc)
+    if perc > 100 then
+        return perc
+    end
+    for _, step in ipairs(PERCENT_GRID) do
+        if perc >= step[1] then
+            return step[2]
+        end
+    end
+    return perc
+end
+
+local function snapRow(row)
+    local total = 0
+    for _, field in ipairs(row.children) do
+        if not field.shareSlot then
+            total = total + snapPercent(field._widthPercent)
+        end
+    end
+    local snap = total <= 100.01
+    local offset = 0
+    local previous
+    for _, field in ipairs(row.children) do
+        if field.shareSlot and previous then
+            field._widthPercent = previous._widthPercent
+            field._percentOffset = previous._percentOffset
+        else
+            if snap then
+                field._widthPercent = snapPercent(field._widthPercent)
+            end
+            field._percentOffset = offset
+            offset = offset + field._widthPercent
+            previous = field
+        end
+    end
+end
+
+-- Visible slots pack left, so fields hidden by Simple mode or `depends` leave no holes; widths stay on the grid.
+optionsFields.PackGridRow = function(self, children)
+    local offset = 0
+    local index = 1
+    local count = #(children or {})
+    while index <= count do
+        local owner = children[index]
+        local last = index
+        while children[last + 1] and children[last + 1].shareSlot do
+            last = last + 1
+        end
+        if owner._percentOffset then
+            local visible = false
+            for i = index, last do
+                if self:ShouldMountOptionNode(children[i]) then
+                    visible = true
+                end
+            end
+            if visible then
+                for i = index, last do
+                    children[i]._percentOffset = offset
+                end
+                offset = offset + owner._widthPercent
+            end
+        end
+        index = last + 1
+    end
+end
+
+local FULL_ROW_TYPES = { description = true, disclaimer = true }
+
+-- `shareSlot = true` puts a field in the previous field's column (alternatives where only one is shown).
 optionsFields.WrapPercentRows = function(self, fields)
     local rows = {}
     local current = nil
     local running = 100
     for _, field in ipairs(fields) do
-        local perc = field.width or 25
-        if not current or (running - perc) < 0 then
+        local perc = field.width or (FULL_ROW_TYPES[field.type] and 100 or 25)
+        if field.shareSlot and current then
+            perc = 0
+        elseif not current or (running - perc) < 0 then
             current = { type = 'row', children = {} }
             table.insert(rows, current)
             running = 100
@@ -761,6 +839,9 @@ optionsFields.WrapPercentRows = function(self, fields)
         field._widthPercent = perc
         table.insert(current.children, field)
         running = running - perc
+    end
+    for _, row in ipairs(rows) do
+        snapRow(row)
     end
     return rows
 end
@@ -1057,7 +1138,9 @@ end
 local ADVANCED_NAME_PATTERNS = {
     '[xy]off$', '[xy]offset$', 'offset[xy]?$', 'off[xy]$',
     'strata', 'framelevel', 'padding', 'spacing[xy]$', 'gap[xy]?$', 'margin', 'inset',
-    'zoom', 'frequency', 'minalpha', 'maxalpha', 'shadow[xy]$',
+    'zoom', 'frequency', 'minalpha', 'maxalpha', 'shadow',
+    'fontflag$', 'thickness$', 'angle', 'absorbtexture$', 'reversefill$', 'maxwidth$',
+    'overlap[hv]$', 'occludedalpha', 'interrupthold$', 'lightenamount$', 'dimalpha$',
 }
 
 local advancedNameCache = {}
@@ -1088,6 +1171,10 @@ end
 optionsFields.IsAdvancedField = function(self, node)
     if node.advanced ~= nil then
         return node.advanced
+    end
+    -- Per-element fonts; Styles > Fonts changes them everywhere.
+    if node.isFontDropdown then
+        return true
     end
     return node.type ~= 'title' and isAdvancedName(node.name)
 end
@@ -1183,6 +1270,10 @@ optionsFields.MountTree = function(self, parentLayout, nodes, builtFields, cache
                                 row = self:CreateLayoutFrame(stack, { direction = 'row', gap = node.gap or 10 })
                                 stack:Add(row, { flex = 1 })
                             end
+                            if not self:IsLayoutNode(child) then
+                                child._widthPercent = 100 / count
+                                child._percentOffset = (index % count) * 100 / count
+                            end
                             self:MountTree(row, { child }, builtFields, cachedFields, mountPath .. '/' .. index, onLayoutRequest)
                             index = index + 1
                         end
@@ -1193,6 +1284,9 @@ optionsFields.MountTree = function(self, parentLayout, nodes, builtFields, cache
                         stack:Destroy()
                     end
                 else
+                    if node.type == 'row' then
+                        self:PackGridRow(node.children)
+                    end
                     local direction = node.type == 'row' and 'row' or 'stack'
                     local childLayout = self:CreateLayoutFrame(parentLayout, {
                         direction = direction,

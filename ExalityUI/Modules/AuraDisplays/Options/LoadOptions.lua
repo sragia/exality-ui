@@ -212,6 +212,7 @@ function loadOptions:GetOptions(displayID, groupID)
     local fields = {}
     append(fields, groupNav:GetFields(displayID))
     append(fields, {
+        { type = 'title', label = 'General', width = 100 },
         {
             type = 'toggle', label = 'Enable Load Conditions', name = 'hasLoadConditions', width = 100,
             currentValue = function() return auraDisplays:GetGroupLoad(displayID, groupID, 'hasLoadConditions') end,

@@ -108,11 +108,9 @@ end
 soulFragments.GetOptions = function(self, displayID)
     local options = {}
     tAppendAll(options, statusBarElement:GetOptions(displayID))
-    tAppendAll(options, textElement:GetOptions(displayID))
     tAppendAll(options, {
         {
             type = 'title',
-            size = 14,
             width = 100,
             label = 'Soul Fragments',
         },
@@ -128,7 +126,20 @@ soulFragments.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'capHighlightColor', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 16,
+            width = 25,
+        },
+        {
+            type = 'color-picker',
+            label = 'Stack Threshold Color',
+            name = 'stackThresholdColor',
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'stackThresholdColor')
+            end,
+            onChange = function(value)
+                RDCore:UpdateValueForDisplay(displayID, 'stackThresholdColor', value)
+                RDCore:RefreshDisplayByID(displayID)
+            end,
+            width = 25,
         },
         {
             type = 'range',
@@ -145,22 +156,10 @@ soulFragments.GetOptions = function(self, displayID)
                 RDCore:UpdateValueForDisplay(displayID, 'stackThreshold', value)
                 RDCore:RefreshDisplayByID(displayID)
             end,
-            width = 20,
-        },
-        {
-            type = 'color-picker',
-            label = 'Stack Threshold Color',
-            name = 'stackThresholdColor',
-            currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'stackThresholdColor')
-            end,
-            onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'stackThresholdColor', value)
-                RDCore:RefreshDisplayByID(displayID)
-            end,
-            width = 16,
+            width = 50,
         },
     })
+    tAppendAll(options, textElement:GetOptions(displayID))
     return options
 end
 

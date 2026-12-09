@@ -311,6 +311,7 @@ barGradient.ColorFields = function(self, opts)
             label = opts.label,
             name = opts.name .. 'Gradient',
             width = opts.width or 20,
+            shareSlot = true,
             depends = Visible(true),
             presets = PRESETS,
             texture = TextureGetter(opts),

@@ -43,7 +43,8 @@ customTexts.GetOptions = function(self, unit)
     if (#options == 1) then
         table.insert(options, {
             type = 'description',
-            label = 'No custom texts added yet.'
+            label = 'No custom texts added yet.',
+            width = 100
         })
     end
 

@@ -26,24 +26,25 @@ core:AddOption({
             id = 'sizeposition',
             options = {
                 function()
-                    return EXUI:GetModule('uf-options-size-and-position'):GetOptions('party')
+                    return EXUI:GetModule('uf-options-size-and-position'):GetOptions('party', {
+                        {
+                            type = 'range',
+                            label = 'Spacing',
+                            name = 'spacing',
+                            min = -30,
+                            max = 30,
+                            step = 1,
+                            currentValue = function()
+                                return ufCore:GetValueForUnit('party', 'spacing')
+                            end,
+                            onChange = function(value)
+                                ufCore:UpdateValueForUnit('party', 'spacing', value)
+                                ufCore:UpdateFrameForUnit('party')
+                            end,
+                            width = 25
+                        },
+                    })
                 end,
-                {
-                    type = 'range',
-                    label = 'Spacing',
-                    name = 'spacing',
-                    min = -30,
-                    max = 30,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('party', 'spacing')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('party', 'spacing', value)
-                        ufCore:UpdateFrameForUnit('party')
-                    end,
-                    width = 20
-                }
             }
         },
         {
@@ -53,26 +54,11 @@ core:AddOption({
                 function()
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('party', 'name')
                 end,
-                {
-                    type = 'range',
-                    label = 'Name Max Width %',
-                    name = 'nameMaxWidth',
-                    min = 0,
-                    max = 100,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('party', 'nameMaxWidth')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('party', 'nameMaxWidth', value)
-                        ufCore:UpdateFrameForUnit('party')
-                    end,
-                },
-                function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('party', 'name')
-                end,
                 function()
                     return EXUI:GetModule('uf-options-tag'):GetOptions('party', 'name')
+                end,
+                function()
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('party', 'name', { maxWidth = true })
                 end
             }
         },
@@ -84,10 +70,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('party', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('party', 'health')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('party', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('party', 'health')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('party', 'health')
                 end
             }
         },
@@ -99,10 +85,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('party', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('party', 'healthperc')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('party', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('party', 'healthperc')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('party', 'healthperc')
                 end
             }
         },
@@ -231,10 +217,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('party', 'offline')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('party', 'offline')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('party', 'offline')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('party', 'offline')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('party', 'offline')
                 end
             }
         },

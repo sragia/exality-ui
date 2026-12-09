@@ -11,16 +11,19 @@ local helpers = EXUI:GetModule('resource-displays-helpers')
 
 local textElement = EXUI:GetModule('resource-displays-elements-text')
 
+---@class EXUIOptionsFields
+local optionsFields = EXUI:GetModule('options-fields')
+
 local FORMAT_OPTIONS = {
-    current = 'Current',
-    ['current/max'] = 'Current / Max',
+    current = { label = 'Current', order = 1 },
+    ['current/max'] = { label = 'Current / Max', order = 2 },
 }
 
 local POWER_FORMAT_OPTIONS = {
-    current = 'Current',
-    ['current/max'] = 'Current / Max',
-    percent = 'Percent',
-    ['current-percent'] = 'Current (Percent)',
+    current = { label = 'Current', order = 1 },
+    ['current/max'] = { label = 'Current / Max', order = 2 },
+    percent = { label = 'Percent', order = 3 },
+    ['current-percent'] = { label = 'Current (Percent)', order = 4 },
 }
 
 textElement.JUSTIFY_MAP = {
@@ -82,51 +85,45 @@ textElement.GetOptions = function(self, displayID, withPercent)
     local function showText()
         return RDCore:GetValueForDisplay(displayID, 'showText')
     end
-    local formatField = {
-        type = 'dropdown',
-        label = 'Format',
-        name = 'textFormat',
-        getOptions = function() return POWER_FORMAT_OPTIONS end,
-        depends = function()
-            return RDCore:GetValueForDisplay(displayID, 'showText')
-        end,
-        currentValue = function()
-            local format = RDCore:GetValueForDisplay(displayID, 'textFormat') or 'current'
-            if format == 'current/max' or (withPercent and helpers:IsPercentFormat(format)) then
-                return format
-            end
-            return 'current'
-        end,
-        onChange = function(value)
-            RDCore:UpdateValueForDisplay(displayID, 'textFormat', value)
-            RDCore:RefreshDisplayByID(displayID)
-        end,
-        width = 50,
-    }
-    if not withPercent then
-        formatField.getOptions = function() return FORMAT_OPTIONS end
+    local function set(key, value)
+        RDCore:UpdateValueForDisplay(displayID, key, value)
+        RDCore:RefreshDisplayByID(displayID)
     end
     local fields = {
         {
             type = 'title',
             label = 'Text',
-            size = 14,
             width = 100,
         },
         {
             type = 'toggle',
             label = 'Show',
             name = 'showText',
-            currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'showText')
-            end,
+            currentValue = showText,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'showText', value)
-                RDCore:RefreshDisplayByID(displayID)
+                set('showText', value)
+                optionsFields:RefreshOptionsDelayed()
             end,
             width = 100,
         },
-        formatField,
+        {
+            type = 'dropdown',
+            label = 'Format',
+            name = 'textFormat',
+            getOptions = function() return withPercent and POWER_FORMAT_OPTIONS or FORMAT_OPTIONS end,
+            depends = showText,
+            currentValue = function()
+                local format = RDCore:GetValueForDisplay(displayID, 'textFormat') or 'current'
+                if format == 'current/max' or (withPercent and helpers:IsPercentFormat(format)) then
+                    return format
+                end
+                return 'current'
+            end,
+            onChange = function(value)
+                set('textFormat', value)
+            end,
+            width = 33,
+        },
         {
             type = 'dropdown',
             label = 'Number Style',
@@ -136,23 +133,21 @@ textElement.GetOptions = function(self, displayID, withPercent)
             },
             getOptions = function()
                 return {
-                    abbreviated = 'Abbreviated',
-                    full = 'Full',
-                    plain = 'Full (Plain)',
+                    abbreviated = { label = 'Abbreviated', order = 1 },
+                    full = { label = 'Full', order = 2 },
+                    plain = { label = 'Full (Plain)', order = 3 },
                 }
             end,
             depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'showText')
-                    and not (withPercent and RDCore:GetValueForDisplay(displayID, 'textFormat') == 'percent')
+                return showText() and not (withPercent and RDCore:GetValueForDisplay(displayID, 'textFormat') == 'percent')
             end,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'numberStyle') or 'abbreviated'
             end,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'numberStyle', value)
-                RDCore:RefreshDisplayByID(displayID)
+                set('numberStyle', value)
             end,
-            width = 50,
+            width = 33,
         },
         {
             type = 'dropdown',
@@ -160,47 +155,56 @@ textElement.GetOptions = function(self, displayID, withPercent)
             name = 'textJustify',
             getOptions = function()
                 return {
-                    LEFT = 'Left',
-                    CENTER = 'Center',
-                    RIGHT = 'Right',
+                    LEFT = { label = 'Left', order = 1 },
+                    CENTER = { label = 'Center', order = 2 },
+                    RIGHT = { label = 'Right', order = 3 },
                 }
             end,
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'showText')
-            end,
+            depends = showText,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'textJustify') or 'CENTER'
             end,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'textJustify', value)
-                RDCore:RefreshDisplayByID(displayID)
+                set('textJustify', value)
             end,
-            width = 50,
+            width = 33,
         },
         {
             type = 'dropdown',
             label = 'Font',
             name = 'font',
             getOptions = function()
-                local list = LSM:List('font')
                 local options = {}
-                for _, texture in pairs(list) do
-                    options[texture] = texture
+                for _, font in pairs(LSM:List('font')) do
+                    options[font] = font
                 end
                 return options
             end,
             isFontDropdown = true,
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'showText')
-            end,
+            depends = showText,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'font')
             end,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'font', value)
-                RDCore:RefreshDisplayByID(displayID)
+                set('font', value)
             end,
             width = 25,
+        },
+        {
+            type = 'range',
+            label = 'Font Size',
+            name = 'fontSize',
+            min = 1,
+            max = 40,
+            step = 1,
+            width = 25,
+            depends = showText,
+            currentValue = function()
+                return RDCore:GetValueForDisplay(displayID, 'fontSize')
+            end,
+            onChange = function(value)
+                set('fontSize', value)
+            end,
         },
         {
             type = 'dropdown',
@@ -209,57 +213,27 @@ textElement.GetOptions = function(self, displayID, withPercent)
             getOptions = function()
                 return EXUI.const.fontFlags
             end,
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'showText')
-            end,
+            depends = showText,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'fontFlag')
             end,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'fontFlag', value)
-                RDCore:RefreshDisplayByID(displayID)
+                set('fontFlag', value)
             end,
             width = 25,
         },
         {
-            type = 'range',
-            label = 'Size',
-            name = 'fontSize',
-            min = 1,
-            max = 40,
-            step = 1,
-            width = 20,
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'showText')
-            end,
-            currentValue = function()
-                return RDCore:GetValueForDisplay(displayID, 'fontSize')
-            end,
-            onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'fontSize', value)
-                RDCore:RefreshDisplayByID(displayID)
-            end,
-        },
-        {
             type = 'color-picker',
-            label = 'Text Color',
+            label = 'Color',
             name = 'textColor',
-            align = 'BOTTOM',
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'showText')
-            end,
+            depends = showText,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'textColor')
             end,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'textColor', value)
-                RDCore:RefreshDisplayByID(displayID)
+                set('textColor', value)
             end,
-            width = 16,
-        },
-        {
-            type = 'spacer',
-            width = 4,
+            width = 25,
         },
     }
     EXUI.utils.append(fields, helpers:FontShadowFields(displayID, 'font', showText))
@@ -268,37 +242,27 @@ textElement.GetOptions = function(self, displayID, withPercent)
             type = 'anchor-point',
             label = 'Anchor Point',
             name = 'textAnchorPoint',
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'showText')
-            end,
+            depends = showText,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'textAnchorPoint')
             end,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'textAnchorPoint', value)
-                RDCore:RefreshDisplayByID(displayID)
+                set('textAnchorPoint', value)
             end,
-            width = 23,
+            width = 25,
         },
         {
             type = 'anchor-point',
             label = 'Relative Anchor Point',
             name = 'textRelativeAnchorPoint',
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'showText')
-            end,
+            depends = showText,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'textRelativeAnchorPoint')
             end,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'textRelativeAnchorPoint', value)
-                RDCore:RefreshDisplayByID(displayID)
+                set('textRelativeAnchorPoint', value)
             end,
-            width = 23,
-        },
-        {
-            type = 'spacer',
-            width = 54,
+            width = 25,
         },
         {
             type = 'range',
@@ -307,17 +271,14 @@ textElement.GetOptions = function(self, displayID, withPercent)
             min = -1000,
             max = 1000,
             step = 1,
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'showText')
-            end,
+            depends = showText,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'textXOff')
             end,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'textXOff', value)
-                RDCore:RefreshDisplayByID(displayID)
+                set('textXOff', value)
             end,
-            width = 23,
+            width = 25,
         },
         {
             type = 'range',
@@ -326,17 +287,14 @@ textElement.GetOptions = function(self, displayID, withPercent)
             min = -1000,
             max = 1000,
             step = 1,
-            depends = function()
-                return RDCore:GetValueForDisplay(displayID, 'showText')
-            end,
+            depends = showText,
             currentValue = function()
                 return RDCore:GetValueForDisplay(displayID, 'textYOff')
             end,
             onChange = function(value)
-                RDCore:UpdateValueForDisplay(displayID, 'textYOff', value)
-                RDCore:RefreshDisplayByID(displayID)
+                set('textYOff', value)
             end,
-            width = 23,
+            width = 25,
         },
     })
     return fields

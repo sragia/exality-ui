@@ -37,26 +37,11 @@ core:AddOption({
                 function()
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('focus', 'name')
                 end,
-                {
-                    type = 'range',
-                    label = 'Name Max Width %',
-                    name = 'nameMaxWidth',
-                    min = 0,
-                    max = 100,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('focus', 'nameMaxWidth')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('focus', 'nameMaxWidth', value)
-                        ufCore:UpdateFrameForUnit('focus')
-                    end,
-                },
-                function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('focus', 'name')
-                end,
                 function()
                     return EXUI:GetModule('uf-options-tag'):GetOptions('focus', 'name')
+                end,
+                function()
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('focus', 'name', { maxWidth = true })
                 end
             }
         },
@@ -68,10 +53,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('focus', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('focus', 'health')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('focus', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('focus', 'health')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('focus', 'health')
                 end
             }
         },
@@ -83,10 +68,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('focus', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('focus', 'healthperc')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('focus', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('focus', 'healthperc')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('focus', 'healthperc')
                 end
             }
         },
@@ -216,10 +201,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('focus', 'offline')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('focus', 'offline')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('focus', 'offline')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('focus', 'offline')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('focus', 'offline')
                 end
             }
         },

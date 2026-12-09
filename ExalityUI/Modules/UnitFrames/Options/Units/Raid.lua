@@ -26,63 +26,62 @@ core:AddOption({
             id = 'sizeposition',
             options = {
                 function()
-                    return EXUI:GetModule('uf-options-size-and-position'):GetOptions('raid')
+                    return EXUI:GetModule('uf-options-size-and-position'):GetOptions('raid', {
+                        {
+                            type = 'dropdown',
+                            label = 'Group Direction',
+                            name = 'groupDirection',
+                            getOptions = function()
+                                return {
+                                    ['RIGHT'] = 'Right',
+                                    ['LEFT'] = 'Left',
+                                }
+                            end,
+                            currentValue = function()
+                                return ufCore:GetValueForUnit('raid', 'groupDirection')
+                            end,
+                            onChange = function(value)
+                                ufCore:UpdateValueForUnit('raid', 'groupDirection', value)
+                                ufCore:UpdateFrameForUnit('raid')
+                            end,
+                            width = 25
+                        },
+                        {
+                            type = 'range',
+                            label = 'Spacing X',
+                            name = 'spacingX',
+                            advanced = false,
+                            min = -30,
+                            max = 30,
+                            step = 1,
+                            currentValue = function()
+                                return ufCore:GetValueForUnit('raid', 'spacingX')
+                            end,
+                            onChange = function(value)
+                                ufCore:UpdateValueForUnit('raid', 'spacingX', value)
+                                ufCore:UpdateFrameForUnit('raid')
+                            end,
+                            width = 25
+                        },
+                        {
+                            type = 'range',
+                            label = 'Spacing Y',
+                            name = 'spacingY',
+                            advanced = false,
+                            min = -30,
+                            max = 30,
+                            step = 1,
+                            currentValue = function()
+                                return ufCore:GetValueForUnit('raid', 'spacingY')
+                            end,
+                            onChange = function(value)
+                                ufCore:UpdateValueForUnit('raid', 'spacingY', value)
+                                ufCore:UpdateFrameForUnit('raid')
+                            end,
+                            width = 25
+                        },
+                    })
                 end,
-                {
-                    type = 'range',
-                    label = 'Spacing X',
-                    name = 'spacingX',
-                    min = -30,
-                    max = 30,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('raid', 'spacingX')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('raid', 'spacingX', value)
-                        ufCore:UpdateFrameForUnit('raid')
-                    end,
-                    width = 20
-                },
-                {
-                    type = 'range',
-                    label = 'Spacing Y',
-                    name = 'spacingY',
-                    min = -30,
-                    max = 30,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('raid', 'spacingY')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('raid', 'spacingY', value)
-                        ufCore:UpdateFrameForUnit('raid')
-                    end,
-                    width = 20
-                },
-                {
-                    type = 'spacer',
-                    width = 14
-                },
-                {
-                    type = 'dropdown',
-                    label = 'Group Direction',
-                    name = 'groupDirection',
-                    getOptions = function()
-                        return {
-                            ['RIGHT'] = 'Right',
-                            ['LEFT'] = 'Left',
-                        }
-                    end,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('raid', 'groupDirection')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('raid', 'groupDirection', value)
-                        ufCore:UpdateFrameForUnit('raid')
-                    end,
-                    width = 20
-                }
             }
         },
         {
@@ -92,26 +91,11 @@ core:AddOption({
                 function()
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('raid', 'name')
                 end,
-                {
-                    type = 'range',
-                    label = 'Name Max Width %',
-                    name = 'nameMaxWidth',
-                    min = 0,
-                    max = 100,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('raid', 'nameMaxWidth')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('raid', 'nameMaxWidth', value)
-                        ufCore:UpdateFrameForUnit('raid')
-                    end,
-                },
-                function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('raid', 'name')
-                end,
                 function()
                     return EXUI:GetModule('uf-options-tag'):GetOptions('raid', 'name')
+                end,
+                function()
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('raid', 'name', { maxWidth = true })
                 end
             }
         },
@@ -123,10 +107,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('raid', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('raid', 'health')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('raid', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('raid', 'health')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('raid', 'health')
                 end
             }
         },
@@ -138,10 +122,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('raid', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('raid', 'healthperc')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('raid', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('raid', 'healthperc')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('raid', 'healthperc')
                 end
             }
         },
@@ -261,10 +245,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('raid', 'offline')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('raid', 'offline')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('raid', 'offline')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('raid', 'offline')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('raid', 'offline')
                 end
             }
         },

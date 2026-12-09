@@ -1,6 +1,8 @@
 ---@class ExalityUI
 local EXUI = select(2, ...)
 
+local L = EXUI.L
+
 ---@class EXUINameplatesOptionsHelpers
 local helpers = EXUI:GetModule('np-options-helpers')
 
@@ -48,15 +50,8 @@ local function tagInfoButton()
 end
 
 local function textSection(prefix, extra)
-    local options = {}
-    for _, field in ipairs(helpers.TextOptions(prefix)) do
-        table.insert(options, field)
-    end
-    if extra then
-        for _, field in ipairs(extra) do
-            table.insert(options, field)
-        end
-    end
+    local options = helpers.TextOptions(prefix)
+    EXUI.utils.append(options, extra)
     table.insert(options, { type = 'title', label = 'Tag', width = 100, size = 18 })
     table.insert(options, tagField(prefix))
     table.insert(options, tagInfoButton())
@@ -99,8 +94,8 @@ function texts:GetMenu()
                     hasAny = true
                     table.insert(options, {
                         type = 'button',
-                        label = 'Edit  ' .. (db.tag or id),
-                        width = 70,
+                        label = L['Edit %s']:format(db.tag or id),
+                        width = 75,
                         color = { 219 / 255, 73 / 255, 0, 1 },
                         onClick = function()
                             EXUI:GetModule('np-custom-texts-editor'):Show(id)
@@ -109,7 +104,7 @@ function texts:GetMenu()
                     table.insert(options, {
                         type = 'button',
                         label = 'Delete',
-                        width = 30,
+                        width = 25,
                         color = { 171 / 255, 0, 20 / 255, 1 },
                         onClick = function()
                             ctCore:Delete(id)
@@ -127,6 +122,7 @@ function texts:GetMenu()
                 end
                 table.insert(options, {
                     type = 'button',
+                    name = 'addCustomText',
                     label = 'Add Custom Text',
                     onClick = function()
                         ctCore:Create()

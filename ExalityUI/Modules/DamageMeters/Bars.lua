@@ -32,12 +32,17 @@ local function applyBarShape(row, styleID)
         local border = row.overlay:CreateTexture(nil, 'OVERLAY', nil, -8)
         border:SetAllPoints(row)
         border:SetVertexColor(0, 0, 0, 1)
-        state = { Mask = mask, Border = border, masked = {} }
+        -- Second mask follows the fill so its end keeps the style's shape at any length.
+        state = { Mask = mask, Border = border, masked = {}, fill = { Mask = row.bar:CreateMaskTexture(), masked = {} } }
         row.shape = state
     end
     local enabled = ufShape:SelectStyle(state, styleID)
+    local fillTexture = row.bar:GetStatusBarTexture()
+    state.fill.Mask:SetAllPoints(fillTexture)
+    ufShape:SelectStyle(state.fill, styleID)
     ufShape:SetMasked(state, row.bg, enabled)
-    ufShape:SetMasked(state, row.bar:GetStatusBarTexture(), enabled)
+    ufShape:SetMasked(state, fillTexture, enabled)
+    ufShape:SetMasked(state.fill, fillTexture, enabled)
     EXUI.barGradient:SyncMasks(row.bar)
     state.Border:SetShown(enabled)
 end

@@ -162,22 +162,6 @@ function generalOptions:GetOptions()
         },
         {
             type = 'toggle',
-            label = 'Hide Objective Tracker During M+',
-            name = 'hideObjectiveTracker',
-            depends = function()
-                return selfModule.Data:GetValue('enable')
-            end,
-            onChange = function(value)
-                selfModule.Data:SetValue('hideObjectiveTracker', value)
-                selfModule:Configure()
-            end,
-            currentValue = function()
-                return selfModule.Data:GetValue('hideObjectiveTracker')
-            end,
-            width = 50,
-        },
-        {
-            type = 'toggle',
             label = 'Show Death Counter',
             name = 'showDeathCounter',
             depends = function()
@@ -218,6 +202,7 @@ function generalOptions:GetOptions()
             onChange = function(value)
                 selfModule.Data:SetValue('showBossNames', value)
                 selfModule:Configure()
+                optionsFields:RefreshOptions()
             end,
             currentValue = function()
                 return selfModule.Data:GetValue('showBossNames')
@@ -244,6 +229,22 @@ function generalOptions:GetOptions()
                 selfModule.Data:SetValue('bossAlign', value)
                 selfModule:Configure()
             end,
+            width = 25,
+        },
+        {
+            type = 'toggle',
+            label = 'Hide Objective Tracker During M+',
+            name = 'hideObjectiveTracker',
+            depends = function()
+                return selfModule.Data:GetValue('enable')
+            end,
+            onChange = function(value)
+                selfModule.Data:SetValue('hideObjectiveTracker', value)
+                selfModule:Configure()
+            end,
+            currentValue = function()
+                return selfModule.Data:GetValue('hideObjectiveTracker')
+            end,
             width = 50,
         },
         {
@@ -264,6 +265,7 @@ function generalOptions:GetOptions()
             onChange = function(value)
                 selfModule.Data:SetValue('showSplitComparison', value)
                 selfModule:Configure()
+                optionsFields:RefreshOptions()
             end,
             currentValue = function()
                 return selfModule.Data:GetValue('showSplitComparison')
@@ -285,6 +287,7 @@ function generalOptions:GetOptions()
                 return selfModule.Data:GetValue('comparePreviousKeyLevel')
             end,
             width = 100,
+            advanced = true,
         },
     }
 end

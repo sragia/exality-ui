@@ -21,6 +21,7 @@ local function bind(id, spec, field)
     field.tooltip = spec.tooltip
     field.advanced = spec.advanced
     field.isTextureDropdown = spec.isTextureDropdown
+    field.isFontDropdown = spec.isFontDropdown
     field.currentValue = function()
         return data:GetValue(id, spec.path)
     end
@@ -64,6 +65,7 @@ function builder:Anchor(id, spec)
 end
 
 function builder:Font(id, spec)
+    spec.isFontDropdown = true
     return self:Dropdown(id, spec, function()
         local fonts = {}
         for _, font in ipairs(LSM:List('font')) do

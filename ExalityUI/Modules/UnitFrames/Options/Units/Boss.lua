@@ -44,24 +44,25 @@ core:AddOption({
             id = 'sizeposition',
             options = {
                 function()
-                    return EXUI:GetModule('uf-options-size-and-position'):GetOptions('boss')
+                    return EXUI:GetModule('uf-options-size-and-position'):GetOptions('boss', {
+                        {
+                            type = 'range',
+                            label = 'Spacing',
+                            name = 'spacing',
+                            min = 0,
+                            max = 30,
+                            step = 1,
+                            currentValue = function()
+                                return ufCore:GetValueForUnit('boss', 'spacing')
+                            end,
+                            onChange = function(value)
+                                ufCore:UpdateValueForUnit('boss', 'spacing', value)
+                                ufCore:UpdateFrameForUnit('boss')
+                            end,
+                            width = 25
+                        },
+                    })
                 end,
-                {
-                    type = 'range',
-                    label = 'Spacing',
-                    name = 'spacing',
-                    min = 0,
-                    max = 30,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('boss', 'spacing')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('boss', 'spacing', value)
-                        ufCore:UpdateFrameForUnit('boss')
-                    end,
-                    width = 20
-                }
             }
         },
         {
@@ -71,26 +72,11 @@ core:AddOption({
                 function()
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('boss', 'name')
                 end,
-                {
-                    type = 'range',
-                    label = 'Name Max Width %',
-                    name = 'nameMaxWidth',
-                    min = 0,
-                    max = 100,
-                    step = 1,
-                    currentValue = function()
-                        return ufCore:GetValueForUnit('boss', 'nameMaxWidth')
-                    end,
-                    onChange = function(value)
-                        ufCore:UpdateValueForUnit('boss', 'nameMaxWidth', value)
-                        ufCore:UpdateFrameForUnit('boss')
-                    end,
-                },
-                function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('boss', 'name')
-                end,
                 function()
                     return EXUI:GetModule('uf-options-tag'):GetOptions('boss', 'name')
+                end,
+                function()
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('boss', 'name', { maxWidth = true })
                 end
             }
         },
@@ -102,10 +88,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('boss', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('boss', 'health')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('boss', 'health')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('boss', 'health')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('boss', 'health')
                 end
             }
         },
@@ -117,10 +103,10 @@ core:AddOption({
                     return EXUI:GetModule('uf-options-generic-enable'):GetOptions('boss', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('boss', 'healthperc')
+                    return EXUI:GetModule('uf-options-tag'):GetOptions('boss', 'healthperc')
                 end,
                 function()
-                    return EXUI:GetModule('uf-options-tag'):GetOptions('boss', 'healthperc')
+                    return EXUI:GetModule('uf-options-generic-text'):GetOptions('boss', 'healthperc')
                 end
             }
         },

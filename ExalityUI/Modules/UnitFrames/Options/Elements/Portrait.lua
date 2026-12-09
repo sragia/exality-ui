@@ -48,69 +48,6 @@ portraitOptions.GetOptions = function(self, unit)
     local supportsModel = EXUI:GetModule('uf-element-portrait'):SupportsModel(style)
     local isModel = supportsModel and GetValue(unit, 'portraitType') == 'model'
 
-    if style == 'attached' then
-        append(fields, {
-            {
-                type = 'dropdown',
-                label = 'Side',
-                name = 'portraitAttachedSide',
-                getOptions = function()
-                    return {
-                        LEFT = 'Left',
-                        RIGHT = 'Right',
-                    }
-                end,
-                currentValue = function()
-                    return GetValue(unit, 'portraitAttachedSide')
-                end,
-                onChange = function(value)
-                    SetValue(unit, 'portraitAttachedSide', value)
-                end,
-                width = 33
-            },
-            {
-                type = 'range',
-                label = 'Width',
-                name = 'portraitAttachedWidth',
-                min = 4,
-                max = 200,
-                step = 1,
-                currentValue = function()
-                    return GetValue(unit, 'portraitAttachedWidth')
-                end,
-                onChange = function(value)
-                    SetValue(unit, 'portraitAttachedWidth', value)
-                end,
-                width = 33
-            },
-        })
-    else
-        append(fields, {
-            {
-                type = 'range',
-                label = 'Size',
-                name = 'portraitSize',
-                min = 8,
-                max = 256,
-                step = 1,
-                currentValue = function()
-                    return GetValue(unit, 'portraitSize')
-                end,
-                onChange = function(value)
-                    SetValue(unit, 'portraitSize', value)
-                end,
-                width = 33
-            },
-        })
-    end
-
-    append(fields, {
-        {
-            type = 'spacer',
-            width = style == 'attached' and 34 or 67
-        },
-    })
-
     append(fields, {
         {
             type = 'dropdown',
@@ -130,7 +67,7 @@ portraitOptions.GetOptions = function(self, unit)
             onChange = function(value)
                 SetValue(unit, 'portraitStyle', value, true)
             end,
-            width = 33
+            width = 25
         },
     })
 
@@ -152,7 +89,7 @@ portraitOptions.GetOptions = function(self, unit)
                 onChange = function(value)
                     SetValue(unit, 'portraitType', value, true)
                 end,
-                width = 33
+                width = 25
             },
         })
     end
@@ -169,7 +106,71 @@ portraitOptions.GetOptions = function(self, unit)
                 onChange = function(value)
                     SetValue(unit, 'portraitClassIcon', value)
                 end,
-                width = 33
+                width = 25
+            },
+        })
+    end
+
+    local used = 25 + (supportsModel and 25 or 0) + (isModel and 0 or 25)
+    append(fields, {
+        {
+            type = 'spacer',
+            width = 100 - used
+        },
+    })
+
+    if style == 'attached' then
+        append(fields, {
+            {
+                type = 'dropdown',
+                label = 'Side',
+                name = 'portraitAttachedSide',
+                getOptions = function()
+                    return {
+                        LEFT = 'Left',
+                        RIGHT = 'Right',
+                    }
+                end,
+                currentValue = function()
+                    return GetValue(unit, 'portraitAttachedSide')
+                end,
+                onChange = function(value)
+                    SetValue(unit, 'portraitAttachedSide', value)
+                end,
+                width = 25
+            },
+            {
+                type = 'range',
+                label = 'Width',
+                name = 'portraitAttachedWidth',
+                min = 4,
+                max = 200,
+                step = 1,
+                currentValue = function()
+                    return GetValue(unit, 'portraitAttachedWidth')
+                end,
+                onChange = function(value)
+                    SetValue(unit, 'portraitAttachedWidth', value)
+                end,
+                width = 25
+            },
+        })
+    else
+        append(fields, {
+            {
+                type = 'range',
+                label = 'Size',
+                name = 'portraitSize',
+                min = 8,
+                max = 256,
+                step = 1,
+                currentValue = function()
+                    return GetValue(unit, 'portraitSize')
+                end,
+                onChange = function(value)
+                    SetValue(unit, 'portraitSize', value)
+                end,
+                width = 25
             },
         })
     end
@@ -194,7 +195,7 @@ portraitOptions.GetOptions = function(self, unit)
             onChange = function(value)
                 SetValue(unit, 'portraitBorderClassColor', value, true)
             end,
-            width = 33
+            width = 50
         },
     })
 
@@ -210,7 +211,7 @@ portraitOptions.GetOptions = function(self, unit)
                 onChange = function(value)
                     SetValue(unit, 'portraitBorderColor', value)
                 end,
-                width = 33
+                width = 25
             },
         })
     end

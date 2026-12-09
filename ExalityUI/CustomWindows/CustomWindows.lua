@@ -35,9 +35,6 @@ local customWindows = EXUI:GetModule('custom-windows')
 
 customWindows.useSplitView = true
 
-local REPLACE_NOTICE =
-'Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.'
-
 customWindows.Init = function(self)
     optionsController:RegisterModule(self)
     self.Data:UpdateDefaults(self:GetDefaults())
@@ -96,14 +93,6 @@ customWindows.GetSplitViewItems = function(self)
     return items
 end
 
-local function Disclaimer(text)
-    return {
-        type = 'disclaimer',
-        label = text .. ' ' .. REPLACE_NOTICE,
-        name = 'disclaimer',
-        width = 100,
-    }
-end
 
 local function EnableToggle(label, name, key, window, strict)
     return {
@@ -130,6 +119,11 @@ local function EnableToggle(label, name, key, window, strict)
     }
 end
 
+local function HalfWidth(field)
+    field.width = 50
+    return field
+end
+
 local function Group(label, name, children, depends)
     return {
         type = 'optionGroup',
@@ -151,7 +145,12 @@ end
 
 local function GetQuestLogOptions()
     return {
-        Disclaimer('Minimal map window with quest log.'),
+        {
+            type = 'disclaimer',
+            label = 'Minimal map window with quest log. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.',
+            name = 'disclaimer',
+            width = 100,
+        },
         EnableToggle('Enable', 'questLogEnabled', 'QuestLogEnabled', questLogWindow, true),
         Group('Settings', 'questLogSettings', {
             {
@@ -231,10 +230,24 @@ end
 
 local function GetLootOptions()
     return {
-        Disclaimer(
-            'Loot roll frames showing who picked Need, Greed, Transmog or Pass, and a loot window for /loot with roll winners per encounter.'),
+        {
+            type = 'disclaimer',
+            label = 'Loot roll frames showing who picked Need, Greed, Transmog or Pass, and a loot window for /loot with roll winners per encounter. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.',
+            name = 'disclaimer',
+            width = 100,
+        },
         Group('Roll Frames', 'lootRollsGroup', {
-            EnableToggle('Enable Roll Frames', 'lootRollsEnabled', 'LootRollsEnabled', lootRolls, true),
+            HalfWidth(EnableToggle('Enable Roll Frames', 'lootRollsEnabled', 'LootRollsEnabled', lootRolls, true)),
+            {
+                label = 'Toggle Preview',
+                depends = IsEnabled('LootRollsEnabled'),
+                name = 'lootRollsPreview',
+                type = 'button',
+                width = 50,
+                onClick = function()
+                    lootRolls:TogglePreview()
+                end,
+            },
             {
                 label = 'Grow Direction',
                 depends = IsEnabled('LootRollsEnabled'),
@@ -255,6 +268,7 @@ local function GetLootOptions()
                     lootRolls:Layout()
                 end,
             },
+            { type = 'spacer', width = 50, depends = IsEnabled('LootRollsEnabled') },
             {
                 label = 'Keep While Rolling',
                 depends = IsEnabled('LootRollsEnabled'),
@@ -281,7 +295,8 @@ local function GetLootOptions()
                 end,
                 name = 'lootRollsResultHold',
                 type = 'range',
-                width = 50,
+                width = 25,
+                advanced = true,
                 min = 0,
                 max = 30,
                 step = 0.5,
@@ -292,20 +307,11 @@ local function GetLootOptions()
                     customWindows.Data:SetValue('LootRollsResultHold', value)
                 end,
             },
-            {
-                label = 'Toggle Preview',
-                depends = IsEnabled('LootRollsEnabled'),
-                name = 'lootRollsPreview',
-                type = 'button',
-                width = 50,
-                onClick = function()
-                    lootRolls:TogglePreview()
-                end,
-            },
         }),
         Group('Roll Frames Position', 'lootRollsPosition', {
             PositionOption('anchor-point', 'Anchor Point', 'lootRollsAnchor', 'LootRollsAnchor'),
             PositionOption('anchor-point', 'Relative Anchor Point', 'lootRollsRelativeAnchor', 'LootRollsRelativeAnchor'),
+            { type = 'spacer', width = 50 },
             PositionOption('range', 'X Offset', 'lootRollsXOff', 'LootRollsXOff'),
             PositionOption('range', 'Y Offset', 'lootRollsYOff', 'LootRollsYOff'),
         }, IsEnabled('LootRollsEnabled')),
@@ -318,17 +324,32 @@ end
 customWindows.GetOptions = function(self, _, currItemID)
     if (currItemID == 'characterFrame') then
         return {
-            Disclaimer('Character frame with updated visuals without reskinning existing frames.'),
+            {
+                type = 'disclaimer',
+                label = 'Character frame with updated visuals without reskinning existing frames. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.',
+                name = 'disclaimer',
+                width = 100,
+            },
             EnableToggle('Enable', 'paperDollEnabled', 'CharacterFrameEnabled', characterFrame),
         }
     elseif (currItemID == 'talents') then
         return {
-            Disclaimer('Talents & Spellbook reimagined (not really but buzzwords you know).'),
+            {
+                type = 'disclaimer',
+                label = 'Talents & Spellbook reimagined (not really but buzzwords you know). Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.',
+                name = 'disclaimer',
+                width = 100,
+            },
             EnableToggle('Enable', 'talentsEnabled', 'TalentsEnabled', talentsWindow, true),
         }
     elseif (currItemID == 'merchant') then
         return {
-            Disclaimer('Vendor window with a paged item grid and bulk buying.'),
+            {
+                type = 'disclaimer',
+                label = 'Vendor window with a paged item grid and bulk buying. Replaces the Blizzard window, so other addons cannot customize it unless they add support specifically for ExalityUI.',
+                name = 'disclaimer',
+                width = 100,
+            },
             EnableToggle('Enable', 'merchantEnabled', 'MerchantEnabled', merchantWindow, true),
         }
     elseif (currItemID == 'questLog' and HasQuestLog()) then

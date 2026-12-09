@@ -12,7 +12,11 @@ becomes, so the whole group hides). CDM builder specs take it as `spec(..., { ad
 - `info` entries (group hover text) honour the flag too; it is folded into their `depends`.
 - No flag: the field is hidden when its `name` matches `ADVANCED_NAME_PATTERNS` in `ExalityUI/Options/Fields.lua`
   (case-insensitive): `[xy]off$`, `[xy]offset$`, `offset[xy]?$`, `off[xy]$`, `strata`, `framelevel`, `padding`,
-  `spacing[xy]$`, `gap[xy]?$`, `margin`, `inset`, `zoom`, `frequency`, `minalpha`, `maxalpha`, `shadow[xy]$`.
+  `spacing[xy]$`, `gap[xy]?$`, `margin`, `inset`, `zoom`, `frequency`, `minalpha`, `maxalpha`, `shadow`,
+  `fontflag$`, `thickness$`, `angle`, `absorbtexture$`, `reversefill$`, `maxwidth$`, `overlap[hv]$`,
+  `occludedalpha`, `interrupthold$`, `lightenamount$`, `dimalpha$`.
+  Dropdowns with `isFontDropdown = true` are hidden too: Styles > Fonts changes fonts everywhere, so per-element
+  font faces are fine tuning. Font size and colour stay in Simple.
   Titles and fields without a `name` are never caught by the heuristic. Anchor points are never hidden.
 - `depends` and `advanced` are independent: a field shows only when its `depends` returns true and it is not hidden
   by Simple mode.
@@ -28,29 +32,31 @@ the Unit Frame / Nameplate aura and custom text editors have no items on a new p
 code. Cooldown Manager and Resource Displays were walked in wowless with a group holding one item per source type
 (and a bar item), and one display per resource type.
 
+Every module also hides, by heuristic: per-text Font and Font Flag, every Shadow setting (toggle, X/Y, colour), border Thickness, Reverse Fill and glow/orbit angles (Minimap button Orbit Angle keeps `advanced = false`, those buttons can't be dragged). The table lists the rest.
+
 | Module | Hidden by heuristic | Hidden by explicit `advanced = true` |
 | --- | --- | --- |
-| Action Bars | X/Y offsets (bar position and hotkey/count/macro/cooldown text offsets); text Shadow X/Y; Frame Strata; Frame Level, Glow Frame Level; Horizontal/Vertical Padding; Icon Zoom; Glow Frequency | - |
+| Action Bars | X/Y offsets (bar position and hotkey/count/macro/cooldown text offsets); Frame Strata; Frame Level, Glow Frame Level; Horizontal/Vertical Padding; Icon Zoom; Glow Frequency | Hide Cooldown Charge; Pixel Lines/Length/Border; Autocast Particles/Scale; Proc Duration, Proc Start Animation |
 | Aura Displays | Screen Position and text X/Y offsets, dispel icon X/Y; Frame Strata; Frame Level; Spacing X/Y, Gap X/Y, Icon Gap (`barIconGap`); Padding Left/Right/Top/Bottom; Item Enchant spacing/gap; Icon Zoom | - |
-| Bags | Frame Strata (bags and bank) | - |
-| Cooldown Manager | group and free item X/Y Offset; Frame Strata; Frame Level; group Horizontal/Vertical Spacing (`layout.spacingX/Y`); icon Zoom; bar icon Gap and Zoom; text X/Y Offset; text Shadow X/Y | text Update Every (sec) (`advanced = false`: Text Position rule X/Y Offset) |
+| Bags | Frame Strata (bags and bank) | Spacing, Bank Spacing |
+| Cooldown Manager | group and free item X/Y Offset; Frame Strata; Frame Level; group Horizontal/Vertical Spacing (`layout.spacingX/Y`); icon Zoom; bar icon Gap and Zoom; text X/Y Offset | text Update Every (sec), Icon Alpha When Missing (`advanced = false`: Text Position rule X/Y Offset) |
 | Chat | X/Y Offset | - |
-| Custom Windows | Loot roll frames X/Y Offset | - |
+| Custom Windows | Loot roll frames X/Y Offset | Hide After Finished (sec) |
 | Damage Meters | window, icon and text X/Y offsets; text Shadow X/Y; Frame Strata; Frame Level; icon Zoom | Update Interval |
 | Data Brokers | X/Y Offset, text X/Y offsets | - |
-| General, Styles | nothing (Styles margins use `advanced = false`) | - |
-| M+ Timer | X/Y Offset; text Shadow X/Y; Frame Strata; Frame Level | - |
+| General, Styles | nothing (Styles margins and Fonts > To use `advanced = false`) | Styles Target Glow group |
+| M+ Timer | X/Y Offset; Frame Strata; Frame Level | Also use previous key level (-1) |
 | Minimap | X/Y offsets (minimap, clock, coordinates, difficulty, zone, drawer, addon compartment); text Shadow X/Y | - |
-| Nameplates | text and cast bar text X/Y offsets, cast bar Y Offset, raid target X/Y; text Shadow X/Y; raid target Frame Strata / Frame Level | Cast Bar Spark Width |
+| Nameplates | text and cast bar text X/Y offsets, cast bar Y Offset, raid target X/Y; raid target Frame Strata / Frame Level; Name Max Width %; absorb textures; Overlap H/V, Occluded Alpha; Interrupted Hold Duration; Lighten Amount; Dim Alpha | Cast Bar Spark Width, Target Behind Distance |
 | Nameplates aura editor | text X/Y offsets, dispel icon X/Y; Frame Strata; Frame Level; Spacing X/Y, Gap X/Y, Icon Gap; Padding; Icon Zoom | - (`advanced = false`: position on nameplate X/Y) |
 | Nameplates custom texts | X/Y Offset | - |
-| Notifications | X/Y Offset; text Shadow X/Y; Frame Strata; Frame Level; Icon Zoom | - |
-| Objective Tracker | X/Y Offset; text Shadow X/Y; Frame Strata; Frame Level | - |
+| Notifications | X/Y Offset; Frame Strata; Frame Level; Icon Zoom; icon shadow | Spacing |
+| Objective Tracker | X/Y Offset; Frame Strata; Frame Level | Category Spacing |
 | Raid Tools | X/Y offsets for each tool; text Shadow X/Y; Frame Strata; Frame Level | - |
 | Resource Displays | X/Y Offset; Frame Strata; Frame Level; text, rune and essence text X/Y Offset; text Shadow X/Y | - |
 | Tweaks/Bugfixes | Flight Timer Frame Strata / Frame Level | - |
-| Unit Frames | frame position X/Y, cast bar X/Y, text and indicator X/Y offsets; text Shadow X/Y; Frame Strata; Frame Level (frame, texts, indicators); party/raid Spacing X/Y | detached cast bar X/Y Offset (`castbarXOffUIParent`, `castbarYOffUIParent` were missed by the heuristic), Empowered Stage Width, Spark Width |
-| Unit Frames aura editor | text X/Y offsets, dispel icon X/Y; Frame Strata; Frame Level; Spacing X/Y, Gap X/Y, Icon Gap; Padding; Icon Zoom; glow Min/Max Alpha | - (`advanced = false`: position on unit frame X/Y) |
+| Unit Frames | frame position X/Y, cast bar X/Y, text and indicator X/Y offsets; Frame Strata; Frame Level (frame, texts, indicators); Name Max Width %; absorb textures | detached cast bar X/Y Offset (`castbarXOffUIParent`, `castbarYOffUIParent` were missed by the heuristic), Empowered Stage Width, Spark Width (`advanced = false`: raid Spacing X/Y, to match party/arena/boss Spacing) |
+| Unit Frames aura editor | text X/Y offsets, dispel icon X/Y; Frame Strata; Frame Level; Spacing X/Y, Gap X/Y, Icon Gap; Padding; Icon Zoom; glow Min/Max Alpha | Hide When Unit Not Visible, glow Blend, glow Pulse Interval (`advanced = false`: position on unit frame X/Y) |
 | Unit Frames custom texts | X/Y Offset; Frame Level | - |
 | XP Bar | X/Y Offset; text Shadow X/Y; Frame Strata; Frame Level | - |
 

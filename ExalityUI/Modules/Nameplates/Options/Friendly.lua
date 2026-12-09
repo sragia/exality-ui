@@ -10,34 +10,22 @@ local npCore = EXUI:GetModule('np-core')
 ---@class EXUINameplatesOptionsFriendly
 local friendly = EXUI:GetModule('np-options-friendly')
 
-local function refreshView()
-    EXUI:GetModule('nameplates'):RefreshCurrentView()
-end
-
-local function cvarToggle(label, key, refresh)
-    local field = helpers.CVarToggle(label, key)
+local function cvarToggle(label, key, width)
+    local field = helpers.CVarToggle(label, key, width)
     local apply = field.onChange
     field.onChange = function(value)
         apply(value)
         npCore:UpdateAllPlates()
-        if refresh then
-            C_Timer.After(0, refreshView)
-        end
     end
     return field
 end
 
--- helpers.Toggle already refreshes the page.
-local function revealingToggle(label, key)
-    return helpers.Toggle(label, key)
-end
-
 function friendly:GetMenu()
-    local guildColor = helpers.Color('Guild', 'friendlyGuildColor', 50)
+    local guildColor = helpers.Color('Color', 'friendlyGuildColor', 25)
     guildColor.depends = function()
         return helpers.Get('friendlyGuildColorEnable')
     end
-    local friendColor = helpers.Color('Friend', 'friendlyFriendColor', 50)
+    local friendColor = helpers.Color('Color', 'friendlyFriendColor', 25)
     friendColor.depends = function()
         return helpers.Get('friendlyFriendColorEnable')
     end
@@ -48,9 +36,9 @@ function friendly:GetMenu()
             name = 'Display',
             options = function()
                 return {
-                    cvarToggle('Name Only', 'friendlyNameOnly'),
-                    cvarToggle('Class Color on Name', 'friendlyNameClassColor'),
-                    cvarToggle('Show Realm Name', 'friendlyShowRealm'),
+                    cvarToggle('Name Only', 'friendlyNameOnly', 33),
+                    cvarToggle('Class Color on Name', 'friendlyNameClassColor', 33),
+                    cvarToggle('Show Realm Name', 'friendlyShowRealm', 33),
                 }
             end,
         },
@@ -58,14 +46,7 @@ function friendly:GetMenu()
             id = 'font',
             name = 'Name Font',
             options = function()
-                local fields = {
-                    helpers.FontDropdown('Font', 'friendlyNameFont', 33),
-                    helpers.Dropdown('Font Flag', 'friendlyNameFontFlag', function()
-                        return EXUI.const.fontFlags
-                    end, 33),
-                    helpers.Range('Size', 'friendlyNameFontSize', 1, 40, 1, 33),
-                }
-                return EXUI.utils.append(fields, helpers.ShadowFields('friendlyNameFont', 25))
+                return helpers.FontFields('friendlyName')
             end,
         },
         {
@@ -73,9 +54,9 @@ function friendly:GetMenu()
             name = 'Colors',
             options = function()
                 return {
-                    revealingToggle('Color Guild Members', 'friendlyGuildColorEnable'),
+                    helpers.Toggle('Color Guild Members', 'friendlyGuildColorEnable', 50),
                     guildColor,
-                    revealingToggle('Color Friends', 'friendlyFriendColorEnable'),
+                    helpers.Toggle('Color Friends', 'friendlyFriendColorEnable', 50),
                     friendColor,
                 }
             end,

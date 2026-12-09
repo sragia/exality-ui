@@ -142,7 +142,7 @@ generalModule.GetOptions = function(self)
         label = 'Interface',
         flex = 1,
         collapsible = true,
-        expanded = false,
+        expanded = true,
         children = {
             {
                 label = 'Paper Doll Improvements',
@@ -204,6 +204,7 @@ generalModule.GetOptions = function(self)
                             return data:GetDataByKey('replaceFonts')
                         end,
                         isFontDropdown = true,
+                        advanced = false,
                         onChange = function(value)
                             data:SetDataByKey('font', value)
                             EXUI:GetModule('options-reload-dialog'):ShowDialog(

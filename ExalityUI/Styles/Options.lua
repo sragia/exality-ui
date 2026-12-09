@@ -268,6 +268,7 @@ local function styleFields(id, style)
         })
     end
     local rest = {
+        { type = 'title', label = L['General'], width = 100, size = 18 },
         {
             type = 'edit-box',
             label = L['Name'],
@@ -281,22 +282,22 @@ local function styleFields(id, style)
                 set('name', value, true)
             end,
         },
-        { type = 'spacer', width = 50 },
         { type = 'title', label = L['Shape'], width = 100, size = 18 },
         fileField('mask', L['Mask File'],
             L['White shape on a transparent canvas. Everything inside the shape stays visible.']),
         fileField('border', L['Border File'],
             L['Outline drawn over the edge of the shape, same canvas size as the mask.']),
+        { type = 'title', label = L['Margins'], width = 100, size = 14 },
         {
             type = 'disclaimer',
             width = 100,
             label = L['Margins: pixels from each side of the image that keep their size, the middle stretches. Use the corner size + 1. Set top and bottom to 0 for slanted sides, all 0 to stretch the whole image.'],
         },
-        marginField(1, 'Left', L['Left Margin']),
-        marginField(2, 'Top', L['Top Margin']),
-        marginField(3, 'Right', L['Right Margin']),
-        marginField(4, 'Bottom', L['Bottom Margin']),
-        { type = 'title', label = L['Target Glow (optional)'], width = 100, size = 18 },
+        marginField(1, 'Left', L['Left']),
+        marginField(2, 'Top', L['Top']),
+        marginField(3, 'Right', L['Right']),
+        marginField(4, 'Bottom', L['Bottom']),
+        { type = 'title', label = L['Target Glow (optional)'], width = 100, size = 18, advanced = true },
         {
             type = 'disclaimer',
             width = 100,
@@ -332,11 +333,6 @@ local function targetFields(id)
     local fields = {
         { type = 'title', label = L['Use This Style'], width = 100, size = 18 },
         {
-            type = 'disclaimer',
-            width = 100,
-            label = L['Sets the default style. Units and aura groups with their own style keep it.'],
-        },
-        {
             type = 'checkbox',
             label = L['Default for New Items'],
             name = 'default-for-new',
@@ -354,13 +350,19 @@ local function targetFields(id)
                 optionsFields:RefreshItemList()
             end,
         },
+        { type = 'title', label = L['Modules'], width = 100, size = 14 },
+        {
+            type = 'disclaimer',
+            width = 100,
+            label = L['Sets the default style. Units and aura groups with their own style keep it.'],
+        },
     }
     for _, target in ipairs(styles:GetTargets()) do
         table.insert(fields, {
             type = 'checkbox',
             label = target.label,
             name = 'target-' .. target.id,
-            width = 50,
+            width = 33,
             currentValue = function()
                 return target.get() == id
             end,

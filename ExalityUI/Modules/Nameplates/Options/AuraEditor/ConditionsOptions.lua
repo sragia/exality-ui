@@ -194,6 +194,20 @@ function conditionsOptions:GetOptions(displayID, groupID)
             end,
         },
         {
+            type = 'range',
+            label = 'Max Duration (0=off)',
+            name = 'maxDuration',
+            min = 0,
+            max = 600,
+            step = 1,
+            width = 50,
+            currentValue = function() return auraDisplays:GetGroupConditions(displayID, groupID, 'maxDuration') end,
+            onChange = function(v)
+                auraDisplays:UpdateGroupConditions(displayID, groupID, 'maxDuration', v); auraDisplays:RefreshDisplay(
+                    displayID)
+            end,
+        },
+        {
             type = 'dropdown',
             label = 'Sort Method',
             name = 'sortMethod',
@@ -214,20 +228,6 @@ function conditionsOptions:GetOptions(displayID, groupID)
             currentValue = function() return auraDisplays:GetGroupConditions(displayID, groupID, 'sortDirection') end,
             onChange = function(v)
                 auraDisplays:UpdateGroupConditions(displayID, groupID, 'sortDirection', v); auraDisplays:RefreshDisplay(
-                    displayID)
-            end,
-        },
-        {
-            type = 'range',
-            label = 'Max Duration (0=off)',
-            name = 'maxDuration',
-            min = 0,
-            max = 600,
-            step = 1,
-            width = 50,
-            currentValue = function() return auraDisplays:GetGroupConditions(displayID, groupID, 'maxDuration') end,
-            onChange = function(v)
-                auraDisplays:UpdateGroupConditions(displayID, groupID, 'maxDuration', v); auraDisplays:RefreshDisplay(
                     displayID)
             end,
         },
@@ -273,85 +273,79 @@ function conditionsOptions:GetOptions(displayID, groupID)
 
     append(fields, {
         {
-            type = 'optionGroup',
+            type = 'title',
             label = 'Spell IDs',
-            collapsible = true,
-            expanded = function()
-                return defaults:ShouldExpandSpellIdSection(getCondition)
-            end,
-            children = {
-                {
-                    type = 'disclaimer',
-                    label =
-                    'Spell ID filters always apply to non-secret auras on any unit. For other auras they only apply to HELPFUL on friendly units and HARMFUL on enemy units.',
-                    name = 'spellIdNotice',
-                    width = 100,
-                    depends = function()
-                        return conditionsOptions:ShouldShowSpellIdNotice(displayID, groupID)
-                    end,
-                },
-                {
-                    type = 'spell-id-input',
-                    label = 'Include SpellIDs',
-                    name = 'includeSpellIDs',
-                    width = 50,
-                    align = 'TOP',
-                    getFilterString = function() return conditionsOptions:GetFilterPreview(displayID, groupID) end,
-                    currentValue = function() return getCondition('includeSpellIDs') end,
-                    onChange = function(v)
-                        auraDisplays:UpdateGroupConditions(displayID, groupID, 'includeSpellIDs', v); auraDisplays
-                            :RefreshDisplay(displayID)
-                    end,
-                },
-                {
-                    type = 'spell-id-input',
-                    label = 'Exclude SpellIDs',
-                    name = 'excludeSpellIDs',
-                    width = 50,
-                    align = 'TOP',
-                    getFilterString = function() return conditionsOptions:GetFilterPreview(displayID, groupID) end,
-                    currentValue = function() return getCondition('excludeSpellIDs') end,
-                    onChange = function(v)
-                        auraDisplays:UpdateGroupConditions(displayID, groupID, 'excludeSpellIDs', v); auraDisplays
-                            :RefreshDisplay(displayID)
-                    end,
-                },
-                {
-                    type = 'checkbox',
-                    label = 'Show spell IDs in aura tooltips',
-                    name = 'tooltipShowAuraSpellIDs',
-                    width = 100,
-                    tooltip = {
-                        text = 'Session only. Stays enabled until you exit the game.',
-                    },
-                    currentValue = function()
-                        if C_CVar and C_CVar.GetCVarBool then
-                            return C_CVar.GetCVarBool('tooltipShowAuraSpellIDs')
-                        end
-                        return GetCVarBool and GetCVarBool('tooltipShowAuraSpellIDs')
-                    end,
-                    onChange = function(v)
-                        local value = v and '1' or '0'
-                        if C_CVar and C_CVar.SetCVar then
-                            C_CVar.SetCVar('tooltipShowAuraSpellIDs', value)
-                        elseif SetCVar then
-                            SetCVar('tooltipShowAuraSpellIDs', value)
-                        end
-                        refreshEditorOptions()
-                    end,
-                },
-            },
+            width = 100,
+            expanded = defaults:ShouldExpandSpellIdSection(getCondition),
         },
         {
-            type = 'optionGroup',
-            label = 'Aura Flags',
-            collapsible = true,
-            expanded = function()
-                return defaults:ShouldExpandAuraFlagsSection(getCondition)
+            type = 'disclaimer',
+            label =
+            'Spell ID filters always apply to non-secret auras on any unit. For other auras they only apply to HELPFUL on friendly units and HARMFUL on enemy units.',
+            name = 'spellIdNotice',
+            width = 100,
+            depends = function()
+                return conditionsOptions:ShouldShowSpellIdNotice(displayID, groupID)
             end,
-            children = auraFlagChildren,
+        },
+        {
+            type = 'spell-id-input',
+            label = 'Include SpellIDs',
+            name = 'includeSpellIDs',
+            width = 50,
+            align = 'TOP',
+            getFilterString = function() return conditionsOptions:GetFilterPreview(displayID, groupID) end,
+            currentValue = function() return getCondition('includeSpellIDs') end,
+            onChange = function(v)
+                auraDisplays:UpdateGroupConditions(displayID, groupID, 'includeSpellIDs', v); auraDisplays
+                    :RefreshDisplay(displayID)
+            end,
+        },
+        {
+            type = 'spell-id-input',
+            label = 'Exclude SpellIDs',
+            name = 'excludeSpellIDs',
+            width = 50,
+            align = 'TOP',
+            getFilterString = function() return conditionsOptions:GetFilterPreview(displayID, groupID) end,
+            currentValue = function() return getCondition('excludeSpellIDs') end,
+            onChange = function(v)
+                auraDisplays:UpdateGroupConditions(displayID, groupID, 'excludeSpellIDs', v); auraDisplays
+                    :RefreshDisplay(displayID)
+            end,
+        },
+        {
+            type = 'checkbox',
+            label = 'Show spell IDs in aura tooltips',
+            name = 'tooltipShowAuraSpellIDs',
+            width = 100,
+            tooltip = {
+                text = 'Session only. Stays enabled until you exit the game.',
+            },
+            currentValue = function()
+                if C_CVar and C_CVar.GetCVarBool then
+                    return C_CVar.GetCVarBool('tooltipShowAuraSpellIDs')
+                end
+                return GetCVarBool and GetCVarBool('tooltipShowAuraSpellIDs')
+            end,
+            onChange = function(v)
+                local value = v and '1' or '0'
+                if C_CVar and C_CVar.SetCVar then
+                    C_CVar.SetCVar('tooltipShowAuraSpellIDs', value)
+                elseif SetCVar then
+                    SetCVar('tooltipShowAuraSpellIDs', value)
+                end
+                refreshEditorOptions()
+            end,
+        },
+        {
+            type = 'title',
+            label = 'Aura Flags',
+            width = 100,
+            expanded = defaults:ShouldExpandAuraFlagsSection(getCondition),
         },
     })
+    append(fields, auraFlagChildren)
 
     return fields
 end
