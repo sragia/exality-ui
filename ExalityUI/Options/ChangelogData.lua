@@ -57,7 +57,7 @@ EXUI.GetChangelog = function()
                         { 'New',      'Specialization Profiles: click a specialization icon on a profile to use it for that spec, and ExalityUI offers to switch to it when you change spec. On Forever this works with dual spec' },
                         { 'New',      'Profiles can be renamed, duplicated and deleted' },
                         { 'New',      'Import shows what the string contains, so you can pick which modules to take and whether they go into a new profile or the current one' },
-                        { 'Improved', 'Redesigned Profiles window: every profile in one list with buttons to load, rename, duplicate, export or delete it. Import and Export open in their own windows' },
+                        { 'Improved', 'Redesigned Profiles window: every profile in one list. Click a profile to switch to it, or open its "..." menu (or right-click it) to load, rename, duplicate, export or delete it. Import and Export open in their own windows' },
                         { 'Fixed',    'Creating a profile with the name of an existing one no longer overwrites it' },
                     },
                 },
@@ -96,8 +96,10 @@ EXUI.GetChangelog = function()
                         { 'Improved', 'Escape closes the options and Profiles windows' },
                         { 'Improved', 'Options, Profiles and the aura and custom text editors close when combat starts, so nothing is changed mid fight' },
                         { 'Improved', 'New groups use the ExalityUI logo as their icon instead of a question mark. Icon fields also accept a texture path' },
+                        { 'Improved', 'Dropdown lists close when clicking anywhere outside of them' },
                         { 'Fixed',    'Frames moved in Edit Mode shifting up or down after closing it' },
                         { 'Fixed',    'Dropdown lists not matching the dropdown width and text size when the options window is scaled' },
+                        { 'Fixed',    'Reload, confirmation and keybind dialogs showing behind ExalityUI windows' },
                     },
                 },
                 {
@@ -175,6 +177,7 @@ EXUI.GetChangelog = function()
                         { 'Fixed',    'General: UI Scale being set to 1 on new characters and profiles' },
                         { 'Fixed',    'Damage Meters: Lua error in combat on 12.2. Bars stay empty during combat and fill once it ends' },
                         { 'Fixed',    'Skins: Lua error and missing skin in the Professions Book on 12.2' },
+                        { 'Removed',  'General: Paper Doll Improvements option. Use the Character Frame in Custom Windows instead' },
                     },
                 },
                 {

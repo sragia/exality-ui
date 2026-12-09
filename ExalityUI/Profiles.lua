@@ -27,10 +27,10 @@ local SPEC_EVENT_ID = 'profiles-spec'
 
 local WINDOW_SIZE = { 680, 540 }
 local PAD = 12
-local ROW_HEIGHT = 40
-local ROW_GAP = 4
-local ICON_BUTTON = 24
-local SPEC_BUTTON = 22
+local ROW_HEIGHT = 44
+local ROW_GAP = 6
+local SPEC_BUTTON = 28
+local MORE_BUTTON = 32
 local CHECK_ROW = 24
 local NAME_INPUT_HEIGHT = 40
 local DIALOG_WIDTH = 460
@@ -174,7 +174,6 @@ end
 profiles.ShowSpecDialog = function(self, specName, profileName)
     if not self.specDialog then
         local dialog = EXFrames:GetFrame('dialog-frame'):Create()
-        dialog:SetFrameStrata('FULLSCREEN_DIALOG')
         dialog:SetFrameLevel(160)
         dialog:SetTitle(L['Specialization Changed'])
         dialog:SetButtons({
@@ -225,7 +224,10 @@ profiles.UpdateProfileLabel = function(self)
     self.profileLabel:SetText(text)
 end
 
-local ICON_COLOR = { 0.78, 0.78, 0.78, 1 }
+local SHADOW_INSET = 7
+local GLOW_IDLE_ALPHA = 0.08
+local GLOW_HOVER_ALPHA = 0.14
+local SPEC_IDLE_ALPHA = 0.4
 
 local function setFont(fontString, size, color)
     fontString:SetFont(EXFrames.assets.font.default(), size, 'OUTLINE')
@@ -257,45 +259,47 @@ local function sortedProfileNames()
     return names
 end
 
-local function createIconButton(row, tooltip, onClick, hoverColor)
-    local button = CreateFrame('Button', nil, row)
-    button:SetSize(ICON_BUTTON, ICON_BUTTON)
-    local icon = button:CreateTexture(nil, 'ARTWORK')
-    icon:SetPoint('CENTER')
-    icon:SetDesaturated(true)
-    icon:SetVertexColor(unpack(ICON_COLOR))
-    button.icon = icon
-    button:SetScript('OnEnter', function(self)
-        icon:SetVertexColor(unpack(hoverColor or EXFrames.Theme.accentLight))
-        showTooltip(self, tooltip)
-    end)
-    button:SetScript('OnLeave', function()
-        icon:SetVertexColor(unpack(ICON_COLOR))
-        hideTooltip()
-    end)
-    button:SetScript('OnClick', function()
-        onClick(row.profileName)
-    end)
-    return button
+local function listMenu()
+    return EXFrames:GetFrame('list-menu-frame')
 end
 
-local function getAtlasIcon(key, flip)
-    local texture, coords = EXFrames:GetFrame('split-options-frame'):GetAtlasIcon(key)
-    if flip then
-        coords = { coords[1], coords[2], coords[4], coords[3] }
+local function isRowHovered(row)
+    if row:IsMouseMotionFocus() or row.more:IsMouseMotionFocus() then
+        return true
     end
-    return texture, coords
+    for _, button in ipairs(row.specButtons) do
+        if button:IsMouseMotionFocus() then
+            return true
+        end
+    end
+    return false
+end
+
+local function applyRowHighlight(row)
+    local theme = EXFrames.Theme
+    local hovered = isRowHovered(row)
+    if row.isCurrent then
+        row.glow:SetVertexColor(unpack(theme.accent))
+        row.glow:SetAlpha(1)
+    else
+        row.glow:SetVertexColor(1, 1, 1, 1)
+        row.glow:SetAlpha(hovered and GLOW_HOVER_ALPHA or GLOW_IDLE_ALPHA)
+    end
+    row.PopupBorder:SetVertexColor(unpack((row.isCurrent or hovered) and theme.accent or theme.border))
+end
+
+local function trackRowHover(row, frame)
+    frame:HookScript('OnEnter', function()
+        applyRowHighlight(row)
+    end)
+    frame:HookScript('OnLeave', function()
+        applyRowHighlight(row)
+    end)
 end
 
 local function createSpecButton(row, spec)
     local button = CreateFrame('Button', nil, row)
     button:SetSize(SPEC_BUTTON, SPEC_BUTTON)
-
-    local edge = button:CreateTexture(nil, 'BACKGROUND')
-    edge:SetTexture(EXFrames.assets.textures.solidWhite)
-    edge:SetPoint('TOPLEFT', -1, 1)
-    edge:SetPoint('BOTTOMRIGHT', 1, -1)
-    button.edge = edge
 
     local icon = button:CreateTexture(nil, 'ARTWORK')
     icon:SetAllPoints()
@@ -311,29 +315,48 @@ local function createSpecButton(row, spec)
         label:SetText(tostring(spec.id))
         button.label = label
     end
+    -- Sliced masks squeeze icons, so the icon mask stretches whole.
+    local mask = button:CreateMaskTexture()
+    mask:SetTexture(EXFrames.assets.textures.generic.bg5, 'CLAMPTOBLACKADDITIVE', 'CLAMPTOBLACKADDITIVE')
+    mask:SetAllPoints(icon)
+    icon:AddMaskTexture(mask)
     button.icon = icon
 
+    local border = button:CreateTexture(nil, 'OVERLAY', nil, 1)
+    border:SetAllPoints()
+    border:SetTexture(EXFrames.assets.textures.generic.border5)
+    border:SetTextureSliceMargins(6, 6, 6, 6)
+    border:SetTextureSliceMode(Enum.UITextureSliceMode.Stretched)
+    border:SetVertexColor(unpack(EXFrames.Theme.accent))
+    button.border = border
+
     button:SetScript('OnEnter', function(self)
+        if not self.assigned then
+            self:SetAlpha(1)
+        end
         local text = self.assigned
             and L['%s uses this profile. Click to clear.']:format(spec.name)
             or L['Click to use this profile for %s.']:format(spec.name)
         showTooltip(self, text)
     end)
-    button:SetScript('OnLeave', hideTooltip)
+    button:SetScript('OnLeave', function(self)
+        self:SetAlpha(self.assigned and 1 or SPEC_IDLE_ALPHA)
+        hideTooltip()
+    end)
     button:SetScript('OnClick', function()
         profiles:ToggleSpecProfile(spec.id, row.profileName)
     end)
+    trackRowHover(row, button)
     return button
 end
 
 local function applySpecButtonState(button, assigned)
     button.assigned = assigned
-    button.icon:SetDesaturated(not assigned)
-    button.icon:SetAlpha(assigned and 1 or 0.35)
-    if button.label then
-        button.label:SetAlpha(assigned and 1 or 0.5)
+    button:SetAlpha((assigned or button:IsMouseMotionFocus()) and 1 or SPEC_IDLE_ALPHA)
+    button.border:SetShown(assigned)
+    if GameTooltip:IsOwned(button) then
+        button:GetScript('OnEnter')(button)
     end
-    button.edge:SetVertexColor(unpack(assigned and EXFrames.Theme.accent or EXFrames.Theme.border))
 end
 
 profiles.ToggleSpecProfile = function(self, specID, name)
@@ -342,104 +365,110 @@ profiles.ToggleSpecProfile = function(self, specID, name)
     self:Refresh()
 end
 
+profiles.GetRowMenu = function(self, profileName)
+    local isCurrent = profileName == data:GetCurrentProfile()
+    local entries = {}
+    if not isCurrent then
+        table.insert(entries, { text = L['Load'], onClick = function() self:ConfirmLoad(profileName) end })
+    end
+    table.insert(entries, { text = L['Rename'], onClick = function() self:OpenRename(profileName) end })
+    table.insert(entries, { text = L['Duplicate'], onClick = function() self:OpenDuplicate(profileName) end })
+    table.insert(entries, { text = L['Export'], onClick = function() self:OpenExport(profileName) end })
+    if not isCurrent then
+        table.insert(entries, { isDivider = true })
+        table.insert(entries, {
+            text = L['Delete'],
+            color = EXFrames.Theme.danger,
+            onClick = function() self:ConfirmDelete(profileName) end,
+        })
+    end
+    return entries
+end
+
 profiles.CreateRow = function(self, parent)
-    local row = CreateFrame('Frame', nil, parent)
+    local row = CreateFrame('Button', nil, parent)
     row:SetHeight(ROW_HEIGHT)
+    row:RegisterForClicks('LeftButtonUp', 'RightButtonUp')
+    EXFrames:ApplyPopupChrome(row)
 
-    local bg = row:CreateTexture(nil, 'BACKGROUND')
-    bg:SetAllPoints()
-    bg:SetTexture(EXFrames.assets.textures.solidWhite)
-    row.bg = bg
-
-    local bar = row:CreateTexture(nil, 'ARTWORK')
-    bar:SetTexture(EXFrames.assets.textures.solidWhite)
-    bar:SetWidth(3)
-    bar:SetPoint('TOPLEFT')
-    bar:SetPoint('BOTTOMLEFT')
-    row.bar = bar
+    local glow = row:CreateTexture(nil, 'BACKGROUND', nil, 1)
+    glow:SetAllPoints()
+    glow:SetTexture(EXUI.const.textures.profiles.glow)
+    EXFrames:AddRoundedMask(row, glow)
+    row.glow = glow
 
     local name = row:CreateFontString(nil, 'OVERLAY')
-    setFont(name, 12)
+    setFont(name, 13)
     name:SetJustifyH('LEFT')
     name:SetWordWrap(false)
-    name:SetPoint('LEFT', 14, 0)
+    name:SetPoint('LEFT', 16, 0)
     row.name = name
 
-    local status = row:CreateFontString(nil, 'OVERLAY')
-    setFont(status, 10, EXFrames.Theme.textMuted)
-    status:SetPoint('LEFT', name, 'RIGHT', 8, 0)
-    status:SetText(L['Active'])
-    row.status = status
-
-    local delete = createIconButton(row, L['Delete'], function(profileName)
-        self:ConfirmDelete(profileName)
-    end, EXFrames.Theme.dangerHover)
-    delete.icon:SetTexture(EXUI.const.textures.frame.icons.delete)
-    delete.icon:SetSize(14, 14)
-    delete:SetPoint('RIGHT', -8, 0)
-    row.delete = delete
-
-    local export = createIconButton(row, L['Export'], function(profileName)
-        self:OpenExport(profileName)
+    local more = CreateFrame('Button', nil, row)
+    more:SetSize(MORE_BUTTON, ROW_HEIGHT - 8)
+    more:SetPoint('RIGHT', -6, 0)
+    local moreIcon = more:CreateTexture(nil, 'ARTWORK')
+    moreIcon:SetTexture(EXUI.const.textures.profiles.more)
+    moreIcon:SetSize(24, 13.5)
+    moreIcon:SetPoint('CENTER')
+    moreIcon:SetAlpha(0.8)
+    more:SetScript('OnEnter', function(button)
+        moreIcon:SetAlpha(1)
+        showTooltip(button, L['More actions'])
     end)
-    local exportTexture, exportCoords = getAtlasIcon('import', true)
-    export.icon:SetTexture(exportTexture)
-    export.icon:SetTexCoord(unpack(exportCoords))
-    export.icon:SetSize(16, 13)
-    export:SetPoint('RIGHT', delete, 'LEFT', -2, 0)
-
-    local duplicate = createIconButton(row, L['Duplicate'], function(profileName)
-        self:OpenDuplicate(profileName)
+    more:SetScript('OnLeave', function()
+        moreIcon:SetAlpha(0.8)
+        hideTooltip()
     end)
-    duplicate.icon:SetTexture(EXUI.const.textures.frame.icons.duplicate)
-    duplicate.icon:SetSize(14, 14)
-    duplicate:SetPoint('RIGHT', export, 'LEFT', -2, 0)
-
-    local rename = createIconButton(row, L['Rename'], function(profileName)
-        self:OpenRename(profileName)
+    more:SetScript('OnClick', function(button)
+        hideTooltip()
+        self:ToggleRowMenu(row, button)
     end)
-    rename.icon:SetAtlas('Pencil-Icon')
-    rename.icon:SetSize(14, 14)
-    rename:SetPoint('RIGHT', duplicate, 'LEFT', -2, 0)
-
-    local load = createIconButton(row, L['Load'], function(profileName)
-        self:LoadProfile(profileName)
-    end, EXFrames.Theme.success)
-    load.icon:SetTexture(EXUI.const.textures.characterFrame.check)
-    load.icon:SetSize(14, 14)
-    load:SetPoint('RIGHT', rename, 'LEFT', -2, 0)
-    row.load = load
+    trackRowHover(row, more)
+    row.more = more
 
     row.specButtons = {}
-    local anchor = load
+    local anchor = more
     local specs = SUPPORTS_SPEC_PROFILES and self:GetClassSpecs() or {}
     for index = #specs, 1, -1 do
         local button = createSpecButton(row, specs[index])
-        button:SetPoint('RIGHT', anchor, 'LEFT', anchor == load and -16 or -4, 0)
+        button:SetPoint('RIGHT', anchor, 'LEFT', anchor == more and -4 or -6, 0)
         button.specID = specs[index].id
         anchor = button
         table.insert(row.specButtons, button)
     end
-    row.rightReserved = 8 + 5 * (ICON_BUTTON + 2) + (#specs > 0 and (12 + #specs * (SPEC_BUTTON + 4)) or 0)
+    row.rightReserved = 6 + MORE_BUTTON + (#specs > 0 and (4 + #specs * (SPEC_BUTTON + 6)) or 0) + 12
+
+    row:SetScript('OnEnter', applyRowHighlight)
+    row:SetScript('OnLeave', applyRowHighlight)
+    row:SetScript('OnMouseDown', function()
+        row.menuWasOpen = listMenu():IsOpen()
+    end)
+    row:SetScript('OnClick', function(_, mouseButton)
+        if row.menuWasOpen then
+            row.menuWasOpen = false
+            listMenu():Hide()
+        elseif mouseButton == 'RightButton' then
+            self:ToggleRowMenu(row, more)
+        elseif not row.isCurrent then
+            self:ConfirmLoad(row.profileName)
+        end
+    end)
 
     return row
 end
 
-profiles.UpdateRow = function(self, row, profileName)
-    local isCurrent = profileName == data:GetCurrentProfile()
-    row.profileName = profileName
+profiles.ToggleRowMenu = function(self, row, anchor)
+    listMenu():ToggleAt(anchor, self:GetRowMenu(row.profileName), 'drawer')
+end
 
-    local theme = EXFrames.Theme
-    row.bg:SetVertexColor(unpack(isCurrent and theme.backgroundLight or theme.backgroundDeep))
-    row.bg:SetAlpha(isCurrent and 1 or 0.6)
-    row.bar:SetVertexColor(unpack(theme.accent))
-    row.bar:SetShown(isCurrent)
-    row.status:SetShown(isCurrent)
-    row.load:SetShown(not isCurrent)
-    row.delete:SetShown(not isCurrent)
+profiles.UpdateRow = function(self, row, profileName)
+    row.profileName = profileName
+    row.isCurrent = profileName == data:GetCurrentProfile()
+    applyRowHighlight(row)
 
     row.name:SetText(profileName)
-    local maxWidth = row:GetWidth() - 14 - row.rightReserved - (isCurrent and row.status:GetStringWidth() + 16 or 8)
+    local maxWidth = row:GetWidth() - 16 - row.rightReserved
     row.name:SetWidth(math.max(40, math.min(row.name:GetUnboundedStringWidth(), maxWidth)))
 
     for _, button in ipairs(row.specButtons) do
@@ -458,8 +487,8 @@ profiles.Refresh = function(self)
 
     local child = self.scroll.child
     local names = sortedProfileNames()
-    self.scroll:UpdateScrollChild(nil, math.max(1, #names * (ROW_HEIGHT + ROW_GAP) - ROW_GAP))
-    local y = 0
+    self.scroll:UpdateScrollChild(nil, math.max(1, #names * (ROW_HEIGHT + ROW_GAP) - ROW_GAP + SHADOW_INSET * 2))
+    local y = SHADOW_INSET
     for index, profileName in ipairs(names) do
         local row = self.rows[index]
         if not row then
@@ -467,8 +496,8 @@ profiles.Refresh = function(self)
             self.rows[index] = row
         end
         row:ClearAllPoints()
-        row:SetPoint('TOPLEFT', child, 'TOPLEFT', 0, -y)
-        row:SetPoint('TOPRIGHT', child, 'TOPRIGHT', 0, -y)
+        row:SetPoint('TOPLEFT', child, 'TOPLEFT', SHADOW_INSET, -y)
+        row:SetPoint('TOPRIGHT', child, 'TOPRIGHT', -SHADOW_INSET, -y)
         row:Show()
         self:UpdateRow(row, profileName)
         y = y + ROW_HEIGHT + ROW_GAP
@@ -534,17 +563,13 @@ profiles.SetupWindow = function(self)
         end)
     newButton:SetPoint('BOTTOMLEFT', PAD, PAD)
 
-    local importTexture, importCoords = getAtlasIcon('import')
-    local exportTexture, exportCoords = getAtlasIcon('import', true)
-    local exportButton = createBarButton(container, L['Export'], COLOR_EXPORT,
-        { file = exportTexture, texCoord = exportCoords, width = 16, height = 13 },
+    local exportButton = createBarButton(container, L['Export'], COLOR_EXPORT, nil,
         function()
             self:OpenExport(data:GetCurrentProfile())
         end)
     exportButton:SetPoint('BOTTOMRIGHT', -PAD, PAD)
 
-    local importButton = createBarButton(container, L['Import'], nil,
-        { file = importTexture, texCoord = importCoords, width = 16, height = 13 },
+    local importButton = createBarButton(container, L['Import'], nil, nil,
         function()
             self:OpenImport()
         end)
@@ -570,6 +595,13 @@ profiles.SetupWindow = function(self)
     self.scroll = scroll
 
     window:HookScript('OnHide', function()
+        local menuAnchor = listMenu():IsOpen() and listMenu():GetAnchor()
+        for _, row in ipairs(self.rows) do
+            if menuAnchor == row.more then
+                listMenu():Hide()
+                break
+            end
+        end
         for _, key in ipairs({ 'nameDialog', 'moduleDialog', 'confirmDialog' }) do
             if self[key] then
                 self[key]:HideDialog()
@@ -597,7 +629,6 @@ end
 
 local function createDialog(level)
     local dialog = EXFrames:GetFrame('dialog-frame'):Create()
-    dialog:SetFrameStrata('FULLSCREEN_DIALOG')
     dialog:SetFrameLevel(level)
     dialog.content:SetFrameLevel(level + 1)
     dialog:SetWidth(DIALOG_WIDTH)
@@ -616,7 +647,7 @@ local function cancelButton(dialog)
     }
 end
 
-profiles.Confirm = function(self, title, text, confirmText, onConfirm)
+profiles.Confirm = function(self, title, text, confirmText, onConfirm, confirmColor)
     if not self.confirmDialog then
         self.confirmDialog = createDialog(160)
     end
@@ -626,7 +657,7 @@ profiles.Confirm = function(self, title, text, confirmText, onConfirm)
     dialog:SetButtons({
         {
             text = confirmText,
-            color = COLOR_DANGER,
+            color = confirmColor or COLOR_DANGER,
             onClick = function()
                 dialog:HideDialog()
                 onConfirm()
@@ -746,6 +777,18 @@ profiles.OpenDuplicate = function(self, profileName)
             self:Refresh()
         end,
     })
+end
+
+profiles.ConfirmLoad = function(self, profileName)
+    self:Confirm(
+        L['Load Profile'],
+        L['Switch to the |cfff96109%s|r profile? This reloads the UI.']:format(profileName),
+        L['Switch & Reload'],
+        function()
+            self:LoadProfile(profileName)
+        end,
+        EXFrames.Theme.accent
+    )
 end
 
 profiles.LoadProfile = function(self, profileName)

@@ -84,8 +84,9 @@ EXUI.const = {
             },
             previewIcon = [[Interface/Addons/ExalityUI/Assets/Images/Frames/preview_icon.png]],
         },
-        paperDoll = {
-            charBg = [[Interface/Addons/ExalityUI/Assets/Images/PaperDoll/charBg.png]],
+        profiles = {
+            glow = [[Interface/Addons/ExalityUI/Assets/Images/Profiles/glow.png]],
+            more = [[Interface/Addons/ExalityUI/Assets/Images/Profiles/more-icon.png]],
         },
         raidTools = {
             skull = [[Interface/Addons/ExalityUI/Assets/Images/Frames/raid-tools/skull.png]],

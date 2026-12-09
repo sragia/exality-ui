@@ -632,6 +632,7 @@ Light Threshold %
 Line Direction
 Linked Auras
 Load
+Load Profile
 Lock Position
 Log out to the character select screen to apply font changes (including damage numbers). A /reload is not enough for floating damage text.
 Logic
@@ -691,6 +692,7 @@ Module
 Modules
 Mog
 Monochrome
+More actions
 Mostly %s
 Mouseover
 Mouseover Border Color
@@ -801,7 +803,6 @@ Pandemic
 Panel Background Color
 Panel Border Color
 Panel Border Thickness
-Paper Doll Improvements
 Party
 Pass
 Paste Position
@@ -1105,6 +1106,7 @@ Switch to a profile you already have.
 Switch to an empty "%s" profile with every ExalityUI module off and restore the game settings saved before ExalityUI? Your current profile is kept.
 Switch to an empty "%s" profile with every ExalityUI module off? No game settings were saved before ExalityUI, so they stay as they are. Your current profile is kept.
 Switch to the |cfff96109%s|r profile for %s? This reloads the UI.
+Switch to the |cfff96109%s|r profile? This reloads the UI.
 System
 Tab Side
 Tab name

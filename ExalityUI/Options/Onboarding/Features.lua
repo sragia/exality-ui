@@ -235,7 +235,6 @@ features.DisableAll = function(self)
     for _, entry in ipairs(self:List()) do
         entry.set(false)
     end
-    data:SetDataByKey('paperDollEnabled', false)
     data:SetDataByKey('bottomVignette', false)
     disableTweaks()
 end
