@@ -137,7 +137,7 @@ end
 
 raidToolsModule.GetDefaults = function(self)
     return {
-        brezzEnabled = true,
+        brezzEnabled = false,
         brezzAnchor = 'LEFT',
         brezzRelativePoint = 'LEFT',
         brezzXOff = 16,
@@ -147,7 +147,7 @@ raidToolsModule.GetDefaults = function(self)
         brezzVisibility = 'mplus_or_raid',
         brezzFont = 'DMSans',
         brezzFontSize = 24,
-        readyCheckEnabled = true,
+        readyCheckEnabled = false,
         readyCheckAnchor = 'BOTTOMLEFT',
         readyCheckRelativePoint = 'BOTTOMLEFT',
         readyCheckXOff = 16,
@@ -157,7 +157,7 @@ raidToolsModule.GetDefaults = function(self)
         readyCheckFont = 'DMSans',
         readyCheckFontSize = 14,
         readyCheckBackgroundColor = { r = 0, g = 0, b = 0, a = 0.8 },
-        pullTimerEnabled = true,
+        pullTimerEnabled = false,
         pullTimerAnchor = 'LEFT',
         pullTimerRelativePoint = 'LEFT',
         pullTimerXOff = 16,

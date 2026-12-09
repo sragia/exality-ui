@@ -88,7 +88,8 @@ groupRoleIndicator.Update = function(self, frame)
     core:EnableElementForFrame(frame, 'GroupRoleIndicator')
     core:ApplyElementFrameLevel(frame, GroupRoleIndicator.holder, db.groupRoleIndicatorFrameLevel or 0)
 
-    EXUI:SetSize(GroupRoleIndicator, 16 * db.groupRoleIndicatorScale, 16 * db.groupRoleIndicatorScale)
+    GroupRoleIndicator.iconSize = 16 * db.groupRoleIndicatorScale
+    EXUI:SetSize(GroupRoleIndicator, GroupRoleIndicator.iconSize, GroupRoleIndicator.iconSize)
     GroupRoleIndicator:ClearAllPoints()
     EXUI:SetPoint(GroupRoleIndicator, db.groupRoleIndicatorAnchorPoint, frame.ElementFrame,
         db.groupRoleIndicatorRelativeAnchorPoint,
@@ -96,6 +97,8 @@ groupRoleIndicator.Update = function(self, frame)
 
     if (frame:IsElementPreviewEnabled('grouproleindicator') and not GroupRoleIndicator.isPreview) then
         GroupRoleIndicator.PostUpdate = function(self, role)
+            -- UpdateUnitFrameRoleIcon shrinks the width to 1 for units without a role
+            EXUI:SetSize(self, self.iconSize, self.iconSize)
             self:SetAtlas(atlases[math.random(1, 3)])
             self:Show()
         end

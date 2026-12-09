@@ -40,27 +40,27 @@ end
 defaults.WINDOW = {
     enable = true,
     name = 'Damage Meter',
-    damageMeterType = views.Type.DamageDone,
+    damageMeterType = views.Type.Dps,
     sessionType = views.Session.Current,
     sessionID = nil,
     visibility = 'always',
     locked = false,
     clickThrough = false,
-    alwaysShowSelf = true,
+    alwaysShowSelf = false,
     updateInterval = 0.2,
     barTexture = defaults.BAR_TEXTURE,
-    barHeight = 18,
+    barHeight = 20,
     barSpacing = 1,
     useClassColor = true,
-    classColorName = true,
+    classColorName = false,
     customBarColor = { r = 0.8, g = 0.15, b = 0.15, a = 1 },
     showRank = true,
     valueDecimals = 1,
     font = 'DMSans',
-    fontSize = 11,
+    fontSize = 12,
     fontFlag = 'OUTLINE',
     width = 240,
-    height = 180,
+    height = 230,
     showTitle = true,
     titleUseWindowName = false,
     showTimer = true,
@@ -69,25 +69,25 @@ defaults.WINDOW = {
     windowStyle = 'default',
     barStyle = 'default',
     headerHeight = 22,
-    anchorPoint = 'TOPLEFT',
-    relativePoint = 'TOPLEFT',
-    XOff = 200,
-    YOff = -240,
+    anchorPoint = 'BOTTOM',
+    relativePoint = 'BOTTOM',
+    XOff = 555,
+    YOff = 51,
     texts = {
-        name = textLayout('LEFT', 'LEFT', 38, 0, 0, true, 1),
+        name = textLayout('LEFT', 'LEFT', 25, 0, 0, true, 1),
         value = textLayout('RIGHT', 'RIGHT', -4, 0, 0, true, 1),
         secondary = textLayout('RIGHT', 'RIGHT', -52, 0, 0, true, 0.75),
         percent = textLayout('RIGHT', 'RIGHT', -96, 0, 0, false, 0.8),
     },
     icon = {
         show = true,
-        width = 16,
-        height = 16,
+        width = 20,
+        height = 20,
         zoom = 8,
         style = 'default',
         anchorPoint = 'LEFT',
         relativePoint = 'LEFT',
-        XOff = 1,
+        XOff = 0,
         YOff = 0,
     },
 }
@@ -277,7 +277,7 @@ function defaults:BuildNewWindow(db)
     window.createdAt = time()
     local index = self:CountWindows(db)
     window.XOff = (self.WINDOW.XOff or 200) + (index * 40)
-    window.YOff = (self.WINDOW.YOff or -240) + (index * -40)
+    window.YOff = (self.WINDOW.YOff or -240) + (index * 40)
     if index == 0 then
         window.name = 'Damage'
     else

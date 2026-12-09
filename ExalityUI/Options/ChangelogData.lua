@@ -109,6 +109,7 @@ EXUI.GetChangelog = function()
                         { 'New',   'Aura glows can use Marching Ants and Pandemic. Pandemic Glow has a Style option, also in Aura Displays' },
                         { 'Fixed', 'Lua error for disconnected units when using custom health color' },
                         { 'Fixed', 'Lua error from the [perhp:decimal] tag in combat in instances' },
+                        { 'Fixed', 'Group role icons squashed in the party and raid preview' },
                     },
                 },
                 {
@@ -173,6 +174,7 @@ EXUI.GetChangelog = function()
                         { 'New',      "Damage Meters: copy one window's text, bar, icon and window styling to another, from Copy Style / Paste Style when right-clicking a window in the list or from Copy Style in a window's General tab. Name, view, size and position stay" },
                         { 'Improved', 'Damage Meters: Bar Spacing goes down to -3 so bars can overlap' },
                         { 'Improved', 'Damage Meters: Bar Style also shapes the end of bars that are not full' },
+                        { 'Improved', 'New default layout and settings for Unit Frames, Minimap, Chat, Notifications, Objective Tracker, Damage Meters, Mythic+ Timer and Raid Tools. Party frames show a status text, Arena and Boss frames show power' },
                         { 'Improved', "Minimap: Blizzard's event button shows around the minimap, and button options only list loaded addons. ExalityUI's own button starts outside the drawer" },
                         { 'Fixed',    'General: UI Scale being set to 1 on new characters and profiles' },
                         { 'Fixed',    'Damage Meters: Lua error in combat on 12.2. Bars stay empty during combat and fill once it ends' },

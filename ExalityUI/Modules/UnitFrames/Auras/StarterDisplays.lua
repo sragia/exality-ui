@@ -1526,8 +1526,8 @@ defaults.STARTER_DISPLAYS = {
 ["9YIOZS0DNXEy"] = {
     ["horizontalGrowth"] = "RIGHT",
     ["enable"] = true,
-    ["containerAnchorPoint"] = "BOTTOMLEFT",
-    ["anchorPoint"] = "BOTTOMLEFT",
+    ["containerAnchorPoint"] = "TOPLEFT",
+    ["anchorPoint"] = "TOPLEFT",
     ["createdAt"] = 1784216384,
     ["groups"] = {
         ["vKEekrXcJm9t"] = {
@@ -1683,7 +1683,7 @@ defaults.STARTER_DISPLAYS = {
             },
         },
     },
-    ["relativePoint"] = "TOPLEFT",
+    ["relativePoint"] = "BOTTOMLEFT",
     ["paddingBottom"] = 0,
     ["container"] = {
         ["itemEnchantHeight"] = 0,
@@ -1713,7 +1713,7 @@ defaults.STARTER_DISPLAYS = {
         ["focus"] = true,
     },
     ["rowWidth"] = 189,
-    ["verticalGrowth"] = "UP",
+    ["verticalGrowth"] = "DOWN",
     ["name"] = "Important Debuffs",
     ["XOff"] = 0,
     ["paddingRight"] = 0,

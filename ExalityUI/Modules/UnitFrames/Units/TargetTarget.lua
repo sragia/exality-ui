@@ -42,8 +42,8 @@ targettarget.Init = function(self)
         ['barReverseFill'] = false,
         ['positionAnchorPoint'] = 'CENTER',
         ['positionRelativePoint'] = 'CENTER',
-        ['positionXOff'] = 201,
-        ['positionYOff'] = -229,
+        ['positionXOff'] = 354,
+        ['positionYOff'] = -202,
         -- Name
         ['nameEnable'] = true,
         ['nameFont'] = 'DMSans',
@@ -128,7 +128,7 @@ targettarget.Init = function(self)
         ['summonYOff'] = 0,
         ['summonScale'] = 1,
         -- Resurrect Indicator
-        ['ressurectEnable'] = true,
+        ['ressurectEnable'] = false,
         ['ressurectAnchorPoint'] = 'CENTER',
         ['ressurectRelativeAnchorPoint'] = 'TOP',
         ['ressurectXOff'] = 0,

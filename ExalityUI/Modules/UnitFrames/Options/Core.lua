@@ -30,7 +30,7 @@ core.fields = {}
 core.Init = function(self)
     optionsController:RegisterModule(self)
     local defaults = {
-        ['useCustomHealthColor'] = true,
+        ['useCustomHealthColor'] = false,
         ['customHealthColor'] = { r = 0.125490203499794, g = 0.125490203499794, b = 0.125490203499794, a = 1 },
         ['useSmoothHealthColor'] = false,
         ['useClassColoredBackdrop'] = true,
@@ -38,7 +38,7 @@ core.Init = function(self)
         ['customBackdropColor'] = { r = 0.5, g = 0.5, b = 0.5, a = 1 },
         ['statusBarTexture'] = 'ExalityUI Status Bar',
         ['backgroundTexture'] = '',
-        ['damageAbsorbTexture'] = 'ExalityUI Status Bar',
+        ['damageAbsorbTexture'] = 'ExalityUI Absorb Bar',
         ['healAbsorbTexture'] = 'ExalityUI Status Bar',
         ['frameStyle'] = 'default',
         ['frameBorderColor'] = { r = 0, g = 0, b = 0, a = 1 },
