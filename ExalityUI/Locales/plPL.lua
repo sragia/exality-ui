@@ -1280,4 +1280,8 @@ EXUI:RegisterLocale('plPL', {
     ['Owned by %s, not loaded on this character.'] = 'Należy do %s, nie wczytane na tej postaci.',
     ['Edit %s'] = 'Edytuj %s',
     ['Segment %d'] = 'Segment %d',
+    ['Hide Cooldown Manager'] = 'Ukryj menedżera odnowień',
+    ['Hide It'] = 'Ukryj',
+    ['Keep Showing'] = 'Pokazuj dalej',
+    ['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'] = 'Menedżer odnowień Blizzarda może nadal pojawiać się obok twojego. Ukryć go? Działa dalej w tle, więc twoje odnowienia nadal działają. Możesz to później zmienić w Ogólne > Skórki > Ukryj menedżera odnowień.',
 })

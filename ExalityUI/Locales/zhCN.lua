@@ -1286,4 +1286,8 @@ EXUI:RegisterLocale('zhCN', {
     ['Owned by %s, not loaded on this character.'] = '属于 %s，未在当前角色加载。',
     ['Edit %s'] = '编辑 %s',
     ['Segment %d'] = '分段 %d',
+    ['Hide Cooldown Manager'] = '隐藏冷却管理器',
+    ['Hide It'] = '隐藏',
+    ['Keep Showing'] = '继续显示',
+    ['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'] = '暴雪的冷却管理器仍可能出现在你的冷却管理器旁边。要隐藏它吗？它会在后台继续运行，因此你的冷却仍能正常工作。之后可以在 常规 > 皮肤 > 隐藏冷却管理器 中更改。',
 })

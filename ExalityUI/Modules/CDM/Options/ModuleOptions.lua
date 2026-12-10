@@ -28,6 +28,18 @@ local prefill = EXUI:GetModule('cdm-prefill')
 ---@class EXUICDMOptionsBuilder
 local B = EXUI:GetModule('cdm-options-builder')
 
+---@class EXUIData
+local profileData = EXUI:GetModule('data')
+
+---@class EXUISkins
+local skins = EXUI:GetModule('skins')
+
+---@class EXUICDMBridge
+local bridge = EXUI:GetModule('cdm-bridge')
+
+local EXFrames = EXUI.EXFrames
+local L = EXUI.L
+
 cdm.useTabs = false
 cdm.useSplitView = true
 cdm.useInnerTabs = true
@@ -104,11 +116,53 @@ function cdm:CopyToCharacter(id)
     return newID
 end
 
+local function enableHideBlizzard()
+    local db = profileData:GetDataByKey('skins')
+    if type(db) ~= 'table' then
+        db = skins:GetDefaultSkins()
+    end
+    db.CooldownViewer = true
+    profileData:SetDataByKey('skins', db)
+    bridge:SetForceHidden(true)
+end
+
+function cdm:OfferHideBlizzard()
+    if profileData.data.cdmHidePromptDismissed or profileData:GetDataByKey('skinsEnabled') == false
+        or skins:IsEnabled('CooldownViewer') then
+        return
+    end
+    if not self.hideBlizzardDialog then
+        local dialog = EXFrames:GetFrame('dialog-frame'):Create()
+        dialog:SetButtons({
+            {
+                text = L['Hide It'],
+                onClick = function()
+                    dialog:HideDialog()
+                    enableHideBlizzard()
+                end,
+            },
+            {
+                text = L['Keep Showing'],
+                onClick = function()
+                    dialog:HideDialog()
+                    profileData.data.cdmHidePromptDismissed = true
+                end,
+                color = EXFrames.Theme.faded,
+            },
+        })
+        dialog:SetTitle(L['Hide Cooldown Manager'])
+        dialog:SetText(L['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'])
+        self.hideBlizzardDialog = dialog
+    end
+    self.hideBlizzardDialog:ShowDialog()
+end
+
 function cdm:SelectCreated(id)
     self:Refresh()
     optionsFields:Refresh()
     if id then
         optionsFields:SelectNewItem(id)
+        self:OfferHideBlizzard()
     end
 end
 

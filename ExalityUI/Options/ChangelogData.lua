@@ -29,6 +29,7 @@ EXUI.GetChangelog = function()
                         { 'New',      "Resource Displays can be put into groups: pick Resource Display as an item's Source, add one with the group's \"+\", or use Add to Cooldown Manager Group in the display's options" },
                         { 'New',      "Groups belong to a character. Other characters' groups are listed separately and can be copied to this character or made visible to all" },
                         { 'New',      'With nothing set up on this character, options open on a page to create a cooldown or group, or fill groups from Blizzard\'s Cooldown Manager' },
+                        { 'New',      "Hide Cooldown Manager in General > Skins keeps Blizzard's Cooldown Manager out of sight. Creating a cooldown or group offers to turn it on" },
                         { 'Improved', "A group with Close Gaps inside another group keeps its size, so the rest of the layout stays in place when auras or items appear and go" },
                         { 'Fixed',    'Tracked debuffs on yourself showing the icon and timer of another debuff you cast on yourself earlier' },
                     },
@@ -42,6 +43,7 @@ EXUI.GetChangelog = function()
                     changes = {
                         { 'New', 'Open it again with /exui setup or the Setup link in options' },
                         { 'New', 'Revert to Blizzard UI in General turns ExalityUI back into the default look' },
+                        { 'New', 'Steps slide and fade in when moving forward or back' },
                     },
                 },
                 {
@@ -90,6 +92,7 @@ EXUI.GetChangelog = function()
                         { 'Improved', 'Group headers use an arrow instead of an eye to show they can be collapsed' },
                         { 'Improved', 'Settings of a turned off element or feature are hidden until it is turned on' },
                         { 'Improved', 'Clicking a group name in the list opens it. Hover fades, dropdown animations and quieter descriptions' },
+                        { 'Improved', 'Pages slide in when switching modules, up or down following the menu' },
                         { 'Improved', 'Readable dropdown values (Outline, Thick Outline, Low, Medium, High), the same position labels everywhere and more tooltips' },
                         { 'Improved', 'Empty Aura Displays, Data Brokers and Resource Displays pages have a create button' },
                         { 'Improved', 'Edit Mode cannot be entered in combat and closes when combat starts. Escape exits it, its panel lists the keyboard controls, and turned off frames no longer show in it' },

@@ -1286,4 +1286,8 @@ EXUI:RegisterLocale('itIT', {
     ['Owned by %s, not loaded on this character.'] = 'Appartiene a %s, non caricato su questo personaggio.',
     ['Edit %s'] = 'Modifica %s',
     ['Segment %d'] = 'Segmento %d',
+    ['Hide Cooldown Manager'] = 'Nascondi gestione recuperi',
+    ['Hide It'] = 'Nascondi',
+    ['Keep Showing'] = 'Continua a mostrare',
+    ['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'] = 'La gestione recuperi di Blizzard può ancora comparire accanto alla tua. Nasconderla? Continua a funzionare in background, quindi i tuoi tempi di recupero continuano a funzionare. Puoi cambiarlo in seguito in Generale > Aspetti > Nascondi gestione recuperi.',
 })

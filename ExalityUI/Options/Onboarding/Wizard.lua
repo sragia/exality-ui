@@ -39,6 +39,9 @@ local CARD_INSET = GAP + 2
 local BUTTON_TEXT_PAD = 12
 local ROW_HEIGHT = 42
 local DOT_SIZE = 8
+local SLIDE_OFFSET = 40
+local SLIDE_IN_DURATION = 0.22
+local SLIDE_OUT_DURATION = 0.12
 local KEEP = '__keep'
 local PREVIEW_ICON = 136081
 local BORDER_COLOR = { 0.85, 0.85, 0.85, 1 }
@@ -699,6 +702,7 @@ wizard.Create = function(self)
     body:SetPoint('TOPLEFT', header, 'BOTTOMLEFT', 0, -PAD)
     body:SetPoint('TOPRIGHT', header, 'BOTTOMRIGHT', 0, -PAD)
     body:SetPoint('BOTTOM', nav, 'TOP', 0, PAD)
+    body:SetClipsChildren(true)
     self.body = body
     self.container = container
 end
@@ -709,6 +713,7 @@ wizard.GetPage = function(self, id)
         page = CreateFrame('Frame', nil, self.body)
         page:SetAllPoints()
         PAGES[id].build(page)
+        self:CreatePageAnimations(page)
         self.pages[id] = page
     end
     return page
@@ -776,28 +781,83 @@ wizard.UpdateHeader = function(self)
     SetButtonText(self.nextButton, isFinish and L['Finish & Reload'] or L['Next'])
 end
 
-wizard.ShowPage = function(self, id)
+local function AddTranslation(group, order, xOff, duration)
+    local anim = group:CreateAnimation('Translation')
+    anim:SetOrder(order)
+    anim:SetOffset(xOff, 0)
+    anim:SetDuration(duration)
+    anim:SetSmoothing('OUT')
+    return anim
+end
+
+local function AddAlpha(group, order, from, to, duration)
+    local anim = group:CreateAnimation('Alpha')
+    anim:SetOrder(order)
+    anim:SetFromAlpha(from)
+    anim:SetToAlpha(to)
+    anim:SetDuration(duration)
+    anim:SetSmoothing('OUT')
+    return anim
+end
+
+wizard.CreatePageAnimations = function(self, page)
+    local slideIn = page:CreateAnimationGroup()
+    page.slideInStart = AddTranslation(slideIn, 1, 0, 0)
+    page.slideInMove = AddTranslation(slideIn, 2, 0, SLIDE_IN_DURATION)
+    AddAlpha(slideIn, 1, 0, 0, 0)
+    AddAlpha(slideIn, 2, 0, 1, SLIDE_IN_DURATION)
+    page.slideIn = slideIn
+
+    local slideOut = page:CreateAnimationGroup()
+    page.slideOutMove = AddTranslation(slideOut, 1, 0, SLIDE_OUT_DURATION)
+    AddAlpha(slideOut, 1, 1, 0, SLIDE_OUT_DURATION)
+    slideOut:SetToFinalAlpha(true)
+    slideOut:SetScript('OnFinished', function()
+        page:Hide()
+        page:SetAlpha(1)
+    end)
+    page.slideOut = slideOut
+end
+
+wizard.ShowPage = function(self, id, direction)
+    local previous = self.pages[self.pageID]
     for pageID, page in pairs(self.pages) do
-        if pageID ~= id then
-            page:Hide()
+        if pageID ~= id and page:IsShown() then
+            page.slideIn:Stop()
+            if direction and page == previous then
+                page.slideOutMove:SetOffset(-direction * SLIDE_OFFSET, 0)
+                page.slideOut:Play()
+            else
+                page.slideOut:Stop()
+                page:SetAlpha(1)
+                page:Hide()
+            end
         end
     end
     local page = self:GetPage(id)
     self.pageID = id
+    page.slideOut:Stop()
+    page.slideIn:Stop()
+    page:SetAlpha(1)
     page:Show()
     PAGES[id].refresh(page)
     self:UpdateHeader()
+    if direction then
+        page.slideInStart:SetOffset(direction * SLIDE_OFFSET, 0)
+        page.slideInMove:SetOffset(-direction * SLIDE_OFFSET, 0)
+        page.slideIn:Play()
+    end
 end
 
-wizard.GoToStep = function(self, index)
+wizard.GoToStep = function(self, index, direction)
     self.stepIndex = index
-    self:ShowPage(self.steps[index])
+    self:ShowPage(self.steps[index], direction)
 end
 
 wizard.StartMode = function(self, mode)
     self.pending = onboarding:NewPending(mode)
     self:UpdateSteps()
-    self:GoToStep(1)
+    self:GoToStep(1, 1)
 end
 
 wizard.Next = function(self)
@@ -806,17 +866,17 @@ wizard.Next = function(self)
         return
     end
     self:UpdateSteps()
-    self:GoToStep(math.min(self.stepIndex + 1, #self.steps))
+    self:GoToStep(math.min(self.stepIndex + 1, #self.steps), 1)
 end
 
 wizard.Back = function(self)
     if self.stepIndex <= 1 then
         self.pending = nil
         self.stepIndex = 0
-        self:ShowPage('welcome')
+        self:ShowPage('welcome', -1)
         return
     end
-    self:GoToStep(self.stepIndex - 1)
+    self:GoToStep(self.stepIndex - 1, -1)
 end
 
 wizard.SkipStep = function(self)

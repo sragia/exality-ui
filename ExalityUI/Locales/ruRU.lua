@@ -1286,4 +1286,8 @@ EXUI:RegisterLocale('ruRU', {
     ['Owned by %s, not loaded on this character.'] = 'Принадлежит %s, не загружен на этом персонаже.',
     ['Edit %s'] = 'Изменить %s',
     ['Segment %d'] = 'Сегмент %d',
+    ['Hide Cooldown Manager'] = 'Скрыть менеджер восстановления',
+    ['Hide It'] = 'Скрыть',
+    ['Keep Showing'] = 'Продолжать показывать',
+    ['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'] = 'Менеджер восстановления Blizzard может по-прежнему появляться рядом с вашим. Скрыть его? Он продолжит работать в фоне, поэтому ваши восстановления продолжат работать. Это можно изменить позже в разделе Общие > Скины > Скрыть менеджер восстановления.',
 })

@@ -10,7 +10,8 @@ local bridge = EXUI:GetModule('cdm-bridge')
 -- Reads "is this aura / effect active" from Blizzard's Cooldown Manager. Its item frames work out aura
 -- presence in Blizzard code and keep plain flags (isActive on buff viewer items, wasSetFromAura on cooldown
 -- viewer items), which addons cannot get any other way while auras are secret. Read only: hooks and reads.
--- The only calls into Blizzard frames are SetAlpha / SetMouseMotionEnabled to keep the viewers out of sight.
+-- The only calls into Blizzard frames are SetAlpha / SetMouseMotionEnabled to keep the viewers out of sight,
+-- which the Hide Cooldown Manager skin also asks for while the bridge is off.
 -- Item frames deny tainted access while cooldowns or auras are secret, so only their Lua fields are read and
 -- widget calls on them wait until they can be accessed again.
 
@@ -24,10 +25,12 @@ local VIEWERS = {
 local CVAR = 'cooldownViewerEnabled'
 
 bridge.enabled = false
+bridge.forceHidden = false
 bridge.states = {}
 bridge.frameIDs = setmetatable({}, { __mode = 'k' })
 bridge.frameKinds = setmetatable({}, { __mode = 'k' })
 bridge.pendingMouse = setmetatable({}, { __mode = 'k' })
+bridge.mouseHooked = setmetatable({}, { __mode = 'k' })
 bridge.savedAlpha = {}
 bridge.spellsByCooldown = {}
 
@@ -173,18 +176,29 @@ function bridge:Attach(frame, kind)
     hooksecurefunc(frame, 'ResetCooldownData', function(itemFrame)
         bridge:Unpublish(itemFrame)
     end)
-    -- Invisible viewers must not show tooltips; Blizzard re-enables mouse motion when it applies the setting.
-    hooksecurefunc(frame, 'SetTooltipsShown', function(itemFrame)
-        if bridge.enabled then
-            bridge:SetMouseMotion(itemFrame, false)
-        end
-    end)
+end
+
+-- Invisible viewers must not show tooltips; Blizzard re-enables mouse motion when it applies the setting.
+function bridge:HideItemMouse(frame)
+    if not self.mouseHooked[frame] then
+        self.mouseHooked[frame] = true
+        hooksecurefunc(frame, 'SetTooltipsShown', function(itemFrame)
+            if bridge:IsHiding() then
+                bridge:SetMouseMotion(itemFrame, false)
+            end
+        end)
+    end
+    self:SetMouseMotion(frame, false)
 end
 
 ------------------------------------------------------------
 -- Keeping Blizzard's display out of sight while it works for us
 
 local settingAlpha = false
+
+function bridge:IsHiding()
+    return self.enabled or self.forceHidden
+end
 
 local function setViewerAlpha(viewer, alpha)
     settingAlpha = true
@@ -195,7 +209,7 @@ end
 -- Edit Mode opacity and the managed frame system (UI re-shown, override bars) both set the alpha; that value
 -- is kept for restoring and replaced with 0 while enabled.
 function bridge:OnViewerAlpha(viewer, alpha)
-    if settingAlpha or not self.enabled then
+    if settingAlpha or not self:IsHiding() then
         return
     end
     self.savedAlpha[viewer] = alpha
@@ -203,13 +217,13 @@ function bridge:OnViewerAlpha(viewer, alpha)
 end
 
 function bridge:ApplyHidden(viewer)
-    if self.enabled then
+    if self:IsHiding() then
         if self.savedAlpha[viewer] == nil then
             self.savedAlpha[viewer] = viewer:GetAlpha()
         end
         setViewerAlpha(viewer, 0)
         for frame in viewer.itemFramePool:EnumerateActive() do
-            self:SetMouseMotion(frame, false)
+            self:HideItemMouse(frame)
         end
     elseif self.savedAlpha[viewer] ~= nil then
         setViewerAlpha(viewer, self.savedAlpha[viewer])
@@ -229,7 +243,9 @@ function bridge:InstallHooks()
         hooksecurefunc(viewer, 'OnAcquireItemFrame', function(_, frame)
             if bridge.enabled then
                 bridge:Attach(frame, kind)
-                bridge:SetMouseMotion(frame, false)
+            end
+            if bridge:IsHiding() then
+                bridge:HideItemMouse(frame)
             end
         end)
         hooksecurefunc(viewer, 'SetAlpha', function(selfViewer, alpha)
@@ -238,6 +254,14 @@ function bridge:InstallHooks()
         viewer:HookScript('OnHide', function(selfViewer)
             bridge:UnpublishViewer(selfViewer)
         end)
+    end)
+end
+
+function bridge:SetForceHidden(hidden)
+    self.forceHidden = hidden
+    self:InstallHooks()
+    eachViewer(function(viewer)
+        self:ApplyHidden(viewer)
     end)
 end
 

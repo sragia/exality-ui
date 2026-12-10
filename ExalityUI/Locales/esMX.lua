@@ -1286,4 +1286,8 @@ EXUI:RegisterLocale('esMX', {
     ['Owned by %s, not loaded on this character.'] = 'Pertenece a %s, no cargado en este personaje.',
     ['Edit %s'] = 'Editar %s',
     ['Segment %d'] = 'Segmento %d',
+    ['Hide Cooldown Manager'] = 'Ocultar administrador de reutilizaciones',
+    ['Hide It'] = 'Ocultar',
+    ['Keep Showing'] = 'Seguir mostrando',
+    ['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'] = 'El administrador de reutilizaciones de Blizzard puede seguir apareciendo junto al tuyo. ¿Ocultarlo? Sigue funcionando en segundo plano, así que tus reutilizaciones seguirán funcionando. Puedes cambiarlo más tarde en General > Aspectos > Ocultar administrador de reutilizaciones.',
 })

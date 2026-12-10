@@ -1286,4 +1286,8 @@ EXUI:RegisterLocale('ptBR', {
     ['Owned by %s, not loaded on this character.'] = 'Pertence a %s, não carregado neste personagem.',
     ['Edit %s'] = 'Editar %s',
     ['Segment %d'] = 'Segmento %d',
+    ['Hide Cooldown Manager'] = 'Ocultar gerenciador de recargas',
+    ['Hide It'] = 'Ocultar',
+    ['Keep Showing'] = 'Continuar mostrando',
+    ['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'] = 'O gerenciador de recargas da Blizzard ainda pode aparecer ao lado do seu. Ocultá-lo? Ele continua rodando em segundo plano, então suas recargas continuam funcionando. Você pode mudar isso depois em Geral > Aparências > Ocultar gerenciador de recargas.',
 })

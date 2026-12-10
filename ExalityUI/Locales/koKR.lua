@@ -1286,4 +1286,8 @@ EXUI:RegisterLocale('koKR', {
     ['Owned by %s, not loaded on this character.'] = '%s 소유이며 이 캐릭터에서는 불러오지 않습니다.',
     ['Edit %s'] = '%s 편집',
     ['Segment %d'] = '칸 %d',
+    ['Hide Cooldown Manager'] = '재사용 대기시간 관리자 숨기기',
+    ['Hide It'] = '숨기기',
+    ['Keep Showing'] = '계속 표시',
+    ['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'] = '블리자드 재사용 대기시간 관리자가 여전히 내 관리자 옆에 나타날 수 있습니다. 숨길까요? 백그라운드에서 계속 작동하므로 재사용 대기시간은 정상적으로 작동합니다. 나중에 일반 > 스킨 > 재사용 대기시간 관리자 숨기기에서 변경할 수 있습니다.',
 })

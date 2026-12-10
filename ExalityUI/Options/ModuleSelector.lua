@@ -350,6 +350,14 @@ optionsModuleSelector.BuildNavList = function(self)
     return list
 end
 
+optionsModuleSelector.GetNavIndex = function(self, moduleName)
+    for index, entry in ipairs(self.navEntries or {}) do
+        if entry.module and entry.module.name == moduleName then
+            return index
+        end
+    end
+end
+
 optionsModuleSelector.Populate = function(self)
     self.navEntries = {}
     self.buttons = {}

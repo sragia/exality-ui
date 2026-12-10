@@ -1286,4 +1286,8 @@ EXUI:RegisterLocale('ukUA', {
     ['Owned by %s, not loaded on this character.'] = 'Належить %s, не завантажений на цьому персонажі.',
     ['Edit %s'] = 'Змінити %s',
     ['Segment %d'] = 'Сегмент %d',
+    ['Hide Cooldown Manager'] = 'Приховати менеджер перезарядки',
+    ['Hide It'] = 'Приховати',
+    ['Keep Showing'] = 'Продовжувати показувати',
+    ['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'] = 'Менеджер перезарядки Blizzard усе ще може з’являтися поруч із вашим. Приховати його? Він продовжить працювати у фоні, тож ваші перезарядки працюватимуть. Це можна змінити пізніше в розділі Загальні > Скіни > Приховати менеджер перезарядки.',
 })

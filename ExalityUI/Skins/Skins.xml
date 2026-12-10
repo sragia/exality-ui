@@ -14,4 +14,5 @@
     <Script file="QuestLog.lua"/>
     <Script file="BigWigs.lua"/>
     <Script file="BuffFrame.lua"/>
+    <Script file="CooldownViewer.lua"/>
 </Ui>

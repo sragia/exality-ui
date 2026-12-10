@@ -1280,4 +1280,8 @@ EXUI:RegisterLocale('lvLV', {
     ['Owned by %s, not loaded on this character.'] = 'Pieder %s, šim varonim nav ielādēts.',
     ['Edit %s'] = 'Rediģēt %s',
     ['Segment %d'] = 'Segments %d',
+    ['Hide Cooldown Manager'] = 'Paslēpt atjaunošanās pārvaldnieku',
+    ['Hide It'] = 'Paslēpt',
+    ['Keep Showing'] = 'Turpināt rādīt',
+    ['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'] = 'Blizzard atjaunošanās pārvaldnieks joprojām var parādīties blakus tavējam. Paslēpt to? Tas turpina darboties fonā, tāpēc tavi atjaunošanās laiki turpina strādāt. To vēlāk var mainīt sadaļā Vispārīgi > Ādas > Paslēpt atjaunošanās pārvaldnieku.',
 })

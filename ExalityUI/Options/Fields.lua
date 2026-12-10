@@ -17,6 +17,12 @@ local tooltip = EXFrames:GetFrame('tooltip')
 ---@class EXUIOptionsFields
 local optionsFields = EXUI:GetModule('options-fields')
 
+---@class EXUIOptionsModuleSelector
+local optionsModuleSelector = EXUI:GetModule('options-module-selector')
+
+local PAGE_SLIDE_OFFSET = 12
+local PAGE_SLIDE_DURATION = 0.2
+
 optionsFields.baseContainer = nil
 optionsFields.container = nil
 optionsFields.splitView = nil
@@ -588,7 +594,13 @@ optionsFields.Refresh = function(self)
     end
     local currentModule = module.module
     local moduleKey = currentModule and currentModule.GetName and currentModule:GetName()
+    local slideDirection
     if self._moduleKey ~= moduleKey then
+        if self._moduleKey and moduleKey then
+            local from = optionsModuleSelector:GetNavIndex(self._moduleKey)
+            local to = optionsModuleSelector:GetNavIndex(moduleKey)
+            slideDirection = (from and to) and (to < from and 1 or -1) or 0
+        end
         self.currTabID = nil
         self.currItemID = nil
         self.lastInnerTabID = nil
@@ -646,6 +658,9 @@ optionsFields.Refresh = function(self)
     end
     self._buildingChrome = false
     self:RefreshFields()
+    if slideDirection and self.host then
+        EXFrames.utils.animation.slideIn(self.host, 0, slideDirection * PAGE_SLIDE_OFFSET, PAGE_SLIDE_DURATION)
+    end
 end
 
 optionsFields.RefreshOptions = function(self)

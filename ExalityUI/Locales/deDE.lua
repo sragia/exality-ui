@@ -1286,4 +1286,8 @@ EXUI:RegisterLocale('deDE', {
     ['Owned by %s, not loaded on this character.'] = 'Gehört %s, auf diesem Charakter nicht geladen.',
     ['Edit %s'] = '%s bearbeiten',
     ['Segment %d'] = 'Segment %d',
+    ['Hide Cooldown Manager'] = 'Abklingzeitenverwaltung ausblenden',
+    ['Hide It'] = 'Ausblenden',
+    ['Keep Showing'] = 'Weiter anzeigen',
+    ['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'] = 'Blizzards Abklingzeitenverwaltung kann weiterhin neben deiner erscheinen. Ausblenden? Sie läuft im Hintergrund weiter, damit deine Abklingzeiten funktionieren. Du kannst das später unter Allgemein > Skins > Abklingzeitenverwaltung ausblenden ändern.',
 })

@@ -1280,4 +1280,8 @@ EXUI:RegisterLocale('trTR', {
     ['Owned by %s, not loaded on this character.'] = '%s karakterine ait, bu karakterde yüklenmedi.',
     ['Edit %s'] = '%s düzenle',
     ['Segment %d'] = 'Bölüm %d',
+    ['Hide Cooldown Manager'] = 'Bekleme Süresi Yöneticisini gizle',
+    ['Hide It'] = 'Gizle',
+    ['Keep Showing'] = 'Göstermeye devam et',
+    ['Blizzard\'s Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.'] = 'Blizzard\'ın Bekleme Süresi Yöneticisi hâlâ seninkinin yanında görünebilir. Gizlensin mi? Arka planda çalışmaya devam eder, böylece bekleme sürelerin çalışmaya devam eder. Bunu daha sonra Genel > Görünümler > Bekleme Süresi Yöneticisini gizle bölümünden değiştirebilirsin.',
 })
