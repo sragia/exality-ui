@@ -197,7 +197,9 @@ EXUI.GetChangelog = function()
                     changes = {
                         { 'Improved', 'Character Frame: off-hand enchant shows below the item' },
                         { 'Improved', 'Bags: Keys section shows an empty keyring slot to move a key into' },
+                        { 'Fixed',    'Action Bars: the game placing talent abilities on top of your bars when you swap specs' },
                         { 'Fixed',    'Character Frame: Lua error when holding Alt over the ammo slot' },
+                        { 'Fixed',    'Character Frame: Lua error when opening the default character frame' },
                         { 'Fixed',    'Minimap: mail button showing at the top left until hovered' },
                     },
                 },

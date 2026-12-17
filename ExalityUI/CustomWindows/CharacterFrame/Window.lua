@@ -185,10 +185,75 @@ characterFrame.ReplaceItemUpgradeFrameOnShow = function(self)
     end
 end
 
+characterFrame.CreateIntercepts = function(self)
+    local bindingButton = CreateFrame('Button', 'EXUICharacterFrameBindingButton', UIParent)
+    bindingButton:SetSize(1, 1)
+    bindingButton:SetPoint('TOPLEFT')
+    bindingButton:SetAlpha(0)
+    bindingButton:EnableMouse(false)
+    -- Key down like Blizzard's binding, so releasing the key that closed CharacterFrame doesn't open ours
+    bindingButton:RegisterForClicks('AnyDown')
+    bindingButton:SetScript('OnClick', function()
+        characterFrame:Open()
+    end)
+    self.bindingButton = bindingButton
+
+    if (CharacterMicroButton) then
+        local overlay = CreateFrame('Button', nil, CharacterMicroButton)
+        overlay:SetAllPoints()
+        overlay:SetFrameLevel(CharacterMicroButton:GetFrameLevel() + 10)
+        overlay:RegisterForClicks('AnyUp')
+        overlay:SetPropagateMouseMotion(true)
+        overlay:SetScript('OnClick', function()
+            if (CharacterMicroButton:IsEnabled() and not KeybindFrames_InQuickKeybindMode()) then
+                characterFrame:Open()
+            end
+        end)
+        self.microButtonOverlay = overlay
+    end
+end
+
+-- Toggling CharacterFrame from addon code taints PlayerFrame's status bars, which then error on
+-- secret values. Open our window directly while Blizzard's is closed, leave the rest to Blizzard.
+characterFrame.UpdateIntercepts = function(self, enteringCombat)
+    if (InCombatLockdown()) then
+        return
+    end
+    local active = self.enabled and not enteringCombat and not CharacterFrame:IsShown()
+    if (not self.bindingButton) then
+        if (not active) then
+            return
+        end
+        self:CreateIntercepts()
+    end
+
+    ClearOverrideBindings(self.bindingButton)
+    if (active) then
+        for _, key in ipairs({ GetBindingKey('TOGGLECHARACTER0') }) do
+            SetOverrideBindingClick(self.bindingButton, true, key, 'EXUICharacterFrameBindingButton')
+        end
+    end
+    if (self.microButtonOverlay) then
+        self.microButtonOverlay:SetShown(active)
+    end
+end
+
+characterFrame.Open = function(self)
+    if (InCombatLockdown() or C_GameRules.IsGameRuleActive(Enum.GameRule.CharacterPanelDisabled)) then
+        return
+    end
+    if (not self.window or not self.window:IsShown()) then
+        PlaySound(SOUNDKIT.IG_CHARACTER_INFO_OPEN)
+    end
+    self:OnShow()
+end
+
 characterFrame.Init = function(self)
+    -- Fallback for callers other than the keybind and micro button
     hooksecurefunc("ToggleCharacter", function(frameName)
         if (InCombatLockdown() or not characterFrame.enabled or characterFrame.override or frameName ~= 'PaperDollFrame') then return end
-        if (CharacterFrame and CharacterFrame:IsShown()) then
+        -- Only when this call opened it, not on tab clicks inside an open CharacterFrame
+        if (CharacterFrame:IsShown() and characterFrame.blizzardShownAt == GetTime()) then
             ToggleCharacter('PaperDollFrame')
             characterFrame:OnShow()
         end
@@ -546,7 +611,7 @@ characterFrame.SetupRotatingModel = function(self, characterModel, window)
 end
 
 characterFrame.CreateToBlizzIcon = function(self, window)
-    local toBlizzIcon = CreateFrame("Button", nil, window)
+    local toBlizzIcon = CreateFrame("Button", nil, window, "SecureActionButtonTemplate")
     toBlizzIcon:SetSize(38, 28)
     toBlizzIcon:SetPoint("TOPRIGHT", -8, -5)
 
@@ -565,15 +630,20 @@ characterFrame.CreateToBlizzIcon = function(self, window)
 
     toBlizzIcon:EnableMouse(true)
     toBlizzIcon:SetMouseClickEnabled()
-    toBlizzIcon:SetScript("OnClick", function()
-        if (window:IsShown()) then
+    -- Secure click, so Blizzard's frame opens untainted
+    toBlizzIcon:RegisterForClicks('LeftButtonUp')
+    toBlizzIcon:SetAttribute('useOnKeyDown', false)
+    toBlizzIcon:SetAttribute('type', 'click')
+    toBlizzIcon:SetAttribute('clickbutton', CharacterMicroButton)
+    toBlizzIcon:SetScript('PreClick', function()
+        characterFrame.override = true
+    end)
+    toBlizzIcon:SetScript('PostClick', function()
+        characterFrame.override = false
+        if (CharacterFrame:IsShown()) then
             window:HideWindow()
-            characterFrame.override = true
-            ToggleCharacter('PaperDollFrame')
-            characterFrame.override = false
         end
     end)
-
 
     toBlizzIcon.Tooltip = tooltip:Get({
         text = 'Open Default Character Frame'
@@ -943,6 +1013,19 @@ characterFrame.Enable = function(self)
             end
         end)
     end
+    EXUI:RegisterEventHandler({ 'UPDATE_BINDINGS', 'PLAYER_REGEN_ENABLED', 'PLAYER_REGEN_DISABLED' },
+        'character-frame-intercepts', function(event)
+            self:UpdateIntercepts(event == 'PLAYER_REGEN_DISABLED')
+        end)
+    local function update()
+        self:UpdateIntercepts()
+    end
+    EventRegistry:RegisterCallback('CharacterFrame.Show', function()
+        self.blizzardShownAt = GetTime()
+        update()
+    end, self)
+    EventRegistry:RegisterCallback('CharacterFrame.Hide', update, self)
+    self:UpdateIntercepts()
     inspect:Enable()
 end
 
@@ -951,6 +1034,11 @@ characterFrame.Disable = function(self)
     if (EXUI.IsForever()) then
         EXUI:UnregisterEventHandler('TRAIT_CONFIG_UPDATED', 'character-frame-forever-background')
     end
+    EXUI:UnregisterEventHandler({ 'UPDATE_BINDINGS', 'PLAYER_REGEN_ENABLED', 'PLAYER_REGEN_DISABLED' },
+        'character-frame-intercepts')
+    EventRegistry:UnregisterCallback('CharacterFrame.Show', self)
+    EventRegistry:UnregisterCallback('CharacterFrame.Hide', self)
+    self:UpdateIntercepts()
     inspect:Disable()
 end
 

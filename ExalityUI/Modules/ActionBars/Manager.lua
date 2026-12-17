@@ -37,6 +37,9 @@ local extraAbilities = EXUI:GetModule('action-bars-extra-abilities')
 ---@class EXUIActionBarsLeaveVehicle
 local leaveVehicle = EXUI:GetModule('action-bars-leave-vehicle')
 
+---@class EXUIActionBarsAutoPlace
+local autoPlace = EXUI:GetModule('action-bars-auto-place')
+
 ---@class EXUIActionBarsManager
 local manager = EXUI:GetModule('action-bars-manager')
 
@@ -125,11 +128,13 @@ manager.Enable = function(self)
     leaveVehicle:Init()
     microMenu:Setup()
     self:CreateBars()
+    autoPlace:Enable()
 end
 
 manager.Disable = function(self)
     if not self.enabled then return end
     self.enabled = false
+    autoPlace:Disable()
     local spellPicker = EXUI:GetModule('action-bars-spell-picker')
     if spellPicker and spellPicker.Hide then
         spellPicker:Hide()

@@ -153,6 +153,7 @@ Bling When Ready
 Blizzard Bar Paging
 Blizzard Buttons
 Blizzard Minimap Buttons
+Blizzard's Cooldown Manager can still show up next to yours. Hide it? It keeps running in the background, so your cooldowns keep working. You can change this later under General > Skins > Hide Cooldown Manager.
 Block Title
 Bonus
 Border
@@ -535,9 +536,11 @@ Hide Buff/Debuff Frames
 Hide Category Minimize Buttons
 Hide Collapse-All Button
 Hide Cooldown Charge
+Hide Cooldown Manager
 Hide DPS
 Hide Healer
 Hide In Mythic+
+Hide It
 Hide Objective Tracker During M+
 Hide Objectives Header
 Hide On Encounter
@@ -607,6 +610,7 @@ Items in a Free group are positioned one by one, under their General tab.
 Items inside use these settings unless they set their own.
 Justify
 Keep Icon
+Keep Showing
 Keep While Rolling
 Keep current
 Keep current (%.3f)
