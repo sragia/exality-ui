@@ -110,21 +110,22 @@ microMenu.ApplyLayout = function(self)
 end
 
 local function eyeFollowsMenu()
-    if not EXUI.IsRetail() or not manager.enabled or not QueueStatusButton or not MicroMenu then
+    if not manager.enabled or not QueueStatusButton or not MicroMenu then
         return false
     end
     local config = manager:GetDB().microMenu
     return (not config or config.enable ~= false) and QueueStatusButton:IsInDefaultPosition()
 end
 
--- Same placement Blizzard uses when MicroMenu sits in its own container.
+-- Same placement Retail uses when MicroMenu sits in its own container. Forever's menu art sticks out up to 22px on the sides.
 local function getEyeAnchor(quadrant, isHorizontal)
     local Q = FrameUtilQuadrantEnum
     if isHorizontal then
-        if quadrant == Q.BottomLeft then return 'BOTTOMLEFT', 'BOTTOMRIGHT', 15, 12 end
-        if quadrant == Q.BottomRight then return 'BOTTOMRIGHT', 'BOTTOMLEFT', -15, 12 end
-        if quadrant == Q.TopLeft then return 'TOPLEFT', 'TOPRIGHT', 15, -12 end
-        return 'TOPRIGHT', 'TOPLEFT', -15, -12
+        local gap = EXUI.IsForever() and 3 + 22 * MicroMenuContainer:GetScale() * MicroMenu:GetScale() or 15
+        if quadrant == Q.BottomLeft then return 'BOTTOMLEFT', 'BOTTOMRIGHT', gap, 12 end
+        if quadrant == Q.BottomRight then return 'BOTTOMRIGHT', 'BOTTOMLEFT', -gap, 12 end
+        if quadrant == Q.TopLeft then return 'TOPLEFT', 'TOPRIGHT', gap, -12 end
+        return 'TOPRIGHT', 'TOPLEFT', -gap, -12
     end
     if quadrant == Q.BottomLeft then return 'BOTTOMLEFT', 'TOPLEFT', 0, 18 end
     if quadrant == Q.BottomRight then return 'BOTTOMRIGHT', 'TOPRIGHT', 0, 18 end
@@ -137,6 +138,9 @@ microMenu.AnchorQueueEye = function(self)
         if self.eyeAlphaSet then
             self.eyeAlphaSet = false
             QueueStatusButton:SetAlpha(1)
+            if EXUI.IsForever() then
+                QueueStatusButton:UpdateDefaultAnchor()
+            end
         end
         return
     end
@@ -145,7 +149,7 @@ microMenu.AnchorQueueEye = function(self)
         MicroMenu.isHorizontal)
     local scale = QueueStatusButton:GetScale()
     QueueStatusButton:ClearAllPoints()
-    QueueStatusButton:SetPoint(point, MicroMenu, relativePoint, x / scale, y / scale)
+    QueueStatusButton:SetPointBase(point, MicroMenu, relativePoint, x / scale, y / scale)
 end
 
 microMenu.UpdateMicroVisibilityAlpha = function(self, config, isHovering)
@@ -299,6 +303,7 @@ microMenu.Apply = function(self, db)
     end
 
     if config.enable == false then
+        MicroMenuContainer.exuiMicroConfig = nil
         MicroMenuContainer:Hide()
     else
         applyFramePosition(MicroMenuContainer, config, {
@@ -517,8 +522,9 @@ microMenu.Setup = function(self)
         end)
     end
 
-    -- The eye is its own Edit Mode system on UIParent; Blizzard only places it beside MicroMenu inside its container.
-    if EXUI.IsRetail() and QueueStatusButton then
+    -- The eye is its own Edit Mode system on UIParent. Retail only places it beside MicroMenu inside its container,
+    -- Forever places it on the minimap.
+    if QueueStatusButton then
         local function anchorEye()
             self:AnchorQueueEye()
         end

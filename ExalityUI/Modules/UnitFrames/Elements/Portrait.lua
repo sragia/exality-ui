@@ -63,12 +63,19 @@ local function ApplyTexCoords(texture, unit)
     local left, right, top, bottom = TEXTURE_INSET, 1 - TEXTURE_INSET, TEXTURE_INSET, 1 - TEXTURE_INSET
     if texture.showClass and unit then
         local _, class = UnitClass(unit)
-        local info = class and C_Texture.GetAtlasInfo('classicon-' .. class)
-        if info and (info.file or info.filename) then
-            -- Swap the atlas for its raw file so tex coords are absolute
-            texture:SetTexture(info.file or info.filename)
-            left, right = info.leftTexCoord, info.rightTexCoord
-            top, bottom = info.topTexCoord, info.bottomTexCoord
+        if issecretvalue(class) then
+            -- Atlas info can't be read, coords are relative to the atlas instead.
+            -- Set it again, oUF skips that on OnUpdate and the raw file could still be there.
+            texture:SetAtlas('classicon-' .. class)
+            left, right, top, bottom = 0, 1, 0, 1
+        else
+            local info = class and C_Texture.GetAtlasInfo('classicon-' .. class)
+            if info and (info.file or info.filename) then
+                -- Swap the atlas for its raw file so tex coords are absolute
+                texture:SetTexture(info.file or info.filename)
+                left, right = info.leftTexCoord, info.rightTexCoord
+                top, bottom = info.topTexCoord, info.bottomTexCoord
+            end
         end
     end
 
@@ -84,7 +91,12 @@ local function ApplyBorderColor(holder, unit)
     local r, g, b, a = color.r, color.g, color.b, color.a
     if holder.useClassColor and unit and UnitIsPlayer(unit) then
         local _, class = UnitClass(unit)
-        local classColor = class and EXUI.oUF.colors.class[class]
+        local classColor
+        if issecretvalue(class) then
+            classColor = C_ClassColor.GetClassColor(class)
+        else
+            classColor = class and EXUI.oUF.colors.class[class]
+        end
         if classColor then
             r, g, b = classColor:GetRGB()
         end

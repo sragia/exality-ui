@@ -22,6 +22,11 @@ suppress.FRAMES_TO_HIDE = {
     { frame = 'MainStatusTrackingBarContainer', removeEvents = true },
 }
 
+-- Experience moves here when a reputation is tracked
+if EXUI.IsForever() then
+    table.insert(suppress.FRAMES_TO_HIDE, { frame = 'SecondaryStatusTrackingBarContainer', removeEvents = true })
+end
+
 suppress.hiddenParent = nil
 suppress.savedParents = {}
 suppress.active = false

@@ -516,16 +516,26 @@ local function InstallWidgetTooltip()
     end
 end
 
--- Masked tiles sample past their edge and show seams, so inset them by half a texel.
-local TILE_INSET_MIN = 0.5 / 256
-local TILE_INSET_MAX = 255.5 / 256
-
-local function InsetDetailTiles(canvas)
-    for layer in canvas.detailLayerPool:EnumerateActive() do
-        for tile in layer.detailTilePool:EnumerateActive() do
-            tile:SetTexCoord(TILE_INSET_MIN, TILE_INSET_MAX, TILE_INSET_MIN, TILE_INSET_MAX)
-        end
+-- Map art files are padded to a power of two.
+local function InsetTexCoords(size)
+    local pixels = Round(size)
+    local fileSize = 16
+    while (fileSize < pixels) do
+        fileSize = fileSize * 2
     end
+    return 0.5 / fileSize, (pixels - 0.5) / fileSize
+end
+
+-- Masked map art samples past its edges and shows seams, so clamp it, skip mipmaps and inset it by half a texel.
+-- Blizzard loads both the map tiles and the explored areas as TRILINEAR.
+local function SetMapArtTexture(texture, asset, wrapHorizontal, wrapVertical, filter)
+    if (filter == 'TRILINEAR') then
+        local left, right = InsetTexCoords(texture:GetWidth())
+        local top, bottom = InsetTexCoords(texture:GetHeight())
+        texture:SetTexCoord(left, right, top, bottom)
+        wrapHorizontal, wrapVertical, filter = 'CLAMP', 'CLAMP', 'LINEAR'
+    end
+    return texture.exuiSetTexture(texture, asset, wrapHorizontal, wrapVertical, filter)
 end
 
 questLog.CreateMap = function(self, host)
@@ -640,11 +650,11 @@ questLog.CreateMap = function(self, host)
         return pin
     end
 
-    canvas.RefreshDetailLayers = function(self)
-        local dirty = self.areDetailLayersDirty
-        MapCanvasMixin.RefreshDetailLayers(self)
-        if (dirty) then
-            InsetDetailTiles(self)
+    canvas.AddMaskableTexture = function(self, texture)
+        MapCanvasMixin.AddMaskableTexture(self, texture)
+        if (not texture.exuiSetTexture) then
+            texture.exuiSetTexture = texture.SetTexture
+            texture.SetTexture = SetMapArtTexture
         end
     end
 

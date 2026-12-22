@@ -61,7 +61,7 @@ end
 
 local function GetHardSignature(frame)
     local db = frame.db or {}
-    -- Size/anchor are applied live on IconHost; only structural mode changes need rebuild.
+    -- Size/anchor are applied live on the icon anchor; only structural mode changes need rebuild.
     return table.concat({
         GetFilterString(db.dispelOverlayFilter),
         ShowOverlay(db) and 'o' or '-',
@@ -107,14 +107,12 @@ local function AddDispelTexture(button, texture, style)
     end
 end
 
-local function LayoutIconHost(host, parent, db)
-    if not host then
-        return
-    end
+-- The live icon follows this anchor, as nothing on the AuraButton can be moved while auras are secret.
+local function LayoutIconAnchor(anchor, parent, db)
     local size = (db and db.dispelOverlayIconSize) or 16
-    host:ClearAllPoints()
-    host:SetSize(size, size)
-    host:SetPoint(
+    anchor:ClearAllPoints()
+    anchor:SetSize(size, size)
+    anchor:SetPoint(
         (db and db.dispelOverlayAnchorPoint) or 'CENTER',
         parent,
         (db and db.dispelOverlayRelativeAnchorPoint) or 'CENTER',
@@ -144,16 +142,7 @@ local function LayoutPreviewTextures(frame, db)
     if IsOverlayTexture(iconPreview) then
         iconPreview:SetAlpha(alpha)
         if ShowIcon(db) then
-            local size = (db and db.dispelOverlayIconSize) or 16
-            iconPreview:ClearAllPoints()
-            iconPreview:SetSize(size, size)
-            iconPreview:SetPoint(
-                (db and db.dispelOverlayAnchorPoint) or 'CENTER',
-                cover,
-                (db and db.dispelOverlayRelativeAnchorPoint) or 'CENTER',
-                (db and db.dispelOverlayXOff) or 0,
-                (db and db.dispelOverlayYOff) or 0
-            )
+            LayoutIconAnchor(frame.DispelOverlayIconAnchor, cover, db)
             -- Keep our size: IgnoreAtlasSize == false.
             if iconPreview.SetAtlas then
                 iconPreview:SetAtlas('RaidFrame-Icon-DebuffMagic', false)
@@ -176,7 +165,6 @@ function dispelOverlay:DiscardContainer(frame)
     frame.DispelOverlayContainer = nil
     frame.DispelOverlayLive = nil
     frame.DispelOverlayLiveIcon = nil
-    frame.DispelOverlayIconHost = nil
 end
 
 function dispelOverlay:EnsureHeaderBudget(frame)
@@ -233,8 +221,7 @@ function dispelOverlay:EnsureContainer(frame)
             end
 
             button:ClearAllPoints()
-            -- Slot button always covers the unit so overlay can fill; icon lives on a
-            -- sized host frame that we can still SetSize after initializeFrame.
+            -- Slot button always covers the unit so overlay can fill.
             button:SetAllPoints(cover)
 
             if button.ClearDispelTypeTextures then
@@ -259,18 +246,13 @@ function dispelOverlay:EnsureContainer(frame)
             end
 
             if showIcon then
-                local host = CreateFrame('Frame', nil, button)
-                host:EnableMouse(false)
-                LayoutIconHost(host, button, db)
-                local icon = host:CreateTexture(nil, 'OVERLAY')
-                icon:SetAllPoints(host)
+                local icon = button:CreateTexture(nil, 'OVERLAY')
+                icon:SetAllPoints(frame.DispelOverlayIconAnchor)
                 icon:SetAlpha(alpha)
                 icon:Hide()
                 AddDispelTexture(button, icon, DISPEL_STYLE_ICON)
-                frame.DispelOverlayIconHost = host
                 frame.DispelOverlayLiveIcon = icon
             else
-                frame.DispelOverlayIconHost = nil
                 frame.DispelOverlayLiveIcon = nil
             end
         end,
@@ -370,9 +352,12 @@ dispelOverlay.Create = function(self, frame)
     overlay:Hide()
     overlay.isPreview = false
 
+    local iconAnchor = CreateFrame('Frame', nil, frame.ElementFrame)
+    LayoutIconAnchor(iconAnchor, frame.ElementFrame)
+    frame.DispelOverlayIconAnchor = iconAnchor
+
     local icon = frame.ElementFrame:CreateTexture(nil, 'OVERLAY', nil, -7)
-    icon:SetSize(16, 16)
-    icon:SetPoint('CENTER')
+    icon:SetAllPoints(iconAnchor)
     icon:SetVertexColor(1, 1, 1, 1)
     icon:SetAlpha(1)
     icon:Hide()
@@ -415,14 +400,6 @@ dispelOverlay.Update = function(self, frame)
     end
     SafeCall(frame.DispelOverlayLive, 'SetAlpha', alpha)
     SafeCall(frame.DispelOverlayLiveIcon, 'SetAlpha', alpha)
-
-    -- Icon host is a normal frame (not inbound-configured), so size/position can
-    -- update without discarding the aura slot.
-    if ShowIcon(db) and frame.DispelOverlayIconHost then
-        local cover = frame.ElementFrame or frame
-        local hostParent = frame.DispelOverlayIconHost:GetParent() or cover
-        LayoutIconHost(frame.DispelOverlayIconHost, hostParent, db)
-    end
 
     local previewEnabled = frame:IsElementPreviewEnabled('dispeloverlay')
     local anyPreview = preview.isPreview

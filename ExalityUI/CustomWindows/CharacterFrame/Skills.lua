@@ -56,12 +56,16 @@ local function ShouldShow(info)
     return not HIDDEN_CATEGORIES[info.skillLineCategoryID]
 end
 
-local function RankText(info)
-    if info.modifier == 0 then
-        return info.rank .. ' / ' .. info.maxRank
+local function ModifierText(modifier)
+    -- Defense modifier is secret while unit stats are restricted
+    if issecretvalue(modifier) then
+        return C_StringUtil.WrapString(C_StringUtil.TruncateWhenZero(modifier), ' |cff20ff20(', ')|r')
     end
-    local sign = info.modifier > 0 and '+' or ''
-    return string.format('%d |cff20ff20(%s%d)|r / %d', info.rank, sign, info.modifier, info.maxRank)
+    return modifier == 0 and '' or string.format(' |cff20ff20(%+d)|r', modifier)
+end
+
+local function SetRankText(fontString, info)
+    fontString:SetFormattedText('%d%s / %d', info.rank, ModifierText(info.modifier), info.maxRank)
 end
 
 local function ApplyRowVisual(button, hovered)
@@ -88,7 +92,8 @@ local function ShowSkillTooltip(button)
     end
     GameTooltip:SetOwner(button, 'ANCHOR_RIGHT', 2, 2)
     GameTooltip:SetText(info.name or '', HEADER_GOLD[1], HEADER_GOLD[2], HEADER_GOLD[3])
-    GameTooltip:AddLine(RankText(info), 1, 1, 1)
+    local modifier = issecretvalue(info.modifier) and '' or ModifierText(info.modifier)
+    GameTooltip:AddLine(string.format('%d%s / %d', info.rank, modifier, info.maxRank), 1, 1, 1)
     if info.description and info.description ~= '' then
         GameTooltip:AddLine(info.description, 1, 1, 1, true)
     end
@@ -239,7 +244,7 @@ skills.Update = function(self)
                 row.Text:SetText(info.name or '')
                 row.Bar:SetMinMaxValues(0, math.max(info.maxRank, 1))
                 row.Bar:SetValue(info.rank)
-                row.Rank:SetText(RankText(info))
+                SetRankText(row.Rank, info)
                 row:Show()
                 if row:IsMouseOver() then
                     ShowSkillTooltip(row)
