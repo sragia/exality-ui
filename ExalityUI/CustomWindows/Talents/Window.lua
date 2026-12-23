@@ -63,8 +63,69 @@ local SEARCH_BOX_WIDTH = 140
 local SEARCH_GAP = 6
 local SEARCH_COLLAPSED = SEARCH_ICON
 local SEARCH_EXPANDED = SEARCH_ICON + SEARCH_GAP + SEARCH_BOX_WIDTH
+local PROGRESS_BAR_WIDTH = 220
+local PROGRESS_BAR_HEIGHT = 20
+local PROGRESS_BAR_GAP = 10
+local SPEC_ACTIVATE_SPELLS = {
+    [384255] = true,
+    [200749] = true,
+    [63644] = true,
+    [63645] = true,
+}
+local CAST_EVENTS = {
+    'UNIT_SPELLCAST_START',
+    'UNIT_SPELLCAST_DELAYED',
+    'UNIT_SPELLCAST_STOP',
+    'UNIT_SPELLCAST_FAILED',
+    'UNIT_SPELLCAST_INTERRUPTED',
+    'UNIT_SPELLCAST_SUCCEEDED',
+}
 
 local HOVER_FADE = 0.12
+
+local function IsSecret(value)
+    return issecretvalue and issecretvalue(value)
+end
+
+local function IsProgressCastSpell(spellID)
+    if (not spellID or IsSecret(spellID)) then
+        return false
+    end
+    local commitSpell = Constants and Constants.TraitConsts and
+        Constants.TraitConsts.COMMIT_COMBAT_TRAIT_CONFIG_CHANGES_SPELL_ID
+    if (commitSpell and spellID == commitSpell) then
+        return true
+    end
+    if (SPEC_ACTIVATE_SPELLS[spellID]) then
+        return true
+    end
+    if (IsSpecializationActivateSpell and IsSpecializationActivateSpell(spellID)) then
+        return true
+    end
+    return false
+end
+
+local function UpdateCastProgressText(bar)
+    local duration = bar.durationObject
+    if (duration) then
+        local remaining = duration:GetRemainingDuration()
+        if (IsSecret(remaining)) then
+            bar.Time:SetFormattedText('%.1fs', remaining)
+            return
+        end
+        bar.Time:SetFormattedText('%.1fs', math.max(remaining, 0))
+        return
+    end
+    if (bar.castStartTime and bar.castEndTime) then
+        local now = GetTime()
+        local total = bar.castEndTime - bar.castStartTime
+        if (total > 0) then
+            bar:SetMinMaxValues(0, total)
+            bar:SetValue(math.min(math.max(now - bar.castStartTime, 0), total))
+        end
+        bar.Time:SetFormattedText('%.1fs', math.max(bar.castEndTime - now, 0))
+    end
+end
 
 local function PrepareHover(highlight)
     highlight:SetAlpha(0)
@@ -631,9 +692,79 @@ talents.UpdateInspectChrome = function(self)
         self.resetButton:Hide()
         self.pointsText:Hide()
         self.statusText:SetText('')
+        self:HideCastProgress()
     else
         self.applyButton:Show()
     end
+end
+
+talents.HideCastProgress = function(self)
+    local bar = self.progressBar
+    if (not bar) then
+        return
+    end
+    bar.durationObject = nil
+    bar.castStartTime = nil
+    bar.castEndTime = nil
+    bar.castGUID = nil
+    bar.castBarID = nil
+    self.pendingCastUntil = nil
+    bar:SetScript('OnUpdate', nil)
+    bar:Hide()
+end
+
+talents.SyncCastProgress = function(self)
+    local bar = self.progressBar
+    if (not bar or self:IsInspecting() or not self.talentsPanel or not self.talentsPanel:IsVisible()) then
+        self:HideCastProgress()
+        return
+    end
+
+    local name, _, _, startTimeMS, endTimeMS, _, castGUID, _, spellID, castBarID = UnitCastingInfo('player')
+    if (not name) then
+        self:HideCastProgress()
+        return
+    end
+
+    local matched = IsProgressCastSpell(spellID)
+    if (not matched and IsSecret(spellID)) then
+        if (self.pendingCastUntil and GetTime() <= self.pendingCastUntil) then
+            matched = true
+        elseif (bar:IsShown() and bar.castBarID ~= nil and castBarID == bar.castBarID) then
+            matched = true
+        end
+    end
+    if (not matched) then
+        self:HideCastProgress()
+        return
+    end
+
+    self.pendingCastUntil = nil
+    bar.castGUID = castGUID
+    bar.castBarID = castBarID
+    bar.durationObject = nil
+    bar.castStartTime = nil
+    bar.castEndTime = nil
+
+    local duration = UnitCastingDuration and UnitCastingDuration('player') or nil
+    if (duration and bar.SetTimerDuration and Enum and Enum.StatusBarInterpolation and Enum.StatusBarTimerDirection) then
+        bar.durationObject = duration
+        bar:SetTimerDuration(
+            duration,
+            Enum.StatusBarInterpolation.Immediate,
+            Enum.StatusBarTimerDirection.ElapsedTime
+        )
+    elseif (startTimeMS and endTimeMS and not IsSecret(startTimeMS) and not IsSecret(endTimeMS)) then
+        bar.castStartTime = startTimeMS / 1000
+        bar.castEndTime = endTimeMS / 1000
+    else
+        self:HideCastProgress()
+        return
+    end
+
+    UpdateCastProgressText(bar)
+    bar:SetScript('OnUpdate', UpdateCastProgressText)
+    bar:Show()
 end
 
 talents.RefreshInspect = function(self)
@@ -738,6 +869,7 @@ talents.Refresh = function(self)
     tree:Refresh(configID, treeID, specID)
     self:RefreshHero(configID, specID)
     self:RefreshActions(configID, treeID, specID, viewOnly)
+    self:SyncCastProgress()
 end
 
 talents.QueueRefresh = function(self)
@@ -896,6 +1028,7 @@ local function CreateSpecButton(parent)
     button:SetScript('OnClick', function(self)
         local current = C_SpecializationInfo.GetSpecialization()
         if (self.specIndex and self.specIndex ~= current) then
+            talents.pendingCastUntil = GetTime() + 1.5
             C_SpecializationInfo.SetSpecialization(self.specIndex)
         end
     end)
@@ -1182,17 +1315,22 @@ talents.Create = function(self)
         if (EXUI.IsForever()) then
             local group = talents.viewGroup
             if (group and group ~= talents:ActiveSpecGroup()) then
+                talents.pendingCastUntil = GetTime() + 1.5
                 C_SpecializationInfo.SetActiveSpecGroup(group)
                 return
             end
+            talents.pendingCastUntil = GetTime() + 1.5
             C_ClassTalents.CommitConfig()
             return
         end
         local importString = builds:CurrentImportString()
+        talents.pendingCastUntil = GetTime() + 1.5
         local success = C_ClassTalents.CommitConfig()
         if (success) then
             builds:RecordApplied(importString)
             builds:ConsumePendingConfig()
+        else
+            talents.pendingCastUntil = nil
         end
     end)
     self.applyButton = applyButton
@@ -1374,6 +1512,64 @@ talents.Create = function(self)
     local clip = tree:Create(talentsPanel)
     clip:SetPoint('TOPLEFT', 8, 0)
     clip:SetPoint('BOTTOMRIGHT', bottomBar, 'TOPRIGHT', 0, 8)
+
+    local progressBar = CreateFrame('StatusBar', nil, talentsPanel)
+    progressBar:SetSize(PROGRESS_BAR_WIDTH, PROGRESS_BAR_HEIGHT)
+    progressBar:SetPoint('BOTTOM', applyButton, 'TOP', 0, PROGRESS_BAR_GAP)
+    progressBar:SetFrameLevel(math.max(bottomBar:GetFrameLevel(), clip:GetFrameLevel()) + 20)
+    progressBar:SetStatusBarTexture(EXUI.const.textures.frame.statusBar)
+    progressBar:SetStatusBarColor(unpack(EXFrames.Theme.inProgress))
+    progressBar:SetMinMaxValues(0, 1)
+    progressBar:SetValue(0)
+    EXFrames:ApplyPopupChrome(progressBar)
+    progressBar.PopupBorder:SetDrawLayer('OVERLAY', -1)
+    EXFrames:AddRoundedMask(progressBar, progressBar:GetStatusBarTexture())
+
+    local progressTime = progressBar:CreateFontString(nil, 'OVERLAY')
+    progressTime:SetDrawLayer('OVERLAY', 1)
+    progressTime:SetFont(EXFrames.assets.font.default(), 11, 'OUTLINE')
+    progressTime:SetPoint('CENTER')
+    progressTime:SetTextColor(unpack(EXFrames.Theme.white))
+    progressBar.Time = progressTime
+    progressBar:Hide()
+    self.progressBar = progressBar
+
+    local function RegisterCastEvents(frame)
+        for _, event in ipairs(CAST_EVENTS) do
+            frame:RegisterUnitEvent(event, 'player')
+        end
+        talents:SyncCastProgress()
+    end
+
+    talentsPanel:SetScript('OnShow', RegisterCastEvents)
+    talentsPanel:SetScript('OnHide', function(frame)
+        frame:UnregisterAllEvents()
+        talents:HideCastProgress()
+    end)
+    talentsPanel:SetScript('OnEvent', function(_, event, _, castGUID, _, arg4, arg5)
+        if (event == 'UNIT_SPELLCAST_START' or event == 'UNIT_SPELLCAST_DELAYED') then
+            talents:SyncCastProgress()
+            return
+        end
+        local bar = talents.progressBar
+        if (not bar or not bar:IsShown()) then
+            return
+        end
+        local castBarID = (event == 'UNIT_SPELLCAST_INTERRUPTED') and arg5 or arg4
+        if (bar.castBarID ~= nil and castBarID ~= nil) then
+            if (bar.castBarID ~= castBarID) then
+                return
+            end
+        elseif (bar.castGUID ~= nil and castGUID ~= nil and not IsSecret(bar.castGUID) and not IsSecret(castGUID)) then
+            if (bar.castGUID ~= castGUID) then
+                return
+            end
+        end
+        talents:HideCastProgress()
+    end)
+    if (talentsPanel:IsVisible()) then
+        RegisterCastEvents(talentsPanel)
+    end
 
     spellBook:Create(spellBookPanel)
 
