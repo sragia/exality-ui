@@ -36,6 +36,7 @@ local ELEMENTS = {
             'customBackdropColorGradientEnd',
             'useCustomHealthAbsorbsColor', 'damageAbsorbColor', 'healAbsorbColor',
             'targetBorderEnable', 'targetBorderColor', 'mouseoverBorderEnable', 'mouseoverBorderColor',
+            'executeEnable', 'executeThreshold', 'executeStyle', 'executeColor',
             'overrideBarGradient',
         }),
     },

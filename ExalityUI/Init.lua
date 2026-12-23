@@ -192,7 +192,10 @@ EXUI.const = {
             sort = [[Interface/Addons/ExalityUI/Assets/Images/Icons/clean.png]],
             deposit = [[Interface/Addons/ExalityUI/Assets/Images/Icons/package-plus.png]],
             buyTab = [[Interface/Addons/ExalityUI/Assets/Images/CharacterFrame/coins.png]],
-        }
+        },
+        cdm = {
+            icons = [[Interface/Addons/ExalityUI/Assets/Images/CDM/icons.png]],
+        },
     },
     masque = {
         rectangle = {

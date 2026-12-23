@@ -362,6 +362,59 @@ function helpers:ApplyBarThresholdColor(bar, db, current, max, powerType)
     return self:ApplyResourceBarColor(bar, db, current, max, self:GetResourceBarNormalColor(db), powerType)
 end
 
+function helpers:UsesPowerFade(db)
+    return db ~= nil and (db.fadeWhenEmpty == true or db.fadeWhenFull == true)
+end
+
+local function getPowerAlphaCurve(frame, fadeEmpty, fadeFull, fadedAlpha)
+    local sig = string.format('%d:%d:%.3f', fadeEmpty and 1 or 0, fadeFull and 1 or 0, fadedAlpha)
+    if frame._powerAlphaCurve and frame._powerAlphaCurveSig == sig then
+        return frame._powerAlphaCurve
+    end
+    local curve = C_CurveUtil.CreateColorCurve()
+    curve:SetType(Enum.LuaCurveType.Step)
+    if fadeEmpty then
+        curve:AddPoint(0, CreateColor(1, 1, 1, fadedAlpha))
+        curve:AddPoint(0.0001, CreateColor(1, 1, 1, 1))
+    else
+        curve:AddPoint(0, CreateColor(1, 1, 1, 1))
+    end
+    if fadeFull then
+        curve:AddPoint(1, CreateColor(1, 1, 1, fadedAlpha))
+    end
+    frame._powerAlphaCurve = curve
+    frame._powerAlphaCurveSig = sig
+    return curve
+end
+
+function helpers:ApplyPowerFadeAlpha(frame, current, max, powerType)
+    local preview = EXUI:GetModule('resource-displays-preview')
+    local db = frame.db
+    if not db or not self:UsesPowerFade(db) or frame.editing or preview:ShouldUsePreview(frame) then
+        frame:SetAlpha(1)
+        return
+    end
+    local fadeEmpty = db.fadeWhenEmpty == true
+    local fadeFull = db.fadeWhenFull == true
+    local fadedAlpha = db.fadedAlpha
+    if fadedAlpha == nil then
+        fadedAlpha = 0
+    end
+    if issecretvalue(current) or issecretvalue(max) then
+        if EXUI.IsRetail() and C_CurveUtil and C_CurveUtil.CreateColorCurve and UnitPowerPercent and powerType ~= nil then
+            local pct = UnitPowerPercent('player', powerType, false)
+            local curve = getPowerAlphaCurve(frame, fadeEmpty, fadeFull, fadedAlpha)
+            frame:SetAlpha(select(4, curve:Evaluate(pct):GetRGBA()))
+        else
+            frame:SetAlpha(1)
+        end
+        return
+    end
+    local isEmpty = fadeEmpty and current <= 0
+    local isFull = fadeFull and max > 0 and current >= max
+    frame:SetAlpha((isEmpty or isFull) and fadedAlpha or 1)
+end
+
 function helpers:ApplyDurationBarColor(bar, db, duration)
     if not bar or not db or not duration or not db.resourceColorCurveEnabled then
         return false

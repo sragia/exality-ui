@@ -221,7 +221,29 @@ function health:GetMenu()
                     colorWhen('Rare Elite', 'classificationRareElite', 'colorClassification'),
                     colorWhen('World Boss', 'classificationWorldBoss', 'colorClassification'),
                     colorWhen('Minus', 'classificationMinus', 'colorClassification'),
-                    colorWhen('Trivial', 'classificationTrivial', 'colorClassification')
+                    colorWhen('Trivial', 'classificationTrivial', 'colorClassification'),
+                    { type = 'title', label = 'Execute Range', width = 100 },
+                    helpers.Toggle('Enable', 'executeEnable', 100),
+                    (function()
+                        local field = helpers.Range('Threshold %', 'executeThreshold', 5, 50, 1, 33)
+                        field.depends = when('executeEnable')
+                        return field
+                    end)(),
+                    (function()
+                        local field = helpers.Dropdown('Style', 'executeStyle', function()
+                            return {
+                                border = { label = 'Border', order = 1 },
+                                glow = { label = 'Glow', order = 2 },
+                            }
+                        end, 33)
+                        field.depends = when('executeEnable')
+                        return field
+                    end)(),
+                    (function()
+                        local field = helpers.Color('Color', 'executeColor', 33)
+                        field.depends = when('executeEnable')
+                        return field
+                    end)()
                 )
             end,
         },

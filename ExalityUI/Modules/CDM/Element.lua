@@ -600,6 +600,8 @@ function element:ApplyRules(frame, plan, look)
     frame.plan = plan
     frame.curveCache = {}
     frame.liveCurves = {}
+    frame.soundActive = {}
+    frame.soundPrimed = false
     frame.alphaCurve = false
     frame.ruleAlpha = nil
     local count = #plan.overlays
@@ -973,6 +975,20 @@ function element:ApplyResolved(frame, state)
             end
         end
     end
+    for _, prop in ipairs(frame.plan.sounds or {}) do
+        local entry = result[prop]
+        local active = entry ~= nil and entry.winner ~= nil
+        if frame.soundPrimed and not resolveCtx.previewing and active and not frame.soundActive[prop] then
+            local effect = entry.winner.effect
+            local soundFile = effect.sound and effect.sound ~= 'None' and LSM and LSM:Fetch('sound', effect.sound, true)
+            if soundFile then
+                PlaySoundFile(soundFile, effect.channel or 'Master')
+            end
+        end
+        frame.soundActive[prop] = active
+    end
+    frame.soundPrimed = true
+
     updateTicker(frame)
     if #frame.liveCurves > 0 then
         applyLive(frame)
@@ -1097,6 +1113,8 @@ function element:Reset(frame)
         holder:Hide()
     end
     frame.plan = nil
+    frame.soundActive = nil
+    frame.soundPrimed = false
     frame.takeovers = nil
     frame.Overlay:SetAlpha(1)
     frame.Bar:SetAlpha(1)

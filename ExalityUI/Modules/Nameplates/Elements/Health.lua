@@ -197,6 +197,7 @@ health.Create = function(self, frame)
     local bar = CreateFrame('StatusBar', '$parent_Health', frame.HealthHost or frame, 'BackdropTemplate')
     bar:SetAllPoints()
     bar:SetStatusBarTexture(LSM:Fetch('statusbar', 'ExalityUI Status Bar'))
+    bar.PostUpdate = self.PostUpdate
     bar.PostUpdateColor = self.PostUpdateColor
     bar.smoothing = Enum.StatusBarInterpolation.ExponentialEaseOut
 
@@ -412,10 +413,15 @@ health.PostUpdateColor = function(self, unit)
     applyBackdrop(self, db)
 end
 
+health.PostUpdate = function(self, unit, cur, max)
+    EXUI:GetModule('uf-element-execute-highlight'):UpdateNameplate(self.__owner, unit, cur, max)
+end
+
 health.Update = function(self, frame)
     local db = frame.db
     local bar = frame.Health
     if npCore:IsFriendlyNameOnly(frame) then
+        EXUI:GetModule('uf-element-execute-highlight'):Hide(frame)
         frame:DisableElement('Health')
         bar:Hide()
         bar._exuiBackdropR = nil
@@ -454,6 +460,7 @@ health.Update = function(self, frame)
     if unit then
         health.PostUpdateColor(bar, unit)
     end
+    EXUI:GetModule('uf-element-execute-highlight'):UpdateNameplate(frame, unit)
 end
 
 -- Gradient end for a DB color key, for callers that color the bar themselves (preview)

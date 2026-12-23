@@ -39,16 +39,7 @@ local MAIN_GROUP_POSITION = { anchorPoint = 'TOP', relativePoint = 'CENTER', XOf
 local MAIN_GROUP_SPACING = 6
 
 local function currentSpec()
-    local getSpec, getSpecInfo = GetSpecialization, GetSpecializationInfo
-    if not getSpec and C_SpecializationInfo then
-        getSpec, getSpecInfo = C_SpecializationInfo.GetSpecialization, C_SpecializationInfo.GetSpecializationInfo
-    end
-    local index = getSpec and getSpec()
-    if not index or not getSpecInfo then
-        return nil
-    end
-    local _, name, _, icon = getSpecInfo(index)
-    return name, icon
+    return data:GetActiveSpecInfo()
 end
 
 local function applyGroupLook(node, viewer, setting)
@@ -142,7 +133,7 @@ local function addItem(groupID, viewer, info, hideInactive)
     return entry.icon or true
 end
 
-local function createMainGroup(specName, specIcon)
+local function createMainGroup(specID, specName, specIcon)
     local mainID, main = data:Create('group')
     main.name = specName or 'Cooldown Manager'
     main.icon = specIcon or defaults.GROUP_ICON
@@ -153,9 +144,8 @@ local function createMainGroup(specName, specIcon)
     main.layout.collapse = true
     main.layout.spacingX, main.layout.spacingY = MAIN_GROUP_SPACING, MAIN_GROUP_SPACING
     main.position = CopyTable(MAIN_GROUP_POSITION)
-    if specName then
-        main.load.hasLoadConditions = true
-        main.load.loadSpecs = { specName }
+    if specID then
+        main.scope = data:BuildScope('character', specID)
     end
     return mainID
 end

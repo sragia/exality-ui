@@ -7,12 +7,18 @@ local core = EXUI:GetModule('resource-displays-core')
 ---@class EXUIResourceDisplaysPreview
 local preview = EXUI:GetModule('resource-displays-preview')
 
+---@class EXUIResourceDisplaysHelpers
+local helpers = EXUI:GetModule('resource-displays-helpers')
+
 local devourerFury = EXUI:GetModule('resource-displays-devourer-fury')
 local statusBarElement = EXUI:GetModule('resource-displays-elements-status-bar')
 local textElement = EXUI:GetModule('resource-displays-elements-text')
 
 devourerFury.Create = function(self, frame)
     frame.IsActive = function(self) return devourerFury:IsActive(self) end
+    frame.KeepsAlpha = function(self)
+        return helpers:UsesPowerFade(self.db) and not self.editing and not preview:ShouldUsePreview(self)
+    end
     frame.StatusBar = statusBarElement:Create(frame)
     frame.Text = textElement:Create(frame)
 
@@ -24,6 +30,7 @@ devourerFury.Create = function(self, frame)
             local power = UnitPower('player', Enum.PowerType.Fury)
             local maxPower = UnitPowerMax('player', Enum.PowerType.Fury)
             statusBarElement:ApplyPowerValue(self, power, maxPower)
+            helpers:ApplyPowerFadeAlpha(self, power, maxPower, Enum.PowerType.Fury)
             textElement:SetPowerText(self, power, maxPower)
         end
         if event == 'PLAYER_ENTERING_WORLD' then

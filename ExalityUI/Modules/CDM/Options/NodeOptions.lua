@@ -178,23 +178,18 @@ end
 -- General
 
 function nodeOptions:GetScopeFields(id)
-    if not isRoot(id) then
+    if not isRoot(id) or not data:IsOwnedHere(id) then
         return {}
     end
     local scope = data:GetScope(id)
-    local owner = ''
-    if scope and scope.mode == 'character' then
-        owner = L['Owner: %s']:format(scope.owner or '?')
-    elseif scope and scope.mode == 'class' then
-        owner = L['Class: %s']:format(scope.class or '?')
-    end
-    return row({
+    local mode = scope and scope.mode or 'all'
+    local fields = {
         {
             type = 'dropdown',
-            label = 'Visible To',
+            label = 'Scope',
             name = 'scopeMode',
             width = 50,
-            tooltip = { text = 'Which characters load this. Everything inside follows its top-level group.' },
+            tooltip = { text = 'Who loads this. Everything inside follows its top-level group.' },
             getOptions = function() return defaults.SCOPE_MODES end,
             currentValue = function()
                 local current = data:GetScope(id)
@@ -205,23 +200,54 @@ function nodeOptions:GetScopeFields(id)
                 refreshAll()
             end,
         },
-        { type = 'description', label = owner, width = 50 },
-    })
+    }
+    if mode ~= 'all' and data:SupportsSpecScope() then
+        fields[#fields + 1] = {
+            type = 'dropdown',
+            label = 'Specialization',
+            name = 'scopeSpec',
+            width = 50,
+            tooltip = { text = 'Load only in this specialization. Everything inside follows its top-level group.' },
+            getOptions = function() return data:GetScopeSpecOptions() end,
+            currentValue = function()
+                local current = data:GetScope(id)
+                return current and current.specID and tostring(current.specID) or 'all'
+            end,
+            onChange = function(value)
+                data:SetScopeSpec(id, value == 'all' and nil or tonumber(value))
+                refreshAll()
+            end,
+        }
+    end
+    return row(fields)
 end
 
 function nodeOptions:GetOwnershipFields(id)
-    if data:IsOwnedHere(id) then
-        return {}
-    end
     local scope = data:GetScope(id)
+    if data:IsOwnedHere(id) then
+        if data:ScopeLoadsHere(id) then
+            return {}
+        end
+        local specName = data:GetScopeSpecLabel(scope)
+        local notice = specName
+            and L['Only loaded in %s specialization (inactive right now).']:format(specName)
+            or L['Not loaded in your current specialization.']
+        return { B:Disclaimer('specInactiveNotice', notice) }
+    end
     local label = data:GetScopeLabel(scope)
-    local notice = scope.mode == 'class' and L['Visible to %s only, not loaded on this character.']
+    local specName = data:GetScopeSpecLabel(scope)
+    if specName then
+        label = string.format('%s (%s)', label, specName)
+    end
+    local notice = scope and scope.mode == 'class'
+        and L['Visible to %s only, not loaded on this character.']
         or L['Owned by %s, not loaded on this character.']
-    local fields = { B:Disclaimer('ownershipNotice', notice:format(label)) }
-    append(fields, row({
-        B:Button('copyToCharacter', 'Copy to This Character', function() cdm():CopyToCharacter(id) end),
-    }))
-    return fields
+    return {
+        B:Disclaimer('ownershipNotice', notice:format(label)),
+        B:Button('copyToCharacter', 'Copy to This Character', function() cdm():CopyToCharacter(id) end, 33),
+        B:Button('assignToCharacter', 'Move Here', function() cdm():AssignToCharacter(id) end, 33),
+        B:Button('makeShared', 'Make Shared', function() cdm():MakeShared(id) end, 33),
+    }
 end
 
 function nodeOptions:GetGroupGeneral(id)

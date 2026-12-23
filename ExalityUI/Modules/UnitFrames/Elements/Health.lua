@@ -13,6 +13,7 @@ health.Create = function(self, frame)
     local health = CreateFrame('StatusBar', '$parent_Health', frame, 'BackdropTemplate')
     health:SetAllPoints()
     health:SetStatusBarTexture(LSM:Fetch('statusbar', 'ExalityUI Status Bar'))
+    health.PostUpdate = self.PostUpdate
     health.PostUpdateColor = self.PostUpdateColor
 
     -- Background
@@ -62,6 +63,10 @@ local function resolveHealthColorSettings(baseFrame)
     end
     cache.valid = true
     return cache
+end
+
+health.PostUpdate = function(self, unit, cur, max)
+    EXUI:GetModule('uf-element-execute-highlight'):UpdateUnitFrame(self:GetParent(), unit, cur, max)
 end
 
 health.PostUpdateColor = function(self, unit, color)
@@ -174,4 +179,5 @@ health.Update = function(self, frame)
     local fillDB = db.overrideBarGradient and db or generalDB
     EXUI.barGradient:ApplyRamp(health, fillDB.healthGradientMode == 'gradient', fillDB.healthGradientDirection)
     health.bg:SetTexture(LSM:Fetch('statusbar', EXUI:GetModule('uf-core'):GetBackgroundTexture(frame, statusBarTexture)))
+    EXUI:GetModule('uf-element-execute-highlight'):UpdateUnitFrame(frame)
 end

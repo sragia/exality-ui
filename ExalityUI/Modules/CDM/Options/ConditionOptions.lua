@@ -19,6 +19,7 @@ local B = EXUI:GetModule('cdm-options-builder')
 ---@class EXUICDMConditionOptions
 local conditionOptions = EXUI:GetModule('cdm-condition-options')
 
+local LSM = LibStub:GetLibrary('LibSharedMedia-3.0', true)
 local L = EXUI.L
 
 local append = EXUI.utils.append
@@ -70,29 +71,64 @@ local function row(fields)
     return fields
 end
 
--- Small square icon button, like the split view's: chevrons from its atlas, the delete icon in danger colours.
-local function iconButton(name, icon, onClick, isDanger)
-    local texture, texCoord, width, height = EXUI.const.textures.frame.icons.delete, nil, 14, 14
-    if icon ~= 'delete' then
-        texture, texCoord = EXUI.EXFrames:GetFrame('split-options-frame'):GetAtlasIcon(icon)
-        width, height = 14, 10
-    end
+local ICON_SPRITE = EXUI.const.textures.cdm.icons
+local SPRITE_W, SPRITE_H = 172, 89
+
+local function spriteCoord(left, top, right, bottom)
+    return { left / SPRITE_W, (right + 1) / SPRITE_W, top / SPRITE_H, (bottom + 1) / SPRITE_H }
+end
+
+local ICONS = {
+    chevronDown = {
+        texCoord = spriteCoord(0, 9, 41, 38),
+        hoverTexCoord = spriteCoord(0, 54, 41, 83),
+        width = 23,
+        height = 17,
+    },
+    chevronUp = {
+        texCoord = spriteCoord(46, 9, 87, 38),
+        hoverTexCoord = spriteCoord(46, 54, 87, 83),
+        width = 23,
+        height = 17,
+    },
+    delete = {
+        texCoord = spriteCoord(92, 0, 131, 43),
+        hoverTexCoord = spriteCoord(92, 45, 131, 88),
+        width = 22,
+        height = 24,
+    },
+    play = {
+        texCoord = spriteCoord(136, 5, 171, 42),
+        hoverTexCoord = spriteCoord(136, 49, 171, 86),
+        width = 20,
+        height = 21,
+    },
+}
+
+local function iconButton(name, icon, onClick, disabled, tooltipText)
+    local sprite = ICONS[icon]
     return {
         type = 'button',
         name = name,
         label = '',
         width = ICON_WIDTH,
         squareSize = ICON_BUTTON,
-        color = EXUI.const.theme.faded,
-        hoverColor = EXUI.const.theme.backgroundLight,
-        hoverBorderColor = isDanger and EXUI.const.theme.danger or EXUI.const.theme.accent,
-        icon = { texture = texture, texCoord = texCoord, width = width, height = height },
+        iconOnly = true,
+        disabled = disabled,
+        tooltip = tooltipText and { text = tooltipText } or nil,
+        icon = {
+            texture = ICON_SPRITE,
+            texCoord = sprite.texCoord,
+            hoverTexCoord = sprite.hoverTexCoord,
+            width = sprite.width,
+            height = sprite.height,
+        },
         onClick = onClick,
     }
 end
 
-local function removeButton(name, onClick)
-    return iconButton(name, 'delete', onClick, true)
+local function removeButton(name, onClick, tooltipText)
+    return iconButton(name, 'delete', onClick, false, tooltipText or 'Remove')
 end
 
 -- Puts the remove button at the end of the row.
@@ -162,14 +198,19 @@ local function addRule(id, sectionKey)
     refreshAll()
 end
 
-local function moveRule(id, ruleIndex, step)
-    local list = data:GetNode(id).conditions
+local function adjacentRuleIndex(list, ruleIndex, step)
     local section = conditions:SectionOf(list[ruleIndex])
     local other = ruleIndex + step
     while list[other] and conditions:SectionOf(list[other]) ~= section do
         other = other + step
     end
-    if list[other] then
+    return list[other] and other or nil
+end
+
+local function moveRule(id, ruleIndex, step)
+    local list = data:GetNode(id).conditions
+    local other = adjacentRuleIndex(list, ruleIndex, step)
+    if other then
         list[ruleIndex], list[other] = list[other], list[ruleIndex]
         refreshAll()
     end
@@ -351,6 +392,27 @@ local TEXT_VISIBILITY = {
     show = { label = 'Shown', order = 2 },
 }
 
+local SOUND_CHANNELS = {
+    Master = { label = 'Master', order = 1 },
+    SFX = { label = 'Effects', order = 2 },
+    Dialog = { label = 'Dialog', order = 3 },
+    Ambience = { label = 'Ambience', order = 4 },
+    Music = { label = 'Music', order = 5 },
+}
+
+local function soundOptions()
+    local options = { None = { label = 'None', order = 0 } }
+    if LSM then
+        local list = LSM:List('sound')
+        for index, name in ipairs(list) do
+            if name ~= 'None' then
+                options[name] = { label = name, order = index }
+            end
+        end
+    end
+    return options
+end
+
 local function textOptions(node)
     local options = { all = { label = 'All Texts', order = 0 } }
     for index, text in ipairs(data:ResolveTexts(node)) do
@@ -425,6 +487,16 @@ local function effectFields(id, node, ruleIndex, rule, effectIndex, effect)
         end
     elseif kind == 'iconColor' or kind == 'barColor' or kind == 'auraTextColor' then
         first[2] = B:Color(id, spec('color', 'Color', 25))
+    elseif kind == 'sound' then
+        local soundFile = effect.sound and effect.sound ~= 'None' and LSM and LSM:Fetch('sound', effect.sound, true)
+        first[2] = B:Dropdown(id, spec('sound', 'Sound', 25, { refresh = true }), soundOptions)
+        first[3] = B:Dropdown(id, spec('channel', 'Channel', 25), SOUND_CHANNELS)
+        first[4] = iconButton(prefix .. 'test', 'play', function()
+            local file = effect.sound and effect.sound ~= 'None' and LSM and LSM:Fetch('sound', effect.sound, true)
+            if file then
+                PlaySoundFile(file, effect.channel or 'Master')
+            end
+        end, not soundFile, 'Test Sound')
     end
     local fields = withRemove(first, prefix .. 'remove', function()
         table.remove(rule.effects, effectIndex)
@@ -504,15 +576,17 @@ local function ruleFields(id, node, ruleIndex, rule, number)
     local fields = {
         B:Title(string.format('%d. %s', number, conditions:DescribeRule(node, rule)), { size = 12 }),
     }
+    local canMoveUp = adjacentRuleIndex(node.conditions, ruleIndex, -1) ~= nil
+    local canMoveDown = adjacentRuleIndex(node.conditions, ruleIndex, 1) ~= nil
     append(fields, row({
         B:Toggle(id, { path = 'conditions.' .. ruleIndex .. '.enable', name = prefix .. 'enable', label = 'Enable', width = 25 }),
         B:Spacer(75 - ICON_WIDTH * 3),
-        iconButton(prefix .. 'up', 'chevronUp', function() moveRule(id, ruleIndex, -1) end),
-        iconButton(prefix .. 'down', 'chevronDown', function() moveRule(id, ruleIndex, 1) end),
+        iconButton(prefix .. 'up', 'chevronUp', function() moveRule(id, ruleIndex, -1) end, not canMoveUp, 'Move Up'),
+        iconButton(prefix .. 'down', 'chevronDown', function() moveRule(id, ruleIndex, 1) end, not canMoveDown, 'Move Down'),
         removeButton(prefix .. 'remove', function()
             table.remove(node.conditions, ruleIndex)
             refreshAll()
-        end),
+        end, 'Delete'),
     }))
     for checkIndex, check in ipairs(rule.checks) do
         append(fields, checkFields(id, node, ruleIndex, rule, checkIndex, check))

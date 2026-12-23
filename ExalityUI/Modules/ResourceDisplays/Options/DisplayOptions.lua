@@ -283,6 +283,66 @@ function displayOptions:GetOptions(displayID)
         },
     })
 
+    local genericPower = EXUI:GetModule('resource-displays-generic-power')
+    if (genericPower and genericPower.Types and genericPower.Types[currentItem.resourceType])
+        or currentItem.resourceType == 'Devourer Fury' then
+        local function hasPowerFade()
+            return core:GetValueForDisplay(displayID, 'fadeWhenEmpty')
+                or core:GetValueForDisplay(displayID, 'fadeWhenFull')
+        end
+        append(fields, {
+            {
+                type = 'toggle',
+                label = 'Fade When Empty',
+                name = 'fadeWhenEmpty',
+                tooltip = { text = 'Fades or hides this bar when the resource is at 0.' },
+                currentValue = function()
+                    return core:GetValueForDisplay(displayID, 'fadeWhenEmpty')
+                end,
+                onChange = function(value)
+                    core:UpdateValueForDisplay(displayID, 'fadeWhenEmpty', value)
+                    core:RefreshDisplayByID(displayID)
+                    EXUI:GetModule('options-fields'):RefreshOptionsDelayed()
+                end,
+                width = 50,
+            },
+            {
+                type = 'toggle',
+                label = 'Fade When Full',
+                name = 'fadeWhenFull',
+                tooltip = { text = 'Fades or hides this bar when the resource is at 100%.' },
+                currentValue = function()
+                    return core:GetValueForDisplay(displayID, 'fadeWhenFull')
+                end,
+                onChange = function(value)
+                    core:UpdateValueForDisplay(displayID, 'fadeWhenFull', value)
+                    core:RefreshDisplayByID(displayID)
+                    EXUI:GetModule('options-fields'):RefreshOptionsDelayed()
+                end,
+                width = 50,
+            },
+            {
+                type = 'range',
+                label = 'Faded Alpha',
+                name = 'fadedAlpha',
+                tooltip = { text = 'Opacity when empty or full. Set to 0 to hide completely.' },
+                min = 0,
+                max = 1,
+                step = 0.05,
+                depends = hasPowerFade,
+                currentValue = function()
+                    local val = core:GetValueForDisplay(displayID, 'fadedAlpha')
+                    return val ~= nil and val or 0
+                end,
+                onChange = function(value)
+                    core:UpdateValueForDisplay(displayID, 'fadedAlpha', value)
+                    core:RefreshDisplayByID(displayID)
+                end,
+                width = 50,
+            },
+        })
+    end
+
     local styles = EXUI:GetModule('styles')
     append(fields, {
         {

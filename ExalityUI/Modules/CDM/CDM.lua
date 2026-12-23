@@ -67,6 +67,10 @@ local MODULE_EVENTS = {
     'UNIT_PET',
 }
 
+if EXUI.IsForever() then
+    MODULE_EVENTS[#MODULE_EVENTS + 1] = 'ACTIVE_TALENT_GROUP_CHANGED'
+end
+
 local UNIT_EVENTS = {
     PLAYER_TARGET_CHANGED = 'target',
     PLAYER_FOCUS_CHANGED = 'focus',
@@ -329,7 +333,7 @@ function cdm:GetAuraRowIssue(id)
 end
 
 function cdm:ShouldLoad(id)
-    if not data:IsEnabled(id) or not data:IsOwnedHere(id) or self:IsFlowChild(id) then
+    if not data:IsEnabled(id) or not data:ScopeLoadsHere(id) or self:IsFlowChild(id) then
         return false
     end
     local seen = {}
@@ -383,10 +387,14 @@ function cdm:GetFlowLoadKey()
     return table.concat(loaded, ',')
 end
 
+local function staticLoadStateKey()
+    return loadConditions:GetStaticStateKey() .. '|' .. tostring(data:GetActiveSpecID())
+end
+
 -- Load conditions read only spec, role and instance type (name and class never change), so the full scan
 -- runs only when one of those differs from the last check.
 function cdm:LoadStateChanged()
-    local staticKey = loadConditions:GetStaticStateKey()
+    local staticKey = staticLoadStateKey()
     if staticKey == self.staticLoadKey then
         return false
     end
@@ -430,7 +438,7 @@ function cdm:Rebuild()
     self:SetEventsActive(self:HasLoadableNodes())
     self.childIndex = data:GetChildIndex()
 
-    self.staticLoadKey = loadConditions:GetStaticStateKey()
+    self.staticLoadKey = staticLoadStateKey()
     local wanted = self:GetWanted()
     self.flowLoadKey = self:GetFlowLoadKey()
     bridge:SetEnabled(self:NeedsBridge(wanted), function()

@@ -25,6 +25,7 @@ local CVAR = 'cooldownViewerEnabled'
 bridge.enabled = false
 bridge.forceHidden = false
 bridge.states = {}
+bridge.pandemicStates = {}
 bridge.frameIDs = setmetatable({}, { __mode = 'k' })
 bridge.frameKinds = setmetatable({}, { __mode = 'k' })
 bridge.mouseHooked = setmetatable({}, { __mode = 'k' })
@@ -90,6 +91,13 @@ local function setState(cooldownID, value)
     end
 end
 
+local function setPandemicState(cooldownID, value)
+    if bridge.pandemicStates[cooldownID] ~= value then
+        bridge.pandemicStates[cooldownID] = value
+        bridge:Notify()
+    end
+end
+
 ------------------------------------------------------------
 -- Reading the viewers
 
@@ -98,7 +106,22 @@ function bridge:Unpublish(frame)
     if cooldownID then
         self.frameIDs[frame] = nil
         setState(cooldownID, nil)
+        setPandemicState(cooldownID, nil)
     end
+end
+
+function bridge:PublishPandemic(frame, active)
+    if not self.enabled or not self.frameKinds[frame] or frame:IsEditing() then
+        return
+    end
+    if not frame:GetViewerFrame():IsVisible() then
+        return
+    end
+    local cooldownID = self.frameIDs[frame] or frame.cooldownID
+    if not cooldownID then
+        return
+    end
+    setPandemicState(cooldownID, active and true or false)
 end
 
 function bridge:PublishFrame(frame)
@@ -129,6 +152,7 @@ function bridge:PublishFrame(frame)
     end
     self.frameIDs[frame] = cooldownID
     setState(cooldownID, value and true or false)
+    setPandemicState(cooldownID, frame.PandemicIcon ~= nil and frame.PandemicIcon:IsShown() or false)
 end
 
 -- Hidden viewers stop updating their frames, so their data is dropped until they show again.
@@ -147,6 +171,12 @@ function bridge:Attach(frame, kind)
     self.frameKinds[frame] = kind
     hooksecurefunc(frame, 'SetIsActive', function(itemFrame)
         bridge:PublishFrame(itemFrame)
+    end)
+    hooksecurefunc(frame, 'ShowPandemicStateFrame', function(itemFrame)
+        bridge:PublishPandemic(itemFrame, true)
+    end)
+    hooksecurefunc(frame, 'HidePandemicStateFrame', function(itemFrame)
+        bridge:PublishPandemic(itemFrame, false)
     end)
     hooksecurefunc(frame, 'ResetCooldownData', function(itemFrame)
         bridge:Unpublish(itemFrame)
@@ -317,6 +347,7 @@ function bridge:SetEnabled(enabled, onChange)
     else
         EXUI:UnregisterEventHandler('COOLDOWN_VIEWER_SPELL_OVERRIDE_UPDATED', 'cdm-bridge-override')
         wipe(self.states)
+        wipe(self.pandemicStates)
         self.spellIndex = nil
         wipe(self.frameIDs)
         if change then
@@ -365,6 +396,23 @@ function bridge:IsActive(spellIDs)
     for _, spellID in ipairs(spellIDs) do
         for _, cooldownID in ipairs(index[spellID] or NO_COOLDOWNS) do
             if self.states[cooldownID] then
+                return true
+            end
+            tracked = false
+        end
+    end
+    return tracked
+end
+
+function bridge:IsPandemic(spellIDs)
+    if not self.enabled then
+        return nil
+    end
+    local index = spellIndex()
+    local tracked = nil
+    for _, spellID in ipairs(spellIDs) do
+        for _, cooldownID in ipairs(index[spellID] or NO_COOLDOWNS) do
+            if self.pandemicStates[cooldownID] then
                 return true
             end
             tracked = false

@@ -140,6 +140,12 @@ defaults.DISPLAY = {
 
     fadeOnHide = false,
 
+    fadeWhenEmpty = false,
+
+    fadeWhenFull = false,
+
+    fadedAlpha = 0,
+
     textFormat = 'current',
 
     textJustify = 'CENTER',

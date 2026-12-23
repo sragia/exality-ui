@@ -114,6 +114,95 @@ end
 ------------------------------------------------------------
 -- Scope
 
+local USE_TALENT_GROUPS = EXUI.IsForever() and C_SpecializationInfo ~= nil
+    and C_SpecializationInfo.GetActiveSpecGroup ~= nil
+local SUPPORTS_SPEC_SCOPE = EXUI.IsRetail() or USE_TALENT_GROUPS
+
+function data:SupportsSpecScope()
+    return SUPPORTS_SPEC_SCOPE
+end
+
+function data:GetActiveSpecInfo()
+    if USE_TALENT_GROUPS then
+        local group = C_SpecializationInfo.GetActiveSpecGroup()
+        local name = group == 1 and DUAL_SPEC_PRIMARY or group == 2 and DUAL_SPEC_SECONDARY
+        return group, name or tostring(group), nil
+    end
+    if not EXUI.IsRetail() or not C_SpecializationInfo or not C_SpecializationInfo.GetSpecialization then
+        return nil
+    end
+    local index = C_SpecializationInfo.GetSpecialization()
+    if not index then
+        return nil
+    end
+    local specID, specName, _, icon = C_SpecializationInfo.GetSpecializationInfo(index)
+    if not specID or specID == 0 then
+        return nil
+    end
+    return specID, specName, icon
+end
+
+function data:GetActiveSpecID()
+    return (self:GetActiveSpecInfo())
+end
+
+function data:GetClassSpecs()
+    local specs = {}
+    if USE_TALENT_GROUPS then
+        specs[1] = { id = 1, name = DUAL_SPEC_PRIMARY or 'Primary' }
+        specs[2] = { id = 2, name = DUAL_SPEC_SECONDARY or 'Secondary' }
+        return specs
+    end
+    if not EXUI.IsRetail() or not C_SpecializationInfo then
+        return specs
+    end
+    local classID = select(3, UnitClass('player'))
+    for index = 1, C_SpecializationInfo.GetNumSpecializationsForClassID(classID) do
+        local specID, specName, _, icon = C_SpecializationInfo.GetSpecializationInfo(index)
+        if specID and specID ~= 0 then
+            specs[#specs + 1] = { id = specID, name = specName, icon = icon }
+        end
+    end
+    return specs
+end
+
+function data:IsSpecInCurrentClass(specID)
+    if not specID then
+        return false
+    end
+    for _, spec in ipairs(self:GetClassSpecs()) do
+        if spec.id == specID then
+            return true
+        end
+    end
+    return false
+end
+
+function data:GetSpecName(specID)
+    if not specID then
+        return nil
+    end
+    if USE_TALENT_GROUPS then
+        return (specID == 1 and DUAL_SPEC_PRIMARY) or (specID == 2 and DUAL_SPEC_SECONDARY) or tostring(specID)
+    end
+    local getter = (C_SpecializationInfo and C_SpecializationInfo.GetSpecializationInfoByID) or GetSpecializationInfoByID
+    if getter then
+        local _, name = getter(specID)
+        if name then
+            return name
+        end
+    end
+    return nil
+end
+
+function data:GetScopeSpecOptions()
+    local options = { all = { label = 'All Specs', order = 0 } }
+    for index, spec in ipairs(self:GetClassSpecs()) do
+        options[tostring(spec.id)] = { label = spec.name, order = index }
+    end
+    return options
+end
+
 function data:GetCharacterKey()
     if self.characterKey then
         return self.characterKey
@@ -131,12 +220,17 @@ function data:GetCharacterKey()
     return self.characterKey
 end
 
-function data:BuildScope(mode)
+function data:BuildScope(mode, specID)
+    mode = mode or 'character'
+    if mode == 'all' then
+        return { mode = 'all' }
+    end
     local _, classFile = UnitClass('player')
     return {
-        mode = mode or 'character',
-        owner = self:GetCharacterKey(),
+        mode = mode,
+        owner = mode == 'character' and self:GetCharacterKey() or nil,
         class = classFile,
+        specID = specID,
     }
 end
 
@@ -151,9 +245,27 @@ function data:ScopeMatches(scope)
     return scope.owner == self:GetCharacterKey()
 end
 
+function data:ScopeMatchesSpec(scope)
+    if not scope or scope.mode == 'all' or not scope.specID or not self:SupportsSpecScope() then
+        return true
+    end
+    return scope.specID == self:GetActiveSpecID()
+end
+
 function data:IsOwnedHere(id)
     local root = self:GetRoot(id)
     return root ~= nil and self:ScopeMatches(root.scope)
+end
+
+function data:IsShared(id)
+    local root = self:GetRoot(id)
+    local scope = root and root.scope
+    return root ~= nil and (not scope or scope.mode == 'all')
+end
+
+function data:ScopeLoadsHere(id)
+    local root = self:GetRoot(id)
+    return root ~= nil and self:ScopeMatches(root.scope) and self:ScopeMatchesSpec(root.scope)
 end
 
 function data:GetScope(id)
@@ -170,16 +282,49 @@ function data:GetScopeLabel(scope)
     return 'All Characters'
 end
 
+function data:GetScopeSpecLabel(scope)
+    if not scope or scope.mode == 'all' or not scope.specID then
+        return nil
+    end
+    return self:GetSpecName(scope.specID)
+end
+
 function data:SetScopeMode(id, mode)
     local root = self:GetRoot(id)
     if not root then
         return
     end
-    local scope = self:BuildScope(mode)
-    if root.scope and mode == 'class' then
-        scope.class = root.scope.class or scope.class
+    if mode == 'all' then
+        root.scope = { mode = 'all' }
+        return
     end
-    root.scope = scope
+    local existing = root.scope
+    local specID = existing and existing.specID
+    if specID and not self:IsSpecInCurrentClass(specID) then
+        specID = nil
+    end
+    root.scope = self:BuildScope(mode, specID)
+end
+
+function data:SetScopeSpec(id, specID)
+    local root = self:GetRoot(id)
+    if not root or not root.scope or root.scope.mode == 'all' then
+        return
+    end
+    root.scope.specID = specID
+end
+
+function data:AssignToCharacter(id)
+    local root = self:GetRoot(id)
+    if not root then
+        return
+    end
+    local existing = root.scope
+    local specID = existing and existing.specID
+    if specID and not self:IsSpecInCurrentClass(specID) then
+        specID = nil
+    end
+    root.scope = self:BuildScope('character', specID)
 end
 
 ------------------------------------------------------------
@@ -372,11 +517,15 @@ function data:Duplicate(id)
     if not node or node.kind ~= 'item' then
         return nil
     end
+    local parentID = self:GetParentID(node)
     local newID = EXUI.utils.generateRandomString(10)
     local copy = EXUI.utils.deepCloneTable(node)
     copy.name = (copy.name or 'Cooldown') .. ' (Copy)'
     copy.createdAt = time()
-    copy.order = self:NextOrder(self:GetParentID(node))
+    if not parentID and not self:IsOwnedHere(id) then
+        copy.scope = self:BuildScope('character')
+    end
+    copy.order = self:NextOrder(parentID)
     self:GetNodes()[newID] = copy
     return newID
 end
@@ -399,9 +548,14 @@ function data:CopyToCharacter(id)
     if not rootID then
         return nil
     end
+    local existing = self:GetScope(rootID)
+    local specID = existing and existing.specID
+    if specID and not self:IsSpecInCurrentClass(specID) then
+        specID = nil
+    end
     local order = self:NextOrder(nil)
     local newID, copy = copyTree(self:GetNodes(), rootID, nil)
-    copy.scope = self:BuildScope('character')
+    copy.scope = self:BuildScope('character', specID)
     copy.order = order
     copy.line = nil
     return newID
@@ -418,18 +572,21 @@ end
 
 function data:Reorder(id, parentID, index)
     local node = self:GetNode(id)
-    if not node then
+    if not node or not self:IsOwnedHere(id) then
         return false
     end
-    if parentID and not self:IsGroup(parentID) then
-        parentID = nil
+    if parentID and (not self:IsGroup(parentID) or not self:IsOwnedHere(parentID)) then
+        return false
     end
     if node.kind == 'group' and parentID and self:Contains(id, parentID) then
         return false
     end
     local oldParentID = self:GetParentID(node)
     if not parentID and oldParentID then
-        node.scope = EXUI.utils.deepCloneTable(self:GetScope(id))
+        local scope = self:GetScope(oldParentID)
+        node.scope = scope and EXUI.utils.deepCloneTable(scope) or self:BuildScope('character')
+    elseif parentID then
+        node.scope = nil
     end
     if oldParentID ~= parentID then
         node.line = nil

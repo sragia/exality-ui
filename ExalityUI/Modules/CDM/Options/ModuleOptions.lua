@@ -73,13 +73,18 @@ local function selectedParentID()
     return data:GetParentID(data:GetNode(current))
 end
 
--- Top-level nodes loaded here come first, then one section per other owner.
+local OTHER_GROUP_ID = '__otherCharacters'
+
+-- Top-level nodes split into: this character/class, shared across all characters, and other owners.
 local function rootSections()
     local here = { roots = {} }
+    local shared = { roots = {} }
     local others, byKey = {}, {}
     for _, child in ipairs(data:GetChildren(nil)) do
         local scope = child.node.scope
-        if data:ScopeMatches(scope) then
+        if not scope or scope.mode == 'all' then
+            shared.roots[#shared.roots + 1] = child
+        elseif data:ScopeMatches(scope) then
             here.roots[#here.roots + 1] = child
         else
             local key = tostring(scope.mode) .. ':' .. tostring(scope.mode == 'class' and scope.class or scope.owner)
@@ -92,13 +97,13 @@ local function rootSections()
         end
     end
     table.sort(others, function(a, b) return a.label < b.label end)
-    return here, others
+    return here, shared, others
 end
 
 local function displayedRoots()
-    local here, others = rootSections()
+    local here, shared = rootSections()
     local roots = {}
-    for _, section in ipairs({ here, unpack(others) }) do
+    for _, section in ipairs({ here, shared }) do
         for _, child in ipairs(section.roots) do
             roots[#roots + 1] = child
         end
@@ -119,6 +124,33 @@ function cdm:CopyToCharacter(id)
         self:SelectCreated(newID)
     end
     return newID
+end
+
+function cdm:AssignToCharacter(id)
+    local rootID = data:GetRootID(id)
+    if not rootID then
+        return
+    end
+    data:AssignToCharacter(rootID)
+    self:Refresh()
+    optionsFields:Refresh()
+    optionsFields:SetItemID(id)
+end
+
+function cdm:MakeShared(id)
+    local rootID = data:GetRootID(id)
+    if not rootID then
+        return
+    end
+    data:SetScopeMode(rootID, 'all')
+    self:Refresh()
+    if not data:GetNode(optionsFields.currItemID) then
+        optionsFields.currItemID = nil
+        optionsFields:Refresh()
+        return
+    end
+    optionsFields:RefreshItemList()
+    optionsFields:RefreshOptions()
 end
 
 local function enableHideBlizzard()
@@ -231,6 +263,10 @@ cdm.splitViewExtraButton = {
 -- The list index of a top-level node counts every section, so it is applied to the displayed order.
 -- A node dropped among another section's rows stays in its own section.
 function cdm:Reorder(id, _, parentID, index)
+    if parentID == OTHER_GROUP_ID or not data:IsOwnedHere(id) or (parentID and not data:IsOwnedHere(parentID)) then
+        optionsFields:RefreshItemList()
+        return
+    end
     if data:Reorder(id, parentID, index) then
         if not data:GetParentID(data:GetNode(id)) then
             local roots = {}
@@ -277,21 +313,21 @@ function cdm:ContextMenu(kind)
         end,
     }
     menu[#menu + 1] = {
-        label = 'Make Visible to All',
+        label = 'Move Here',
         isVisible = function(id)
-            local scope = isRoot(id) and data:GetScope(id)
-            return scope and scope.mode ~= 'all' or false
+            return isRoot(id) and not data:IsOwnedHere(id)
         end,
         onClick = function(id)
-            data:SetScopeMode(id, 'all')
-            cdm:Refresh()
-            if not data:GetNode(optionsFields.currItemID) then
-                optionsFields.currItemID = nil
-                optionsFields:Refresh()
-                return
-            end
-            optionsFields:RefreshItemList()
-            optionsFields:RefreshOptions()
+            cdm:AssignToCharacter(id)
+        end,
+    }
+    menu[#menu + 1] = {
+        label = 'Make Shared',
+        isVisible = function(id)
+            return isRoot(id) and not data:IsShared(id)
+        end,
+        onClick = function(id)
+            cdm:MakeShared(id)
         end,
     }
     if kind == 'item' then
@@ -353,7 +389,7 @@ function cdm:GetSplitViewItems()
         else
             row.sublabel = sourceLabel(node.source)
         end
-        if not data:IsEnabled(id) or not data:IsOwnedHere(id) then
+        if not data:IsEnabled(id) or not data:ScopeLoadsHere(id) then
             row.statusIcon = 'inactive'
         elseif select(2, self:GetAuraRowIssue(id)) then
             row.statusIcon = 'warning'
@@ -370,17 +406,42 @@ function cdm:GetSplitViewItems()
         end
     end
 
-    local here, others = rootSections()
-    if #others > 0 and #here.roots > 0 then
-        items[#items + 1] = { type = 'category', label = 'This Character', spacingAbove = 4 }
+    local here, shared, others = rootSections()
+    local showSections = (#shared.roots > 0) or (#others > 0)
+    if showSections and #here.roots > 0 then
+        items[#items + 1] = { type = 'category', label = L['This Character'], spacingAbove = 4 }
     end
     for _, child in ipairs(here.roots) do
         emitChild(child, nil, 0)
     end
-    for _, section in ipairs(others) do
-        items[#items + 1] = { type = 'category', label = section.label, spacingAbove = 4 }
-        for _, child in ipairs(section.roots) do
+    if #shared.roots > 0 then
+        items[#items + 1] = {
+            type = 'category',
+            label = L['Shared'],
+            spacingAbove = #here.roots > 0 and 8 or 4,
+        }
+        for _, child in ipairs(shared.roots) do
             emitChild(child, nil, 0)
+        end
+    end
+    if #others > 0 then
+        items[#items + 1] = {
+            type = 'group',
+            ID = OTHER_GROUP_ID,
+            label = L['Other Characters'],
+            selectable = false,
+            spacingAbove = (#here.roots > 0 or #shared.roots > 0) and 16 or 4,
+        }
+        for _, section in ipairs(others) do
+            items[#items + 1] = {
+                type = 'category',
+                label = section.label,
+                parentID = OTHER_GROUP_ID,
+                spacingAbove = 4,
+            }
+            for _, child in ipairs(section.roots) do
+                emitChild(child, OTHER_GROUP_ID, 1)
+            end
         end
     end
     return items
@@ -388,16 +449,24 @@ end
 
 -- Opens on the first node loaded here, never on another character's; without one the empty state shows.
 function cdm:GetDefaultItemID(items)
-    local fallbackID
+    local activeGroup, ownedItem, ownedGroup
     for _, item in ipairs(items) do
-        if item.type ~= 'category' and data:IsOwnedHere(item.ID) then
+        if item.type ~= 'category' and item.ID ~= OTHER_GROUP_ID and data:IsOwnedHere(item.ID) then
+            local loads = data:ScopeLoadsHere(item.ID)
             if item.type ~= 'group' then
-                return item.ID
+                if loads then
+                    return item.ID
+                end
+                ownedItem = ownedItem or item.ID
+            else
+                if loads then
+                    activeGroup = activeGroup or item.ID
+                end
+                ownedGroup = ownedGroup or item.ID
             end
-            fallbackID = fallbackID or item.ID
         end
     end
-    return fallbackID
+    return activeGroup or ownedItem or ownedGroup
 end
 
 function cdm:GetSectionTabs(id)
@@ -446,9 +515,9 @@ local function emptyFields()
             cdm:SelectCreated(prefill:CreateGroups(false))
         end),
     }
-    local _, others = rootSections()
+    local _, _, others = rootSections()
     if #others > 0 then
-        fields[#fields + 1] = B:Description('Groups under another character or class do not load here. Right-click one and choose Copy to This Character.')
+        fields[#fields + 1] = B:Description('Groups from other characters are under Other Characters in the list. Open one to copy, move, or share it.')
     end
     return fields
 end

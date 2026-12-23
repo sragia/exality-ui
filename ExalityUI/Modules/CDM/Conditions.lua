@@ -132,6 +132,7 @@ conditions.EFFECTS = {
     textSize = { label = 'Text Size', order = 9 },
     textPosition = { label = 'Text Position', order = 10 },
     textVisibility = { label = 'Show / Hide Text', order = 11 },
+    sound = { label = 'Play Sound', order = 12 },
 }
 
 -- Per-text effects and the property each resolves into, 'text:' (color) followed by the text id.
@@ -142,8 +143,8 @@ conditions.TEXT_EFFECTS = {
     textVisibility = 'textShown:',
 }
 
--- Font size and anchors cannot take a value from a curve, so these skip time-left checks.
-local NO_CURVE = { auraTextColor = true, textSize = true, textPosition = true }
+-- Font size, anchors and sounds cannot take a value from a curve, so these skip time-left checks.
+local NO_CURVE = { auraTextColor = true, textSize = true, textPosition = true, sound = true }
 
 conditions.GLOW_KINDS = {
     style = { label = 'Style Glow', order = 1 },
@@ -224,10 +225,10 @@ function conditions:RuleValid(node, rule)
     return #rule.checks == 1 or self:AllowsAnds(rule)
 end
 
--- Pandemic and aura time left only exist inside Blizzard's slot, which Lua cannot gate.
+-- Aura time left only exists inside Blizzard's slot, which Lua cannot gate.
 function conditions:AllowsAnds(rule)
     local live = self:Live(rule)
-    return not live or live.key ~= 'aura' or live.state == 'active' or live.state == 'missing'
+    return not live or live.key ~= 'aura' or live.state ~= 'remaining'
 end
 
 -- The rule's section in options: 'own' or a linked aura id. Aura items keep rules on their own aura in 'own'.
@@ -301,7 +302,13 @@ function conditions:Support(node, rule, effectType)
         return not NO_CURVE[effectType] and 'curve' or nil
     end
     if live.state == 'pandemic' then
-        return SLOT_EFFECTS[effectType] and 'slot' or nil
+        if effectType == 'auraTextColor' then
+            return nil
+        end
+        if SLOT_EFFECTS[effectType] and #rule.checks == 1 then
+            return 'slot'
+        end
+        return 'bridge'
     end
     if live.state == 'remaining' then
         return effectType == 'auraTextColor' and 'slot' or nil
@@ -353,7 +360,10 @@ end
 ------------------------------------------------------------
 -- Compile / resolve
 
-local function propsOf(effect, texts)
+local function propsOf(effect, texts, candidateKey)
+    if effect.type == 'sound' then
+        return { 'sound:' .. candidateKey }
+    end
     local prefix = conditions.TEXT_EFFECTS[effect.type]
     if prefix then
         local props = {}
@@ -370,7 +380,7 @@ end
 -- plan.props[prop] = candidates in rule order; plan.overlays = glow / border candidates drawn by the element;
 -- plan.slots[auraKey] = { effects = { { effect, pandemic } }, timeLeft = { { op, value, color } } }
 function conditions:Compile(node)
-    local plan = { props = {}, overlays = {}, slots = {}, curve = false }
+    local plan = { props = {}, overlays = {}, sounds = {}, slots = {}, curve = false }
     if node.kind ~= 'item' then
         return plan
     end
@@ -404,11 +414,15 @@ function conditions:Compile(node)
                     end
                 elseif channel then
                     plan.curve = plan.curve or channel == 'curve'
-                    local candidate = { key = index .. ':' .. effectIndex, rule = info, effect = effect, channel = channel }
+                    local candidateKey = index .. ':' .. effectIndex
+                    local candidate = { key = candidateKey, rule = info, effect = effect, channel = channel }
                     if SLOT_EFFECTS[effect.type] then
                         plan.overlays[#plan.overlays + 1] = candidate
                     end
-                    for _, prop in ipairs(propsOf(effect, texts)) do
+                    for _, prop in ipairs(propsOf(effect, texts, candidateKey)) do
+                        if effect.type == 'sound' then
+                            plan.sounds[#plan.sounds + 1] = prop
+                        end
                         plan.props[prop] = plan.props[prop] or {}
                         table.insert(plan.props[prop], candidate)
                     end
@@ -455,10 +469,18 @@ function conditions:Resolve(plan, state, ctx)
                         entry.segments[#entry.segments + 1] = candidate
                     end
                 elseif candidate.channel == 'bridge' then
-                    local active = bridge:IsActive(candidate.rule.watch.spellIDs)
-                    if active ~= nil and active == (candidate.rule.live.state == 'active') then
-                        entry.winner = candidate
-                        break
+                    local liveState = candidate.rule.live.state
+                    if liveState == 'pandemic' then
+                        if bridge:IsPandemic(candidate.rule.watch.spellIDs) == true then
+                            entry.winner = candidate
+                            break
+                        end
+                    else
+                        local active = bridge:IsActive(candidate.rule.watch.spellIDs)
+                        if active ~= nil and active == (liveState == 'active') then
+                            entry.winner = candidate
+                            break
+                        end
                     end
                 else
                     entry.winner = candidate

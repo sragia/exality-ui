@@ -616,5 +616,87 @@ generalFrame.GetOptions = function(self, unit)
         })
     end
 
+    if unit == 'target' or unit == 'focus' or unit == 'boss' or unit == 'arena' or unit == 'targettarget' then
+        local overridesGroup = options[#options]
+        local function executeOn()
+            return core:GetValueForUnit(unit, 'executeEnable')
+        end
+        table.insert(overridesGroup.children, {
+            type = 'optionGroup',
+            label = 'Execute Highlight',
+            accent = EXUI.const.colors.accentSecondary,
+            titleSize = 14,
+            collapsible = true,
+            expanded = false,
+            children = {
+                {
+                    type = 'toggle',
+                    label = 'Enable',
+                    name = 'executeEnable',
+                    tooltip = { text = 'Highlights attackable units when their health drops below the threshold.' },
+                    currentValue = executeOn,
+                    onChange = function(value)
+                        core:UpdateValueForUnit(unit, 'executeEnable', value)
+                        core:UpdateFrameForUnit(unit)
+                        optionsCore:RefreshCurrentView()
+                    end,
+                    width = 100
+                },
+                {
+                    type = 'range',
+                    label = 'Threshold %',
+                    name = 'executeThreshold',
+                    min = 5,
+                    max = 50,
+                    step = 1,
+                    depends = executeOn,
+                    currentValue = function()
+                        return core:GetValueForUnit(unit, 'executeThreshold') or 20
+                    end,
+                    onChange = function(value)
+                        core:UpdateValueForUnit(unit, 'executeThreshold', value)
+                        core:UpdateFrameForUnit(unit)
+                    end,
+                    width = 33
+                },
+                {
+                    type = 'dropdown',
+                    label = 'Style',
+                    name = 'executeStyle',
+                    depends = executeOn,
+                    getOptions = function()
+                        return {
+                            border = { label = 'Border', order = 1 },
+                            glow = { label = 'Glow', order = 2 },
+                        }
+                    end,
+                    currentValue = function()
+                        return core:GetValueForUnit(unit, 'executeStyle') or 'border'
+                    end,
+                    onChange = function(value)
+                        core:UpdateValueForUnit(unit, 'executeStyle', value)
+                        core:UpdateFrameForUnit(unit)
+                    end,
+                    width = 33
+                },
+                {
+                    type = 'color-picker',
+                    label = 'Color',
+                    name = 'executeColor',
+                    hasOpacity = true,
+                    depends = executeOn,
+                    currentValue = function()
+                        return core:GetValueForUnit(unit, 'executeColor') or { r = 1, g = 0.2, b = 0.2, a = 1 }
+                    end,
+                    onChange = function(value)
+                        core:UpdateValueForUnit(unit, 'executeColor', value)
+                        core:UpdateFrameForUnit(unit)
+                    end,
+                    width = 33
+                },
+            },
+        })
+    end
+
     return options
 end

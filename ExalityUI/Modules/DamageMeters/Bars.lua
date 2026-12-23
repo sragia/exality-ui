@@ -463,6 +463,14 @@ function bars:UpdateIcon(row, source, db, meterType)
 
     local icon = db.icon or defaults.WINDOW.icon
     local classFilename = source.classFilename
+    local specIconID = source.specIconID
+    if specIconID and (issecretvalue(specIconID) and classFilename and classFilename ~= '' or not issecretvalue(specIconID) and specIconID ~= 0) then
+        row.icon:SetTexture(specIconID)
+        self:ApplyIconCrop(row.icon, icon.width, icon.height, icon.zoom)
+        row.icon:Show()
+        return
+    end
+
     if classFilename and classFilename ~= '' and GetClassAtlas then
         local atlas = GetClassAtlas(classFilename)
         if atlas then
@@ -557,17 +565,6 @@ function bars:UpdateValues(row, source, db, meterType)
     end
 end
 
--- Retail status bars refuse untagged secrets such as damage meter amounts, so the bar stays empty until readable.
-local function setBarValue(bar, max, value)
-    if EXUI.IsRetail() and (issecretvalue(max) or issecretvalue(value)) then
-        bar:SetMinMaxValues(0, 1)
-        bar:SetValue(0)
-        return
-    end
-    bar:SetMinMaxValues(0, max)
-    bar:SetValue(value)
-end
-
 function bars:UpdateRow(row, source, db, meterType, index, styleKey)
     styleKey = styleKey or self:BuildStyleKey(db)
     if row._styleKey ~= styleKey then
@@ -589,11 +586,14 @@ function bars:UpdateRow(row, source, db, meterType, index, styleKey)
     row.bar:GetStatusBarTexture():SetVertexColor(r, g, b, a)
 
     if source.barMax ~= nil then
-        setBarValue(row.bar, source.barMax, source.barValue or 0)
+        row.bar:SetMinMaxValues(0, source.barMax)
+        row.bar:SetValue(source.barValue or 0)
     elseif views:IsDeaths(meterType) then
-        setBarValue(row.bar, 1, 1)
+        row.bar:SetMinMaxValues(0, 1)
+        row.bar:SetValue(1)
     else
-        setBarValue(row.bar, source.maxAmount or 0, source.totalAmount or 0)
+        row.bar:SetMinMaxValues(0, source.maxAmount or 0)
+        row.bar:SetValue(source.totalAmount or 0)
     end
 
     self:UpdateIcon(row, source, db, meterType)

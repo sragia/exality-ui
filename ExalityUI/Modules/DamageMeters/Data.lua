@@ -484,6 +484,22 @@ local DUMMY_CLASSES = {
     'MONK', 'DEMONHUNTER', 'EVOKER',
 }
 
+local DUMMY_SPEC_ICONS = {
+    DEATHKNIGHT = 135773,
+    MAGE = 135846,
+    WARLOCK = 136145,
+    SHAMAN = 136048,
+    PALADIN = 135873,
+    HUNTER = 461112,
+    DRUID = 136096,
+    PRIEST = 136207,
+    ROGUE = 236270,
+    WARRIOR = 132355,
+    MONK = 608953,
+    DEMONHUNTER = 1247264,
+    EVOKER = 4511811,
+}
+
 local DUMMY_NAMES = {
     'Vexira', 'Thorgrim', 'Liriel', 'Dunric', 'Saelune',
     'Brammek', 'Ysoria', 'Falkor', 'Nerissa', 'Gorrim',
@@ -543,9 +559,10 @@ function meterData:GetDummySession()
         if total > maxAmount then
             maxAmount = total
         end
+        local dummyClass = DUMMY_CLASSES[((i - 1) % #DUMMY_CLASSES) + 1]
         sources[i] = {
             name = DUMMY_NAMES[((i - 1) % #DUMMY_NAMES) + 1],
-            classFilename = DUMMY_CLASSES[((i - 1) % #DUMMY_CLASSES) + 1],
+            classFilename = dummyClass,
             totalAmount = total,
             amountPerSecond = amountPerSecond,
             isLocalPlayer = false,
@@ -553,12 +570,20 @@ function meterData:GetDummySession()
             deathTimeSeconds = 0,
             classification = '',
             sourceDisplayType = views.SourceDisplay.Ally,
-            specIconID = 0,
+            specIconID = DUMMY_SPEC_ICONS[dummyClass] or 0,
             combatSpells = buildDummySpells(total, i),
         }
     end
 
     local _, classFilename = UnitClass('player')
+    local playerSpecIcon = 0
+    if C_SpecializationInfo and C_SpecializationInfo.GetSpecialization then
+        local specIndex = C_SpecializationInfo.GetSpecialization()
+        if specIndex then
+            local _, _, _, icon = C_SpecializationInfo.GetSpecializationInfo(specIndex)
+            playerSpecIcon = icon or 0
+        end
+    end
     local playerName = UnitName('player') or 'You'
     local insertAt = math.max(1, #sources - 2)
     local above = sources[insertAt - 1]
@@ -578,7 +603,7 @@ function meterData:GetDummySession()
         deathTimeSeconds = 0,
         classification = '',
         sourceDisplayType = views.SourceDisplay.Ally,
-        specIconID = 0,
+        specIconID = playerSpecIcon ~= 0 and playerSpecIcon or (DUMMY_SPEC_ICONS[classFilename] or 0),
         combatSpells = buildDummySpells(playerTotal, insertAt),
     })
 

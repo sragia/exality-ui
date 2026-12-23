@@ -210,6 +210,7 @@ defaults.EFFECTS = {
     textPosition = { target = 'all', anchorPoint = 'CENTER', relativePoint = 'CENTER', XOff = 0, YOff = 0 },
     textVisibility = { target = 'all', visibility = 'hide' },
     auraTextColor = { color = { r = 1, g = 0.2, b = 0.2, a = 1 } },
+    sound = { sound = 'None', channel = 'Master' },
 }
 
 defaults.SCOPE_MODES = {

@@ -66,6 +66,7 @@ local function applyPower(frame)
     local power = UnitPower('player', frame.powerType)
     local maxPower = UnitPowerMax('player', frame.powerType)
     statusBarElement:ApplyPowerValue(frame, power, maxPower)
+    helpers:ApplyPowerFadeAlpha(frame, power, maxPower, frame.powerType)
     local percent
     if helpers:IsPercentFormat(frame.db.textFormat) then
         percent = UnitPowerPercent('player', frame.powerType, false, CurveConstants.ScaleTo100)
@@ -75,6 +76,9 @@ end
 
 genericPower.Create = function(self, frame)
     frame.IsActive = function(self) return genericPower:IsActive(self) end
+    frame.KeepsAlpha = function(self)
+        return helpers:UsesPowerFade(self.db) and not self.editing and not preview:ShouldUsePreview(self)
+    end
     frame.StatusBar = statusBarElement:Create(frame)
     frame.Text = textElement:Create(frame)
 
