@@ -4,7 +4,7 @@ local EXUI = select(2, ...)
 ---@class EXUICDMDefaults
 local defaults = EXUI:GetModule('cdm-defaults')
 
-defaults.SCHEMA_VERSION = 12
+defaults.SCHEMA_VERSION = 13
 
 defaults.QUESTION_MARK_ICON = 134400
 defaults.GROUP_ICON = EXUI.const.textures.logo
@@ -21,6 +21,7 @@ defaults.ICON = {
     height = 40,
     zoom = 8,
     style = 'default',
+    iconColor = { r = 1, g = 1, b = 1, a = 1 },
     borderSize = 1,
     borderColor = { r = 0, g = 0, b = 0, a = 1 },
     dispelBorder = false,
@@ -39,6 +40,7 @@ defaults.BAR = {
     iconPosition = 'start',
     gap = 0,
     zoom = 8,
+    iconColor = { r = 1, g = 1, b = 1, a = 1 },
     texture = 'ExalityUI Status Bar',
     color = { r = 0.25, g = 0.55, b = 1, a = 1 },
     backgroundColor = { r = 0, g = 0, b = 0, a = 0.5 },

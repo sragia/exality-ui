@@ -77,6 +77,9 @@ function preview:IsActive(displayID)
 end
 
 function preview:ShouldUsePreview(frame)
+    if frame and frame.staticPreview then
+        return true
+    end
     if not frame or not frame.displayID then
         return false
     end

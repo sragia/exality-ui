@@ -429,7 +429,10 @@ local function createTile(parent)
     tile.Icon:AddMaskTexture(roundedMask(tile, tile.Icon, true))
     tile.Bar = tile:CreateTexture(nil, 'ARTWORK')
     tile.Bar:AddMaskTexture(roundedMask(tile, tile, false))
-    tile.Outline = tile:CreateTexture(nil, 'OVERLAY')
+    -- Above a Resource Display preview, so hover still shows.
+    tile.Top = CreateFrame('Frame', nil, tile)
+    tile.Top:SetAllPoints()
+    tile.Outline = tile.Top:CreateTexture(nil, 'OVERLAY')
     tile.Outline:SetAllPoints()
     sliced(tile.Outline, TEX.iconBorder, CORNER)
     tile.Outline:SetVertexColor(unpack(OUTLINE_COLOR))
@@ -467,7 +470,25 @@ local function styleBarTile(tile, node, width, height)
     tile.Bar:Show()
 end
 
+local function releaseResourcePreview(tile)
+    tile.Top:SetFrameLevel(tile:GetFrameLevel() + 100)
+    if tile.ResourcePreview then
+        resourceDisplay:ReleasePreview(tile.ResourcePreview)
+        tile.ResourcePreview = nil
+    end
+end
+
+-- Returns the tile's size; a Resource Display tile takes the size of its preview.
 local function styleTile(tile, node, width, height)
+    releaseResourcePreview(tile)
+    tile.ResourcePreview = resourceDisplay:IsLinked(node) and resourceDisplay:BuildPreview(tile, node.source.displayID)
+        or nil
+    if tile.ResourcePreview then
+        local previewWidth, previewHeight = resourceDisplay:GetPreviewSize(tile.ResourcePreview)
+        if previewWidth > 0 and previewHeight > 0 then
+            width, height = previewWidth, previewHeight
+        end
+    end
     tile:SetSize(width, height)
     tile:SetAlpha(1)
     tile.Outline:SetVertexColor(unpack(tile:IsMouseOver() and EXFrames.Theme.accent or OUTLINE_COLOR))
@@ -479,12 +500,16 @@ local function styleTile(tile, node, width, height)
         tile.Inner:Hide()
     end
     tile.Icon:SetTexture((sources:GetTexture(node.source)))
-    if node.display == 'bar' then
+    if tile.ResourcePreview then
+        tile.Icon:Hide()
+        tile.Background:SetVertexColor(0, 0, 0, 0)
+    elseif node.display == 'bar' then
         styleBarTile(tile, node, width, height)
-        return
+    else
+        tile.Icon:SetAllPoints()
+        tile.Icon:SetTexCoord(EXUI.utils.getTexCoords(width, height, 8))
     end
-    tile.Icon:SetAllPoints()
-    tile.Icon:SetTexCoord(EXUI.utils.getTexCoords(width, height, 8))
+    return width, height
 end
 
 ------------------------------------------------------------
@@ -514,6 +539,7 @@ local function nextTile(self, parent)
 end
 
 local function styleGroupTile(self, tile, id, node, depth)
+    releaseResourcePreview(tile)
     tile:SetAlpha(1)
     tile.Outline:SetVertexColor(unpack(tile:IsMouseOver() and EXFrames.Theme.accent or OUTLINE_COLOR))
     tile.Background:SetVertexColor(1, 1, 1, 0.06)
@@ -562,8 +588,7 @@ function renderChildren(self, container, groupID, depth)
             if tile.isGroup then
                 width, height = styleGroupTile(self, tile, child.id, child.node, depth)
             else
-                width, height = tileSize(child.node)
-                styleTile(tile, child.node, width, height)
+                width, height = styleTile(tile, child.node, tileSize(child.node))
             end
             rowSize = math.max(rowSize, horizontal and height or width)
             self.childTiles[#self.childTiles + 1] = tile
@@ -673,6 +698,7 @@ local function configure(frame)
         -- Only leftover tiles are hidden; the dragged one stays (hiding it would end the drag).
         for index = self.used + 1, #self.tiles do
             if not self.tiles[index].reserved then
+                releaseResourcePreview(self.tiles[index])
                 self.tiles[index]:Hide()
             end
         end
@@ -787,7 +813,13 @@ function bindDrag(frame, tile)
         self.reserved = true
         self:SetAlpha(0)
         local ghost = ensureGhost()
-        ghost.Icon:SetTexture(self.Icon:GetTexture())
+        if self.ResourcePreview then
+            ghost.Icon:SetTexture(EXUI.const.textures.frame.solidBg)
+            ghost.Icon:SetVertexColor(0, 0, 0, 0.6)
+        else
+            ghost.Icon:SetTexture(self.Icon:GetTexture())
+            ghost.Icon:SetVertexColor(1, 1, 1, 1)
+        end
         ghost:Show()
         frame:Refresh()
         frame:SetScript('OnUpdate', frame.TrackDrop)

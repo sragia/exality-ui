@@ -109,6 +109,7 @@ end
 
 core:RegisterPowerType({
     name = 'Tip of the Spear',
+    listColorKey = 'tipColor',
     control = tipOfTheSpear,
     selfControlledSize = true,
     class = 'HUNTER',

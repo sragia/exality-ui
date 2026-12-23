@@ -12,8 +12,6 @@ local bridge = EXUI:GetModule('cdm-bridge')
 -- viewer items), which addons cannot get any other way while auras are secret. Read only: hooks and reads.
 -- The only calls into Blizzard frames are SetAlpha / SetMouseMotionEnabled to keep the viewers out of sight,
 -- which the Hide Cooldown Manager skin also asks for while the bridge is off.
--- Item frames deny tainted access while cooldowns or auras are secret, so only their Lua fields are read and
--- widget calls on them wait until they can be accessed again.
 
 local VIEWERS = {
     { name = 'BuffIconCooldownViewer', kind = 'buff' },
@@ -29,7 +27,6 @@ bridge.forceHidden = false
 bridge.states = {}
 bridge.frameIDs = setmetatable({}, { __mode = 'k' })
 bridge.frameKinds = setmetatable({}, { __mode = 'k' })
-bridge.pendingMouse = setmetatable({}, { __mode = 'k' })
 bridge.mouseHooked = setmetatable({}, { __mode = 'k' })
 bridge.savedAlpha = {}
 bridge.spellsByCooldown = {}
@@ -143,28 +140,6 @@ function bridge:UnpublishViewer(viewer)
     end
 end
 
-local function flushPendingMouse()
-    for frame, enabled in pairs(bridge.pendingMouse) do
-        if frame:CanBeAccessedInContext() then
-            bridge.pendingMouse[frame] = nil
-            frame:SetMouseMotionEnabled(enabled)
-        end
-    end
-    if not next(bridge.pendingMouse) then
-        EXUI:UnregisterEventHandler('ADDON_RESTRICTION_STATE_CHANGED', 'cdm-bridge-mouse')
-    end
-end
-
-function bridge:SetMouseMotion(frame, enabled)
-    if frame:CanBeAccessedInContext() then
-        self.pendingMouse[frame] = nil
-        frame:SetMouseMotionEnabled(enabled)
-        return
-    end
-    self.pendingMouse[frame] = enabled
-    EXUI:RegisterEventHandler('ADDON_RESTRICTION_STATE_CHANGED', 'cdm-bridge-mouse', flushPendingMouse)
-end
-
 function bridge:Attach(frame, kind)
     if self.frameKinds[frame] then
         return
@@ -184,11 +159,11 @@ function bridge:HideItemMouse(frame)
         self.mouseHooked[frame] = true
         hooksecurefunc(frame, 'SetTooltipsShown', function(itemFrame)
             if bridge:IsHiding() then
-                bridge:SetMouseMotion(itemFrame, false)
+                itemFrame:SetMouseMotionEnabled(false)
             end
         end)
     end
-    self:SetMouseMotion(frame, false)
+    frame:SetMouseMotionEnabled(false)
 end
 
 ------------------------------------------------------------
@@ -229,7 +204,7 @@ function bridge:ApplyHidden(viewer)
         setViewerAlpha(viewer, self.savedAlpha[viewer])
         self.savedAlpha[viewer] = nil
         for frame in viewer.itemFramePool:EnumerateActive() do
-            self:SetMouseMotion(frame, viewer.tooltipsShown)
+            frame:SetMouseMotionEnabled(viewer.tooltipsShown)
         end
     end
 end
@@ -344,8 +319,6 @@ function bridge:SetEnabled(enabled, onChange)
         wipe(self.states)
         self.spellIndex = nil
         wipe(self.frameIDs)
-        wipe(self.pendingMouse)
-        EXUI:UnregisterEventHandler('ADDON_RESTRICTION_STATE_CHANGED', 'cdm-bridge-mouse')
         if change then
             setOwnsCVar(false)
             setCVar('0')

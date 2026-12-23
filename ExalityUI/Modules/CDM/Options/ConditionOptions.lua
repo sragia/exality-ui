@@ -466,7 +466,7 @@ local function ruleNotices(node, rule)
     end
     if #watches > 0 then
         fields[#fields + 1] = B:Info(rule.id .. 'bridge',
-            "Is Missing, Is Active And checks and effects other than Glow and Border know whether the aura is up from Blizzard's Cooldown Manager. The aura has to be under Tracked Buffs there, with Tracked Buffs visibility set to Always in Edit Mode. It is turned on for you and kept hidden.")
+            "Is Missing, Is Active And checks and effects the aura does not draw itself know whether the aura is up from Blizzard's Cooldown Manager. The aura has to be under Tracked Buffs there, with Tracked Buffs visibility set to Always in Edit Mode. It is turned on for you and kept hidden.")
         fields[#fields + 1] = B:Disclaimer(rule.id .. 'untracked',
             "An aura used here is not in Blizzard's Cooldown Manager right now, so this rule does nothing. Add it under Tracked Buffs.",
             function()
@@ -546,13 +546,13 @@ function conditionOptions:GetFields(id)
     if node.source.type == 'aura' or #node.linkedAuras > 0 then
         append(fields, {
             B:Info('slotOrder',
-                'Glows and borders of an aura rule (Is Active or Can Be Refreshed, without And checks) are drawn by the aura itself, on top of the other rules while it is up.'),
+                'Glows and borders of an aura rule (Is Active or Can Be Refreshed, without And checks) are drawn by the aura itself, on top of the other rules while it is up. So is Icon Color of an Is Active rule when the aura draws an icon (Aura Icon, Full Color Icon or Take Over).'),
         })
     end
     if cdm():IsFlowChild(id) then
         append(fields, {
             B:Info('auraRowRules',
-                'In an Aura Row only Aura rules with Glow, Border or Aura Time Text Color apply.'),
+                'In an Aura Row only Aura rules with Glow, Border, Icon Color or Aura Time Text Color apply.'),
         })
     end
     local number = 0

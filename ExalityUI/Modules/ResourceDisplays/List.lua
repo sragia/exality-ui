@@ -25,10 +25,13 @@ local loadOptions = EXUI:GetModule('resource-displays-load-options')
 ---@class EXUIShare
 local share = EXUI:GetModule('share')
 
+---@class EXUIResourceDisplaysHelpers
+local helpers = EXUI:GetModule('resource-displays-helpers')
+
 ---@class EXUIResourceDisplaysCore
 local core = EXUI:GetModule('resource-displays-core')
 
-local QUESTION_MARK_ICON = 134400
+local SOLID = EXUI.const.textures.frame.solidBg
 
 local function createAndSelectDisplay()
     local displayID = core:CreateNewDisplay()
@@ -380,9 +383,122 @@ function core:GetListGroupOptions(groupID)
     })
 end
 
+local function listColorKey(display)
+    local meta = core:GetPowerTypeMeta(display.resourceType)
+    return meta and meta.listColorKey
+end
+
+function core:GetListColor(display)
+    local key = listColorKey(display)
+    return key and display[key] or helpers:GetResourceBarNormalColor(display)
+end
+
+local SEGMENTS, SEGMENT_GAP, INSET = 3, 1, 3
+
+local function layoutSegments(holder)
+    local width = (holder:GetWidth() - INSET * 2 - SEGMENT_GAP * (SEGMENTS - 1)) / SEGMENTS
+    if width <= 0 then
+        return
+    end
+    for i, segment in ipairs(holder.exuiBarSegments) do
+        segment:SetWidth(width)
+        segment:SetPoint('LEFT', holder, 'LEFT', INSET + (i - 1) * (width + SEGMENT_GAP), 0)
+    end
+end
+
+local function solid(holder, sublevel)
+    local texture = holder:CreateTexture(nil, 'OVERLAY', nil, sublevel)
+    texture:SetTexture(SOLID)
+    return texture
+end
+
+local function ensureBarIcon(holder)
+    if holder.exuiBarTrack then
+        return
+    end
+    holder.exuiBarTrack = solid(holder, 1)
+    holder.exuiBarTrack:SetPoint('TOPLEFT', holder, 'LEFT', INSET, 3)
+    holder.exuiBarTrack:SetPoint('BOTTOMRIGHT', holder, 'RIGHT', -INSET, -3)
+    holder.exuiBarFill = solid(holder, 2)
+    holder.exuiBarFill:SetPoint('TOPLEFT', holder.exuiBarTrack, 'TOPLEFT')
+    holder.exuiBarFill:SetPoint('BOTTOMRIGHT', holder.exuiBarTrack, 'BOTTOM', 2, 0)
+    holder.exuiBarSegments = {}
+    for i = 1, SEGMENTS do
+        local segment = solid(holder, 1)
+        segment:SetHeight(6)
+        holder.exuiBarSegments[i] = segment
+    end
+    holder:HookScript('OnSizeChanged', layoutSegments)
+end
+
+local function showBarIcon(holder, color, segmented)
+    holder.exuiBarTrack:SetShown(not segmented)
+    holder.exuiBarFill:SetShown(not segmented)
+    if segmented then
+        layoutSegments(holder)
+        for i, segment in ipairs(holder.exuiBarSegments) do
+            if i < SEGMENTS then
+                segment:SetVertexColor(color.r, color.g, color.b, 1)
+            else
+                segment:SetVertexColor(0.3, 0.3, 0.3, 1)
+            end
+            segment:Show()
+        end
+    else
+        holder.exuiBarTrack:SetVertexColor(0.3, 0.3, 0.3, 1)
+        holder.exuiBarFill:SetVertexColor(color.r, color.g, color.b, 1)
+        for _, segment in ipairs(holder.exuiBarSegments) do
+            segment:Hide()
+        end
+    end
+end
+
+-- Draws a small bar, or a few segments for segment types, in the icon well with the display's color.
+function core:BarIconDecorator(color, segmented)
+    return function(icon, holder)
+        icon:SetVertexColor(0.12, 0.12, 0.12, 1)
+        ensureBarIcon(holder)
+        showBarIcon(holder, color, segmented)
+        return function()
+            icon:SetVertexColor(1, 1, 1, 1)
+            holder.exuiBarTrack:Hide()
+            holder.exuiBarFill:Hide()
+            for _, segment in ipairs(holder.exuiBarSegments) do
+                segment:Hide()
+            end
+        end
+    end
+end
+
 function core:GetListIcon(display)
     local subtitle = display.resourceType or 'Resource'
-    return display.icon or QUESTION_MARK_ICON, subtitle
+    if display.icon then
+        return display.icon, subtitle
+    end
+    local segmented = self:IsSelfControlledSize(display.resourceType)
+    return SOLID, subtitle, self:BarIconDecorator(self:GetListColor(display), segmented)
+end
+
+local listRefreshQueued = false
+
+-- Color pickers save on every frame of a drag; the list only needs one rebuild for them.
+function core:QueueListRefresh()
+    if listRefreshQueued then
+        return
+    end
+    listRefreshQueued = true
+    C_Timer.After(0.1, function()
+        listRefreshQueued = false
+        optionsFields:RefreshItemList()
+    end)
+end
+
+local previousUpdateValue = core.UpdateValueForDisplay
+function core:UpdateValueForDisplay(displayID, key, value)
+    previousUpdateValue(self, displayID, key, value)
+    if key == 'barColor' or key == 'useClassColor' or key == listColorKey(self:GetDBByDisplayID(displayID)) then
+        self:QueueListRefresh()
+    end
 end
 
 function core:DisplayContextMenu()
@@ -463,12 +579,13 @@ function core:GetSplitViewItems()
                     emit(node.id, depth + 1)
                 end
             else
-                local icon, sublabel = self:GetListIcon(node.ref)
+                local icon, sublabel, iconDecorator = self:GetListIcon(node.ref)
                 local row = {
                     ID = node.id,
                     label = node.ref.name or node.id,
                     sublabel = sublabel,
                     icon = icon,
+                    iconDecorator = iconDecorator,
                     depth = depth,
                     parentID = parentID,
                     preview = {

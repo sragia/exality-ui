@@ -15,7 +15,8 @@ local statusBarElement = EXUI:GetModule('resource-displays-elements-status-bar')
 local textElement = EXUI:GetModule('resource-displays-elements-text')
 local RDCore = EXUI:GetModule('resource-displays-core')
 
-local SECRET_CURVES = Enum.SecretTag ~= nil and C_CurveUtil ~= nil
+-- Forever's curves refuse secrets from addons, so secret stagger keeps one colour there.
+local SECRET_CURVES = EXUI.IsRetail()
 
 local function toColor(color)
     return CreateColor(color.r, color.g, color.b, color.a)
@@ -45,10 +46,11 @@ local function getSecretCurves(frame, maxHealth)
     percent:AddPoint(0, 0)
     percent:AddPoint(maxHealth * 10, 1000)
 
-    local alpha = C_CurveUtil.CreateCurve()
+    -- Alpha setters only take Color secrets, so hiding at zero rides in a colour curve's alpha.
+    local alpha = C_CurveUtil.CreateColorCurve()
     alpha:SetType(Enum.LuaCurveType.Step)
-    alpha:AddPoint(0, 0)
-    alpha:AddPoint(0.001, 1)
+    alpha:AddPoint(0, CreateColor(1, 1, 1, 0))
+    alpha:AddPoint(0.001, CreateColor(1, 1, 1, 1))
 
     curves = { maxHealth = maxHealth, color = color, percent = percent, alpha = alpha }
     frame.staggerCurves = curves
@@ -59,12 +61,12 @@ local function applySecretStagger(frame, amount, maxHealth)
     local db = frame.db
     local curves = SECRET_CURVES and maxHealth > 0 and getSecretCurves(frame, maxHealth)
     if curves then
-        if db.hideWhenZero then
-            frame:SetAlpha(curves.alpha:Evaluate(amount))
+        if frame:KeepsAlpha() then
+            frame:SetAlpha(select(4, curves.alpha:Evaluate(amount):GetRGBA()))
         else
             frame:SetAlpha(1)
         end
-        frame.StatusBar:SetStatusBarColor(curves.color:EvaluateUnpacked(amount))
+        frame.StatusBar:SetStatusBarColor(curves.color:Evaluate(amount):GetRGBA())
     else
         frame:SetAlpha(1)
         frame.StatusBar:SetStatusBarColor(db.moderateStaggerColor.r, db.moderateStaggerColor.g, db.moderateStaggerColor.b, db.moderateStaggerColor.a)
@@ -83,6 +85,9 @@ end
 
 stagger.Create = function(self, frame)
     frame.IsActive = function(self) return stagger:IsActive(self) end
+    frame.KeepsAlpha = function(self)
+        return self.db.hideWhenZero and not self.editing and not preview:ShouldUsePreview(self)
+    end
     frame.StatusBar = statusBarElement:Create(frame)
     frame.StatusBar.NOCOLOR = true
     frame.Text = textElement:Create(frame)
@@ -107,7 +112,7 @@ stagger.Create = function(self, frame)
             local heavyThreshold = (self.db.staggerHeavyThreshold or 60) / 100
             local perc = maxHealth > 0 and amount / maxHealth or 0
 
-            if amount == 0 and self.db.hideWhenZero then
+            if amount == 0 and self:KeepsAlpha() then
                 self:SetAlpha(0)
             else
                 self:SetAlpha(1)
@@ -297,6 +302,7 @@ end
 
 core:RegisterPowerType({
     name = 'Stagger',
+    listColorKey = 'lightStaggerColor',
     control = stagger,
     class = 'MONK',
 })

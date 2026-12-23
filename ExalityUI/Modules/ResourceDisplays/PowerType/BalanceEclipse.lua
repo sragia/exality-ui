@@ -146,6 +146,7 @@ end
 
 core:RegisterPowerType({
     name = 'Balance Eclipse',
+    listColorKey = 'eclipseLunarColor',
     control = balanceEclipse,
     class = 'DRUID',
 })

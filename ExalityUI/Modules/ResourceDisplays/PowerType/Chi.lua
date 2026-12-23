@@ -102,6 +102,7 @@ end
 
 core:RegisterPowerType({
     name = 'Chi',
+    listColorKey = 'chiColor',
     control = chi,
     selfControlledSize = true,
     class = 'MONK',

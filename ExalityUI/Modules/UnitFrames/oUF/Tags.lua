@@ -87,7 +87,8 @@ local perhpDecimalFormatter
 local function getPerhpDecimalFormatter()
     if perhpDecimalFormatter == nil then
         perhpDecimalFormatter = false
-        if Enum.SecretTag and C_StringUtil and C_StringUtil.CreateNumericRuleFormatter then
+        -- Forever's formatters refuse secrets from addons.
+        if EXUI.IsRetail() and C_StringUtil and C_StringUtil.CreateNumericRuleFormatter then
             local formatter = C_StringUtil.CreateNumericRuleFormatter()
             formatter:SetBreakpoints({
                 { threshold = 100, format = '%.5g', step = 0.01 },

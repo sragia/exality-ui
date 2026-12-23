@@ -267,6 +267,7 @@ function element:BuildFlowContent(node, region)
         isBar = isBar,
         zoom = look.zoom,
         style = look.style,
+        iconColor = look.iconColor,
         background = not isBar and look.backgroundColor or nil,
         baseBorderColor = look.borderColor,
         baseBorderSize = look.borderSize,
@@ -398,6 +399,7 @@ local function slotContent(frame, look, overrides)
         isBar = frame.isBar,
         zoom = look.zoom,
         style = look.style,
+        iconColor = look.iconColor,
         baseBorderColor = look.borderColor,
         baseBorderSize = look.borderSize,
     }
@@ -624,11 +626,12 @@ function element:ApplyRules(frame, plan, look)
     end
 end
 
-local function numberCurve(steps)
-    local curve = C_CurveUtil.CreateCurve()
+-- Number rules (alpha, shown) are carried in a colour curve's alpha, as alpha setters only take Color secrets.
+local function alphaSteps(steps)
+    local curve = C_CurveUtil.CreateColorCurve()
     curve:SetType(Enum.LuaCurveType.Step)
     for _, step in ipairs(steps) do
-        curve:AddPoint(step.x, step.value)
+        curve:AddPoint(step.x, CreateColor(1, 1, 1, step.value))
     end
     return curve
 end
@@ -679,7 +682,7 @@ local function resolve(frame, cacheKey, entry, valueOf, fallback, isColor, alway
         return nil, cached.curve
     end
     local steps = buildSteps(entry, valueOf, winnerValue)
-    local curve = isColor and colorCurve(steps) or numberCurve(steps)
+    local curve = isColor and colorCurve(steps) or alphaSteps(steps)
     frame.curveCache[cacheKey] = { signature = signature, curve = curve }
     return nil, curve
 end
@@ -716,14 +719,13 @@ local function applyLive(frame)
     local duration = tickDuration(frame)
     for _, live in ipairs(frame.liveCurves) do
         if live.kind ~= 'alpha' or frame.alphaLive then
-            local result = duration:EvaluateRemainingDuration(live.curve)
+            local r, g, b, a = duration:EvaluateRemainingDuration(live.curve):GetRGBA()
             if live.kind == 'alpha' then
-                frame:SetAlpha(result)
+                frame:SetAlpha(a)
             elseif live.isColor then
-                local r, g, b, a = result:GetRGBA()
                 APPLY[live.kind](frame, r, g, b, a, live.target)
             else
-                APPLY[live.kind](frame, result, live.target)
+                APPLY[live.kind](frame, a, live.target)
             end
         end
     end
@@ -834,12 +836,13 @@ local function splitIconColor(color, desaturated)
 end
 
 local function applyIconLook(frame, result, placeholder)
-    local white = { r = 1, g = 1, b = 1, a = placeholder }
+    local own = frame.look.iconColor
+    local tint = { r = own.r, g = own.g, b = own.b, a = own.a * placeholder }
     local base = frame.source.type == 'aura' and 1 or 0
     local colorEntry, desatEntry = result.iconColor, result.desaturate
     local colorValue = effectColor(placeholder)
     local desatValue = function() return 1 end
-    local colorWinner = colorEntry and colorEntry.winner and colorValue(colorEntry.winner) or white
+    local colorWinner = colorEntry and colorEntry.winner and colorValue(colorEntry.winner) or tint
     local desatWinner = desatEntry and desatEntry.winner and 1 or base
 
     local colorLive = colorEntry and #colorEntry.segments > 0
@@ -1052,7 +1055,8 @@ end
 function element:Refresh(frame, trustGCD)
     local state = frame.previewing and readPreview(frame) or sources:Read(frame.state, frame.source, trustGCD)
     self:RefreshTexture(frame)
-    frame.Cooldown:SetCooldownFromDurationObject(state.duration, true)
+    -- Not cleared on zero: clearing cancels the "bling when ready" of a cooldown that just finished.
+    frame.Cooldown:SetCooldownFromDurationObject(state.duration, false)
     -- A taking-over aura covers the item by layering; when Blizzard's Cooldown Manager says it is up, the item's
     -- own texts and bar are hidden too, so nothing shows past or through the aura.
     local covered = takenOver(frame)

@@ -725,6 +725,7 @@ end
 
 core:RegisterPowerType({
     name = 'DK Runes',
+    listColorKey = 'runeColor',
     control = runes,
     selfControlledSize = true,
 })

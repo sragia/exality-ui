@@ -684,7 +684,10 @@ local function iconAppearanceFields(id, node, inherits)
         manageStylesButton('iconManageStyles'),
         B:Color(id, spec('backgroundColor', 'Background', 25)),
     }))
-    append(fields, row({ B:Range(id, spec('zoom', 'Zoom', 50), 0, 100, 1) }))
+    append(fields, row({
+        B:Range(id, spec('zoom', 'Zoom', 50), 0, 100, 1),
+        B:Color(id, spec('iconColor', 'Icon Color', 25)),
+    }))
     append(fields, { subSection('Border') })
     append(fields, row({
         B:Range(id, spec('borderSize', 'Size', 50, {
@@ -776,7 +779,10 @@ local function barAppearanceFields(id, node, inherits, expanded)
             B:Range(id, spec('gap', 'Gap', 50), 0, 20, 1),
             B:Range(id, spec('zoom', 'Zoom', 50), 0, 100, 1),
         }))
-        local swipe = { B:Toggle(id, spec('showSwipe', 'Swipe', 25, { refresh = true })) }
+        local swipe = {
+            B:Color(id, spec('iconColor', 'Icon Color', 25)),
+            B:Toggle(id, spec('showSwipe', 'Swipe', 25, { refresh = true })),
+        }
         if look.showSwipe then
             swipe[#swipe + 1] = B:Color(id, spec('swipeColor', 'Swipe Color', 25))
         end

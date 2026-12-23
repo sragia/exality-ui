@@ -192,6 +192,15 @@ local function applyIcon(button, content)
     else
         texture:SetTexture(content.spellTexture)
     end
+    -- The first Is Active rule with Icon Color wins, like rules on the item.
+    local color = content.iconColor
+    for _, entry in ipairs(content.effects or {}) do
+        if entry.effect.type == 'iconColor' then
+            color = entry.effect.color
+            break
+        end
+    end
+    texture:SetVertexColor(color.r, color.g, color.b, color.a)
 end
 
 local function applyDurationBar(button, content)

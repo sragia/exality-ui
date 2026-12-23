@@ -13,6 +13,9 @@ local RDCore = EXUI:GetModule('resource-displays-core')
 ---@class EXUIResourceDisplaysHelpers
 local helpers = EXUI:GetModule('resource-displays-helpers')
 
+---@class EXUIResourceDisplaysPreview
+local preview = EXUI:GetModule('resource-displays-preview')
+
 local LSM = LibStub:GetLibrary('LibSharedMedia-3.0', true)
 local statusBarElement = EXUI:GetModule('resource-displays-elements-status-bar')
 
@@ -173,12 +176,31 @@ essence.CreateSingleEssence = function(self, parent)
     return frame
 end
 
+-- Sample orbs while previewing: the first ones full, no recharge timers.
+local function applyPreview(frame)
+    local full = preview:GetMockValue('Essence')
+    for i, essenceFrame in ipairs(frame.ActiveFrames) do
+        essenceFrame:SetScript('OnUpdate', nil)
+        essenceFrame.StatusBar:SetMinMaxValues(0, 1)
+        essenceFrame.StatusBar:SetValue(i <= full and 1 or 0)
+        local color = helpers:GetSegmentColor(frame.db, i, 'essenceColor', 'essenceColors', nil, false)
+        if color then
+            essenceFrame.StatusBar:SetStatusBarColor(color.r, color.g, color.b, color.a)
+        end
+        essenceFrame.Text:SetText('')
+    end
+end
+
 essence.Create = function(self, frame)
     frame.IsActive = function(self) return essence:IsActive(self) end
     frame.ActiveFrames = {}
     frame.EssenceFrames = {}
 
     frame.OnEvent = function(self, event)
+        if preview:ShouldUsePreview(self) then
+            applyPreview(self)
+            return
+        end
         if event == 'TRAIT_CONFIG_UPDATED' then
             local maxEssence = UnitPowerMax('player', Enum.PowerType.Essence)
             if maxEssence ~= #self.ActiveFrames then
@@ -255,6 +277,8 @@ end
 
 essence.Update = function(frame)
     local db = frame.db
+    local count = preview:ShouldUsePreview(frame) and preview:GetMockMax('Essence')
+        or UnitPowerMax('player', Enum.PowerType.Essence)
 
     for _, essenceFrame in pairs(frame.EssenceFrames) do
         essenceFrame:ClearAllPoints()
@@ -262,7 +286,7 @@ essence.Update = function(frame)
     end
     wipe(frame.ActiveFrames)
 
-    for i = 1, UnitPowerMax('player', Enum.PowerType.Essence) do
+    for i = 1, count do
         local essenceFrame = frame.EssenceFrames[i]
         if not essenceFrame then
             essenceFrame = essence:CreateSingleEssence(frame)
@@ -682,6 +706,7 @@ end
 
 core:RegisterPowerType({
     name = 'Essence',
+    listColorKey = 'essenceColor',
     control = essence,
     selfControlledSize = true,
 })

@@ -265,6 +265,18 @@ end
 -- While an aura item's aura is up its slot covers the icon and bar, so these only show while it is missing.
 local BASE_LOOK = { iconColor = true, barColor = true, desaturate = true }
 
+-- While its aura is up the slot's own icon covers the item's, so icon colour has to go into the slot.
+function conditions:SlotDrawsIcon(node, key)
+    if node.display == 'bar' and data:ResolveBar(node).iconPosition == 'none' then
+        return false
+    end
+    if node.source.type == 'aura' then
+        return key == 'source'
+    end
+    local watch = self:GetAuraWatch(node, key)
+    return watch ~= nil and (watch.takeover or watch.icon ~= 'none')
+end
+
 -- How an effect runs for this rule, nil when it cannot.
 function conditions:Support(node, rule, effectType)
     if not self.EFFECTS[effectType] then
@@ -274,6 +286,10 @@ function conditions:Support(node, rule, effectType)
         return nil
     end
     local live = self:Live(rule)
+    if effectType == 'iconColor' and live and live.key == 'aura' and live.state == 'active' and #rule.checks == 1
+        and self:SlotDrawsIcon(node, live.aura) then
+        return 'slot'
+    end
     if BASE_LOOK[effectType] and node.source.type == 'aura'
         and not (live and live.key == 'aura' and live.state == 'missing') then
         return nil

@@ -113,6 +113,7 @@ end
 
 core:RegisterPowerType({
     name = 'Holy Power',
+    listColorKey = 'hpColor',
     control = holyPower,
     selfControlledSize = true,
     class = 'PALADIN',

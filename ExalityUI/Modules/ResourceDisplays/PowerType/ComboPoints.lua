@@ -172,6 +172,7 @@ end
 
 core:RegisterPowerType({
     name = 'Combo Points',
+    listColorKey = 'comboPointsColor',
     control = comboPoints,
     selfControlledSize = true,
     class = 'ROGUE',

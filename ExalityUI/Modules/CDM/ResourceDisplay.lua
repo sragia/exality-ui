@@ -55,6 +55,15 @@ function resourceDisplay:GetIcon(displayID)
     return display and display.icon or defaults.QUESTION_MARK_ICON
 end
 
+function resourceDisplay:GetListIcon(displayID)
+    local display = self:GetDisplay(displayID)
+    if not display then
+        return defaults.QUESTION_MARK_ICON
+    end
+    local icon, _, decorator = rdCore:GetListIcon(display)
+    return icon, decorator
+end
+
 function resourceDisplay:GetDisplayOptions()
     local entries = {}
     for displayID, display in pairs(rdCore:GetDB()) do
@@ -92,6 +101,21 @@ function resourceDisplay:GetSize(displayID)
     end
     local scale = display.scale or 1
     return (display.width or DEFAULT_WIDTH) * scale, (display.height or DEFAULT_HEIGHT) * scale
+end
+
+-- The display drawn with sample values inside parent; give it back with ReleasePreview.
+function resourceDisplay:BuildPreview(parent, displayID)
+    return rdCore:BuildStaticPreview(parent, displayID)
+end
+
+function resourceDisplay:ReleasePreview(frame)
+    rdCore:ReleaseStaticPreview(frame)
+end
+
+-- Width and height a preview takes in its parent.
+function resourceDisplay:GetPreviewSize(frame)
+    local scale = frame:GetScale()
+    return frame:GetWidth() * scale, frame:GetHeight() * scale
 end
 
 function resourceDisplay:IsShown(displayID)

@@ -37,6 +37,9 @@ local skins = EXUI:GetModule('skins')
 ---@class EXUICDMBridge
 local bridge = EXUI:GetModule('cdm-bridge')
 
+---@class EXUICDMResourceDisplay
+local resourceDisplay = EXUI:GetModule('cdm-resource-display')
+
 local EXFrames = EXUI.EXFrames
 local L = EXUI.L
 
@@ -52,6 +55,8 @@ local function sourceLabel(source)
         return sources:GetSlotLabel(source.slot)
     elseif source.type == 'aura' then
         return source.filter == 'HARMFUL' and 'Debuff' or 'Buff'
+    elseif source.type == resourceDisplay.SOURCE then
+        return 'Resource Display'
     end
     return SOURCE_LABELS[source.type]
 end
@@ -315,6 +320,9 @@ local function listIcon(node)
     if node.kind == 'group' then
         return node.icon or defaults.GROUP_ICON
     end
+    if resourceDisplay:IsLinked(node) then
+        return resourceDisplay:GetListIcon(node.source.displayID)
+    end
     return (sources:GetTexture(node.source))
 end
 
@@ -329,10 +337,12 @@ function cdm:GetSplitViewItems()
             return
         end
         seen[id] = true
+        local icon, iconDecorator = listIcon(node)
         local row = {
             ID = id,
             label = node.name or id,
-            icon = listIcon(node),
+            icon = icon,
+            iconDecorator = iconDecorator,
             depth = depth,
             parentID = parentID,
             contextMenuItems = self:ContextMenu(node.kind),

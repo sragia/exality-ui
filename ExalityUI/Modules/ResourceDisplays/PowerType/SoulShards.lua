@@ -205,6 +205,7 @@ end
 
 core:RegisterPowerType({
     name = 'Soul Shards',
+    listColorKey = 'ssColor',
     control = soulShards,
     selfControlledSize = true,
 })

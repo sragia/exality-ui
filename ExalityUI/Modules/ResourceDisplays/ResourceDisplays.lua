@@ -850,6 +850,7 @@ core.ApplyHostParent = function(self, frame)
         frame:SetParent(host.frame)
         if editor:IsFrameRegistered(frame) then
             editor:UnregisterFrameForEditor(frame)
+            frame.editing = nil
         end
         if frame.editor then
             frame.editor:Hide()
@@ -863,7 +864,21 @@ end
 
 
 
+-- Displays that hide themselves stay visible in Edit Mode.
+core.SetEditing = function(self, frame, editing)
+    frame.editing = editing
+    if frame.KeepsAlpha and frame.rdShouldShow and frame.Update then
+        UIFrameFadeRemoveFrame(frame)
+        frame:Update()
+    end
+end
+
 core.ApplyFrameAlpha = function(self, frame, displayDB)
+
+    -- Displays that hide themselves already set their alpha in Update.
+    if frame.KeepsAlpha and frame:KeepsAlpha() then
+        return
+    end
 
     local from = frame:GetAlpha()
     if displayDB.fadeOnHide and not issecretvalue(from) then
@@ -937,6 +952,59 @@ core.Create = function(self, resourceType)
 end
 
 
+
+-- Free static previews by resource type; frames register for pixel snapping, so they are reused, never dropped.
+core.staticPreviews = {}
+
+-- A copy of a display drawn with sample values for other modules' previews: no events, Edit Mode or host.
+-- Give it back with ReleaseStaticPreview.
+core.BuildStaticPreview = function(self, parent, displayID)
+    local display = self:GetDB()[displayID]
+    local control = self:IsDisplayEntry(displayID, display) and self:GetPowerTypeControl(display.resourceType)
+    if not control then
+        return nil
+    end
+    local frame = table.remove(self.staticPreviews[display.resourceType] or {})
+    if not frame then
+        frame = self:Create(display.resourceType)
+        frame.staticPreview = true
+        frame.previewType = display.resourceType
+    end
+    frame.released = nil
+    frame.db = display
+    frame:SetParent(parent)
+    frame:SetFrameStrata(parent:GetFrameStrata())
+    frame:SetFrameLevel(parent:GetFrameLevel() + 1)
+    frame:SetScale(display.scale or 1)
+    frame:ClearAllPoints()
+    frame:SetPoint('CENTER', parent)
+    local selfSized = self:IsSelfControlledSize(display.resourceType)
+    if not selfSized then
+        EXUI:SetSize(frame, display.width, display.height)
+    end
+    self:ApplyDisplayChrome(frame)
+    self:ApplyContentInsets(frame)
+    control.Update(frame)
+    if selfSized then
+        self:RefreshSegmentFrames(frame)
+    end
+    self:UpdateFrame(frame)
+    frame:SetAlpha(1)
+    frame:Show()
+    return frame
+end
+
+core.ReleaseStaticPreview = function(self, frame)
+    if frame.released then
+        return
+    end
+    frame.released = true
+    frame:Hide()
+    frame:ClearAllPoints()
+    local pool = self.staticPreviews[frame.previewType] or {}
+    self.staticPreviews[frame.previewType] = pool
+    pool[#pool + 1] = frame
+end
 
 core.InitFrames = function(self)
 
@@ -1020,7 +1088,14 @@ core.RecreateFrame = function(self, displayID)
 
     if self.frames[displayID] then
 
-        self:ClearFrame(self.frames[displayID])
+        local old = self.frames[displayID]
+        if editor:IsFrameRegistered(old) then
+            editor:UnregisterFrameForEditor(old)
+        end
+        if old.editor then
+            old.editor:Hide()
+        end
+        self:ClearFrame(old)
 
         local frame = self:Create(display.resourceType)
 
@@ -1268,6 +1343,10 @@ core.RefreshDisplayByID = function(self, displayID)
 
             -- Persist only while editing: RefreshDisplayByID re-applies SetPoint +
             -- SnapFrameToPixels and can cancel 1px nudges.
+        end, function()
+            core:SetEditing(frame, true)
+        end, function()
+            core:SetEditing(frame, nil)
         end)
 
     else

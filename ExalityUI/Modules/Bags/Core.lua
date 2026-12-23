@@ -49,9 +49,6 @@ local REPLACE_GLOBALS = {
     'CloseBackpack',
     'ToggleBag',
     'OpenBag',
-    'CloseBag',
-    'IsBagOpen',
-    'IsAnyBagOpen',
 }
 
 local SHOWN_EVENTS = {
@@ -561,37 +558,6 @@ bags.ReplaceBlizzard = function(self)
         if self.originals.OpenBag then
             return self.originals.OpenBag(id, force)
         end
-    end
-
-    _G.CloseBag = function(id)
-        if IsPlayerBag(id) then
-            local wasOpen = self:IsOpen()
-            self:Close()
-            return wasOpen
-        end
-        if self.originals.CloseBag then
-            return self.originals.CloseBag(id)
-        end
-    end
-
-    _G.IsBagOpen = function(id)
-        if IsPlayerBag(id) then
-            return self:IsOpen()
-        end
-        if self.originals.IsBagOpen then
-            return self.originals.IsBagOpen(id)
-        end
-        return false
-    end
-
-    _G.IsAnyBagOpen = function()
-        if self:IsOpen() then
-            return true
-        end
-        if self.originals.IsAnyBagOpen then
-            return self.originals.IsAnyBagOpen()
-        end
-        return false
     end
 
     self:SuppressBlizzardFrames(true)
