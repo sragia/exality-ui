@@ -20,8 +20,10 @@ local optionsFields = EXUI:GetModule('options-fields')
 ---@class EXUIOptionsModuleSelector
 local optionsModuleSelector = EXUI:GetModule('options-module-selector')
 
-local PAGE_SLIDE_OFFSET = 12
-local PAGE_SLIDE_DURATION = 0.2
+local PAGE_SLIDE_OFFSET = 10
+local PAGE_SLIDE_DURATION = 0.22
+local SUB_SLIDE_OFFSET = 10
+local SUB_SLIDE_DURATION = 0.18
 
 optionsFields.baseContainer = nil
 optionsFields.container = nil
@@ -142,9 +144,73 @@ optionsFields.Init = function(self)
     end)
 end
 
+optionsFields.CancelPageTransition = function(self)
+    self._transitionGen = (self._transitionGen or 0) + 1
+    local target = self._transitionTarget
+    self._transitionTarget = nil
+    if target then
+        if target.exfSlideIn then
+            target.exfSlideIn._exfOnFinished = nil
+            target.exfSlideIn:Stop()
+        end
+        target:SetAlpha(1)
+    end
+    local viewport = self._transitionViewport
+    local prevClip = self._transitionViewportPrevClip
+    self._transitionViewport = nil
+    self._transitionViewportPrevClip = nil
+    if viewport then
+        viewport:SetClipsChildren(prevClip and true or false)
+    end
+end
+
+optionsFields.StartPageTransition = function(self, target, viewport, xOff, yOff, duration)
+    if not target then
+        return
+    end
+    self:CancelPageTransition()
+    local gen = self._transitionGen
+    self._transitionTarget = target
+    self._transitionViewport = viewport
+    if viewport then
+        self._transitionViewportPrevClip = viewport.DoesClipChildren and viewport:DoesClipChildren() or false
+    end
+    target:SetAlpha(0)
+    C_Timer.After(0, function()
+        if self._transitionGen ~= gen then
+            return
+        end
+        if not target or not target:IsVisible() then
+            self:CancelPageTransition()
+            return
+        end
+        if viewport then
+            viewport:SetClipsChildren(true)
+        end
+        EXFrames.utils.animation.slideIn(target, xOff, yOff, duration, function()
+            if self._transitionGen == gen then
+                self._transitionTarget = nil
+                self._transitionViewport = nil
+                local restoreClip = self._transitionViewportPrevClip
+                self._transitionViewportPrevClip = nil
+                if viewport then
+                    viewport:SetClipsChildren(restoreClip and true or false)
+                end
+            end
+        end)
+    end)
+end
+
 optionsFields.Create = function(self, container)
-    self.host = container
-    local scroll = EXFrames:GetFrame('smooth-scroll-frame'):Create(container)
+    self.viewport = container
+    local host = CreateFrame('Frame', nil, container)
+    host:SetAllPoints()
+    self.host = host
+    container:HookScript('OnHide', function()
+        self:CancelPageTransition()
+    end)
+
+    local scroll = EXFrames:GetFrame('smooth-scroll-frame'):Create(host)
     scroll:SetAllPoints()
     scroll.child.exuiAutoSizeHeight = true
     self.pageScroll = scroll
@@ -237,6 +303,19 @@ optionsFields.AddSplitView = function(self, module)
     local items = module:GetSplitViewItems()
     self.splitView:AddItems(items)
     self.splitView:SetOnItemChange(function(id)
+        local prevItemID = self.currItemID
+        local animate = not self._buildingChrome and prevItemID ~= nil and prevItemID ~= id
+        local slideDir
+        if animate and self.splitView then
+            local from = self.splitView:GetItemIndex(prevItemID)
+            local to = self.splitView:GetItemIndex(id)
+            slideDir = (from and to and from ~= to) and (to < from and 1 or -1) or 0
+        end
+
+        if animate then
+            self:CancelPageTransition()
+        end
+
         self.currItemID = id
         -- Inner-tab modules (e.g. Action Bars) reuse currTabID for section tabs; the new item opens on the same
         -- section when it has one. Modules with outer tabs + splitViewTabID (e.g. Minimap Buttons) must keep currTabID.
@@ -244,13 +323,22 @@ optionsFields.AddSplitView = function(self, module)
             self.lastInnerTabID = self.currTabID or self.lastInnerTabID
             self.currTabID = nil
         end
+
+        local wasBuilding = self._buildingChrome
+        self._buildingChrome = true
         if self:HasInnerTabs(module, id) then
             self:AddInnerTabs(module)
         else
             self:ClearInnerTabs()
             self:UseSplitViewContainer()
         end
+        self._buildingChrome = wasBuilding
         self:RequestFieldsRefresh()
+
+        if animate and self.splitView then
+            local target = self.innerTabs or self.splitView.scrollFrame
+            self:StartPageTransition(target, self.splitView.rightPanel, 0, slideDir * SUB_SLIDE_OFFSET, SUB_SLIDE_DURATION)
+        end
     end)
     if (#items > 0) then
         local found = false
@@ -333,6 +421,9 @@ optionsFields.AddInnerTabs = function(self, module)
     local tabs = module:GetSectionTabs(self.currItemID)
     self.innerTabs:AddTabs(localizeTabs(tabs))
     self.innerTabs:SetOnTabChange(function(id)
+        if not self._buildingChrome then
+            self:CancelPageTransition()
+        end
         self.currTabID = id
         self:RequestFieldsRefresh()
     end)
@@ -403,9 +494,15 @@ optionsFields.AddTabs = function(self, module)
 
 
     self.tabs:SetOnTabChange(function(id)
+        if not self._buildingChrome then
+            self:CancelPageTransition()
+        end
+
         self.currTabID = id
         local selected = optionsController:GetSelectedModule()
         local currentModule = selected and selected.module
+        local wasBuilding = self._buildingChrome
+        self._buildingChrome = true
         if currentModule and currentModule.splitViewTabID then
             self:RefreshSplitViewForTab()
         elseif currentModule and currentModule.useSplitView then
@@ -426,9 +523,9 @@ optionsFields.AddTabs = function(self, module)
                     self:UseSplitViewContainer()
                 end
             end
-        else
-            self:RequestFieldsRefresh()
         end
+        self._buildingChrome = wasBuilding
+        self:RequestFieldsRefresh()
     end)
 
     if (#tabs > 0) then
@@ -506,6 +603,10 @@ optionsFields.GetContentWidth = function(self)
     if self.host then
         local width = self.host:GetWidth()
         if usable(width) then
+            if self.splitView then
+                local leftWidth = EXFrames:ScalePixel(self.splitView.leftWidth or 180, self.host)
+                return math.max(1, width - leftWidth - 25)
+            end
             return math.max(1, width)
         end
     end
@@ -607,6 +708,8 @@ optionsFields.Refresh = function(self)
         self._moduleKey = moduleKey
     end
 
+    self:CancelPageTransition()
+
     self:InvalidateFieldCache()
     for _, registered in pairs(optionsController:GetAllModules()) do
         if registered.module and registered.module.TeardownOptionsChrome then
@@ -659,7 +762,7 @@ optionsFields.Refresh = function(self)
     self._buildingChrome = false
     self:RefreshFields()
     if slideDirection and self.host then
-        EXFrames.utils.animation.slideIn(self.host, 0, slideDirection * PAGE_SLIDE_OFFSET, PAGE_SLIDE_DURATION)
+        self:StartPageTransition(self.host, self.viewport, 0, slideDirection * PAGE_SLIDE_OFFSET, PAGE_SLIDE_DURATION)
     end
 end
 

@@ -138,44 +138,8 @@ local function withRemove(fields, name, onClick)
     return fields
 end
 
-local function bridgeTracks(spellIDs, kind)
-    return EXUI:GetModule('cdm-bridge'):IsTracked(spellIDs, kind)
-end
-
 ------------------------------------------------------------
--- Sections: the item's own rules first, then one per aura. Display order is priority.
-
-local function getSections(node)
-    local list = { { key = 'own', label = 'Rules' } }
-    if node.source.type ~= 'aura' then
-        for _, linked in ipairs(node.linkedAuras) do
-            list[#list + 1] = { key = linked.id, label = L['%s (Linked Aura)']:format(conditions:AuraName(node, linked.id)) }
-        end
-    end
-    return list
-end
-
--- Keeps rules grouped by section, in section order, so the list order matches what options show.
-local function normalize(node)
-    local rank = {}
-    for index, entry in ipairs(getSections(node)) do
-        rank[entry.key] = index
-    end
-    for index, rule in ipairs(node.conditions) do
-        rule.__position = index
-    end
-    table.sort(node.conditions, function(a, b)
-        local rankA = rank[conditions:SectionOf(a)] or math.huge
-        local rankB = rank[conditions:SectionOf(b)] or math.huge
-        if rankA ~= rankB then
-            return rankA < rankB
-        end
-        return a.__position < b.__position
-    end)
-    for _, rule in ipairs(node.conditions) do
-        rule.__position = nil
-    end
-end
+-- Rules list
 
 local function newEffect(effectType)
     local effect = { type = effectType }
@@ -183,34 +147,19 @@ local function newEffect(effectType)
     return effect
 end
 
-local function addRule(id, sectionKey)
+local function addRule(id)
     local node = data:GetNode(id)
-    local first
-    if sectionKey == 'own' then
-        first = { key = node.source.type == 'aura' and 'combat:in' or 'cooldown:ready' }
-    else
-        first = { key = 'aura', aura = sectionKey, state = 'active' }
-    end
+    local first = { key = node.source.type == 'aura' and 'combat:in' or 'cooldown:ready' }
     local rule = { checks = { first }, effects = { newEffect('glow') } }
     defaults:MergeRule(rule)
     table.insert(node.conditions, rule)
-    normalize(node)
     refreshAll()
-end
-
-local function adjacentRuleIndex(list, ruleIndex, step)
-    local section = conditions:SectionOf(list[ruleIndex])
-    local other = ruleIndex + step
-    while list[other] and conditions:SectionOf(list[other]) ~= section do
-        other = other + step
-    end
-    return list[other] and other or nil
 end
 
 local function moveRule(id, ruleIndex, step)
     local list = data:GetNode(id).conditions
-    local other = adjacentRuleIndex(list, ruleIndex, step)
-    if other then
+    local other = ruleIndex + step
+    if list[other] then
         list[ruleIndex], list[other] = list[other], list[ruleIndex]
         refreshAll()
     end
@@ -219,7 +168,7 @@ end
 ------------------------------------------------------------
 -- Checks
 
--- Aura items check their own aura as 'aura:<state>', shown in the same list as the plain checks.
+-- Aura items check their own aura and cooldown items check their linked auras in the same When / And lists.
 local function checkOptions(node, first)
     local options = {}
     for key, entry in pairs(conditions.CHECKS) do
@@ -227,19 +176,26 @@ local function checkOptions(node, first)
             options[key] = { label = entry.label, order = entry.order }
         end
     end
-    if first and node.source.type == 'aura' then
-        for state, entry in pairs(conditions.AURA_STATES) do
-            options['aura:' .. state] = { label = 'Aura ' .. entry.label, order = 20 + entry.order }
-        end
-    elseif not first then
-        local keys = node.source.type == 'aura' and { 'source' } or {}
-        for _, linked in ipairs(node.source.type ~= 'aura' and node.linkedAuras or {}) do
-            keys[#keys + 1] = linked.id
-        end
+    local keys = node.source.type == 'aura' and { 'source' } or {}
+    for _, linked in ipairs(node.source.type ~= 'aura' and node.linkedAuras or {}) do
+        keys[#keys + 1] = linked.id
+    end
+    if first then
         for auraIndex, key in ipairs(keys) do
+            local name = conditions:AuraName(node, key)
+            for state, entry in pairs(conditions.AURA_STATES) do
+                options['aura:' .. key .. ':' .. state] = {
+                    label = name .. ' ' .. entry.label,
+                    order = 20 + auraIndex * 10 + entry.order,
+                }
+            end
+        end
+    else
+        for auraIndex, key in ipairs(keys) do
+            local name = conditions:AuraName(node, key)
             for state, entry in pairs(conditions.AURA_IS) do
                 options['auraIs:' .. key .. ':' .. state] = {
-                    label = conditions:AuraName(node, key) .. ' ' .. entry.label,
+                    label = name .. ' ' .. entry.label,
                     order = 30 + auraIndex * 2 + entry.order,
                 }
             end
@@ -248,25 +204,25 @@ local function checkOptions(node, first)
     return options
 end
 
--- Dropdown keys: plain check keys, 'aura:<state>' (own aura) and 'auraIs:<auraKey>:<state>'.
+-- Dropdown keys: plain check keys, 'aura:<auraKey>:<state>' and 'auraIs:<auraKey>:<state>'.
 local function applyCheckKey(rule, check, value)
-    local state = value:match('^aura:(.+)$')
-    local auraKey, auraState = value:match('^auraIs:(.+):(%a+)$')
-    if state then
-        check.key, check.aura, check.state = 'aura', 'source', state
-    elseif auraKey then
-        check.key, check.aura, check.state = 'auraIs', auraKey, auraState
+    local auraKey, auraState = value:match('^aura:(.+):(%a+)$')
+    if auraKey then
+        check.key, check.aura, check.state = 'aura', auraKey, auraState
     else
-        check.key, check.aura, check.state = value, nil, nil
+        auraKey, auraState = value:match('^auraIs:(.+):(%a+)$')
+        if auraKey then
+            check.key, check.aura, check.state = 'auraIs', auraKey, auraState
+        else
+            check.key, check.aura, check.state = value, nil, nil
+        end
     end
     defaults:MergeRule(rule)
 end
 
 local function checkValue(check)
-    if check.key == 'aura' and check.aura == 'source' then
-        return 'aura:' .. (check.state or 'active')
-    elseif check.key == 'auraIs' then
-        return 'auraIs:' .. tostring(check.aura) .. ':' .. tostring(check.state)
+    if check.key == 'aura' or check.key == 'auraIs' then
+        return check.key .. ':' .. tostring(check.aura) .. ':' .. tostring(check.state)
     end
     return check.key
 end
@@ -301,41 +257,20 @@ end
 local function checkFields(id, node, ruleIndex, rule, checkIndex, check)
     local path = 'conditions.' .. ruleIndex .. '.checks.' .. checkIndex
     local prefix = rule.id .. 'c' .. checkIndex
-    local fields = {}
-    if check.key == 'aura' and check.aura ~= 'source' and checkIndex == 1 then
-        fields[1] = {
+    local fields = {
+        {
             type = 'dropdown',
-            name = prefix .. 'auraState',
-            label = L['When %s']:format(conditions:AuraName(node, check.aura)),
+            name = prefix .. 'key',
+            label = checkIndex == 1 and 'When' or 'And',
             width = FIRST_WIDTH,
-            getOptions = function() return conditions.AURA_STATES end,
-            currentValue = function() return check.state end,
+            getOptions = function() return checkOptions(node, checkIndex == 1) end,
+            currentValue = function() return checkValue(check) end,
             onChange = function(value)
-                check.state = value
-                defaults:MergeRule(rule)
+                applyCheckKey(rule, check, value)
                 fitRule(node, rule)
                 refreshAll()
             end,
-        }
-        if check.state == 'remaining' then
-            fields[2] = B:Range(id, { path = path .. '.value', name = prefix .. 'seconds', label = 'Seconds', width = 25 },
-                1, 60, 1)
-        end
-        return row(fields)
-    end
-
-    fields[1] = {
-        type = 'dropdown',
-        name = prefix .. 'key',
-        label = checkIndex == 1 and 'When' or 'And',
-        width = FIRST_WIDTH,
-        getOptions = function() return checkOptions(node, checkIndex == 1) end,
-        currentValue = function() return checkValue(check) end,
-        onChange = function(value)
-            applyCheckKey(rule, check, value)
-            fitRule(node, rule)
-            refreshAll()
-        end,
+        },
     }
     if check.key == 'aura' and check.state == 'remaining' then
         fields[2] = B:Range(id, { path = path .. '.value', name = prefix .. 'seconds', label = 'Seconds', width = 25 },
@@ -538,27 +473,25 @@ local function ruleNotices(node, rule)
     end
     if #watches > 0 then
         fields[#fields + 1] = B:Info(rule.id .. 'bridge',
-            "Is Missing, Is Active And checks and effects the aura does not draw itself know whether the aura is up from Blizzard's Cooldown Manager. The aura has to be under Tracked Buffs there, with Tracked Buffs visibility set to Always in Edit Mode. It is turned on for you and kept hidden.")
-        fields[#fields + 1] = B:Disclaimer(rule.id .. 'untracked',
-            "An aura used here is not in Blizzard's Cooldown Manager right now, so this rule does nothing. Add it under Tracked Buffs.",
-            function()
-                for _, watch in ipairs(watches) do
-                    if bridgeTracks(watch.spellIDs, 'buff') == false then
-                        return true
-                    end
-                end
-                return false
-            end)
+            "Is Missing, Is Active And checks and effects the aura does not draw itself read from Blizzard's Cooldown Manager (Tracked Buffs, visibility Always in Edit Mode). Missing auras are added automatically when possible and take effect after a reload.")
+        append(fields, B:BridgeNotices(rule.id .. 'buff', function()
+            local lists = {}
+            for _, watch in ipairs(watches) do
+                lists[#lists + 1] = watch.spellIDs
+            end
+            return B:BridgeStatus(lists, 'buff')
+        end, "An aura used here is not in Blizzard's Cooldown Manager right now, so this rule does nothing. Add it under Tracked Buffs."))
     end
     if bridgeChecks.cooldown then
         local spellID = tonumber(node.source.spellID)
         fields[#fields + 1] = B:Info(rule.id .. 'effect',
-            "Effect Active is true while the spell's buff or totem is up. It needs the spell in Blizzard's Cooldown Manager under Essential or Utility, with that bar's visibility set to Always in Edit Mode. It is turned on for you and kept hidden.")
-        fields[#fields + 1] = B:Disclaimer(rule.id .. 'effectUntracked',
-            "This spell is not in Blizzard's Cooldown Manager right now, so Effect Active is never true.",
-            function()
-                return spellID ~= nil and bridgeTracks({ spellID, C_Spell.GetOverrideSpell(spellID) }, 'cooldown') == false
-            end)
+            "Effect Active is true while the spell's buff or totem is up, read from Blizzard's Cooldown Manager (Essential or Utility, visibility Always in Edit Mode). Missing spells are added automatically when possible and take effect after a reload.")
+        append(fields, B:BridgeNotices(rule.id .. 'effect', function()
+            if not spellID then
+                return nil
+            end
+            return B:BridgeStatus({ { spellID, C_Spell.GetOverrideSpell(spellID) } }, 'cooldown')
+        end, "This spell is not in Blizzard's Cooldown Manager right now, so Effect Active is never true."))
     end
     if live and live.key == 'aura' and live.state == 'pandemic' then
         fields[#fields + 1] = B:Info(rule.id .. 'pandemic',
@@ -576,8 +509,8 @@ local function ruleFields(id, node, ruleIndex, rule, number)
     local fields = {
         B:Title(string.format('%d. %s', number, conditions:DescribeRule(node, rule)), { size = 12 }),
     }
-    local canMoveUp = adjacentRuleIndex(node.conditions, ruleIndex, -1) ~= nil
-    local canMoveDown = adjacentRuleIndex(node.conditions, ruleIndex, 1) ~= nil
+    local canMoveUp = ruleIndex > 1
+    local canMoveDown = ruleIndex < #node.conditions
     append(fields, row({
         B:Toggle(id, { path = 'conditions.' .. ruleIndex .. '.enable', name = prefix .. 'enable', label = 'Enable', width = 25 }),
         B:Spacer(75 - ICON_WIDTH * 3),
@@ -610,9 +543,80 @@ local function ruleFields(id, node, ruleIndex, rule, number)
     return fields
 end
 
+conditionOptions.copySourceByItem = {}
+
+local function getCopySource(id)
+    local options = cdm():GetConditionCopyOptions(id)
+    local selected = conditionOptions.copySourceByItem[id]
+    if selected and options[selected] then
+        return selected
+    end
+    local firstID, firstOrder
+    for optionID, entry in pairs(options) do
+        local order = entry.order or math.huge
+        if not firstOrder or order < firstOrder then
+            firstID, firstOrder = optionID, order
+        end
+    end
+    conditionOptions.copySourceByItem[id] = firstID
+    return firstID
+end
+
+local function copyConditionsFields(id, node)
+    local function hasSources()
+        return next(cdm():GetConditionCopyOptions(id)) ~= nil
+    end
+    return {
+        B:Title('Copy Conditions', { expanded = false, depends = hasSources }),
+        {
+            type = 'dropdown',
+            name = 'copyConditionsFrom',
+            label = 'Copy From',
+            width = 50,
+            depends = hasSources,
+            getOptions = function()
+                return cdm():GetConditionCopyOptions(id)
+            end,
+            currentValue = function()
+                return getCopySource(id)
+            end,
+            onChange = function(value)
+                conditionOptions.copySourceByItem[id] = value
+            end,
+        },
+        {
+            type = 'button',
+            name = 'copyConditionsReplace',
+            label = 'Copy Conditions',
+            width = 25,
+            depends = hasSources,
+            tooltip = {
+                text = "Replaces this item's rules with copies from the chosen item.",
+            },
+            onClick = function()
+                cdm():CopyConditions(getCopySource(id), id, false)
+            end,
+        },
+        {
+            type = 'button',
+            name = 'copyConditionsAdd',
+            label = 'Add Rules',
+            width = 25,
+            depends = function()
+                return hasSources() and #(node.conditions or {}) > 0
+            end,
+            tooltip = {
+                text = "Adds copies of the chosen item's rules below this item's existing rules.",
+            },
+            onClick = function()
+                cdm():CopyConditions(getCopySource(id), id, true)
+            end,
+        },
+    }
+end
+
 function conditionOptions:GetFields(id)
     local node = data:GetNode(id)
-    normalize(node)
     local fields = {
         B:Info('conditionsInfo',
             'Rules are checked top to bottom. When two rules change the same thing, the higher one wins. Showing and hiding the item is under General.'),
@@ -629,20 +633,15 @@ function conditionOptions:GetFields(id)
                 'In an Aura Row only Aura rules with Glow, Border, Icon Color or Aura Time Text Color apply.'),
         })
     end
-    local number = 0
-    for _, section in ipairs(getSections(node)) do
-        append(fields, { B:Title(section.label) })
-        for ruleIndex, rule in ipairs(node.conditions) do
-            if conditions:SectionOf(rule) == section.key then
-                number = number + 1
-                append(fields, ruleFields(id, node, ruleIndex, rule, number))
-            end
-        end
-        append(fields, {
-            B:Button(section.key .. 'addRule', section.key == 'own' and 'Add Rule' or 'Add Rule for This Aura', function()
-                addRule(id, section.key)
-            end, 100),
-        })
+    append(fields, { B:Title('Rules') })
+    for ruleIndex, rule in ipairs(node.conditions) do
+        append(fields, ruleFields(id, node, ruleIndex, rule, ruleIndex))
     end
+    append(fields, {
+        B:Button('addRule', 'Add Rule', function()
+            addRule(id)
+        end, 100),
+    })
+    append(fields, copyConditionsFields(id, node))
     return fields
 end

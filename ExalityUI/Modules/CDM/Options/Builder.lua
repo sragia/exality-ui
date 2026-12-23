@@ -96,10 +96,60 @@ function builder:Info(name, label, depends)
     return { type = 'info', name = name, label = label, depends = depends }
 end
 
-function builder:Button(name, label, onClick, width)
-    return { type = 'button', name = name, label = label, onClick = onClick, width = width or 25 }
+function builder:Button(name, label, onClick, width, depends)
+    return { type = 'button', name = name, label = label, onClick = onClick, width = width or 25, depends = depends }
 end
 
 function builder:Spacer(width)
     return { type = 'spacer', width = width }
+end
+
+local STATUS_PRIORITY = {
+    pending_reload = 1,
+    max_layouts = 2,
+    deferred = 3,
+    not_in_catalog = 4,
+    untracked = 5,
+}
+
+function builder:BridgeStatus(spellLists, kind)
+    local bridge = EXUI:GetModule('cdm-bridge')
+    local best, bestRank
+    for _, spellIDs in ipairs(spellLists) do
+        local status = bridge:GetTrackStatus(spellIDs, kind)
+        local rank = STATUS_PRIORITY[status]
+        if rank and (not bestRank or rank < bestRank) then
+            best, bestRank = status, rank
+        end
+    end
+    return best
+end
+
+function builder:BridgeNotices(prefix, getStatus, fallbackText, onlyPendingReload)
+    local function is(wanted)
+        return function()
+            return getStatus() == wanted
+        end
+    end
+    local fields = {
+        self:Disclaimer(prefix .. 'ReloadNotice',
+            "Added to Blizzard's Cooldown Manager. Reload UI for this to take effect.",
+            is('pending_reload')),
+        self:Button(prefix .. 'ReloadBtn', 'Reload UI', function()
+            ReloadUI()
+        end, 25, is('pending_reload')),
+    }
+    if not onlyPendingReload then
+        fields[#fields + 1] = self:Disclaimer(prefix .. 'MaxLayouts',
+            "Could not add to Blizzard's Cooldown Manager automatically because it already has the maximum 5 layouts. Switch to or remove a layout there, or add it manually.",
+            is('max_layouts'))
+        fields[#fields + 1] = self:Disclaimer(prefix .. 'Deferred',
+            "Will be added to Blizzard's Cooldown Manager automatically once ready (reload required).",
+            is('deferred'))
+        fields[#fields + 1] = self:Disclaimer(prefix .. 'NotInCatalog',
+            "Not in Blizzard's Cooldown Manager catalog, so this cannot be tracked in combat.",
+            is('not_in_catalog'))
+        fields[#fields + 1] = self:Disclaimer(prefix .. 'Untracked', fallbackText, is('untracked'))
+    end
+    return fields
 end

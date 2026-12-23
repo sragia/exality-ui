@@ -441,9 +441,13 @@ function cdm:Rebuild()
     self.staticLoadKey = staticLoadStateKey()
     local wanted = self:GetWanted()
     self.flowLoadKey = self:GetFlowLoadKey()
-    bridge:SetEnabled(self:NeedsBridge(wanted), function()
+    local requirements = self:CollectBridgeRequirements(wanted)
+    bridge:SetEnabled(#requirements > 0, function()
         cdm:OnBridgeChanged()
     end)
+    if #requirements > 0 then
+        bridge:EnsureTracked(requirements)
+    end
     self.displayOwners = resourceDisplay:ClaimOwners(wanted)
     for id in pairs(self.frames) do
         local frame = self.frames[id]
@@ -756,8 +760,20 @@ function cdm:ItemUsesBridge(node)
     return false
 end
 
--- Only switched on while a loaded item relies on it.
-function cdm:NeedsBridge(wanted)
+-- Collects every spell/aura list that loaded items need Blizzard's Cooldown Manager to track.
+function cdm:CollectBridgeRequirements(wanted)
+    local reqs = {}
+    local function add(spellIDs, kind)
+        if spellIDs and #spellIDs > 0 then
+            reqs[#reqs + 1] = { spellIDs = spellIDs, kind = kind }
+        end
+    end
+    local function addCooldown(source)
+        local spellID = tonumber(source.spellID)
+        if spellID then
+            add({ spellID, C_Spell.GetOverrideSpell(spellID) }, 'cooldown')
+        end
+    end
     for id in pairs(wanted) do
         local node = data:GetNode(id)
         if node.kind == 'group' and node.layout.mode == 'auraRow' then
@@ -767,16 +783,61 @@ function cdm:NeedsBridge(wanted)
                 local watch = { unit = node.layout.flowUnit, filter = source.filter, spellIDs = source.spellIDs }
                 if self:IsFlowEligible(childNode) and data:IsEnabled(child.id) and self:PassesLoad(childNode)
                     and auras:IsGated(watch) then
-                    return true
+                    add(source.spellIDs, 'buff')
+                end
+            end
+        elseif node.kind == 'item' and not inAuraRow(id, false) and not resourceDisplay:IsLinked(node) then
+            if node.source.type == 'aura' and (node.visibility.auraState == 'active' or auras:IsGated(node.source)) then
+                add(node.source.spellIDs, 'buff')
+            end
+            if node.visibility.cooldownState == 'effect' and node.source.type == 'spell' then
+                addCooldown(node.source)
+            end
+            if node.source.type ~= 'aura' then
+                for _, linked in ipairs(node.linkedAuras or {}) do
+                    if (linked.takeover and linked.unit == 'player' and #linked.spellIDs > 0) or auras:IsGated(linked) then
+                        add(linked.spellIDs, 'buff')
+                    end
+                end
+            end
+            for _, rule in ipairs(node.conditions or {}) do
+                if rule.enable and conditions:RuleValid(node, rule) then
+                    local live = conditions:Live(rule)
+                    local usesBridge = false
+                    for _, effect in ipairs(rule.effects) do
+                        if conditions:Support(node, rule, effect.type) == 'bridge' then
+                            usesBridge = true
+                            break
+                        end
+                    end
+                    if usesBridge and live and live.key == 'aura' then
+                        local watch = conditions:GetAuraWatch(node, live.aura)
+                        if watch then
+                            add(watch.spellIDs, 'buff')
+                        end
+                    end
+                    if #rule.effects > 0 then
+                        local bridgeChecks = conditions:BridgeChecks(rule)
+                        for _, check in ipairs(bridgeChecks.buff or {}) do
+                            local watch = conditions:GetAuraWatch(node, check.aura)
+                            if watch then
+                                add(watch.spellIDs, 'buff')
+                            end
+                        end
+                        if bridgeChecks.cooldown then
+                            addCooldown(node.source)
+                        end
+                    end
                 end
             end
         end
-        -- Aura Row children are only loaded while previewed and never use it.
-        if node.kind == 'item' and not inAuraRow(id, false) and self:ItemUsesBridge(node) then
-            return true
-        end
     end
-    return false
+    return reqs
+end
+
+-- Only switched on while a loaded item relies on it.
+function cdm:NeedsBridge(wanted)
+    return #self:CollectBridgeRequirements(wanted) > 0
 end
 
 -- Only items reading the bridge can change, and groups re-lay out only when one of them appeared or went.

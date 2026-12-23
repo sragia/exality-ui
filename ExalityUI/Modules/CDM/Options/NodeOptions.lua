@@ -347,15 +347,15 @@ function nodeOptions:GetAuraWatchFields(id, path, keyPrefix)
         B:Info(keyPrefix .. 'restricted',
             'In restricted content spell IDs only match buffs on friendly units and debuffs on enemy units, unless the spell is never secret.'),
         B:Info(keyPrefix .. 'selfDebuff',
-            "Debuffs on yourself can't be matched by spell ID. This shows the debuff you cast on yourself while Blizzard's Cooldown Manager has the spell active, so it needs to be in its Tracked Buffs or Tracked Bars, with that bar's visibility set to Always in Edit Mode. If you have several self-cast debuffs up, another one can show.",
+            "Debuffs on yourself can't be matched by spell ID. This shows the debuff you cast on yourself while Blizzard's Cooldown Manager has the spell active (Tracked Buffs or Tracked Bars, visibility Always in Edit Mode). Missing spells are added automatically when possible and take effect after a reload. If you have several self-cast debuffs up, another one can show.",
             gated),
-        B:Disclaimer(keyPrefix .. 'selfDebuffUntracked',
-            "This spell is not in Blizzard's Cooldown Manager Tracked Buffs or Tracked Bars right now, so it won't show.",
-            function()
-                return gated()
-                    and EXUI:GetModule('cdm-bridge'):IsTracked(data:GetValue(id, path .. '.spellIDs'), 'buff') == false
-            end),
     })
+    append(fields, B:BridgeNotices(keyPrefix .. 'selfDebuff', function()
+        if not gated() then
+            return nil
+        end
+        return B:BridgeStatus({ data:GetValue(id, path .. '.spellIDs') or {} }, 'buff')
+    end, "This spell is not in Blizzard's Cooldown Manager Tracked Buffs or Tracked Bars right now, so it won't show."))
     return fields
 end
 
@@ -977,10 +977,6 @@ end
 ------------------------------------------------------------
 -- Linked auras
 
-local function bridgeTracks(spellIDs, kind)
-    return EXUI:GetModule('cdm-bridge'):IsTracked(spellIDs, kind)
-end
-
 local function linkedAuraFields(id, index, linked)
     local path = 'linkedAuras.' .. index
     local prefix = linked.id
@@ -1049,9 +1045,12 @@ local function linkedAuraFields(id, index, linked)
             B:Info(prefix .. 'takeoverInfo',
                 "The aura is drawn over the cooldown. For auras on the player that are in Blizzard's Cooldown Manager under Tracked Buffs (visibility Always in Edit Mode) the cooldown's own texts and bar are also hidden while it is up; otherwise texts outside the icon and the bar can show past it."),
         })
+        append(fields, B:BridgeNotices(prefix .. 'takeover', function()
+            return B:BridgeStatus({ data:GetValue(id, path .. '.spellIDs') or {} }, 'buff')
+        end, nil, true))
     end
     append(fields, {
-        B:Info(prefix .. 'conditionsHint', "Glow, border and what happens while it is missing are set under Conditions, in this aura's section."),
+        B:Info(prefix .. 'conditionsHint', 'Glow, border and what happens while it is missing are set under Conditions.'),
     })
 
     for textIndex, text in ipairs(linked.texts) do
@@ -1108,13 +1107,14 @@ local function cooldownVisibilityFields(id, node)
         local spellID = tonumber(node.source.spellID)
         append(fields, {
             B:Info('effectNotice',
-                "Shows only while the spell's buff or totem is up. Needs the spell in Blizzard's Cooldown Manager under Essential or Utility, with that bar's visibility set to Always in Edit Mode. It is turned on for you and kept hidden."),
-            B:Disclaimer('effectUntracked',
-                "This spell is not in Blizzard's Cooldown Manager right now, so Effect Active has no effect.",
-                function()
-                    return spellID ~= nil and bridgeTracks({ spellID, C_Spell.GetOverrideSpell(spellID) }, 'cooldown') == false
-                end),
+                "Shows only while the spell's buff or totem is up, read from Blizzard's Cooldown Manager (Essential or Utility, visibility Always in Edit Mode). Missing spells are added automatically when possible and take effect after a reload."),
         })
+        append(fields, B:BridgeNotices('effectVis', function()
+            if not spellID then
+                return nil
+            end
+            return B:BridgeStatus({ { spellID, C_Spell.GetOverrideSpell(spellID) } }, 'cooldown')
+        end, "This spell is not in Blizzard's Cooldown Manager right now, so Effect Active has no effect."))
     end
     return fields
 end
@@ -1142,6 +1142,9 @@ local function auraVisibilityFields(id, node)
             B:Info('auraStateNotice',
                 "Whether an aura is up is hidden from addons in combat. With the buff in Blizzard's Cooldown Manager under Tracked Buffs the item also gives up its spot in groups; otherwise it keeps it."),
         })
+        append(fields, B:BridgeNotices('auraState', function()
+            return B:BridgeStatus({ data:GetValue(id, 'source.spellIDs') or {} }, 'buff')
+        end, nil, true))
     end
     return fields
 end

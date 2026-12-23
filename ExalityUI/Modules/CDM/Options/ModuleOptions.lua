@@ -40,6 +40,9 @@ local bridge = EXUI:GetModule('cdm-bridge')
 ---@class EXUICDMResourceDisplay
 local resourceDisplay = EXUI:GetModule('cdm-resource-display')
 
+---@class EXUICDMConditions
+local conditions = EXUI:GetModule('cdm-conditions')
+
 local EXFrames = EXUI.EXFrames
 local L = EXUI.L
 
@@ -300,6 +303,101 @@ local function isRoot(id)
     return node ~= nil and not data:GetParentID(node)
 end
 
+function cdm:HasConditions(id)
+    local node = data:GetNode(id)
+    return conditions:CanHaveConditions(node) and #(node.conditions or {}) > 0
+end
+
+function cdm:CanPasteConditions(targetID)
+    local sourceID = self.copiedConditionsID
+    if not sourceID or sourceID == targetID then
+        return false
+    end
+    local target = data:GetNode(targetID)
+    return conditions:CanHaveConditions(target) and self:HasConditions(sourceID)
+end
+
+function cdm:CopyConditions(sourceID, targetID, append)
+    if not sourceID or not targetID or sourceID == targetID then
+        return false
+    end
+    local source = data:GetNode(sourceID)
+    local target = data:GetNode(targetID)
+    if not conditions:CopyRules(source, target, append) then
+        return false
+    end
+    self:Refresh()
+    optionsFields:InvalidateFieldCache()
+    optionsFields:RefreshFields()
+    return true
+end
+
+function cdm:GetConditionCopyOptions(targetID)
+    local options = {}
+    local order = 0
+    local seen = {}
+
+    local function visit(id, node, groupLabel)
+        if seen[id] or not node then
+            return
+        end
+        seen[id] = true
+        local name = node.name or id
+        if node.kind == 'group' then
+            for _, child in ipairs(data:GetChildren(id)) do
+                visit(child.id, child.node, name)
+            end
+        elseif id ~= targetID and self:HasConditions(id) then
+            order = order + 1
+            options[id] = {
+                label = groupLabel and string.format('%s / %s', groupLabel, name) or name,
+                order = order,
+            }
+        end
+    end
+
+    local here, shared, others = rootSections()
+    for _, child in ipairs(here.roots) do
+        visit(child.id, child.node)
+    end
+    for _, child in ipairs(shared.roots) do
+        visit(child.id, child.node)
+    end
+    for _, section in ipairs(others) do
+        for _, child in ipairs(section.roots) do
+            visit(child.id, child.node)
+        end
+    end
+
+    return options
+end
+
+local function conditionCopyMenu(resolveID)
+    return {
+        {
+            label = L['Copy Conditions'],
+            isVisible = function(ctxID)
+                return cdm:HasConditions(resolveID and resolveID(ctxID) or ctxID)
+            end,
+            onClick = function(ctxID)
+                cdm.copiedConditionsID = resolveID and resolveID(ctxID) or ctxID
+            end,
+        },
+        {
+            getLabel = function()
+                local source = data:GetNode(cdm.copiedConditionsID)
+                return L['Paste Conditions from %s']:format(source and source.name or '')
+            end,
+            isVisible = function(ctxID)
+                return cdm:CanPasteConditions(resolveID and resolveID(ctxID) or ctxID)
+            end,
+            onClick = function(ctxID)
+                cdm:CopyConditions(cdm.copiedConditionsID, resolveID and resolveID(ctxID) or ctxID, false)
+            end,
+        },
+    }
+end
+
 function cdm:ContextMenu(kind)
     local menu = { share:ExportMenuItem('cdm', kind) }
     menu[#menu + 1] = {
@@ -331,6 +429,9 @@ function cdm:ContextMenu(kind)
         end,
     }
     if kind == 'item' then
+        for _, entry in ipairs(conditionCopyMenu()) do
+            menu[#menu + 1] = entry
+        end
         menu[#menu + 1] = {
             label = 'Duplicate',
             color = { 2 / 255, 145 / 255, 227 / 255, 1 },
@@ -497,7 +598,11 @@ function cdm:GetSectionTabs(id)
     if node.source.type ~= 'aura' then
         tabs[#tabs + 1] = { ID = 'linked', label = 'Linked Auras' }
     end
-    tabs[#tabs + 1] = { ID = 'conditions', label = 'Conditions' }
+    tabs[#tabs + 1] = {
+        ID = 'conditions',
+        label = 'Conditions',
+        contextMenuItems = conditionCopyMenu(function() return id end),
+    }
     tabs[#tabs + 1] = { ID = 'load', label = 'Load' }
     return tabs
 end

@@ -4,6 +4,9 @@ local EXUI = select(2, ...)
 ---@class EXUICDMData
 local data = EXUI:GetModule('cdm-data')
 
+---@class EXUICDMDefaults
+local defaults = EXUI:GetModule('cdm-defaults')
+
 ---@class EXUICDMBridge
 local bridge = EXUI:GetModule('cdm-bridge')
 
@@ -231,12 +234,6 @@ function conditions:AllowsAnds(rule)
     return not live or live.key ~= 'aura' or live.state ~= 'remaining'
 end
 
--- The rule's section in options: 'own' or a linked aura id. Aura items keep rules on their own aura in 'own'.
-function conditions:SectionOf(rule)
-    local first = rule.checks[1]
-    return first and first.key == 'aura' and first.aura ~= 'source' and first.aura or 'own'
-end
-
 -- Rules about an aura the item no longer has (source type changed, linked aura gone).
 -- And checks on such an aura are removed from their rule.
 function conditions:DropOrphans(node)
@@ -253,6 +250,119 @@ function conditions:DropOrphans(node)
             end
         end
     end
+end
+
+function conditions:CanHaveConditions(node)
+    return node ~= nil and node.kind == 'item' and node.source ~= nil and node.source.type ~= 'resourceDisplay'
+end
+
+local function sharesSpellID(auraA, auraB)
+    local set = {}
+    for _, spellID in ipairs(auraA.spellIDs or {}) do
+        set[spellID] = true
+    end
+    for _, spellID in ipairs(auraB.spellIDs or {}) do
+        if set[spellID] then
+            return true
+        end
+    end
+    return false
+end
+
+local function mapLinkedAuras(sourceNode, targetNode)
+    local map = {}
+    if sourceNode.source.type == 'aura' or targetNode.source.type == 'aura' then
+        return map
+    end
+    local srcList = sourceNode.linkedAuras or {}
+    local dstList = targetNode.linkedAuras or {}
+    local used = {}
+    for _, src in ipairs(srcList) do
+        for dstIndex, dst in ipairs(dstList) do
+            if not used[dstIndex] and sharesSpellID(src, dst) then
+                map[src.id] = dst.id
+                used[dstIndex] = true
+                break
+            end
+        end
+    end
+    for srcIndex, src in ipairs(srcList) do
+        if not map[src.id] and dstList[srcIndex] and not used[srcIndex] then
+            map[src.id] = dstList[srcIndex].id
+            used[srcIndex] = true
+        end
+    end
+    return map
+end
+
+local function mapTextTargets(sourceNode, targetNode)
+    local map = {}
+    local srcTexts = data:ResolveTexts(sourceNode)
+    local dstTexts = data:ResolveTexts(targetNode)
+    local dstByID = {}
+    local dstByKind = {}
+    for _, text in ipairs(dstTexts) do
+        dstByID[text.id] = true
+        local kind = text.kind or 'custom'
+        dstByKind[kind] = dstByKind[kind] or {}
+        table.insert(dstByKind[kind], text.id)
+    end
+    local kindSeen = {}
+    for index, text in ipairs(srcTexts) do
+        local kind = text.kind or 'custom'
+        kindSeen[kind] = (kindSeen[kind] or 0) + 1
+        if dstByID[text.id] then
+            map[text.id] = text.id
+        elseif dstByKind[kind] and dstByKind[kind][kindSeen[kind]] then
+            map[text.id] = dstByKind[kind][kindSeen[kind]]
+        elseif dstTexts[index] then
+            map[text.id] = dstTexts[index].id
+        else
+            map[text.id] = 'all'
+        end
+    end
+    return map
+end
+
+function conditions:CopyRules(sourceNode, targetNode, append)
+    if not self:CanHaveConditions(sourceNode) or not self:CanHaveConditions(targetNode) then
+        return false
+    end
+    local sourceRules = sourceNode.conditions
+    if not sourceRules or #sourceRules == 0 then
+        return false
+    end
+
+    local auraMap = mapLinkedAuras(sourceNode, targetNode)
+    local textMap = mapTextTargets(sourceNode, targetNode)
+
+    if not append then
+        targetNode.conditions = {}
+    else
+        targetNode.conditions = targetNode.conditions or {}
+    end
+
+    for _, rule in ipairs(sourceRules) do
+        local copy = EXUI.utils.deepCloneTable(rule)
+        copy.id = nil
+        for _, check in ipairs(copy.checks or {}) do
+            if (check.key == 'aura' or check.key == 'auraIs') and check.aura and check.aura ~= 'source' then
+                if auraMap[check.aura] then
+                    check.aura = auraMap[check.aura]
+                end
+            end
+        end
+        for _, effect in ipairs(copy.effects or {}) do
+            if self.TEXT_EFFECTS[effect.type] and effect.target and effect.target ~= 'all' then
+                effect.target = textMap[effect.target] or 'all'
+            end
+        end
+        defaults:MergeRule(copy)
+        table.insert(targetNode.conditions, copy)
+    end
+
+    self:DropOrphans(targetNode)
+    return true
 end
 
 -- Texts Blizzard's slot draws for aura items (see element ApplyTexts); rules cannot change those.
@@ -345,7 +455,8 @@ end
 function conditions:DropAura(node, key)
     for index = #node.conditions, 1, -1 do
         local rule = node.conditions[index]
-        if self:SectionOf(rule) == key then
+        local first = rule.checks[1]
+        if first and first.key == 'aura' and first.aura == key then
             table.remove(node.conditions, index)
         else
             for checkIndex = #rule.checks, 2, -1 do
